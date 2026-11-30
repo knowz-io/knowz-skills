@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildMcpSkillsManifest, serializeManifest } from './build-mcp-skills-manifest.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -1542,6 +1543,100 @@ if (existsSync(srcEnterprise)) {
         `Enterprise file content drifted between source and Codex plugin: ${rel} (re-sync plugins/knowzcode/knowzcode/enterprise/ from knowzcode/knowzcode/enterprise/)`
       );
     }
+  }
+}
+
+// --- MCP 2.0 (2026-07-28) & SEP-2640 (io.modelcontextprotocol/skills) invariants ---
+for (const file of [
+  join(ROOT, 'knowz', 'skills', 'knowz', 'SKILL.md'),
+  join(ROOT, 'knowz', 'skills', 'knowz-auto', 'SKILL.md'),
+  join(ROOT, 'knowz', 'agents', 'writer.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-amend', 'SKILL.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-save', 'SKILL.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-auto', 'SKILL.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-flush', 'SKILL.md'),
+]) {
+  expectFileContainsAll(
+    file,
+    [
+      ['amend_knowledge_async', /(?:mcp__knowz__|\b)amend_knowledge_async\b/],
+      ['get_amend_request_status', /(?:mcp__knowz__|\b)get_amend_request_status\b/],
+    ],
+    'Knowz async amend surface'
+  );
+}
+
+expectFileContainsAll(
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-status', 'SKILL.md'),
+  [
+    ['MCP 2026-07-28 revision range', /2026-07-28/],
+    ['-32022 protocol error', /-32022/],
+    ['-32020 header mismatch error', /-32020/],
+    ['-32601 stateless method error', /-32601/],
+  ],
+  'Codex knowz-status protocol diagnostics'
+);
+
+expectFileContainsAll(
+  join(ROOT, 'knowz', 'skills', 'knowz', 'references', 'mcp-setup.md'),
+  [
+    ['SEP-2640 skills extension', /io\.modelcontextprotocol\/skills/],
+    ['tasks extension status', /io\.modelcontextprotocol\/tasks/],
+    ['amend_knowledge_async', /\bamend_knowledge_async\b/],
+  ],
+  'Knowz MCP setup reference'
+);
+
+const mcpSkillsManifestPath = join(ROOT, 'mcp-skills', 'manifest.json');
+const mcpSkillsRoot = join(ROOT, 'mcp-skills', 'skills');
+expect(existsSync(mcpSkillsManifestPath), `Missing SEP-2640 MCP skills manifest: ${mcpSkillsManifestPath}`);
+expect(existsSync(mcpSkillsRoot), `Missing SEP-2640 MCP skills source directory: ${mcpSkillsRoot}`);
+
+if (existsSync(mcpSkillsManifestPath) && existsSync(mcpSkillsRoot)) {
+  try {
+    const generatedManifest = buildMcpSkillsManifest({
+      skillsDir: mcpSkillsRoot,
+      packageVersion: sourcePackages.knowz?.version,
+    });
+    const expectedManifestText = serializeManifest(generatedManifest);
+    const committedManifestText = readFileSync(mcpSkillsManifestPath, 'utf8');
+    expect(
+      committedManifestText === expectedManifestText,
+      `MCP skills manifest drifted from mcp-skills/skills/ (run: node scripts/build-mcp-skills-manifest.mjs)`
+    );
+
+    const localSkillNames = new Set();
+    for (const root of [
+      join(ROOT, 'knowz', 'skills'),
+      join(ROOT, 'plugins', 'knowz', 'skills'),
+    ]) {
+      if (!existsSync(root)) continue;
+      for (const entry of readdirSync(root, { withFileTypes: true })) {
+        if (entry.isDirectory()) localSkillNames.add(entry.name);
+      }
+    }
+
+    for (const skill of generatedManifest.skills) {
+      const skillName = skill.frontmatter?.name;
+      expect(
+        !localSkillNames.has(skillName),
+        `MCP-served skill "${skillName}" collides with a local knowz plugin skill name`
+      );
+      expect(
+        skill.uri === `skill://${skillName}/SKILL.md`,
+        `Unexpected MCP-served skill entry URI: ${skill.uri}`
+      );
+      for (const resource of skill.resources) {
+        const filePath = join(mcpSkillsRoot, resource.path);
+        expectFileNotContains(
+          filePath,
+          /mcp__knowz__|\/knowz\s+(register|setup|flush)|knowz-pending\.md|subagent_type|knowz:(writer|reader|knowledge-worker)/,
+          `MCP-served skill resource must stay host-agnostic (no hardcoded mcp__knowz__ prefixes or local-only plugin commands): ${filePath}`
+        );
+      }
+    }
+  } catch (error) {
+    errors.push(`Failed to validate MCP skills bundle: ${error.message}`);
   }
 }
 

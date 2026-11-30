@@ -61,7 +61,7 @@ Parse the first word of `$ARGUMENTS` to determine the action:
 |---|---|---|
 | `ask "question"` | AI-powered Q&A | `mcp__knowz__ask_question` |
 | `save "insight"` / `learn "insight"` | Capture knowledge | `mcp__knowz__create_knowledge` |
-| `amend "change"` / `edit "change"` | Targeted edit of an existing item | `mcp__knowz__amend_knowledge` |
+| `amend "change"` / `edit "change"` | Targeted edit of an existing item | `mcp__knowz__amend_knowledge_async`, `mcp__knowz__get_amend_request_status` |
 | `search "query"` / `find "query"` | Semantic search | `mcp__knowz__search_knowledge` |
 | `browse` / `list` | Browse vault contents | `mcp__knowz__list_vault_contents`, `mcp__knowz__list_topics` |
 | `setup` / `configure` / `config` | Configure MCP + vault file | `mcp__knowz__list_vaults` |
@@ -280,7 +280,7 @@ Drain the canonical project-root `knowz-pending.md` queue, including safe migrat
 3. Resolve one unambiguous vault and verify every operation-specific MCP/search/get tool before mutation. Missing tools, malformed blocks, and ambiguous targets stay queued.
 4. Preflight each idempotency group:
    - **create:** exact-title/semantic search; one materially identical item reconciles success, no match permits create, and conflicts/multiple matches remain queued.
-   - **amend/update:** fetch the exact `KnowledgeId`; already-applied content reconciles success, a missing target remains queued, and no path falls through to create.
+   - **amend/update:** fetch the exact `KnowledgeId`; already-applied content reconciles success, a missing target remains queued, and no path falls through to create. For **amend**, prefer `mcp__knowz__amend_knowledge_async` (with a deterministic GUID `amendRequestId`) and poll `mcp__knowz__get_amend_request_status` until `completed` before removing the block from the queue (fall back to legacy `mcp__knowz__amend_knowledge` only if the async tool is unavailable); leave `staleBase`, `failed`, or `cancelled` blocks queued and report `lastError`.
 5. Execute each eligible logical mutation at most once. Remove byte-equivalent blocks from both queues only after confirmed success or reconciliation. If queue cleanup cannot be confirmed, stop and report the key so a retry repeats preflight safely.
 6. Report created/amended/updated and reconciled counts, migrated and superseded counts, plus every remaining key grouped by collision, malformed block, ambiguous/missing target, unavailable tool, or MCP failure.
 
@@ -352,7 +352,7 @@ Capture an insight or piece of knowledge to a vault.
      3. Amend existing item — targeted delta
      4. Replace existing item — full rewrite
    ```
-   Use AskUserQuestion. Amend → `mcp__knowz__amend_knowledge` (delta only; if target missing, do NOT create — report conflict). Replace → `mcp__knowz__update_knowledge`. Skip → stop. Create anyway → Step 8.
+   Use AskUserQuestion. Amend → call `mcp__knowz__amend_knowledge_async` with `id`, `instruction` (delta only), and a GUID `amendRequestId`, then poll `mcp__knowz__get_amend_request_status` until `completed` (fall back to deprecated `mcp__knowz__amend_knowledge` only on older servers; if target missing or `staleBase`/`failed`, do NOT create — report conflict). Replace → `mcp__knowz__update_knowledge`. Skip → stop. Create anyway → Step 8.
 
 8. **Create:** Call `mcp__knowz__create_knowledge` with content, title, knowledgeType `"Note"`, vaultId, tags, source `"knowz-skill"`.
 
@@ -387,11 +387,20 @@ Apply a targeted server-side change to an existing knowledge item without retypi
    ```
    Use AskUserQuestion (Yes / No / Edit).
 
-4. **Call `mcp__knowz__amend_knowledge`** with the resolved knowledgeId and delta payload (do NOT send full prior content).
+4. **Call `mcp__knowz__amend_knowledge_async`** with:
+   - `id`: the resolved `knowledgeId`
+   - `instruction`: the concise natural-language delta (do NOT send full prior content)
+   - `amendRequestId`: a client-generated GUID so retries deduplicate safely on `(tenant, amendRequestId)`
+   *(Only if `amend_knowledge_async` is absent on an older self-hosted server, fall back to deprecated `mcp__knowz__amend_knowledge(id, instruction)`.)*
 
-5. **On MCP failure:** queue the amend to `knowz-pending.md` with `Operation: amend` and `KnowledgeId: {id}`. Report "Queued — run /knowz flush when MCP is available."
+5. **Poll `mcp__knowz__get_amend_request_status`** with the returned `amendRequestId` (and optional `knowledgeId`) until `status` reaches a terminal state (the server does not use `io.modelcontextprotocol/tasks`):
+   - `completed` → proceed to Step 7.
+   - `staleBase` → the item changed concurrently; re-read via `mcp__knowz__get_knowledge_item(id)`, verify whether the delta still applies, and confirm with the user before submitting a fresh `amendRequestId`.
+   - `failed` / `cancelled` → report `lastError`; do NOT silently create a new item.
 
-6. **Report success:**
+6. **On transient MCP failure:** queue the amend to `knowz-pending.md` with `Operation: amend` and `KnowledgeId: {id}`. Report "Queued — run /knowz flush when MCP is available."
+
+7. **Report success:**
    ```
    Knowledge amended!
 
@@ -467,6 +476,15 @@ and let the agent handle multi-step vault operations.
 ```
 
 For simple single-query/single-save operations, handle directly — don't dispatch an agent for simple tasks.
+
+---
+
+## Coexistence With MCP-Served Skills (`io.modelcontextprotocol/skills`)
+
+When a connected Knowz MCP server also advertises server-served playbooks (`knowz-vault-research`, `knowz-vault-capture`, `knowz-vault-amend`) via the MCP Skills extension (SEP-2640):
+- This plugin owns local/host-native workflows: CLI-first routing (`knowz-cli`), `register`, `setup`, `status`, `knowz-vaults.md`, `knowz-pending.md` / `flush`, `knowz-auto`, and subagent dispatch (`knowz:knowledge-worker`, `knowz:reader`, `knowz:writer`).
+- Do not double-execute a vault query or write across both a server-served playbook and `/knowz` in the same turn.
+- If the user connected Knowz under a custom MCP server alias (e.g., `knowz-personal` instead of `knowz`), match the active Knowz server's tool prefix rather than assuming `mcp__knowz__*` literally.
 
 ---
 

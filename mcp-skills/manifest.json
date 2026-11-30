@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "extension": "io.modelcontextprotocol/skills",
+  "protocolCompatibility": {
+    "minRevision": "2024-11-05",
+    "preferredRevision": "2026-07-28"
+  },
+  "packageVersion": "0.12.0",
+  "capabilities": {
+    "resources": {},
+    "extensions": {
+      "io.modelcontextprotocol/skills": {
+        "directoryRead": true
+      }
+    }
+  },
+  "caching": {
+    "ttlMs": 300000,
+    "cacheScope": "private"
+  },
+  "skills": [
+    {
+      "uri": "skill://knowz-vault-amend/SKILL.md",
+      "frontmatter": {
+        "name": "knowz-vault-amend",
+        "description": "Apply targeted server-side edits to existing Knowz vault items using amend_knowledge_async and poll get_amend_request_status to completion. Use when updating, appending to, fixing, or refining an existing knowledge entry without rewriting its entire body."
+      },
+      "resources": [
+        {
+          "uri": "skill://knowz-vault-amend/SKILL.md",
+          "path": "knowz-vault-amend/SKILL.md",
+          "mimeType": "text/markdown",
+          "size": 3471,
+          "digest": "sha256:32f240fa0855f4e3222eaa5f6ccb414f08be962040ab3b36d4ef8caf3da5dab0"
+        },
+        {
+          "uri": "skill://knowz-vault-amend/references/async-amend.md",
+          "path": "knowz-vault-amend/references/async-amend.md",
+          "mimeType": "text/markdown",
+          "size": 1696,
+          "digest": "sha256:5b28c43b51735ab19c92efc3234818e9d7017144c4d98bdef7efd81b8b5da64d"
+        }
+      ]
+    },
+    {
+      "uri": "skill://knowz-vault-capture/SKILL.md",
+      "frontmatter": {
+        "name": "knowz-vault-capture",
+        "description": "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, adding comments, or attaching files via Knowz MCP tools."
+      },
+      "resources": [
+        {
+          "uri": "skill://knowz-vault-capture/SKILL.md",
+          "path": "knowz-vault-capture/SKILL.md",
+          "mimeType": "text/markdown",
+          "size": 3706,
+          "digest": "sha256:5803c2868124a5e78574f678fdc2cf8c1b1d1688c95eb69f5f9abbeee27890a5"
+        },
+        {
+          "uri": "skill://knowz-vault-capture/references/content-templates.md",
+          "path": "knowz-vault-capture/references/content-templates.md",
+          "mimeType": "text/markdown",
+          "size": 1444,
+          "digest": "sha256:1980ea46dadd35cdd158d48d66032633a8b9887ef377359eb4cdd05aba621ce3"
+        }
+      ]
+    },
+    {
+      "uri": "skill://knowz-vault-research/SKILL.md",
+      "frontmatter": {
+        "name": "knowz-vault-research",
+        "description": "Research, search, ask questions, browse vaults, read compiled knowledge pages or task briefs, and query the code/knowledge graph across connected Knowz vaults. Use when looking up prior decisions, conventions, architecture, incidents, or existing documentation via Knowz MCP tools."
+      },
+      "resources": [
+        {
+          "uri": "skill://knowz-vault-research/SKILL.md",
+          "path": "knowz-vault-research/SKILL.md",
+          "mimeType": "text/markdown",
+          "size": 4079,
+          "digest": "sha256:6a4cd1e8733c4fd4dfecfc24208bce303e5ea2744df8159f49b90d093b607a76"
+        },
+        {
+          "uri": "skill://knowz-vault-research/references/tool-selection.md",
+          "path": "knowz-vault-research/references/tool-selection.md",
+          "mimeType": "text/markdown",
+          "size": 2339,
+          "digest": "sha256:3fe29ee2432051e2cb10f960f4424011f1c4f6cb9c806fbf72b3e7102d03e269"
+        }
+      ]
+    }
+  ]
+}

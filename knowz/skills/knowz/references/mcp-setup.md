@@ -45,13 +45,23 @@ Rules that follow from this:
 - **Use `--transport http`**, never `sse`. The endpoint is `<base>/mcp`.
 - **A new Knowz tool can take up to 5 minutes to appear** in a `2026-07-28` client, which may reuse a
   cached tool list for that long. Restarting the client refreshes it at once.
-- **Long-running amends stay tool-based**: call `amend_knowledge_async` and poll
-  `get_amend_request_status`. The server does not offer the optional `io.modelcontextprotocol/tasks`
-  extension, so do not wait for task notifications.
+- **Long-running amends stay tool-based**: call `amend_knowledge_async` (passing an optional GUID `amendRequestId` for idempotency) and poll `get_amend_request_status` until terminal state (`completed`, `staleBase`, `failed`, or `cancelled`). The older `amend_knowledge` tool is deprecated (removal no earlier than `2026-08-01`). The server does not offer the optional `io.modelcontextprotocol/tasks` extension, so do not wait for task notifications.
 - **Proxies and gateways in front of the server must forward the MCP headers** unchanged:
   `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name` and `Authorization`. A `2026-07-28` request
   without matching `Mcp-Method` / `Mcp-Name` headers is rejected.
 - The local, offline `knowz mcp serve` (stdio, from the knowz CLI) supports the same revisions.
+
+### MCP Extensions & Server-Served Skills (`io.modelcontextprotocol/skills`)
+
+| Extension | Status | Notes |
+|---|---|---|
+| `io.modelcontextprotocol/tasks` | Not offered | Async amends use `amend_knowledge_async` + `get_amend_request_status`. |
+| `io.modelcontextprotocol/skills` (SEP-2640) | Supported via companion playbooks (`mcp-skills/`) | Servers exposing this extension serve host-agnostic tool playbooks (`knowz-vault-research`, `knowz-vault-capture`, `knowz-vault-amend`) over `skills/list`, `skills/get`, and `resources/read` (`skill://` URIs, SHA-256 verified, cacheable for 5 minutes with scope `private`). |
+
+When a host supports `io.modelcontextprotocol/skills` **and** this local plugin is also installed:
+- Server-served `knowz-vault-*` playbooks teach raw MCP tool usage for any connected MCP client (zero separate plugin install required).
+- This local plugin owns host-native workflows that cannot live over MCP: `/knowz register`, `/knowz setup`, CLI-first & offline routing (`knowz-cli`), `knowz-vaults.md`, `knowz-pending.md` / `/knowz flush`, `knowz-auto`, and KnowzCode subagent dispatch (`knowz:reader`, `knowz:writer`, `knowz:knowledge-worker`).
+- If a user connects multiple Knowz servers under custom aliases (for example `knowz-personal` and `knowz-business-and-code`), match the active server's tool prefix rather than assuming the server name is literally `knowz`.
 
 ## Authentication Methods
 
