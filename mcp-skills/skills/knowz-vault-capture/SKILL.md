@@ -1,0 +1,58 @@
+---
+name: knowz-vault-capture
+description: "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, adding comments, or attaching files via Knowz MCP tools."
+---
+
+# Knowz Vault Capture
+
+Use this playbook whenever capturing new durable knowledge into Knowz so entries remain searchable, deduplicated, and high-signal months later.
+
+## Core Safety Rules
+
+1. **Never auto-save.** Always summarize the proposed title, target vault, and key content, and get explicit user confirmation before writing.
+2. **Never use `create_knowledge` for a targeted edit to an existing item.** If the item already exists and the user describes a delta, use the `knowz-vault-amend` playbook (`amend_knowledge_async`) instead.
+3. **Never dump transient session handoffs or raw chat logs into a vault.** Capture only durable decisions, conventions, patterns, workarounds, security/performance findings, or verified facts.
+4. **Coexistence:** If a local Knowz plugin or CLI is installed and an MCP write fails transiently, defer offline queueing and local replay to that local tooling.
+
+## Workflow
+
+### 1. Choose the Right Write Primitive
+
+- **Durable vault entry (new):** `create_knowledge` (default `knowledgeType: "Note"`, `enrichment: true`; set `enrichment: false` only for bulk/low-cost ingest when the user asks to skip AI summarization and entity extraction).
+- **Unvetted draft / staging item:** `create_inbox_item` when content should be reviewed before entering a vault.
+- **Discussion or follow-up on an existing item:** `add_comment` when adding commentary without rewriting the item body.
+- **Targeted delta to an existing item:** `amend_knowledge_async` (see `knowz-vault-amend`).
+- **Full replacement or metadata move (title/tags/vault):** `update_knowledge` only when overwriting with a complete new payload or changing metadata fields.
+- **Binary/file attachment:** `upload_file` (`contentBase64`) followed by `attach_files`.
+
+### 2. Resolve the Target Vault
+
+1. Check project `knowz-vaults.md` if accessible, or call `list_vaults(includeStats: true)`.
+2. Pick the single best matching vault. If multiple vaults fit equally well, ask the user which vault to target.
+3. Never write without knowing the target `vaultId` when the tenant has multiple vaults.
+
+### 3. Expand Into Self-Contained Content
+
+Vault items are discovered via semantic search months later, completely outside the current conversation. Never save cryptic one-liners (e.g., `"Fixed timeout with retry"`).
+
+Read `references/content-templates.md` for category classification, title conventions, and the default `[CONTEXT] / [INSIGHT] / [RATIONALE] / [TAGS]` structure. If a project `knowz-vaults.md` defines a per-vault content template, use that template instead.
+
+### 4. Mandatory Pre-Create Dedup Check
+
+Before calling `create_knowledge`:
+
+1. Call `search_knowledge(query: generatedTitle, vaultId: targetVaultId, limit: 3)`.
+2. If a substantially similar item already exists, show its title and a brief snippet and offer four explicit choices:
+   - **Amend existing item** (preferred for partial additions/corrections → `amend_knowledge_async`)
+   - **Create anyway** (new, separate entry → `create_knowledge`)
+   - **Replace existing item** (complete rewrite → `update_knowledge`)
+   - **Skip** (do not write)
+3. Proceed only after the user confirms.
+
+### 5. Execute and Report
+
+Call `create_knowledge(title, content, knowledgeType: "Note", vaultId, tags)` and report:
+- Returned knowledge item ID
+- Title
+- Target vault name
+- Applied tags

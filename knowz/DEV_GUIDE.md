@@ -5,26 +5,33 @@ This is a Claude Code plugin that provides frictionless interaction with the Kno
 ## Structure
 
 ```
-knowz-skill/
+knowz/
 |- .claude-plugin/
-|  `- plugin.json              # Plugin manifest
+|  `- plugin.json                      # Plugin manifest
 |- skills/
-|  |- knowz/SKILL.md           # User-invocable: /knowz <action>
+|  |- knowz/SKILL.md                   # User-invocable: /knowz <action>
+|  |  |- CLAUDE.md                     # Operational constraints and agent dispatch rules
 |  |  `- references/
-|  |     |- registration.md    # Registration API details
-|  |     `- mcp-setup.md       # MCP server config details
-|  |- knowz-auto/SKILL.md      # Trigger: auto-activates on vault-relevant conversations
-|  `- knowz-cli/SKILL.md       # GENERATED — see "Regenerating knowz-cli" below; do not hand-edit
+|  |     |- mcp-setup.md               # MCP 2024-11-05..2026-07-28 & extension details
+|  |     |- registration.md            # Registration API details
+|  |     |- register-flow.md           # Registration prompt copy and validation
+|  |     |- setup-flow.md              # Vault discovery and knowz-vaults.md generation
+|  |     `- vault-routing-template.md  # Template for knowz-vaults.md (with Trust & Freshness)
+|  |- knowz-auto/SKILL.md              # Trigger: auto-activates on vault-relevant conversations
+|  `- knowz-cli/SKILL.md               # GENERATED — see "Regenerating knowz-cli" below; do not hand-edit
 |- agents/
-|  |- knowledge-worker.md      # Agent for user-dispatched multi-step research/capture
-|  |- writer.md                # Generic vault write executor (dispatched by other plugins)
-|  `- reader.md                # Generic vault query agent (dispatched by other plugins)
-|- knowz-vaults.example.md     # Template for user's vault config file
-|- knowz-pending.example.md    # Template for pending captures queue
-|- platform_adapters.md        # Codex/Gemini generated skill templates
-|- DEV_GUIDE.md                # This file
-`- README.md                   # Usage docs
+|  |- knowledge-worker.md              # Agent for user-dispatched multi-step research/capture
+|  |- writer.md                        # Generic vault write executor (dispatched by other plugins)
+|  `- reader.md                        # Generic vault query agent (dispatched by other plugins)
+|- knowz-vaults.example.md             # Template for user's vault config file
+|- knowz-pending.example.md            # Template for pending captures queue
+|- enterprise.example.json             # Optional enterprise branding/endpoint override
+|- platform_adapters.md                # Cross-platform adapter pointer
+|- DEV_GUIDE.md                        # This file
+`- README.md                           # Usage docs
 ```
+
+Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) live separately in the repo-root [../mcp-skills/](../mcp-skills/) directory so they stay decoupled from Claude plugin directory packaging.
 
 ## How It Works
 
@@ -64,14 +71,15 @@ When the knowz plugin is used alongside the KnowzCode plugin (`knowzcode`):
 
 ## Conventions
 
-- Skills reference MCP tools with their full names: `mcp__knowz__search_knowledge`, etc.
+- Skills reference MCP tools using the connected server's prefix (`mcp__knowz__*` by default, or the user's configured Knowz server alias when multiple Knowz connections exist).
+- Server-served MCP playbooks in `../mcp-skills/` stay host-agnostic (bare tool names, `knowz-vault-*` names) so they never collide with this local plugin.
 - The vault file format uses plain English routing rules ("when to query", "when to save") - no phase/workgroup references.
 - Content templates are per-vault, not per-category.
 - The plugin works in zero-config mode (no vault file) with reduced functionality.
 - Never auto-save knowledge - always ask the user first.
 - Error messages should include actionable next steps.
 - When MCP writes fail, queue captures to `knowz-pending.md` instead of losing them.
-- Prefer `amend_knowledge` for partial or targeted edits (user describes a delta); reserve `update_knowledge` for full replacements (user hands over the complete new payload).
+- Prefer `amend_knowledge_async` + `get_amend_request_status` (with a GUID `amendRequestId`) for partial or targeted edits (delta only; fall back to deprecated `amend_knowledge` only on older servers). Reserve `update_knowledge` for full replacements or metadata moves.
 
 ## Modifying Skills
 
@@ -99,20 +107,57 @@ node packages/cli/scripts/gen-skill.mjs --check   # non-zero if the committed co
 
 Edit the template, not the output. Adding a CLI command needs no edit here at all.
 
+## Maintaining MCP-Served Skills (`mcp-skills/`)
+
+The repo-root `mcp-skills/` directory holds the SEP-2640 (`io.modelcontextprotocol/skills`) tool playbooks (`knowz-vault-research`, `knowz-vault-capture`, `knowz-vault-amend`) served directly by Knowz MCP servers to any SEP-2640-capable client.
+
+After editing any file under `mcp-skills/skills/`:
+
+```bash
+node scripts/build-mcp-skills-manifest.mjs          # regenerate mcp-skills/manifest.json + SHA-256 digests
+node scripts/build-mcp-skills-manifest.mjs --check  # fail if manifest.json drifted
+node --test scripts/mcp-skills-contract.test.mjs    # verify provider + SEP-2640 contract
+node scripts/validate-platform-surfaces.mjs         # verify all plugin + MCP skill invariants
+```
+
 ## MCP Tools Available
 
-The plugin assumes these Knowz MCP tools are available in the environment:
+The Knowz MCP server (MCP `2024-11-05` through `2026-07-28`) exposes the following tool groups (tool prefixes reflect the connected server name, e.g. `mcp__knowz__*`):
+
+### Core Knowledge & Search
 
 | Tool | Purpose |
 |------|---------|
-| `mcp__knowz__ask_question` | AI-powered Q&A |
-| `mcp__knowz__search_knowledge` | Semantic search |
-| `mcp__knowz__create_knowledge` | Create new knowledge item |
-| `mcp__knowz__amend_knowledge` | Targeted server-side patch of an existing item - preferred for partial edits (add a line, fix a phrase, change a tag) |
-| `mcp__knowz__update_knowledge` | Full replacement of an existing item - requires the complete new payload |
-| `mcp__knowz__list_vaults` | List available vaults |
-| `mcp__knowz__list_vault_contents` | Browse vault items |
-| `mcp__knowz__list_topics` | Get vault topics |
-| `mcp__knowz__find_entities` | Find related entities |
-| `mcp__knowz__get_knowledge_item` | Get full item content |
-| `mcp__knowz__create_vault` | Create a new vault |
+| `ask_question` | AI-powered Q&A with citations (`researchMode`, `creativeMode`, `conversationId`) |
+| `search_knowledge` | Semantic/hybrid search across vaults with optional tag and date filters |
+| `advanced_search` | Agentic search with deterministic source summaries |
+| `create_knowledge` | Create a new knowledge item (`enrichment` defaults `true`) |
+| `amend_knowledge_async` | **Preferred** targeted server-side delta edit with optional GUID `amendRequestId`; poll via `get_amend_request_status` |
+| `get_amend_request_status` | Poll async amend status (`queued`, `processing`, `completed`, `staleBase`, `failed`, `cancelled`) |
+| `amend_knowledge` | *Deprecated* (removal no earlier than `2026-08-01`); queues asynchronously — use `amend_knowledge_async` instead |
+| `update_knowledge` | Full replacement or metadata update (title, tags, topic, vault move) |
+| `get_knowledge_item` / `bulk_get_knowledge_items` | Retrieve full item content for one or several IDs |
+| `list_knowledge_items` / `list_matching_items` / `count_knowledge` | Paginated listing, collection matching, and counts |
+| `get_version_history` | Version history and change log for a knowledge item |
+| `add_comment` / `list_comments` | Threaded comments on a knowledge item |
+| `create_inbox_item` | Stage draft content in the inbox before committing to a vault |
+
+### Vaults, Topics, Pages & Deep Inspection
+
+| Tool | Purpose |
+|------|---------|
+| `list_vaults` / `create_vault` | Discover or create vaults (including child vaults) |
+| `list_vault_contents` / `list_topics` / `get_topic_details` / `find_entities` / `get_statistics` | Browse vault items, topics, entities, and aggregate stats |
+| `get_vault_map` / `list_pages` / `find_pages` / `get_page` / `get_brief` / `list_findings` | Navigate compiled knowledge pages, coding task briefs, and vault health findings |
+| `create_page` / `compile_page` | Manage compiled pages (`compile_page` spends AI budget — confirm first) |
+| `inspect_document_map` / `get_document_window` / `search_document_text` | Bounded structural inspection and exact text search inside large documents |
+| `search_by_file_pattern` / `search_by_title_pattern` | Wildcard (`*`, `?`) lookup by file path or title |
+
+### Graph, Files, Todos & Agent Workspace
+
+| Tool | Purpose |
+|------|---------|
+| `graph_query` / `git_code_graph_scope` / `git_hub_summaries` | Code & knowledge graph queries and repository graph settings (`git_hub_summaries` paid passes require confirmation) |
+| `upload_file` / `attach_files` | Base64 file upload and attachment to knowledge or inbox items |
+| `list_todos` / `get_todo_summary` / `create_todo` / `update_todo_status` | User-facing todos anchored to vault documents |
+| `list_agents` / `get_agent` / `send_agent_message` / `wake_agent` | Agent Workspace discovery and messaging bus |

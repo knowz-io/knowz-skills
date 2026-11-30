@@ -85,13 +85,15 @@ The Knowz MCP server works with any AI model and any MCP-compatible agent. This 
 
 ---
 
-## Installation
+## Installation & MCP Server
 
-The Knowz plugin for Claude Code is installed from the Claude marketplace. The underlying MCP server (`@knowzai/mcp`) is published to npm:
+The Knowz plugin for Claude Code is installed from the plugin marketplace (`knowz@knowz-skills`). The `@knowzai/mcp` npm package publishes these plugin and skill assets.
 
-```bash
-npx @knowzai/mcp
-```
+The remote Knowz MCP server runs over Streamable HTTP at `https://mcp.knowz.io/mcp` and speaks MCP revisions `2024-11-05` through `2026-07-28` ("MCP 2.0", stateless). For offline / local-first use, the Knowz CLI (`@knowzai/cli`) also provides a local stdio MCP server via `knowz mcp serve`.
+
+### Skills over MCP (`io.modelcontextprotocol/skills`)
+
+Host-agnostic tool playbooks (`knowz-vault-research`, `knowz-vault-capture`, `knowz-vault-amend`) also live in [../mcp-skills/](../mcp-skills/) for MCP servers advertising the SEP-2640 Skills extension (`io.modelcontextprotocol/skills`). Clients that support Skills over MCP receive core tool guidance automatically on connect, while this local plugin continues to own local/host-native workflows: `/knowz register`, `/knowz setup`, `knowz-vaults.md`, CLI-first & offline `knowz-cli` / `knowz-pending.md` / `/knowz flush`, `knowz-auto`, and KnowzCode subagents (`knowz:reader`, `knowz:writer`, `knowz:knowledge-worker`).
 
 ## Skills
 

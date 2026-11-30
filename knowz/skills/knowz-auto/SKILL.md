@@ -103,7 +103,7 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
    - `limit`: 5
 2. If one clear match -> use it. If multiple plausible matches -> show the top 3 titles + snippets and ask the user which one. If zero matches -> say so and offer `/knowz save` instead.
 3. Confirm the change with the user. Never auto-amend.
-4. If the user agrees, call `mcp__knowz__amend_knowledge` with the resolved item ID and the delta. Do NOT send the full prior content.
+4. If the user agrees, call `mcp__knowz__amend_knowledge_async` with `id` (resolved item ID), `instruction` (the delta only — do NOT send full prior content), and a client-generated GUID `amendRequestId`, then poll `mcp__knowz__get_amend_request_status(amendRequestId, knowledgeId)` until a terminal state (`completed` / `staleBase` / `failed` / `cancelled`). Fall back to deprecated `mcp__knowz__amend_knowledge` only if `amend_knowledge_async` is unavailable on an older server. On `staleBase` or `failed`, report the reason and never fall through to create.
 5. If MCP write fails transiently, queue the amend to `knowz-pending.md` using the canonical pending-capture format and report: `"Queued to knowz-pending.md - run /knowz flush when MCP is available."`
 
 ## Key Constraints

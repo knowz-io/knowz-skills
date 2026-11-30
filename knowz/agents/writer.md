@@ -1,7 +1,7 @@
 ---
 name: writer
 description: "Knowz: Generic vault write executor — captures knowledge to vaults from self-contained dispatch prompts"
-tools: Read, Write, Edit, Glob, ToolSearch, mcp__knowz__create_knowledge, mcp__knowz__update_knowledge, mcp__knowz__amend_knowledge, mcp__knowz__search_knowledge, mcp__knowz__search_by_title_pattern, mcp__knowz__list_vaults, mcp__knowz__get_knowledge_item
+tools: Read, Write, Edit, Glob, ToolSearch, mcp__knowz__create_knowledge, mcp__knowz__update_knowledge, mcp__knowz__amend_knowledge_async, mcp__knowz__get_amend_request_status, mcp__knowz__amend_knowledge, mcp__knowz__search_knowledge, mcp__knowz__search_by_title_pattern, mcp__knowz__list_vaults, mcp__knowz__get_knowledge_item
 model: sonnet
 maxTurns: 10
 ---
@@ -73,7 +73,11 @@ For **CREATE** only, call `search_knowledge(title, vaultId, 3)` on the target va
 Call `create_knowledge` with the formatted payload for the target vault. Include the returned item ID in your output: `CREATED_KNOWLEDGE_ID: {returned_id} (source: {source_file_path})`
 
 **AMEND mode** (knowledgeId verified to exist + dispatch prompt describes a targeted delta):
-Call `amend_knowledge(id=knowledgeId, ...)` with just the delta payload — the fields the dispatch prompt asked to change. Do NOT send the full prior content. Include confirmation in your output: `AMENDED_KNOWLEDGE_ID: {knowledgeId} (source: {source_file_path})`
+Call `amend_knowledge_async(id=knowledgeId, instruction=..., amendRequestId=...)` with just the delta instruction and a deterministic GUID `amendRequestId` derived from (or mapped to) the mutation's idempotency key — do NOT send the full prior content. Then poll `get_amend_request_status(amendRequestId, knowledgeId)` until a terminal state (`completed`, `staleBase`, `failed`, `cancelled`):
+- On `completed`: emit `AMENDED_KNOWLEDGE_ID: {knowledgeId} (source: {source_file_path})`.
+- On `staleBase`: re-fetch `get_knowledge_item(id=knowledgeId)` and report `STALE_AMEND_BASE: {knowledgeId} (source: {source_file_path})` without silently creating a new item.
+- On `failed` / `cancelled`: report `lastError` explicitly; if transient, fall through to MCP Graceful Degradation (queue with `Operation: amend` and exact `KnowledgeId`).
+*(Only if `amend_knowledge_async` is unavailable on an older self-hosted server, fall back to deprecated `amend_knowledge(id=knowledgeId, instruction=...)` and poll `get_amend_request_status` if it returns a queued `amendRequestId`.)*
 
 **UPDATE mode** (knowledgeId verified to exist + dispatch prompt supplies a full replacement):
 Call `update_knowledge(id=knowledgeId, ...)` with the formatted payload. Include confirmation in your output: `UPDATED_KNOWLEDGE_ID: {knowledgeId} (source: {source_file_path})`

@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![knowzcode on npm](https://img.shields.io/npm/v/knowzcode?label=knowzcode)](https://www.npmjs.com/package/knowzcode)
-[![knowz-mcp on npm](https://img.shields.io/npm/v/knowz-mcp?label=knowz-mcp)](https://www.npmjs.com/package/knowz-mcp)
+[![@knowzai/mcp on npm](https://img.shields.io/npm/v/@knowzai/mcp?label=@knowzai/mcp)](https://www.npmjs.com/package/@knowzai/mcp)
 
 [Quick Start](#quick-start) · [Knowz](#knowz--knowledge-management) · [KnowzCode](#knowzcode--structured-development) · [Which One?](#which-one-do-i-need) · [Support](#privacy--support)
 
@@ -14,12 +14,13 @@
 
 ---
 
-This repository is the public source for two plugins and the marketplace that serves them:
+This repository is the public source for two plugins, the marketplace that serves them, and the server-served MCP skills bundle:
 
 - **[Knowz](./knowz/)** — give your AI a persistent, team-wide memory
 - **[KnowzCode](./knowzcode/)** — a disciplined development workflow with quality gates and TDD
+- **[MCP-Served Skills](./mcp-skills/)** — host-agnostic `io.modelcontextprotocol/skills` (SEP-2640) playbooks and manifest for MCP `2026-07-28` ("MCP 2.0") servers
 
-Both are built on the open [Model Context Protocol](https://modelcontextprotocol.io/), so your knowledge base works with any compatible AI — Claude, ChatGPT, Gemini, Copilot, Cursor, Windsurf, or your own agents:
+Both plugins are built on the open [Model Context Protocol](https://modelcontextprotocol.io/) (`2024-11-05` through `2026-07-28`), so your knowledge base works with any compatible AI — Claude, ChatGPT, Gemini, Copilot, Cursor, Windsurf, or your own agents:
 
 ```mermaid
 flowchart LR
