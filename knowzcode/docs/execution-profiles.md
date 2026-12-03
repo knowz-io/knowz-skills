@@ -17,9 +17,9 @@ The choice is yours and asked exactly once: `/knowzcode:setup` asks during setup
 
 | Agent | `frontier` |
 |-------|-----------|
-| analyst, architect, reviewer, security-officer, test-advisor, project-advisor, enterprise-enforcer | **fable** |
+| analyst, architect, plan-validator, simplicity-critic, reviewer, security-officer, test-advisor, project-advisor, enterprise-enforcer, lens-loose-ends, lens-errors, lens-types, lens-migrations, lens-instructions, lens-comments, lens-simplify | **fable** |
 | builder, closer, smoke-tester, frontend-designer, microfix-specialist, knowledge-migrator, update-coordinator | opus |
-| knowledge-liaison | sonnet |
+| knowledge-liaison, code-explorer, spec-validator-fixer, handoff-builder | sonnet |
 
 The idea: Fable produces an *exhaustive, per-change specification* (every change enumerated, each with a dedicated VERIFY criterion), then Opus — itself state-of-the-art at agentic execution — implements against it. You get frontier judgment on both ends (Fable writes the spec at Gate #2 and audits the build as reviewer at Gate #3) without paying Fable's premium on the highest-token phase, building. `/knowzcode:explore` also runs its research agents on Fable under this profile.
 
@@ -31,9 +31,9 @@ Claude Code's advisor tool lets a Sonnet-based agent consult Opus mid-generation
 
 | Agent | `advisor` | `standard` | `classic` |
 |-------|-----------|---------|-----------|
-| architect, analyst, security-officer, enterprise-enforcer | opus | opus | opus |
-| builder, reviewer, closer, smoke-tester, microfix-specialist, frontend-designer | **sonnet** | opus | opus |
-| knowledge-liaison, test-advisor, project-advisor | sonnet | sonnet | sonnet |
+| architect, analyst, plan-validator, simplicity-critic, security-officer, enterprise-enforcer | opus | opus | opus |
+| builder, reviewer, closer, smoke-tester, microfix-specialist, frontend-designer, lens-loose-ends, lens-errors, lens-types, lens-migrations, lens-instructions, lens-comments, lens-simplify | **sonnet** | opus | opus |
+| knowledge-liaison, code-explorer, spec-validator-fixer, handoff-builder, test-advisor, project-advisor | sonnet | sonnet | sonnet |
 | knowledge-migrator, update-coordinator (utility) | opus | opus | opus |
 
 Strategic agents (architect, analyst, security-officer, enterprise-enforcer) stay on Opus — the advisor tool adds no value where the whole task is reasoning.

@@ -77,6 +77,10 @@ Present specs for batch approval:
 |--------|------|---------------------|
 | ... | ... | ... |
 
+### Pre-Gate #2 Spec Critics               [only when spec_critics active]
+**Plan Validator**: Feasibility Score: {XX}/100 | Unresolved Criticals: {N} | Recommendation: {Proceed / Revise / Reject}
+**Simplicity Critic**: Verdict: {JUSTIFIED / TRIM / RETHINK} | Key cut / confirmation: {one line}
+
 ### Specialist Reports                    [only when SPECIALISTS_ENABLED non-empty]
 **Architect**: {specs align with component map, drift concerns, pattern consistency}
 **Test Advisor**: {spec testability assessment, recommended test types per NodeID}
@@ -131,6 +135,10 @@ Present audit results:
 **Security Posture**: {status}
 **Gaps Found**: {count}
 **Smoke Test**: {PASS / FAIL / SKIPPED — reason}
+
+### Diff-Triggered Review Lenses          [only when review_lenses active]
+**Triggered Lenses**: {list of lenses run + skipped reasons}
+**Adjudication Summary**: {accepted findings routed to gap loop / rejected false positives / clean lenses}
 
 ### Specialist Reports                    [only when SPECIALISTS_ENABLED non-empty]
 **Security Officer**: Findings: {N} | Critical: {N} | High: {N} | {completed details, or NOT SELECTED}

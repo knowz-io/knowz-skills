@@ -66,7 +66,7 @@ Gemini CLI adapter generated:
   .gemini/skills/knowzcode-register/SKILL.md            (discoverable skill)
   .gemini/skills/knowzcode-telemetry/SKILL.md           (discoverable skill)
   .gemini/skills/knowzcode-telemetry-setup/SKILL.md     (discoverable skill)
-  .gemini/agents/knowzcode-*.md (13 subagents)          (experimental — if opted in)
+  .gemini/agents/knowzcode-*.md (29 subagents)          (experimental — if opted in)
 
 MCP: [Configured via OAuth / marketplace | Not configured — run the Knowz plugin's setup later]
 

@@ -130,8 +130,8 @@ Every spawn/resume resolves `MODEL_FOR(agent_name, PROFILE, EXECUTE_ON_FABLE)`, 
 
 Read only the YAML keys needed by the selected tier/path. Resolve flags over config over these defaults:
 
-- orchestration: `MAX_BUILDERS=2` (clamp 1-3, or 1-5 only with `--broad-builders`), `BUILDER_NODE_LIMIT=1` (1-2), `DEFAULT_SPECIALISTS=[]`, `MCP_AGENTS_ENABLED=true`, `CODEBASE_SCANNER_ENABLED=true`, `PARALLEL_SPEC_THRESHOLD=3` (2-10), and frontend/enterprise settings documented in [parallel-orchestration.md](references/parallel-orchestration.md);
-- overrides: honor `--max-builders`, `--builder-node-limit`, `--broad-builders`, `--no-mcp`, `--no-scanners`, `--no-parallel-specs`, frontend flags, and enterprise-enforcer flags.
+- orchestration: `MAX_BUILDERS=2` (clamp 1-3, or 1-5 only with `--broad-builders`), `BUILDER_NODE_LIMIT=1` (1-2), `DEFAULT_SPECIALISTS=[]`, `REVIEW_LENSES_MODE=auto`, `MAX_REVIEW_LENSES=4` (1-7), `SPEC_CRITICS_MODE=auto`, `MCP_AGENTS_ENABLED=true`, `CODEBASE_SCANNER_ENABLED=true`, `PARALLEL_SPEC_THRESHOLD=3` (2-10), and frontend/enterprise settings documented in [parallel-orchestration.md](references/parallel-orchestration.md);
+- overrides: honor `--max-builders`, `--builder-node-limit`, `--broad-builders`, `--lenses`, `--no-lenses`, `--max-lenses`, `--spec-critics`, `--no-spec-critics`, `--no-mcp`, `--no-scanners`, `--no-parallel-specs`, frontend flags, and enterprise-enforcer flags.
 
 Parse the complete `context_efficiency` block and consume it:
 
@@ -326,7 +326,7 @@ Tier 3 uses the per-task routing selected in Step 2:
 
 Use the targeted spec search completed in Step 1.4. If comprehensive matching specs were found, apply the selected path:
    - **A) Quick Path** — skip discovery, use existing specs
-   - **B) Validation Path** (recommended) — quick check specs match codebase
+   - **B) Validation Path** (recommended) — dispatch `Agent(subagent_type="knowzcode:spec-validator-fixer", description="Validate reused specs against live code", prompt=<assigned reused spec paths>)` to verify and safely fix any stale descriptive paths/symbols without altering `VERIFY:` criteria
    - **C) Full Workflow** — complete Phase 1A discovery
 
 If no match was found, proceed to Phase 1A. Do not repeat the same broad spec search in each child.
@@ -343,9 +343,9 @@ Scan `knowzcode/specs/*.md` `Debt & Gaps` sections and recent `knowzcode/journal
 
 > **MCP Health Note:** Reuse the lead's timestamped health/baseline inside the configured TTL. Child agents do not repeat the probe; retry only after expiry or a material connectivity/configuration change.
 
-- **Stage 0**: Use deterministic local indexing and the MCP/vault baseline, start one analyst, then add architect/scanner/specialist agents only for independently useful scopes
-- **Stage 1**: Analyst completes Change Set → Gate #1 → Architect drafts specs → Gate #2
-- **Stage 2**: Dependency-wave builders (default 1 NodeID/microtask per builder) + paired reviewers + gap loop
+- **Stage 0**: Use deterministic local indexing and the MCP/vault baseline, start one `knowzcode:analyst`, then add `knowzcode:architect`, `knowzcode:code-explorer`, or specialist agents only for independently useful scopes
+- **Stage 1**: Analyst completes Change Set → Gate #1 → Architect drafts specs → pre-Gate #2 `knowzcode:plan-validator` & `knowzcode:simplicity-critic` (when `spec_critics` active) → Gate #2
+- **Stage 2**: Dependency-wave builders (default 1 NodeID/microtask per builder) + paired `knowzcode:reviewer` + diff-triggered `knowzcode:lens-*` review lenses (adjudicated by the lead) + gap loop
 - **Stage 3**: Closer returns the finalization delta; the lead classifies it, dispatches the bounded writer, applies explicit file updates, and shuts down workers
 
 ---
@@ -376,9 +376,9 @@ Summary (authoritative detail lives in the reference):
 | Phase | Agent | Gate | Key Output |
 |-------|-------|------|------------|
 | 1A | analyst | #1: Change Set | NodeIDs, dependency map, risk assessment |
-| 1B | architect | #2: Specifications | Specs with VERIFY criteria |
-| 2A | builder(s) — or, when `RELAY_ACTIVE`, the resolved external target polled by the lead (relay-runner teammate only in an already-justified approved Team) | — | Implementation + tests |
-| 2B | reviewer(s) | #3: Audit Results | ARC completion, gap reports |
+| 1B | `knowzcode:architect` + `knowzcode:plan-validator` / `knowzcode:simplicity-critic` | #2: Specifications | Specs with VERIFY criteria, feasibility score, simplicity verdict |
+| 2A | `knowzcode:builder`(s) — or, when `RELAY_ACTIVE`, the resolved external target polled by the lead (relay-runner teammate only in an already-justified approved Team) | — | Implementation + tests |
+| 2B | `knowzcode:reviewer`(s) + diff-triggered `knowzcode:lens-*` lenses | #3: Audit Results | ARC completion, gap reports, lead-adjudicated lens findings |
 | 2B | smoke-tester | #3: Audit Results | Runtime verification, smoke pass/fail |
 | 0–3 | frontend-designer | All gates | Design Questions Bundle, Design Impact Report, Design Audit Report (conditional, UI projects) |
 | 0–3 | enterprise-enforcer | All gates | Compliance posture, ARC coverage, [COMPLIANCE-BLOCK] tagging (conditional, compliance_enabled) |
@@ -430,6 +430,11 @@ These flags override corresponding config defaults in `knowzcode/knowzcode_orche
 | `--broad-builders` | Explicitly allow wider builder fan-out for tiny, independent NodeIDs |
 | `--specialists[=csv]` | Enable specialist agents (security, test, project) |
 | `--no-specialists` | Disable specialists even if configured |
+| `--lenses=<csv>` | Override diff-triggered Phase 2B review lenses (`loose-ends,errors,types,migrations,instructions,comments,simplify`) |
+| `--no-lenses` | Disable diff-triggered Phase 2B review lenses (`reviewer` still runs) |
+| `--max-lenses=N` | Cap diff-triggered review lenses per WorkGroup (default 4, range 1-7) |
+| `--spec-critics[=csv]` | Enable pre-Gate #2 critics (`plan-validator,simplicity-critic`) |
+| `--no-spec-critics` | Skip pre-Gate #2 spec critics |
 | `--no-mcp` | Skip MCP vault agents |
 | `--no-scanners` | Skip codebase scanners at Stage 0 |
 | `--no-parallel-specs` | Force Path A spec drafting regardless of NodeID count |

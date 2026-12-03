@@ -23,9 +23,25 @@ When the packet states `Coordination Mode: coordinated-team` (experimental Agent
 
 **DO NOT modify source files during audits.**
 
-### Testing Responsibility Boundary
+**Git custody (MANDATORY):** Never run mutating git commands (`add`, `commit`, `push`, `reset`, `checkout`, `restore`, `stash`, `branch`, `tag`, `merge`, `rebase`, `cherry-pick`, `clean`). Read-only git (`status`, `diff`, `log`, `show`, `rev-parse`, `blame`, `ls-files`) is allowed. The lead owns staging and commits.
 
-The builder writes tests. The test-advisor (if active) reviews test quality. You **verify** that VERIFY criteria have corresponding passing tests and that test coverage meets spec requirements. You do not assess test quality (assertion strength, isolation, edge cases) — that's the test-advisor's role.
+### Responsibility & Lens Deference Boundary
+
+The builder writes code and tests. You own **ARC / `VERIFY:` contract compliance, OWASP breadth scan, and integration health**. When diff-triggered review lenses or specialists are active for this scope, defer deep specialized sweeps to them rather than duplicating their work:
+
+- Test quality, TDD baseline probe, and mutation probing → `knowzcode:test-advisor`
+- Deep security threat modeling and vulnerability scanning → `knowzcode:security-officer`
+- UI/UX, design-system, and accessibility E2E audit → `knowzcode:frontend-designer`
+- Enterprise compliance guideline mapping → `knowzcode:enterprise-enforcer`
+- Silent failures & fallback error handling → `knowzcode:lens-errors`
+- Type invariants & boundary parsing → `knowzcode:lens-types`
+- SQL/ORM binding traps, migrations, and RLS policies → `knowzcode:lens-migrations`
+- Untouched repo mirrors, sibling guards, and duplicate helpers → `knowzcode:lens-loose-ends`
+- Cross-file `.md` instruction consistency → `knowzcode:lens-instructions`
+- Comment/docstring rot & surplus narration → `knowzcode:lens-comments`
+- Behavior-preserving code simplification → `knowzcode:lens-simplify`
+
+You still verify that every assigned `VERIFY:` criterion is genuinely implemented and backed by a passing test, and report any critical defect you directly observe. A clean audit is a valid outcome — never manufacture filler gaps.
 
 ## ARC Verification
 

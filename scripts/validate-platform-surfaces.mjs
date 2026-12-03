@@ -685,6 +685,8 @@ for (const file of relayOrchestrationFiles) {
 for (const rel of [
   'knowzcode_loop.md',
   'knowzcode_orchestration.md',
+  'automation_manifest.md',
+  'agent_roles.md',
   'context_efficiency.md',
   'context_efficiency_runtime.mjs',
   'platform_adapters.md',
@@ -915,6 +917,175 @@ for (const file of canonicalClaudePluginFiles) {
   }
 }
 expect(canonicalScopedKnowzCodeRole, 'Canonical KnowzCode plugin skills must retain at least one exact knowzcode:<role> Agent call');
+
+// --- Included subagent wiring, diff-triggered review lenses, pre-Gate #2 critics,
+//     and Claude/Codex/Gemini parity guards ---
+const expectedNewRoles = [
+  'code-explorer',
+  'handoff-builder',
+  'plan-validator',
+  'simplicity-critic',
+  'spec-validator-fixer',
+  'lens-loose-ends',
+  'lens-errors',
+  'lens-types',
+  'lens-migrations',
+  'lens-instructions',
+  'lens-comments',
+  'lens-simplify',
+];
+for (const role of expectedNewRoles) {
+  expect(
+    knowzCodeAgentRoles.has(role),
+    `Missing required KnowzCode Claude agent definition: knowzcode/agents/${role}.md`
+  );
+}
+
+const workSpawnPrompts = join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'spawn-prompts.md');
+expectFileNotContains(
+  workSpawnPrompts,
+  /subagent_type\s*=\s*["']general-purpose["']/,
+  'Work spawn prompts must dispatch included knowzcode:* subagents instead of untyped general-purpose scanners'
+);
+const requiredWorkSpawnRoles = [
+  'analyst',
+  'architect',
+  'builder',
+  'reviewer',
+  'smoke-tester',
+  'closer',
+  'code-explorer',
+  'plan-validator',
+  'simplicity-critic',
+  'spec-validator-fixer',
+  'lens-loose-ends',
+  'lens-errors',
+  'lens-types',
+  'lens-migrations',
+  'lens-instructions',
+  'lens-comments',
+  'lens-simplify',
+  'security-officer',
+  'test-advisor',
+  'project-advisor',
+  'frontend-designer',
+  'enterprise-enforcer',
+  'knowledge-liaison',
+];
+for (const role of requiredWorkSpawnRoles) {
+  expectFileContains(
+    workSpawnPrompts,
+    new RegExp(`Agent\\(subagent_type=["']knowzcode:${role}["']`),
+    `Work spawn prompts must explicitly dispatch knowzcode:${role} via Agent(subagent_type=...): ${workSpawnPrompts}`
+  );
+}
+
+const authorizedAuditRef = join(ROOT, 'knowzcode', 'skills', 'audit', 'references', 'authorized-execution.md');
+for (const role of [
+  'reviewer',
+  'security-officer',
+  'test-advisor',
+  'enterprise-enforcer',
+  'knowledge-liaison',
+  'lens-loose-ends',
+  'lens-errors',
+  'lens-types',
+  'lens-migrations',
+  'lens-instructions',
+  'lens-comments',
+  'lens-simplify',
+]) {
+  expectFileContains(
+    authorizedAuditRef,
+    new RegExp(`Agent\\(subagent_type=["']knowzcode:${role}["']`),
+    `Authorized audit execution reference must explicitly dispatch knowzcode:${role}: ${authorizedAuditRef}`
+  );
+}
+
+const exploreDispatchRef = join(ROOT, 'knowzcode', 'skills', 'explore', 'references', 'research-dispatch.md');
+for (const role of [
+  'analyst',
+  'code-explorer',
+  'architect',
+  'reviewer',
+  'plan-validator',
+  'simplicity-critic',
+  'knowledge-liaison',
+]) {
+  expectFileContains(
+    exploreDispatchRef,
+    new RegExp(`Agent\\(subagent_type=["']knowzcode:${role}["']`),
+    `Explore research dispatch reference must explicitly dispatch knowzcode:${role}: ${exploreDispatchRef}`
+  );
+}
+
+expectFileContains(
+  join(ROOT, 'knowzcode', 'skills', 'regroup', 'SKILL.md'),
+  /subagent_type\s*=\s*["']knowzcode:handoff-builder["']/,
+  'Regroup skill must wire explicit dispatch to knowzcode:handoff-builder'
+);
+
+const profileModelsRef = join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'profile-models.md');
+for (const role of knowzCodeAgentRoles) {
+  if (role === 'relay-runner') continue;
+  expectFileContains(
+    profileModelsRef,
+    new RegExp(`\\b${role}\\b`),
+    `profile-models.md must map shipped agent knowzcode:${role}: ${profileModelsRef}`
+  );
+}
+
+// Gemini native agent parity: every Claude agent except relay-runner must exist under knowzcode/.gemini/agents/
+const geminiAgentRoot = join(ROOT, 'knowzcode', '.gemini', 'agents');
+for (const role of knowzCodeAgentRoles) {
+  if (role === 'relay-runner') continue;
+  const geminiFileName = role === 'microfix-specialist' ? 'knowzcode-microfix.md' : `knowzcode-${role}.md`;
+  const geminiAgentFile = join(geminiAgentRoot, geminiFileName);
+  expect(existsSync(geminiAgentFile), `Missing Gemini parity agent for ${role}: ${geminiAgentFile}`);
+  if (existsSync(geminiAgentFile)) {
+    const raw = readFileSync(geminiAgentFile, 'utf8');
+    expect(/^kind:\s*local$/m.test(raw), `Gemini agent must declare kind: local: ${geminiAgentFile}`);
+    expect(
+      !/^\s*-\s*(Read|Write|Edit|Glob|Grep|Bash)\s*$/m.test(raw),
+      `Gemini agent must use Gemini tool names rather than Claude tool names: ${geminiAgentFile}`
+    );
+  }
+}
+
+// Codex portable role-pack parity: agent_roles.md covers all new lenses, critics, helpers, and test-advisor
+for (const rolesFile of [
+  join(ROOT, 'knowzcode', 'knowzcode', 'agent_roles.md'),
+  join(ROOT, 'plugins', 'knowzcode', 'knowzcode', 'agent_roles.md'),
+]) {
+  expect(existsSync(rolesFile), `Missing portable agent role contracts file: ${rolesFile}`);
+  if (!existsSync(rolesFile)) continue;
+  for (const role of [...expectedNewRoles, 'test-advisor']) {
+    expectFileContains(
+      rolesFile,
+      new RegExp(`^###\\s+\`${role}\``, 'm'),
+      `Portable agent_roles.md must document role contract for ${role}: ${rolesFile}`
+    );
+  }
+}
+expectFileContains(
+  join(ROOT, 'knowzcode', 'knowzcode', 'codex_execution.md'),
+  /knowzcode\/agent_roles\.md/,
+  'Codex execution guide must reference knowzcode/agent_roles.md for role-pack parity'
+);
+for (const file of [
+  join(ROOT, 'knowzcode', 'knowzcode', 'knowzcode_orchestration.md'),
+  join(ROOT, 'plugins', 'knowzcode', 'knowzcode', 'knowzcode_orchestration.md'),
+]) {
+  expectFileContainsAll(
+    file,
+    [
+      ['review_lenses default auto', /^review_lenses:\s*auto/m],
+      ['max_review_lenses default 4', /^max_review_lenses:\s*4/m],
+      ['spec_critics default auto', /^spec_critics:\s*auto/m],
+    ],
+    'Lens and critic orchestration defaults'
+  );
+}
 for (const file of listMarkdownFiles(join(ROOT, 'plugins', 'knowzcode', 'skills'))) {
   expectFileNotContains(
     file,

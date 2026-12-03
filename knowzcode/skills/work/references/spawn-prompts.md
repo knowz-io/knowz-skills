@@ -14,15 +14,18 @@ Every material dispatch includes the capsule version, WorkGroup/task ID, phase, 
 
 - [`{advisor_guidance}` Placeholder](#advisor_guidance-placeholder)
 - [`{spec_depth_guidance}` Placeholder](#spec_depth_guidance-placeholder)
-- [Stage 0: Codebase Scanners](#stage-0-codebase-scanners-2-instances--conditional)
+- [Stage 0: Code Explorers](#stage-0-code-explorers-conditional)
 - [Context & Knowledge Liaison](#context--knowledge-liaison)
 - [Classified Vault Writer Dispatches](#classified-vault-writer-dispatches)
 - [Specialist Spawn Prompts (Group C)](#specialist-spawn-prompts-group-c--opt-in-via---specialists)
+- [Group D Spawn Prompts (Conditional Officers)](#group-d-spawn-prompts-conditional-officers)
 - [Phase 1A: Impact Analysis](#phase-1a-impact-analysis)
 - [Stage 0: Optional Architect Pre-load](#optional-architect-pre-load)
 - [Phase 1B: Specification](#phase-1b-specification)
+- [Phase 1B: Pre-Gate #2 Spec Critics & Validator-Fixer](#phase-1b-pre-gate-2-spec-critics--validator-fixer)
 - [Phase 2A: Implementation](#phase-2a-implementation)
 - [Phase 2B: Completeness Audit](#phase-2b-completeness-audit)
+- [Phase 2B: Diff-Triggered Review Lenses](#phase-2b-diff-triggered-review-lenses)
 - [Phase 2B: Smoke Testing](#phase-2b-smoke-testing)
 - [Phase 3: Finalization](#phase-3-finalization)
 
@@ -32,7 +35,7 @@ Every material dispatch includes the capsule version, WorkGroup/task ID, phase, 
 
 Several spawn prompts below end with a `{advisor_guidance}` token. This token is resolved at spawn time based on the active profile and the agent being spawned:
 
-- **If `profile == "advisor"` AND `MODEL_FOR(agent, profile) == "sonnet"`** (i.e. builder, reviewer, closer, smoke-tester, microfix-specialist, or frontend-designer): replace `{advisor_guidance}` with the **Advisor Guidance block** below.
+- **If `profile == "advisor"` AND `MODEL_FOR(agent, profile) == "sonnet"`** (i.e. builder, reviewer, closer, smoke-tester, microfix-specialist, frontend-designer, or `lens-*` review lenses): replace `{advisor_guidance}` with the **Advisor Guidance block** below.
 - **Otherwise** (any other profile, or a strategic agent staying on Opus): replace `{advisor_guidance}` with an empty string. Do not leave the literal `{advisor_guidance}` text in the spawned prompt.
 
 ### Advisor Guidance Block
@@ -104,47 +107,29 @@ See `profile-models.md` for the `{spec_depth_guidance}` resolution rule.
 
 ---
 
-## Stage 0: Codebase Scanners (2 instances — conditional)
+## Stage 0: Code Explorers (conditional)
 
-**Agent**: `general-purpose` (x2) | Lightweight codebase searchers (no agent definition file)
+**Agent**: `knowzcode:code-explorer` (1–2 instances) | Budgeted-read feature & test tracer
 
-Temporary scanners are optional. Dispatch one only when deterministic local indexing left a material, independently useful uncertainty; `CODEBASE_SCANNER_ENABLED` is permission to use scanners, not a requirement to launch both.
+Code explorers are optional. Dispatch one only when deterministic local indexing left a material, independently useful uncertainty; `CODEBASE_SCANNER_ENABLED` is permission to dispatch explorers, not a requirement to launch both. Always use the included `knowzcode:code-explorer` subagent — never an untyped `general-purpose` scanner.
 
-**scanner-direct spawn prompt**:
-> You are `scanner-direct` for WorkGroup `{wgid}`.
+**explorer-direct spawn prompt**:
+> You are `explorer-direct` (`knowzcode:code-explorer`) for WorkGroup `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
-> **Focus**: Search source code for goal-related keywords and patterns.
->
-> **Steps**:
-> 1. Grep for goal keywords across source files (exclude node_modules, dist, build, .git)
-> 2. Read the top 5-8 matching files to understand affected code paths
-> 3. Identify module boundaries and cross-module dependencies
-> 4. Note public APIs and interfaces that may need changes
->
+> **Focus**: Trace source execution paths, module boundaries, dependencies, and public interfaces related to the goal. Follow your Phase A (Map skeletons) → Phase B (Targeted trace) flow and return an Exploration Ledger + essential files list.
 > **READ-ONLY.** Do NOT modify any files.
-> **Deliverable**: Bounded summary of affected files, code paths, module boundaries, and interface patterns; put verbose matches in an artifact.
-> **Budget**: Complete within ~12 turns. Focus on breadth over depth.
 
-**scanner-tests spawn prompt**:
-> You are `scanner-tests` for WorkGroup `{wgid}`.
+**explorer-tests spawn prompt**:
+> You are `explorer-tests` (`knowzcode:code-explorer`) for WorkGroup `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
-> **Focus**: Discover tests covering the goal area to understand test patterns and coverage shape.
->
-> **Steps**:
-> 1. Glob for test files: `**/*.test.*`, `**/*.spec.*`, `**/test_*`, `**/tests/**`
-> 2. Grep test files for goal-related keywords
-> 3. Read 3-5 matching test files to understand testing patterns (test framework, mocking strategy, fixture patterns)
-> 4. Check for integration/e2e tests related to the goal area
->
+> **Focus**: Map existing test suites, test runner/idioms, fixtures, mocking strategy, and coverage gaps for the goal area. Follow your Phase A → Phase B flow and return an Exploration Ledger + test landscape summary.
 > **READ-ONLY.** Do NOT modify any files.
-> **Deliverable**: Bounded summary of test locations, patterns, gaps, and fixtures; put verbose matches in an artifact.
-> **Budget**: Complete within ~12 turns. Focus on breadth over depth.
 
-**Dispatch**: In adaptive or coordinated execution, use `Agent(subagent_type="general-purpose", description="Targeted test scan", prompt=<bounded scan focus>)` only for an explicit scan focus. The runtime owns its turn cap; keep the requested result bounded instead of passing a per-call turn limit. Sequential execution normally keeps deterministic scanning local. Release the scanner after its result.
+**Dispatch**: In adaptive or coordinated execution, use `Agent(subagent_type="knowzcode:code-explorer", description="Trace goal source paths", prompt=<explorer-direct prompt>)` and/or `Agent(subagent_type="knowzcode:code-explorer", description="Map goal test landscape", prompt=<explorer-tests prompt>)` only for an explicit unresolved discovery focus. Sequential execution normally keeps deterministic scanning local. Release each explorer after its result.
 
 ---
 
@@ -185,7 +170,12 @@ The lead first invokes `vault-delta` as defined in [quality-gates.md](quality-ga
 
 Use these prompts when `SPECIALISTS_ENABLED` identifies a distinct evidence need. Do not launch the whole panel by default.
 
-**Dispatch**: Use fresh named read-only agents for independent judgment. Sequential mode runs selected specialists one at a time. Release or resume within a bounded phase lease; do not keep the full panel idle through Gate #3.
+**Dispatch**: Always invoke the included named subagent with its explicit `subagent_type`:
+- Security Officer: `Agent(subagent_type="knowzcode:security-officer", description="Security threat model and audit", prompt=<above>)`
+- Test Advisor: `Agent(subagent_type="knowzcode:test-advisor", description="TDD and test quality review", prompt=<above>)`
+- Project Advisor: `Agent(subagent_type="knowzcode:project-advisor", description="Backlog and tech debt review", prompt=<above>)`
+
+Sequential mode runs selected specialists one at a time. Release or resume within a bounded phase lease; do not keep the full panel idle through Gate #3.
 
 ### Security Officer
 
@@ -238,7 +228,11 @@ Use these prompts when `SPECIALISTS_ENABLED` identifies a distinct evidence need
 
 Use these prompts when `FRONTEND_DESIGNER_ENABLED` or `ENTERPRISE_ENFORCER_ENABLED` is true. Each role runs as a named subagent dispatched, and resumed when needed, by the lead.
 
-**Dispatch**: Tier 3 dispatches these officers as named agents. Sequential mode runs the required officer at the applicable gate. Tier 2 uses per-agent checks; only the enterprise-enforcer may be dispatched there, on explicit request. The frontend-designer is not spawned in Tier 2 (the lead recommends `--tier full`). Preserve blocking compliance and design authority regardless of runtime mode.
+**Dispatch**: Tier 3 dispatches these officers as included named subagents:
+- Frontend Designer: `Agent(subagent_type="knowzcode:frontend-designer", description="UI design review and E2E audit", prompt=<above>)`
+- Enterprise Enforcer: `Agent(subagent_type="knowzcode:enterprise-enforcer", description="Enterprise compliance enforcement", prompt=<above>)`
+
+Sequential mode runs the required officer at the applicable gate. Tier 2 uses per-agent checks; only `knowzcode:enterprise-enforcer` may be dispatched there, on explicit request. The frontend-designer is not spawned in Tier 2 (the lead recommends `--tier full`). Preserve blocking compliance and design authority regardless of runtime mode.
 
 ### Frontend Designer
 
@@ -375,6 +369,55 @@ Dispatched agents run under the lead's session permissions. Do not depend on plu
 
 ---
 
+## Phase 1B: Pre-Gate #2 Spec Critics & Validator-Fixer
+
+Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `knowzcode:architect` drafts specs and before presenting Gate #2. Dispatch `knowzcode:plan-validator` and `knowzcode:simplicity-critic` concurrently as fresh read-only subagents. Use `knowzcode:spec-validator-fixer` on Step 6 Spec-Reuse Validation or when stale descriptive spec claims need safe in-place cleanup.
+
+### Plan Validator
+
+**Agent**: `knowzcode:plan-validator` | Codebase feasibility critic (read-only)
+
+**Spawn prompt**:
+> You are the **plan-validator** for WorkGroup `{wgid}`.
+> **Coordination Mode**: {coordination_mode}
+> {coordination_task_clause}
+> **Goal**: {goal}
+> **Approved Change Set**: {NodeIDs and affected files from Gate #1}
+> **Draft Specs**: {list of spec file paths in `knowzcode/specs/`}
+> **READ-ONLY.** Validate the drafted specs against live code across your six grounded checks (Files, Patterns, Deps, APIs, Scope, Risk). Do NOT edit specs or code. Return Feasibility Score, Unresolved Criticals, Recommendation (`Proceed | Revise | Reject`), per-check JSON, and Required Corrections.
+
+**Dispatch**: `Agent(subagent_type="knowzcode:plan-validator", description="Pre-Gate #2 feasibility validation", prompt=<above>)` with `MODEL_FOR("plan-validator", PROFILE, EXECUTE_ON_FABLE)`.
+
+### Simplicity Critic
+
+**Agent**: `knowzcode:simplicity-critic` | Over-engineering & proportion critic (read-only)
+
+**Spawn prompt**:
+> You are the **simplicity-critic** for WorkGroup `{wgid}`.
+> **Coordination Mode**: {coordination_mode}
+> {coordination_task_clause}
+> **Goal**: {goal}
+> **Approved Change Set**: {NodeIDs from Gate #1}
+> **Draft Specs**: {list of spec file paths in `knowzcode/specs/`}
+> **READ-ONLY.** Perform an adversarial necessity-and-proportion review. Remember: `JUSTIFIED` is a valid successful verdict. Emit Part 1 (Lens Blueprint), Part 2 (Findings), and Part 3 (Verdict: `JUSTIFIED | TRIM | RETHINK`) in order.
+
+**Dispatch**: `Agent(subagent_type="knowzcode:simplicity-critic", description="Pre-Gate #2 simplicity critique", prompt=<above>)` with `MODEL_FOR("simplicity-critic", PROFILE, EXECUTE_ON_FABLE)`.
+
+### Spec Validator-Fixer
+
+**Agent**: `knowzcode:spec-validator-fixer` | Safe descriptive spec repair (Step 6 Validation Path or pre-Gate #2 cleanup)
+
+**Spawn prompt**:
+> You are the **spec-validator-fixer** for WorkGroup `{wgid}`.
+> **Coordination Mode**: {coordination_mode}
+> {coordination_task_clause}
+> **Assigned Spec/Plan Files**: {explicit list of spec or plan files to check}
+> Verify descriptive claims (existing paths, symbols, signatures, defaults, counts) against live code. Apply `SAFE-FIX` edits only; never alter prescriptive requirements or `VERIFY:` criteria. Never edit source code. Return applied fixes, `SUGGEST` diffs, `FLAG-ONLY` items, passes used, and status.
+
+**Dispatch**: `Agent(subagent_type="knowzcode:spec-validator-fixer", description="Repair stale descriptive spec claims", prompt=<above>)` with `MODEL_FOR("spec-validator-fixer", PROFILE, EXECUTE_ON_FABLE)`.
+
+---
+
 ## Phase 2A: Implementation
 
 **Agent**: `builder` | **Loop.md**: Section 3.3
@@ -433,7 +476,36 @@ Dispatched agents run under the lead's session permissions. Do not depend on plu
 > {advisor_guidance}
 
 **Dispatch**:
-- Dispatch one fresh independent reviewer after its implementation scope completes. It gets only the assigned NodeID/microtask, spec, criteria, checkpoint diff, and read-only files. Never fork or resume the builder lineage. Preserve the reviewer handle for compatible re-audit deltas.
+- Dispatch one fresh independent reviewer via `Agent(subagent_type="knowzcode:reviewer", description="Phase 2B completeness audit", prompt=<above>)` (with `MODEL_FOR("reviewer", PROFILE, EXECUTE_ON_FABLE)`) after its implementation scope completes. It gets only the assigned NodeID/microtask, spec, criteria, checkpoint diff, and read-only files. Never fork or resume the builder lineage. Preserve the reviewer handle for compatible re-audit deltas.
+
+---
+
+## Phase 2B: Diff-Triggered Review Lenses
+
+Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `knowzcode:reviewer`. Inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select only matching lenses up to `MAX_REVIEW_LENSES` (default 4, priority order: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → opt-in `lens-simplify`), and dispatch each as a **fresh independent read-only subagent**. Lenses never inherit builder lineage and never edit files; the lead adjudicates every finding and routes accepted items into the builder gap loop.
+
+**Shared Lens Spawn Packet** (supply the specific lens role):
+> You are `{lens_role}` for WorkGroup `{wgid}`.
+> **Coordination Mode**: {coordination_mode}
+> {coordination_task_clause}
+> **Goal**: {goal}
+> **Diff Range**: `{pre_implementation_sha}` to current working tree (or explicit changed-file manifest below)
+> **Changed Files**: {explicit list from `git diff --name-status` + untracked files}
+> **Approved Specs (settled decisions — do not relitigate)**: {spec file paths}
+> **Mode**: findings-only, READ-ONLY. Never edit files, run full test suites/builds/servers, or run mutating git.
+> *(For `lens-simplify` only)* **Report-only mode**: emit proposed simplifications in your ledger only — zero edits.
+> **Deliverable**: Evidence-cited findings (`file:line`, severity, confidence, concrete fix) or clean-bill exit per your agent definition.
+> {advisor_guidance}
+
+**Dispatch** (use exact included `subagent_type` and `MODEL_FOR(lens_role, PROFILE, EXECUTE_ON_FABLE)` for each triggered lens):
+- `Agent(subagent_type="knowzcode:lens-loose-ends", description="Lens: untouched mirrors and loose ends", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-errors", description="Lens: error handling and silent failures", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-types", description="Lens: type invariants and boundaries", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-migrations", description="Lens: SQL bindings and migration safety", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-instructions", description="Lens: instruction file consistency", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-comments", description="Lens: comment accuracy and surplus", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-simplify", description="Lens: report-only simplification", prompt=<packet>)`
+- *(When diff-triggered and not already running as a specialist)* `Agent(subagent_type="knowzcode:test-advisor", description="Lens: diff mutation probing and test quality", prompt=<packet + baseline SHA>)`
 
 ---
 
@@ -458,7 +530,7 @@ Dispatched agents run under the lead's session permissions. Do not depend on plu
 > {advisor_guidance}
 
 **Dispatch**:
-- Dispatch a fresh smoke-tester after implementation dependencies complete. In adaptive/coordinated parallel execution it may run alongside independent reviewers; sequential mode runs it after review. Preserve its own handle for compatible re-smoke deltas.
+- Dispatch a fresh smoke-tester via `Agent(subagent_type="knowzcode:smoke-tester", description="Phase 2B runtime smoke test", prompt=<above>)` (with `MODEL_FOR("smoke-tester", PROFILE, EXECUTE_ON_FABLE)`) after implementation dependencies complete. In adaptive/coordinated parallel execution it may run alongside independent reviewers; sequential mode runs it after review. Preserve its own handle for compatible re-smoke deltas.
 
 ---
 

@@ -45,20 +45,33 @@ Build locally with `node scripts/build-gemini-extension.mjs` (output in `dist/`,
 │   ├── continue/SKILL.md        # Trigger skill
 │   ├── start-work/SKILL.md      # Trigger skill
 │   └── *.json                   # JSON skill definitions
-├── agents/                      # Agent definitions (15)
+├── agents/                      # Agent definitions (28 — 27 native + relay-runner)
 │   ├── analyst.md               # Phase 1A — impact analysis
+│   ├── code-explorer.md         # Stage 0 / Explore — budgeted skeleton-first tracer
 │   ├── architect.md             # Phase 1B — specification drafting
+│   ├── plan-validator.md        # Pre-Gate #2 / Explore — 6-check codebase feasibility critic
+│   ├── simplicity-critic.md     # Pre-Gate #2 / Explore — adversarial over-engineering critic
+│   ├── spec-validator-fixer.md  # Step 6 / Spec hygiene — safe descriptive fact repair
 │   ├── builder.md               # Phase 2A — TDD implementation
-│   ├── reviewer.md              # Phase 2B — completeness audit
+│   ├── reviewer.md              # Phase 2B — ARC/VERIFY compliance & integration audit
+│   ├── lens-loose-ends.md       # Phase 2B / Audit lens — repo-wide mirrors, companions, reuse
+│   ├── lens-errors.md           # Phase 2B / Audit lens — silent failures & designed degradation
+│   ├── lens-types.md            # Phase 2B / Audit lens — type invariants & boundary parsing
+│   ├── lens-migrations.md       # Phase 2B / Audit lens — SQL/ORM bindings, migrations, RLS
+│   ├── lens-instructions.md     # Phase 2B / Audit lens — .md instruction consistency & conflicts
+│   ├── lens-comments.md         # Phase 2B / Audit lens — comment rot, surplus, TODO forensics
+│   ├── lens-simplify.md         # Phase 2B / Audit lens (opt-in) — behavior-preserving clarity
 │   ├── smoke-tester.md          # Phase 2B — runtime smoke testing
 │   ├── closer.md                # Phase 3 — finalization
+│   ├── handoff-builder.md       # /knowzcode:regroup — disk-verified session handoff builder
 │   ├── knowledge-liaison.md     # On demand — context & vault coordinator via knowz:reader/writer
 │   ├── microfix-specialist.md   # Utility — single-file fixes
+│   ├── relay-runner.md          # Phase 2A — external-agent relay leg monitor (Claude Team relay)
 │   ├── knowledge-migrator.md    # Utility — vault migration
 │   ├── update-coordinator.md    # Utility — plugin update coordination
 │   ├── project-advisor.md       # Specialist (opt-in) — backlog curation
 │   ├── security-officer.md      # Specialist (opt-in) — threat modeling
-│   ├── test-advisor.md          # Specialist (opt-in) — TDD enforcement
+│   ├── test-advisor.md          # Specialist / diff lens — TDD probe, mutation probing, excess tests
 │   ├── frontend-designer.md     # Officer (auto on UI surface) — UI/UX design Q&A, mockups, E2E audit
 │   └── enterprise-enforcer.md   # Officer (auto when compliance_enabled) — guideline mapping, gate-blocking compliance
 ├── knowzcode/                   # Template files (copied into user projects on /knowzcode:setup)
@@ -102,6 +115,8 @@ Build locally with `node scripts/build-gemini-extension.mjs` (output in `dist/`,
 
 - [README.md](README.md) — Product overview, installation, architecture, usage
 - [docs/](docs/) — Detailed documentation
+- [docs/subagent-architecture.md](docs/subagent-architecture.md) — Subagent roster, diff-triggered review lenses, pre-Gate #2 critics, and Claude/Codex/Gemini parity
+- [knowzcode/agent_roles.md](knowzcode/agent_roles.md) — Portable role contracts loaded by Codex and non-Claude hosts
 - [knowzcode/claude_code_execution.md](knowzcode/claude_code_execution.md) — Claude resume/fork/subagent/team conventions
 - [knowzcode/context_efficiency.md](knowzcode/context_efficiency.md) — portable context routing, lineage, and measurement
 - [knowzcode/platform_adapters.md](knowzcode/platform_adapters.md) — Platform adapter templates

@@ -298,15 +298,24 @@ If sources conflict, surface the conflict at the next gate. Blocking-tier confli
 
 ---
 
-## Recommended Mapping
+## Recommended Mapping (Role-Pack Parity)
+
+Codex does not ship Claude-only `agents/*.md` files. Instead, `knowzcode/agent_roles.md` holds the canonical platform-neutral role contracts, negative boundaries, Git/Database custody rules, diff-trigger matrix, and bounded output schemas. Whenever the coordinator delegates a specialized role via semantic `spawn`, include ONLY the matching section of `knowzcode/agent_roles.md` in that subagent's capsule (never preload the entire file).
 
 | KnowzCode role | Codex shape |
 |---|---|
-| analyst | coordinator or bounded read-only explorer |
-| architect | coordinator, or scoped explorer for isolated spec research |
-| builder | worker with explicit criteria and owned files |
-| reviewer | coordinator or fresh reviewer-owned read-only explorer lineage |
-| knowledge-liaison | coordinator using direct Knowz MCP, optionally one bounded resumed capture worker |
-| closer | coordinator, optionally one bounded worker for authorized docs/journal-shard updates |
+| `analyst` | coordinator or bounded read-only `explorer` |
+| `code-explorer` | read-only `explorer` loaded with `agent_roles.md#code-explorer` (budgeted skeleton-first trace) |
+| `architect` | coordinator, or scoped `explorer` for isolated spec research |
+| `plan-validator` | fresh read-only `explorer` loaded with `agent_roles.md#plan-validator` (pre-Gate #2 / explore plan feasibility) |
+| `simplicity-critic` | fresh read-only `explorer` loaded with `agent_roles.md#simplicity-critic` (pre-Gate #2 / explore necessity critique) |
+| `spec-validator-fixer` | bounded `worker` (spec/plan files only) loaded with `agent_roles.md#spec-validator-fixer` |
+| `builder` | `worker` with explicit criteria and owned files |
+| `reviewer` | coordinator or fresh reviewer-owned read-only `explorer` lineage |
+| `lens-loose-ends`, `lens-errors`, `lens-types`, `lens-migrations`, `lens-instructions`, `lens-comments`, `lens-simplify` (report-only) | fresh read-only `explorer` subagents triggered from the diff-trigger matrix in `knowzcode/agent_roles.md` (capped at `max_review_lenses`, default 4; findings-only; coordinator adjudicates) |
+| `test-advisor` | fresh read-only `explorer` loaded with `agent_roles.md#test-advisor` (baseline TDD + mental mutation probing + excess-test review) |
+| `handoff-builder` | bounded `worker` (handoff file only) loaded with `agent_roles.md#handoff-builder` for disk-verified `/knowzcode:regroup` |
+| `knowledge-liaison` | coordinator using direct Knowz MCP, optionally one bounded resumed capture worker |
+| `closer` | coordinator, optionally one bounded worker for authorized docs/journal-shard updates |
 
 The goal is outcome and safety parity, not identical provider mechanics. Preserve KnowzCode rigor while using the capabilities the active Codex runtime actually exposes.

@@ -72,7 +72,19 @@ Summarize the current session and local repo state. Keep it dense and actionable
 
 Do not paste raw transcript text. Preserve only state needed to continue intelligently.
 
-### Step 4: Write Handoff File
+### Step 4: Write Handoff File (Delegate to `knowzcode:handoff-builder` or Local Fallback)
+
+Prefer delegating disk-verified handoff assembly to the included `knowzcode:handoff-builder` subagent (especially when the session context is large or `full` depth is requested):
+
+```text
+Agent(
+  subagent_type="knowzcode:handoff-builder",
+  description="Build disk-verified session handoff",
+  prompt=<Session Brief: mode (quick|full), goal, WorkGroupID, WorkGroup file, current phase, autonomous mode, completed work, verbal decisions, pending approvals, blockers, next step, trap candidates, durable learning candidates, target output path>
+)
+```
+
+`knowzcode:handoff-builder` verifies live git state (`branch`, `HEAD`, `status --short`) and every referenced path directly on disk before writing the handoff, never runs tests/builds/servers, and never writes to Knowz vaults. If subagent dispatch is unavailable or the user explicitly asks for an inline local handoff, write the file directly using the exact schema below.
 
 Create `knowzcode/handoffs/` if it does not exist.
 

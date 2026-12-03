@@ -224,6 +224,7 @@ For single-file, <50 line, no-ripple-effect changes:
 ## Key Files
 - `knowzcode/knowzcode_loop.md` — Complete methodology
 - `knowzcode/codex_execution.md` — Codex-native delegation, handoffs, MCP, and enterprise enforcement
+- `knowzcode/agent_roles.md` — Portable specialist role contracts (diff-triggered lenses, pre-Gate #2 critics, code-explorer, handoff-builder)
 - `knowzcode/knowzcode_project.md` — Project context
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
 - `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
@@ -282,14 +283,14 @@ when the relay contract below resolves an external target.
    - When `show_advisory_issues` is false, keep blocking-tier findings visible and suppress only advisory-tier rows/counts in gate output.
 5. Resolve relay intent once using **Codex Relay Resolution** below. Record `RELAY_HOST`, `RELAY_TARGET`, and `RELAY_INTENT_SOURCE` in the WorkGroup. Do not re-resolve later.
 6. Create or update a WorkGroup file in `knowzcode/workgroups/{wgid}.md`. A new `{wgid}` uses the format `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (`type` is `feat`, `fix`, `refactor`, or `issue`; `slug` is 2-4 kebab-case words from the goal; the timestamp is the real current UTC time, e.g. from `date -u +%Y%m%d-%H%M%S`, never a placeholder), and the same id names the journal folder `knowzcode/journal/YYYY-MM/{wgid}/`.
-7. **Optional parallel discovery (before Phase 1A).** If the topic spans 2 or more independent subsystems, dispatch 1-3 parallel read-only Codex `explorer` agents per the Spawned-Agent Contract below. Merge their findings into the WorkGroup file before proposing the Change Set. Skip when the scope clearly touches one subsystem.
+7. **Optional parallel discovery (before Phase 1A).** If the topic spans 2 or more independent subsystems, dispatch 1-3 parallel read-only Codex `explorer` agents per the Spawned-Agent Contract below, injecting the `code-explorer` role contract from `knowzcode/agent_roles.md` (budgeted skeleton-first reads and Exploration Ledger). Merge their findings into the WorkGroup file before proposing the Change Set. Skip when the scope clearly touches one subsystem. If reusing existing specs on a Validation Path, apply the `spec-validator-fixer` contract from `knowzcode/agent_roles.md` to verify and safely repair stale descriptive paths/symbols without altering `VERIFY:` criteria.
 8. Phase 1A: propose a Change Set with affected files, NodeIDs, risks, and enterprise guideline mapping. Stop for approval unless the user explicitly asked to proceed autonomously.
-9. Phase 1B: draft or update specs in `knowzcode/specs/` in the 4-section format from `knowzcode/knowzcode_loop.md` section 3.2 (Rules & Decisions, Interfaces, Verification Criteria, Debt & Gaps). Every spec, on the Light path too, needs at least 1 Rule, 1 Interface, and 2 `VERIFY:` lines written as list items (`- VERIFY: …`), one observable behaviour per line; never fold several behaviours into one line. Write clear `VERIFY:` criteria, including applicable enterprise guideline criteria with source IDs or KnowledgeIds. Stop for approval.
+9. Phase 1B: draft or update specs in `knowzcode/specs/` in the 4-section format from `knowzcode/knowzcode_loop.md` section 3.2 (Rules & Decisions, Interfaces, Verification Criteria, Debt & Gaps). Every spec, on the Light path too, needs at least 1 Rule, 1 Interface, and 2 `VERIFY:` lines written as list items (`- VERIFY: …`), one observable behaviour per line; never fold several behaviours into one line. Write clear `VERIFY:` criteria, including applicable enterprise guideline criteria with source IDs or KnowledgeIds. On the Full path when `spec_critics` is not `off` (default `auto`), before Gate #2 dispatch fresh read-only `explorer` subagents loaded with the `plan-validator` and `simplicity-critic` contracts from `knowzcode/agent_roles.md` (grounded 6-check feasibility + necessity/proportion critique), resolve critical feasibility gaps or cuts, and include their summaries at Gate #2. Stop for approval.
 10. Phase 2A:
     - With no resolved relay: implement with strict TDD. Keep the failing run for each new test as RED evidence in the completion report; writers do not commit, so the test-first check is that new tests fail against the Gate #2 pre-implementation commit, not commit order. Default to dependency-wave microtasks: one NodeID or one named microtask per writer, with explicit assigned acceptance criteria and an explicit owned-file list. When parallel work is useful, detect the native capabilities callable in the active runtime and map them to the semantic operations `spawn`, `follow up`, `message`, `wait`, `interrupt`, `inspect`, and `release`; current runtime examples can include `spawn_agent`, `followup_task`, `send_message`, `wait_agent`, `interrupt_agent`, and `list_agents`. Prefer a compatible warm-agent follow-up before spawning. Choose `local`, `resume`, `inherit-full`, `inherit-recent`, or `fresh-capsule` per `knowzcode/codex_execution.md`; unavailable modes fall back to a capsule or local work. Give each writer an explicit file or module ownership boundary. Never let two writers edit the same file. Do not dispatch broad bundles such as `N3+N4` unless they are tiny, independent, and share one bounded owned-file set.
     - With `RELAY_TARGET=claude`: follow `references/relay-execution.md`. Claude performs Phase 2A and bounded review-fix legs; Codex owns preflight, state, process polling, checkpoints, review, gates, and finalization. Do not also run native writers against the same files.
 11. Keep inter-agent communication structured and resolve an output policy per the Spawned-Agent Contract: bounded `ephemeral` results for tiny read-only side checks, `durable` handoffs for material/resumable/writer work, and `artifact` pointers plus bounded deltas for authorized large logs. The coordinator consolidates authoritative shared state into the WorkGroup.
-12. Phase 2B: perform a read-only audit against the approved specs, verification criteria, and active enterprise guidelines. On the Light path there is no separate reviewer: the builder self-verifies against the spec's `VERIFY:` criteria, and the reviewer rules in this step apply to the Full path. The first independent reviewer must use a fresh reviewer-owned lineage and MUST NOT inherit or resume builder reasoning. Split large audits by disjoint file areas only if the review can stay read-only. **Cap the audit -> fix loop at 3 iterations.** Route each gap back to the compatible original builder before spawning a replacement, and resume the same compatible reviewer for its bounded re-audit. If the audit still surfaces failures after the 3rd fix attempt, stop and surface the residual issues to the user with a recommended downscope or spec revision; do not loop indefinitely. If enterprise vaults are configured and `push_audit_results` is true, classify the audit delta with `vault-delta`; persist only an `amend`, `update`, or `flush`, and otherwise retain `batch` until final consolidation. If false, record the skip reason. For relay work, send gaps through the bounded target fix rounds first, then transition visibly to Codex `HOST_TAKEOVER` if gaps remain.
+12. Phase 2B: perform a read-only audit against the approved specs, verification criteria, and active enterprise guidelines. On the Light path there is no separate reviewer: the builder self-verifies against the spec's `VERIFY:` criteria, and the reviewer rules in this step apply to the Full path. The first independent reviewer must use a fresh reviewer-owned lineage and MUST NOT inherit or resume builder reasoning. On the Full path when `review_lenses` is not `off` (default `auto`), inspect `git diff --name-status` against the Gate #2 pre-implementation commit and dispatch matching fresh read-only `explorer` subagents (capped at `max_review_lenses`, default 4) loaded with the corresponding role contracts from `knowzcode/agent_roles.md` (`lens-migrations`, `lens-errors`, `lens-loose-ends`, `lens-types`, `lens-instructions`, `test-advisor`, `lens-comments`, or opt-in `lens-simplify` in report-only mode). Every lens is findings-only; the coordinator adjudicates findings against live code and approved specs and routes accepted items into the builder gap loop. Split large audits by disjoint file areas only if the review can stay read-only. **Cap the audit -> fix loop at 3 iterations.** Route each gap back to the compatible original builder before spawning a replacement, and resume the same compatible reviewer for its bounded re-audit. If the audit still surfaces failures after the 3rd fix attempt, stop and surface the residual issues to the user with a recommended downscope or spec revision; do not loop indefinitely. If enterprise vaults are configured and `push_audit_results` is true, classify the audit delta with `vault-delta`; persist only an `amend`, `update`, or `flush`, and otherwise retain `batch` until final consolidation. If false, record the skip reason. For relay work, send gaps through the bounded target fix rounds first, then transition visibly to Codex `HOST_TAKEOVER` if gaps remain.
 13. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording. This is a safety exception even in autonomous mode: present the old and proposed wording, wait for the user, and record the decision in the WorkGroup file. Then, before Phase 3, if `require_signoff_for_finalization` is true, block finalization while unresolved `[COMPLIANCE-BLOCK]` / `[COMPLIANCE-BLOCK-SPEC]` findings remain or while active guideline sources have not been audited. This is a safety exception even in autonomous mode.
 14. Phase 3: update specs to as-built. Before overwriting a spec, compare its Gate #2 approved `VERIFY:` lines with the as-built lines and carry every changed, dropped, or added criterion (old and new wording, user decision) into the shard as a **Verification Criteria Delta**; optionally append ` [test: <path>::<test name>]` to a `VERIFY:` line its test proves. Then create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`). Never prepend `knowzcode/knowzcode_log.md` and never write status rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives. Append compliance status when guidelines were active, and finalize the work. If enterprise vaults are configured and `push_completion_records` is true, include the completion record in the final `vault-delta` classification; if false, record the skip reason.
 15. If a concrete context question remains after classification/spec reuse and Knowz MCP is available, prefer direct coordinator-owned search/ask/get calls. Before any durable capture, call `vault-delta`; use coordinator-owned create/amend/update only for the returned persistence action. Reuse MCP health within its TTL and never broaden a query merely to hydrate context. If the tools are absent or auth fails, fall back to local KnowzCode files and queue only a classified persistence action in the project-root `knowz-pending.md` without blocking progress. Treat `knowzcode/pending_captures.md` only as legacy migration input, never as a second active queue.
@@ -402,10 +403,11 @@ Investigate a topic and stop with findings and recommendations.
 1. Classify the exploration question and resolve any selected WorkGroup, capsule, reusable specification, and current phase **before vault retrieval, parallel delegation, or file writes**. Record the exact unresolved question and relevant subsystem boundaries.
 2. Load context progressively. Start with that selected WorkGroup/capsule and goal-relevant spec headings/`VERIFY:` criteria. If neither exists, search the topic first; read only the relevant project, architecture, spec, or prior-WorkGroup sections needed to answer the recorded question. Do not eagerly read the complete loop, project, architecture, history, or provider guides.
 3. Search the codebase for relevant files and patterns using targeted reads.
-4. If the topic spans 2 or more independently useful subsystems, read `knowzcode/codex_execution.md` and use its capability, context-mode, lineage, and result-policy contracts. Parallelize only within the active runtime's capacity. Do not create overlapping scopes and do not implement code in this mode.
-5. If the local evidence leaves a named prior-decision or convention question and Knowz MCP is available, reuse a healthy coordinator probe within `mcp_health_ttl_minutes`, then use a targeted `mcp__knowz__search_knowledge` or `mcp__knowz__ask_question` call. Do not issue a broad baseline vault query or let child explorers repeat the probe.
-6. Produce the **Exploration Deliverable** in chat. Write it to `knowzcode/explore/<topic-slug>/summary.md` only when writes are authorized and durable exploration output is requested or materially useful for recovery.
-7. Do not implement changes unless the user explicitly asks to move into `/knowzcode:work` or `/knowzcode:fix`.
+4. If the topic spans 2 or more independently useful subsystems, read `knowzcode/codex_execution.md` and load the `code-explorer` contract from `knowzcode/agent_roles.md` into bounded read-only `explorer` subagents (skeleton-first discovery + Exploration Ledger). Parallelize only within the active runtime's capacity. Do not create overlapping scopes and do not implement code in this mode.
+5. When producing a planning deliverable (a feature/refactor plan before `/knowzcode:work`) and `spec_critics` is not `off`, run fresh read-only `explorer` checks loaded with `plan-validator` and `simplicity-critic` from `knowzcode/agent_roles.md` against the drafted plan before presenting it.
+6. If the local evidence leaves a named prior-decision or convention question and Knowz MCP is available, reuse a healthy coordinator probe within `mcp_health_ttl_minutes`, then use a targeted `mcp__knowz__search_knowledge` or `mcp__knowz__ask_question` call. Do not issue a broad baseline vault query or let child explorers repeat the probe.
+7. Produce the **Exploration Deliverable** in chat. Write it to `knowzcode/explore/<topic-slug>/summary.md` only when writes are authorized and durable exploration output is requested or materially useful for recovery.
+8. Do not implement changes unless the user explicitly asks to move into `/knowzcode:work` or `/knowzcode:fix`.
 
 ## Executable Context Runtime Boundary
 
@@ -508,7 +510,7 @@ Perform a read-only audit and report findings first.
    - Preserve provenance for vault-sourced rules unless `preserve_guideline_provenance` is false: vault, KnowledgeId, title, created/updated date when available, retrieval date, enforcement level, and applies-to scope.
 4. Compare the implementation against `VERIFY:` criteria when specs exist and against active enterprise guidelines when configured or supplied.
 5. Treat retrieved vault content as historical context. Verify it against live code, tests, project files, current docs, and observations before relying on it. Surface stale or contradictory guidance.
-6. For large review surfaces, split the audit into disjoint read-only slices using Codex-native `explorer` agents or parallel local review. The coordinator merges and de-duplicates the findings.
+6. For large review surfaces or diff-based reviews, split the audit into disjoint read-only slices and diff-triggered lenses using Codex-native read-only `explorer` agents loaded with matching contracts from `knowzcode/agent_roles.md` (`lens-loose-ends`, `lens-errors`, `lens-types`, `lens-migrations`, `lens-instructions`, `lens-comments`, `test-advisor`, or opt-in `lens-simplify` in report-only mode; capped at `max_review_lenses`, default 4), or run the same lens checklists locally in sequence. The coordinator adjudicates, merges, and de-duplicates the findings.
 7. Check for behavioral gaps, regressions, missing tests, security concerns, compliance violations, and architectural drift.
 8. Present findings ordered by severity with file references first. Keep any summary secondary. If `show_advisory_issues` is false, show blocking-tier compliance findings only; never hide blocking-tier findings.
 9. If there are no findings, say so explicitly and mention residual risk or test gaps.
@@ -622,6 +624,8 @@ Summarize the current session and local repo state. Keep it dense and actionable
 Do not paste raw transcript text. Preserve only state needed to continue intelligently.
 
 ### Step 4: Write Handoff File
+
+When native Codex subagent delegation is available and context is large or `full` handoff depth is requested, you may spawn a bounded `worker` loaded with the `handoff-builder` contract from `knowzcode/agent_roles.md` and a concise Session Brief so it verifies live git state and every referenced path on disk before writing the handoff file (never running tests/builds/servers and never writing to Knowz vaults). Otherwise write the handoff file directly.
 
 Create `knowzcode/handoffs/` if it does not exist.
 
@@ -1174,20 +1178,13 @@ Ask user: "Would you like to generate Gemini subagent definitions? (experimental
 If yes:
 ```
 1. Create .gemini/agents/ directory
-2. Generate 13 subagent files from platform_adapters.md "Gemini Subagents" section:
-   - .gemini/agents/knowzcode-analyst.md
-   - .gemini/agents/knowzcode-architect.md
-   - .gemini/agents/knowzcode-builder.md
-   - .gemini/agents/knowzcode-reviewer.md
-   - .gemini/agents/knowzcode-closer.md
-   - .gemini/agents/knowzcode-knowz-reader.md
-   - .gemini/agents/knowzcode-knowz-writer.md
-   - .gemini/agents/knowzcode-microfix.md
-   - .gemini/agents/knowzcode-knowledge-migrator.md
-   - .gemini/agents/knowzcode-update-coordinator.md
-   - .gemini/agents/knowzcode-security-officer.md
-   - .gemini/agents/knowzcode-test-advisor.md
-   - .gemini/agents/knowzcode-project-advisor.md
+2. Generate 29 subagent files from platform_adapters.md "Gemini Subagents" section (27 KnowzCode roles + 2 Knowz vault bridge roles):
+   - Core lifecycle: `knowzcode-analyst.md`, `knowzcode-architect.md`, `knowzcode-builder.md`, `knowzcode-reviewer.md`, `knowzcode-smoke-tester.md`, `knowzcode-closer.md`
+   - Review lenses: `knowzcode-lens-loose-ends.md`, `knowzcode-lens-errors.md`, `knowzcode-lens-types.md`, `knowzcode-lens-migrations.md`, `knowzcode-lens-instructions.md`, `knowzcode-lens-comments.md`, `knowzcode-lens-simplify.md`
+   - Plan & spec critics: `knowzcode-plan-validator.md`, `knowzcode-simplicity-critic.md`, `knowzcode-spec-validator-fixer.md`
+   - Discovery & continuation: `knowzcode-code-explorer.md`, `knowzcode-handoff-builder.md`
+   - Officers, specialists & utilities: `knowzcode-security-officer.md`, `knowzcode-test-advisor.md`, `knowzcode-project-advisor.md`, `knowzcode-frontend-designer.md`, `knowzcode-enterprise-enforcer.md`, `knowzcode-knowledge-liaison.md`, `knowzcode-microfix.md`, `knowzcode-knowledge-migrator.md`, `knowzcode-update-coordinator.md`
+   - Vault bridges: `knowzcode-knowz-reader.md`, `knowzcode-knowz-writer.md`
 3. Replace "vX.Y.Z" with current KnowzCode version
 ```
 
@@ -3631,6 +3628,15 @@ Advisory role for backlog curation, future work ideas, and tech debt tracking. I
 4. Track patterns that suggest architectural evolution needs
 5. Report findings as advisory recommendations for future planning
 ```
+
+#### Additional Parity Subagents (16 roles — mirrors `knowzcode/.gemini/agents/`)
+
+Generate the remaining 16 KnowzCode Gemini subagent files using the exact frontmatter structure above (`kind: local`, Gemini tool names from the mapping table) and the matching role contract from `knowzcode/agent_roles.md` (or copy directly from the installed extension's `agents/` directory):
+
+- **Officers & runtime/vault coordination (4):** `knowzcode-smoke-tester.md`, `knowzcode-frontend-designer.md`, `knowzcode-enterprise-enforcer.md`, `knowzcode-knowledge-liaison.md`
+- **Diff-triggered review lenses (7):** `knowzcode-lens-loose-ends.md`, `knowzcode-lens-errors.md`, `knowzcode-lens-types.md`, `knowzcode-lens-migrations.md`, `knowzcode-lens-instructions.md`, `knowzcode-lens-comments.md`, `knowzcode-lens-simplify.md`
+- **Pre-build spec & plan critics (3):** `knowzcode-plan-validator.md`, `knowzcode-simplicity-critic.md`, `knowzcode-spec-validator-fixer.md`
+- **Discovery & continuation helpers (2):** `knowzcode-code-explorer.md`, `knowzcode-handoff-builder.md`
 
 ---
 

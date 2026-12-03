@@ -7,8 +7,9 @@ Tier 3 runs on ordinary subagents. The lead (the main session) dispatches each w
 Three rules hold in every stage:
 
 - **The lead owns the ledger.** Dependencies, owners, and status live in the WorkGroup file ([Dependency Ledger](#dependency-ledger)), not in a runtime task list.
+- **Always dispatch included subagents by explicit type.** Every worker with a shipped agent definition MUST be dispatched with `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader`/`knowz:writer` for vault I/O) — never fall back to untyped `general-purpose` prompts.
 - **Parallel means several `Agent` calls for independent scopes.** Dispatch the ready wave together; results arrive as each worker finishes.
-- **Resume before respawn.** A worker needed again (gap fix, re-audit, an advisor's next stage) is resumed by agent ID with `SendMessage` and a bounded delta. Record the agent ID in the ledger when the first result returns. Start a fresh worker only after a recorded lineage invalidation, and always for an independent reviewer.
+- **Resume before respawn.** A worker needed again (gap fix, re-audit, an advisor's next stage) is resumed by agent ID with `SendMessage` and a bounded delta. Record the agent ID in the ledger when the first result returns. Start a fresh worker only after a recorded lineage invalidation, and always for an independent reviewer or review lens.
 
 Quality gates stay in the main session: the lead presents each gate and waits for the user (or auto-approves in autonomous mode). Never move a gate into a subagent, a forked skill, or a workflow script — none of them can ask the user.
 
@@ -42,6 +43,9 @@ Resolve these only after tier and scope classification. They never enable Agent 
 
 When compliance is active, parse and carry `pull_standards_at_start`, `preserve_guideline_provenance`, `show_advisory_issues`, `require_signoff_for_finalization`, `push_audit_results`, `push_completion_records`, and `include_in_audit` with documented defaults. Pull vault standards only when MCP compliance is enabled and a concrete configured source exists; preserve provenance unless disabled, verify retrieved guidance against live code/docs, and pause on blocking conflicts. Configuration may forbid a write but never supplies user authorization for an otherwise read-only operation.
 
+- `REVIEW_LENSES_MODE` resolves from `--no-lenses` (`off`), `--lenses=<csv>` (explicit list), or `review_lenses:` in `knowzcode_orchestration.md` (default `auto`). `MAX_REVIEW_LENSES` resolves from `--max-lenses=N` or `max_review_lenses:` (default `4`, clamped 1–7). Tier 2 Light skips review lenses unless explicitly requested with `--lenses=...`.
+- `SPEC_CRITICS_MODE` resolves from `--no-spec-critics` (`off`), `--spec-critics[=csv]`, or `spec_critics:` in `knowzcode_orchestration.md` (default `auto` → `plan-validator` + `simplicity-critic` in Tier 3). Tier 2 Light skips spec critics unless explicitly requested.
+
 Announce only enabled roles and their activation reasons. Release conditional workers as soon as their bounded deliverable or handoff completes.
 
 ---
@@ -66,10 +70,10 @@ At every spawn whose prompt contains the `{spec_depth_guidance}` token (analyst,
 
 1. Reuse the deterministic Step 1.4 classification and spec search. Read only the project files required to construct the analyst capsule.
 2. Use `MCP_ACTIVE`, `VAULTS_CONFIGURED`, and `VAULT_BASELINE` from Step 3.6. Do not repeat the MCP probe or baseline queries. Resume a compatible knowledge-liaison only for a material targeted gap; otherwise keep baseline handling local.
-3. Start one analyst with the goal, candidate scope, relevant file list, prior-spec matches, baseline summary, and a bounded result contract.
-4. Add an architect before Gate #1 only when architecture ambiguity blocks a reliable Change Set. Otherwise dispatch or resume the architect after approval, when NodeIDs and spec scope are stable.
-5. Add a direct-code scanner or test scanner only when its slice is independently useful and material uncertainty remains. Prefer the lead's deterministic `Glob`/`Grep` index over duplicative search agents.
-6. Add security, test, project, frontend, or enterprise specialists only when the requested scope or active controls require their evidence. Each receives a distinct scope and bounded output.
+3. Start one `knowzcode:analyst` (`Agent(subagent_type="knowzcode:analyst", ...)`) with the goal, candidate scope, relevant file list, prior-spec matches, baseline summary, and a bounded result contract.
+4. Add `knowzcode:architect` before Gate #1 only when architecture ambiguity blocks a reliable Change Set. Otherwise dispatch or resume the architect after approval, when NodeIDs and spec scope are stable.
+5. Add one or two `knowzcode:code-explorer` subagents (`Agent(subagent_type="knowzcode:code-explorer", ...)`) for source-path tracing or test-landscape mapping only when deterministic `Glob`/`Grep` indexing left material uncertainty. Never use untyped `general-purpose` scanners.
+6. Add `knowzcode:security-officer`, `knowzcode:test-advisor`, `knowzcode:project-advisor`, `knowzcode:frontend-designer`, or `knowzcode:enterprise-enforcer` only when the requested scope or active controls require their evidence. Each receives a distinct scope and bounded output.
 7. Default fan-out is the analyst plus at most two independently useful read-only workers. Record a reason for every additional worker.
 
 Workers return bounded summaries or artifact paths to the lead. The analyst starts immediately and does not wait for optional workers. If an architect is already active, the lead forwards at most three high-confidence `[PRELIMINARY]` NodeID findings from the analyst's result; otherwise those findings stay in the analyst's final result.
@@ -95,11 +99,12 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
    - Dispatch one spec-drafter per partition together. Spec-drafters use the `architect` agent definition with a scoped prompt: the NodeID partition, the architect's research findings, cross-NodeID interface constraints, and consolidation instructions. Max 3 spec-drafters: `ceil(NodeID_count / 2)`, capped at 3. Partitions own disjoint spec files.
    - When all drafts return, resume the architect for the consistency review (cross-spec alignment, naming, `VERIFY:` coverage). Release the spec-drafters.
 
-5. **Advisor spec reviews** — after specs are drafted, resume each enabled role with the spec paths and collect its report before Gate #2:
-   - `test-advisor`: are the `VERIFY:` criteria automatable?
-   - `frontend-designer`: do UI-touching specs cover accessibility, responsive, and state-design criteria?
-   - `enterprise-enforcer`: are guideline-derived `VERIFY:` criteria present; any blocking omissions?
-   Route any required spec change back to the architect as one resume with the consolidated list.
+5. **Advisor & pre-Gate #2 critic reviews** — after specs are drafted, dispatch together before Gate #2:
+   - Enabled advisors (resume): `knowzcode:test-advisor` (are `VERIFY:` criteria automatable?), `knowzcode:frontend-designer` (a11y/responsive/state criteria?), `knowzcode:enterprise-enforcer` (guideline `VERIFY:` criteria and blocking omissions?).
+   - Pre-Gate #2 critics (when `SPEC_CRITICS_MODE != "off"`, fresh read-only subagents):
+     - `Agent(subagent_type="knowzcode:plan-validator", ...)` — grounded feasibility check against live code (Files, Patterns, Deps, APIs, Scope, Risk). If `Recommendation: Revise|Reject` or `Unresolved Criticals > 0`, route required corrections to `knowzcode:architect` (or dispatch `Agent(subagent_type="knowzcode:spec-validator-fixer", ...)` for locally contained stale descriptive facts).
+     - `Agent(subagent_type="knowzcode:simplicity-critic", ...)` — adversarial over-engineering check (`JUSTIFIED | TRIM | RETHINK`). On `TRIM`/`RETHINK`, weigh concrete cuts with the architect or surface them at Gate #2 for the user.
+   Route any required spec changes back to `knowzcode:architect` as one consolidated resume.
 6. Lead presents **Quality Gate #2** (see [quality-gates.md](quality-gates.md)). If rejected, resume the architect with the decision delta.
 7. Pre-implementation commit: inspect `git status --short` and scoped diffs; stage only the explicit approved spec paths and any new journal shards with `git add -- ...` (`knowzcode/workgroups/` is gitignored; `knowzcode_tracker.md` is a frozen archive). Run `git diff --cached --check` and verify the exact `git diff --cached --name-only` list before committing. Abort if any unrelated path is staged; never stage `knowzcode/` wholesale. Record the commit SHA in the WorkGroup file — it is the baseline new tests must fail against.
 8. Release the analyst. Keep the architect's agent ID in the ledger so a builder's spec question can be answered by resuming it.
@@ -145,15 +150,16 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
 5. A builder that needs a spec clarification returns a `[BUILDER_CHECKPOINT]` with a `Handoff → architect` question. The lead resumes the architect with the question, then resumes the builder with the answer. A builder that changed a shared interface returns a `Handoff → builder` note; the lead includes it in the affected builder's next dispatch or resume.
 
 6. As each implementation scope returns, dispatch for that scope, together:
-   - One **fresh independent reviewer** with the assigned spec(s), acceptance criteria, owned file list, and the builder's changed-path list. A reviewer never forks or resumes builder lineage.
-   - `security-officer` (resume) — bounded vulnerability and data-flow review for the scope, if enabled.
-   - `test-advisor` (resume) — test quality and test-first evidence against the pre-implementation commit, if enabled.
-   - `enterprise-enforcer` (resume) — audit the scope against active guideline ARC criteria, if enabled. The reviewer does not duplicate guideline checks.
+   - One **fresh independent reviewer** (`Agent(subagent_type="knowzcode:reviewer", ...)`) with the assigned spec(s), acceptance criteria, owned file list, and the builder's changed-path list. A reviewer never forks or resumes builder lineage.
+   - `knowzcode:security-officer` (resume via `Agent(subagent_type="knowzcode:security-officer", ...)` if fresh) — bounded vulnerability and data-flow review for the scope, if enabled.
+   - `knowzcode:test-advisor` (resume) — test quality, mental mutation probing, and test-first evidence against the pre-implementation commit, if enabled.
+   - `knowzcode:enterprise-enforcer` (resume) — audit the scope against active guideline ARC criteria, if enabled. The reviewer does not duplicate guideline checks.
 
 7. When every implementation scope in the WorkGroup has returned, dispatch once per WorkGroup (not per scope):
-   - `smoke-tester`, which needs the whole app running.
-   - `frontend-designer` E2E UI audit, after the smoke-tester reports app-ready, if enabled.
-   - `project-advisor` (if enabled) with the bounded implementation summaries; collect its backlog proposals and release it before the gap loop.
+   - **Diff-triggered review lenses** (when `REVIEW_LENSES_MODE != "off"`): inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select matching lenses up to `MAX_REVIEW_LENSES` (priority: `knowzcode:lens-migrations` on DB/SQL/RLS paths → `knowzcode:lens-errors` on catch/fallback/retry paths → `knowzcode:lens-loose-ends` on code/config/test edits → `knowzcode:lens-types` on type/schema/mapper changes → `knowzcode:lens-instructions` on `.md` prompt/skill/agent/template changes → `knowzcode:test-advisor` if not already active and tests/branching changed → `knowzcode:lens-comments` on comment/docstring edits or deleted TODOs → opt-in `knowzcode:lens-simplify` in `report-only` mode). Dispatch selected lenses concurrently as fresh read-only subagents (`findings-only`). The lead adjudicates every returned finding against live code and approved specs, discarding false positives and routing accepted findings into the owning builder's gap-fix resume.
+   - `knowzcode:smoke-tester` (`Agent(subagent_type="knowzcode:smoke-tester", ...)`), which needs the whole app running.
+   - `knowzcode:frontend-designer` E2E UI audit, after the smoke-tester reports app-ready, if enabled.
+   - `knowzcode:project-advisor` (if enabled) with the bounded implementation summaries; collect its backlog proposals and release it before the gap loop.
 
 8. **Gap loop** (per scope, in parallel where dependencies allow):
    a. The reviewer returns a structured gap report.
