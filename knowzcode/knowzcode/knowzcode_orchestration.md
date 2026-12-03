@@ -21,7 +21,7 @@ builder_node_limit: 1
 
 ---
 
-## Specialist Defaults
+## Specialist, Lens, and Critic Defaults
 
 ```yaml
 # Specialists enabled by default for this project (default: none)
@@ -34,6 +34,25 @@ default_specialists: []
 # default_specialists: [security-officer]
 # default_specialists: [security-officer, test-advisor]
 # default_specialists: [security-officer, test-advisor, project-advisor]
+
+# Diff-triggered review lenses in Phase 2B and authorized audits (default: auto)
+# auto: inspect git diff --name-status and changed hunks, activating only
+#       matching lenses (lens-migrations, lens-errors, lens-loose-ends,
+#       lens-types, lens-instructions, test-advisor, lens-comments), capped by
+#       max_review_lenses. lens-simplify is opt-in only (--lenses=simplify).
+# off:  disable diff-triggered lenses (reviewer still runs)
+# [list]: explicit subset, e.g. [lens-loose-ends, lens-errors, lens-types]
+review_lenses: auto
+
+# Maximum diff-triggered review lenses dispatched per WorkGroup (default: 4, range: 1-7)
+max_review_lenses: 4
+
+# Pre-Gate #2 spec/plan critics in Tier 3 and /knowzcode:explore Planning mode (default: auto)
+# auto: run plan-validator (codebase feasibility) and simplicity-critic
+#       (necessity/proportion) before Gate #2 in Tier 3 and on saved explore plans.
+# off:  skip pre-Gate #2 critics
+# [list]: explicit subset, e.g. [plan-validator] or [plan-validator, simplicity-critic]
+spec_critics: auto
 ```
 
 ---
@@ -57,12 +76,14 @@ mcp_agents_enabled: true
 # No workflow run re-asks — edit this line (or pass --profile) to change.
 #
 # frontier: (default) Frontier-grade planning. Planning, analysis, specification,
-#          and review (analyst, architect, reviewer, security-officer,
-#          test-advisor, project-advisor, enterprise-enforcer) run on Fable
+#          critique, and review (analyst, architect, reviewer, security-officer,
+#          test-advisor, project-advisor, enterprise-enforcer, plan-validator,
+#          simplicity-critic, and all lens-* review lenses) run on Fable
 #          and produce an exhaustive per-change spec; execution (builder,
 #          closer, smoke-tester, frontend-designer, microfix-specialist,
 #          knowledge-migrator, update-coordinator) runs on Opus.
-#          knowledge-liaison stays on Sonnet. Any orchestration mode. Fable is
+#          knowledge-liaison, code-explorer, spec-validator-fixer, and
+#          handoff-builder stay on Sonnet. Any orchestration mode. Fable is
 #          the most expensive model; the run falls back to Opus automatically if
 #          Fable is unavailable (no error).
 #          REQUIRES (for Fable): direct Anthropic API or Claude Platform on AWS.
@@ -242,6 +263,9 @@ The enterprise-enforcer agent (v0.16.0+) auto-activates when `knowzcode/enterpri
 | max_builders | `max_builders:` | `--max-builders=N` |
 | builder_node_limit | `builder_node_limit:` | `--builder-node-limit=N` |
 | default_specialists | `default_specialists:` | `--specialists`, `--no-specialists` |
+| review_lenses | `review_lenses:` | `--lenses=<csv>`, `--no-lenses` |
+| max_review_lenses | `max_review_lenses:` | `--max-lenses=N` |
+| spec_critics | `spec_critics:` | `--spec-critics[=csv]`, `--no-spec-critics` |
 | mcp_agents_enabled | `mcp_agents_enabled:` | `--no-mcp` |
 | profile | `profile:` | `--profile={advisor\|standard\|classic\|frontier}` |
 | execute_on_fable | `execute_on_fable:` | `--fable-execution` |

@@ -82,6 +82,8 @@ const surfaces = [
 const frameworkMirrors = [
   'knowzcode_loop.md',
   'knowzcode_orchestration.md',
+  'automation_manifest.md',
+  'agent_roles.md',
   'context_efficiency.md',
   'context_efficiency_runtime.mjs',
   'relay_execution.md',

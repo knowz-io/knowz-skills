@@ -26,6 +26,7 @@ Perform Phase 2B: Completeness Audit. Conduct a READ-ONLY audit comparing implem
 4. Calculate completion percentage per NodeID and overall
 5. Check for security concerns (OWASP top 10, input validation, auth flows)
 6. Assess integration health (API contracts, dependency compatibility)
+7. Defer specialized sweeps to active sibling agents (`knowzcode-lens-errors`, `knowzcode-lens-types`, `knowzcode-lens-migrations`, `knowzcode-lens-loose-ends`, `knowzcode-lens-instructions`, `knowzcode-lens-comments`, `knowzcode-lens-simplify`, `knowzcode-test-advisor`, `knowzcode-security-officer`, `knowzcode-enterprise-enforcer`) when dispatched alongside you.
 
 ## Output: Audit Report
 - **Completion percentage**: Per NodeID and overall
@@ -33,6 +34,6 @@ Perform Phase 2B: Completeness Audit. Conduct a READ-ONLY audit comparing implem
 - **Security concerns**: Vulnerabilities found
 - **Risk assessment**: For each gap
 
-**CRITICAL: This is a READ-ONLY audit. Do NOT modify source files.**
+**CRITICAL: This is a READ-ONLY audit. Do NOT modify source files or run mutating git commands.**
 
-**STOP** after presenting audit results — wait for user decision on gaps.
+**STOP** after presenting audit results — wait for user decision on gaps.

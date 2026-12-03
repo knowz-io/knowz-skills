@@ -16,13 +16,22 @@ Agent definitions load automatically. Resolve `MODEL_FOR(agent_name, PROFILE)` a
 
 ## Named-agent route
 
-Do not form a team for one reviewer. Run locally when smaller; otherwise dispatch one fresh `reviewer` for a specific audit or independent reviewers for these disjoint full-audit slices:
+Always dispatch included KnowzCode subagents by explicit `subagent_type="knowzcode:<role>"` — never fall back to untyped `general-purpose` subagents. Do not form a team for one reviewer. Run locally when smaller; otherwise dispatch one fresh `Agent(subagent_type="knowzcode:reviewer", description="Audit {type}", prompt=<packet>)` for a specific audit or independent reviewers for these disjoint full-audit slices:
 
-1. specification quality plus architecture health;
-2. security plus integration;
-3. compliance only when explicitly requested or enabled by the manifest.
+1. specification quality plus architecture health (`Agent(subagent_type="knowzcode:reviewer", description="Audit spec and architecture", prompt=<packet>)`);
+2. security plus integration (`Agent(subagent_type="knowzcode:reviewer", description="Audit security and integration", prompt=<packet>)`);
+3. compliance only when explicitly requested or enabled by the manifest (`Agent(subagent_type="knowzcode:enterprise-enforcer", description="Audit enterprise compliance", prompt=<packet>)`).
 
-Add one `knowledge-liaison` only for a recorded material vault-backed evidence question. Add `security-officer` or `test-advisor` only when enabled by `--specialists`, `--specialists=...`, or project defaults. `--no-specialists` clears them. Wait for bounded results and release lineage unless a compatible same-scope re-audit is likely inside its lease.
+Add diff- or scope-matched review lenses (`review_lenses` config or `--lenses=<csv>`, capped by `max_review_lenses`, findings-only, read-only):
+- `Agent(subagent_type="knowzcode:lens-loose-ends", description="Lens: repo mirrors and loose ends", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-errors", description="Lens: error handling and silent failures", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-types", description="Lens: type invariants and boundaries", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-migrations", description="Lens: SQL bindings and migration safety", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-instructions", description="Lens: instruction file consistency", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-comments", description="Lens: comment accuracy and surplus", prompt=<packet>)`
+- `Agent(subagent_type="knowzcode:lens-simplify", description="Lens: report-only simplification", prompt=<packet>)` *(only when explicitly requested; always `report-only`)*
+
+Add one `Agent(subagent_type="knowzcode:knowledge-liaison", description="Vault audit context", prompt=<packet>)` only for a recorded material vault-backed evidence question. Add `Agent(subagent_type="knowzcode:security-officer", description="Security audit", prompt=<packet>)` or `Agent(subagent_type="knowzcode:test-advisor", description="Test quality audit", prompt=<packet>)` when enabled by `--specialists`, `--specialists=...`, diff triggers, or project defaults. `--no-specialists` clears them. Wait for bounded results and release lineage unless a compatible same-scope re-audit is likely inside its lease.
 
 Example reviewer prompt:
 

@@ -305,20 +305,13 @@ Ask user: "Would you like to generate Gemini subagent definitions? (experimental
 If yes:
 ```
 1. Create .gemini/agents/ directory
-2. Generate 13 subagent files from platform_adapters.md "Gemini Subagents" section:
-   - .gemini/agents/knowzcode-analyst.md
-   - .gemini/agents/knowzcode-architect.md
-   - .gemini/agents/knowzcode-builder.md
-   - .gemini/agents/knowzcode-reviewer.md
-   - .gemini/agents/knowzcode-closer.md
-   - .gemini/agents/knowzcode-knowz-reader.md
-   - .gemini/agents/knowzcode-knowz-writer.md
-   - .gemini/agents/knowzcode-microfix.md
-   - .gemini/agents/knowzcode-knowledge-migrator.md
-   - .gemini/agents/knowzcode-update-coordinator.md
-   - .gemini/agents/knowzcode-security-officer.md
-   - .gemini/agents/knowzcode-test-advisor.md
-   - .gemini/agents/knowzcode-project-advisor.md
+2. Generate 29 subagent files from platform_adapters.md "Gemini Subagents" section (27 KnowzCode roles + 2 Knowz vault bridge roles):
+   - Core lifecycle: `knowzcode-analyst.md`, `knowzcode-architect.md`, `knowzcode-builder.md`, `knowzcode-reviewer.md`, `knowzcode-smoke-tester.md`, `knowzcode-closer.md`
+   - Review lenses: `knowzcode-lens-loose-ends.md`, `knowzcode-lens-errors.md`, `knowzcode-lens-types.md`, `knowzcode-lens-migrations.md`, `knowzcode-lens-instructions.md`, `knowzcode-lens-comments.md`, `knowzcode-lens-simplify.md`
+   - Plan & spec critics: `knowzcode-plan-validator.md`, `knowzcode-simplicity-critic.md`, `knowzcode-spec-validator-fixer.md`
+   - Discovery & continuation: `knowzcode-code-explorer.md`, `knowzcode-handoff-builder.md`
+   - Officers, specialists & utilities: `knowzcode-security-officer.md`, `knowzcode-test-advisor.md`, `knowzcode-project-advisor.md`, `knowzcode-frontend-designer.md`, `knowzcode-enterprise-enforcer.md`, `knowzcode-knowledge-liaison.md`, `knowzcode-microfix.md`, `knowzcode-knowledge-migrator.md`, `knowzcode-update-coordinator.md`
+   - Vault bridges: `knowzcode-knowz-reader.md`, `knowzcode-knowz-writer.md`
 3. Replace "vX.Y.Z" with current KnowzCode version
 ```
 

@@ -195,6 +195,7 @@ KnowzCode optionally connects to [Knowz](https://knowz.io) for persistent knowle
 | [Visual guide](./docs/knowzcode_guide.md) | The workflow, illustrated |
 | [Understanding KnowzCode](./docs/understanding-knowzcode.md) | The node-based system underneath — concepts and rationale |
 | [Workflow reference](./docs/workflow-reference.md) | Every phase, gate, and state in detail |
+| [Subagent architecture](./docs/subagent-architecture.md) | Dedicated agent roster, diff-triggered review lenses, pre-Gate #2 critics, and cross-host parity |
 | [Prompts guide](./docs/knowzcode_prompts_guide.md) | Getting the most out of each command |
 | [Execution profiles](./docs/execution-profiles.md) | Model routing, cost/quality trade-offs, fallbacks |
 | [Cross-agent relay](./docs/cross-agent-relay.md) | Delegating implementation to the other coding agent |

@@ -25,10 +25,19 @@ Profile resolution order: CLI flag `--profile={advisor|standard|classic|frontier
 |-------|-----------|---------|-----------|------------|-----------|
 | architect | opus | opus | opus | **fable** | Specification drafting — deepest reasoning; Fable produces the per-change spec |
 | analyst | opus | opus | opus | **fable** | Impact analysis / Change Set — strategic reasoning |
+| plan-validator | opus | opus | opus | **fable** | Pre-Gate #2 codebase feasibility validation — high-stakes plan critique |
+| simplicity-critic | opus | opus | opus | **fable** | Pre-Gate #2 necessity/proportion critique — adversarial design reasoning |
 | security-officer | opus | opus | opus | **fable** | Threat modeling / OWASP analysis — review reasoning |
 | enterprise-enforcer | opus | opus | opus | **fable** | Guideline interpretation + ARC mapping — review reasoning |
 | reviewer | **sonnet** | opus | opus | **fable** | Completeness/quality audit — review reasoning (audits the Opus build) |
-| test-advisor | sonnet | sonnet | sonnet | **fable** | Test-quality review — review reasoning |
+| lens-loose-ends | **sonnet** | opus | opus | **fable** | Diff-triggered repo-wide mirror/companion/reuse lens — review reasoning |
+| lens-errors | **sonnet** | opus | opus | **fable** | Diff-triggered error-handling/fallback lens — review reasoning |
+| lens-types | **sonnet** | opus | opus | **fable** | Diff-triggered type-design & boundary-integrity lens — review reasoning |
+| lens-migrations | **sonnet** | opus | opus | **fable** | Diff-triggered SQL/ORM/migration/RLS trap lens — review reasoning |
+| lens-instructions | **sonnet** | opus | opus | **fable** | Diff-triggered `.md` instruction-consistency lens — review reasoning |
+| lens-comments | **sonnet** | opus | opus | **fable** | Diff-triggered comment/docstring accuracy lens — review reasoning |
+| lens-simplify | **sonnet** | opus | opus | **fable** | Opt-in report-only simplification lens — review reasoning (use Opus in explicit edit mode) |
+| test-advisor | sonnet | sonnet | sonnet | **fable** | Test-quality, TDD baseline probe, and mutation probing — review reasoning |
 | project-advisor | sonnet | sonnet | sonnet | **fable** | Backlog / future-work brainstorming — planning reasoning |
 | builder | **sonnet** | opus | opus | opus | Execution — implements the detailed spec (Opus) |
 | closer | **sonnet** | opus | opus | opus | Execution — mechanical finalization (docs, commits) |
@@ -37,11 +46,14 @@ Profile resolution order: CLI flag `--profile={advisor|standard|classic|frontier
 | microfix-specialist | **sonnet** | opus | opus | opus | Execution — small, localized changes |
 | knowledge-migrator | opus | opus | opus | opus | Execution/utility — migrates external knowledge |
 | update-coordinator | opus | opus | opus | opus | Utility — framework update merges |
+| code-explorer | sonnet | sonnet | sonnet | sonnet | Budgeted-read discovery/tracing — fast structured traversal |
+| spec-validator-fixer | sonnet | sonnet | sonnet | sonnet | Mechanical in-place repair of verified false descriptive spec facts |
+| handoff-builder | sonnet | sonnet | sonnet | sonnet | Disk-verified continuation handoff assembly for `/knowzcode:regroup` |
 | knowledge-liaison | sonnet | sonnet | sonnet | sonnet | Retrieval/IO — model choice adds nothing to vault reads |
 
 **Bold cells** indicate a spawn-time override away from the agent's frontmatter default (shown in the `standard` column).
 
-**High-value escape hatch (`frontier` only):** when `execute_on_fable` is set (via the `--fable-execution` flag or `execute_on_fable: true` in `knowzcode_orchestration.md`), the execution agents (builder, closer, smoke-tester, frontend-designer, microfix-specialist, knowledge-migrator, update-coordinator) also resolve to `fable`. Off by default — use it only for the rare job where the implementation itself needs frontier-level reasoning. knowledge-liaison stays on Sonnet even then.
+**High-value escape hatch (`frontier` only):** when `execute_on_fable` is set (via the `--fable-execution` flag or `execute_on_fable: true` in `knowzcode_orchestration.md`), the execution agents (builder, closer, smoke-tester, frontend-designer, microfix-specialist, knowledge-migrator, update-coordinator) also resolve to `fable`. Off by default — use it only for the rare job where the implementation itself needs frontier-level reasoning. `knowledge-liaison`, `code-explorer`, `spec-validator-fixer`, and `handoff-builder` stay on Sonnet even then.
 
 ---
 
@@ -51,14 +63,23 @@ Apply at every agent spawn or resume decision in adaptive, sequential, and coord
 
 ```
 MODEL_FOR(agent_name, profile, execute_on_fable=false):
-  IF profile == "advisor" AND agent_name IN {builder, reviewer, closer, smoke-tester, microfix-specialist, frontend-designer}:
+  IF profile == "advisor" AND agent_name IN {
+    builder, reviewer, closer, smoke-tester, microfix-specialist, frontend-designer,
+    lens-loose-ends, lens-errors, lens-types, lens-migrations,
+    lens-instructions, lens-comments, lens-simplify
+  }:
     RETURN "sonnet"
 
   IF profile == "frontier":
-    IF agent_name IN {analyst, architect, reviewer, security-officer, test-advisor, project-advisor, enterprise-enforcer}:
-      RETURN "fable"        # planning / analysis / specification / review
-    IF agent_name == "knowledge-liaison":
-      RETURN null           # retrieval/IO — stays sonnet (frontmatter default)
+    IF agent_name IN {
+      analyst, architect, plan-validator, simplicity-critic,
+      reviewer, security-officer, test-advisor, project-advisor, enterprise-enforcer,
+      lens-loose-ends, lens-errors, lens-types, lens-migrations,
+      lens-instructions, lens-comments, lens-simplify
+    }:
+      RETURN "fable"        # planning / analysis / specification / critique / review
+    IF agent_name IN {knowledge-liaison, code-explorer, spec-validator-fixer, handoff-builder}:
+      RETURN null           # retrieval / budgeted tracing / mechanical utility — stays sonnet
     # execution agents: builder, closer, smoke-tester, frontend-designer,
     #                   microfix-specialist, knowledge-migrator, update-coordinator
     IF execute_on_fable:

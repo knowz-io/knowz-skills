@@ -50,7 +50,7 @@ These phrases indicate `/knowzcode:audit` intent:
 Default to `RESULT_MODE = ephemeral`, `PERSIST_AUTHORIZED = false`, and `RUNTIME_WRITES_AUTHORIZED = false`. An audit is strictly zero-write unless the user separately authorizes a write class:
 
 - `--persist` or an explicit local-report request authorizes one local report artifact only. Log and vault targets must be named separately.
-- An explicit request to run write-capable tests, launch agents, or use Team/task runtime state sets `RUNTIME_WRITES_AUTHORIZED = true`. This never authorizes a report, artifact, log, WorkGroup/settings mutation, or vault capture.
+- An explicit request to run write-capable tests, launch agents (including `--agents` or `--lenses=...`), or use Team/task runtime state sets `RUNTIME_WRITES_AUTHORIZED = true`. This never authorizes a report, artifact, log, WorkGroup/settings mutation, or vault capture.
 - General audit intent, autonomous mode, an available vault, a prior preference, or persistence authorization does not authorize runtime writes.
 
 In the strict default, use only `Read`, `Glob`, and `Grep`. Do not invoke Bash, tests/builds/formatters, Task/Agent, Agent Teams, task-list operations, hooks that persist output, or scripts that may write caches or generated files. Return one bounded chat report. When runtime writes are explicitly authorized, Bash and agent tools remain normally permission-gated rather than pre-approved; state the exact command/runtime state before use and keep persistence authorization separate.
@@ -70,11 +70,13 @@ Read `knowzcode_orchestration.md` with targeted key searches only when profile, 
 If `knowzcode/knowzcode_orchestration.md` exists, parse its YAML blocks:
 
 1. `DEFAULT_SPECIALISTS` = `default_specialists` value (default: [])
-2. `MCP_AGENTS_ENABLED` = `mcp_agents_enabled` value (default: true)
-3. `PROFILE` = `profile` value (default: `"frontier"`). Valid: `"advisor"`, `"standard"`, `"classic"`, `"frontier"`. Fall back to `"frontier"` on invalid value.
+2. `REVIEW_LENSES_MODE` = `review_lenses` value (default: `"auto"`), `MAX_REVIEW_LENSES` = `max_review_lenses` value (default: `4`)
+3. `MCP_AGENTS_ENABLED` = `mcp_agents_enabled` value (default: true)
+4. `PROFILE` = `profile` value (default: `"frontier"`). Valid: `"advisor"`, `"standard"`, `"classic"`, `"frontier"`. Fall back to `"frontier"` on invalid value.
 
 Apply flag overrides (flags win over config):
 - `--no-specialists` in `$ARGUMENTS` → override `DEFAULT_SPECIALISTS = []`
+- `--lenses=<csv>` in `$ARGUMENTS` → override `REVIEW_LENSES_MODE` (also authorizes named lens subagents when paired with `--agents` or explicit agent request); `--no-lenses` → `"off"`
 - `--no-mcp` in `$ARGUMENTS` → override `MCP_AGENTS_ENABLED = false`
 - `--profile={advisor|standard|classic|frontier}` in `$ARGUMENTS` → override `PROFILE`
 

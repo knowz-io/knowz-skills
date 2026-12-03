@@ -73,6 +73,8 @@ Do not paste raw transcript text. Preserve only state needed to continue intelli
 
 ### Step 4: Write Handoff File
 
+When native Codex subagent delegation is available and context is large or `full` handoff depth is requested, you may spawn a bounded `worker` loaded with the `handoff-builder` contract from `knowzcode/agent_roles.md` and a concise Session Brief so it verifies live git state and every referenced path on disk before writing the handoff file (never running tests/builds/servers and never writing to Knowz vaults). Otherwise write the handoff file directly.
+
 Create `knowzcode/handoffs/` if it does not exist.
 
 Write a new file:

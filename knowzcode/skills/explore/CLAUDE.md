@@ -2,7 +2,7 @@
 
 Research and planning workflow for codebase investigation, architecture options, and implementation preparation.
 
-Classify Exploration versus Planning and identify the minimum evidence slices before broad vault queries or agent dispatch. Start with deterministic local search and one analyst. Add architect, reviewer, knowledge-liaison, or scanner only for a material independent question. Named agents automatically receive their definitions; prompts contain scoped questions and a bounded result contract.
+Classify Exploration versus Planning and identify the minimum evidence slices before broad vault queries or agent dispatch. Start with deterministic local search and one `knowzcode:analyst`. Add `knowzcode:code-explorer`, `knowzcode:architect`, `knowzcode:reviewer`, or `knowzcode:knowledge-liaison` only for a material independent question — always using explicit `subagent_type="knowzcode:<role>"`. In Planning mode, validate drafted plans with `knowzcode:plan-validator` and `knowzcode:simplicity-critic` unless disabled. Named agents automatically receive their definitions; prompts contain scoped questions and a bounded result contract.
 
 Prefer local work, compatible resume, a real conversation fork only for high context affinity, then a fresh capsule. A skill with `context: fork` does not inherit the active chat. Use a coordinated team only when active researchers must share tasks or message/challenge peers. If unavailable, named agents provide the same research quality; no degradation warning is warranted.
 
