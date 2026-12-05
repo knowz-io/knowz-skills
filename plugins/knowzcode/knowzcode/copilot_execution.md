@@ -13,7 +13,7 @@ Copilot uses a **single-agent, user-driven** execution model:
 - One AI assistant handles all phases sequentially
 - The user invokes each phase via `#prompt:knowzcode-*` prompt files in VS Code
 - Quality gates are enforced by STOP instructions — the AI pauses and waits for user direction
-- Context carries between phases via WorkGroup files in `knowzcode/workgroups/`
+- Context carries between phases via Workstream files in `knowzcode/workgroups/`
 - No multi-agent orchestration, no inter-agent messaging, no task dependency tracking
 
 This is equivalent to the "Sequential Execution Protocol" described in `knowzcode/knowzcode_loop.md` Section 8.
@@ -26,15 +26,15 @@ This is equivalent to the "Sequential Execution Protocol" described in `knowzcod
 
 ```
 #prompt:knowzcode-work "goal"
-  → Creates WorkGroup, classifies tier, Phase 1A analysis, proposes Change Set
+  → Creates Workstream, classifies tier, Phase 1A analysis, proposes Change Set
   → STOP — await user approval
 
 #prompt:knowzcode-specify
-  → Reads WorkGroup, drafts specs for approved Change Set
+  → Reads Workstream, drafts specs for approved Change Set
   → STOP — await user approval, then commits specs
 
 #prompt:knowzcode-implement
-  → Reads WorkGroup + specs, TDD Red-Green-Refactor
+  → Reads Workstream + specs, TDD Red-Green-Refactor
   → STOP — report implementation results
 
 #prompt:knowzcode-audit
@@ -52,7 +52,7 @@ This is equivalent to the "Sequential Execution Protocol" described in `knowzcod
 | `#prompt:knowzcode-fix "description"` | Single-file, <50 line fixes — skip the full loop |
 | `#prompt:knowzcode-explore "topic"` | Research, investigation, or planning before implementing |
 | `#prompt:knowzcode-continue` | Resume interrupted work or advance to next phase |
-| `#prompt:knowzcode-analyze` | Re-run Phase 1A on an existing WorkGroup |
+| `#prompt:knowzcode-analyze` | Re-run Phase 1A on an existing Workstream |
 
 ### Prompt File Location
 
@@ -68,7 +68,7 @@ Copilot prompt files with `agent: "agent"` in their frontmatter enable agent mod
 - Terminal command execution (tests, builds, linting)
 - Multi-file changes in a single session
 
-All KnowzCode prompt files use `agent: "agent"` for TDD implementation, spec writing, and WorkGroup file updates.
+All KnowzCode prompt files use `agent: "agent"` for TDD implementation, spec writing, and Workstream file updates.
 
 ### Using Prompt Files
 
@@ -166,7 +166,7 @@ VS Code allows model selection per chat session. For complex features, prefer st
 | No multi-agent orchestration | Cannot run parallel analysis/implementation | Sequential phase execution via prompt files |
 | No inter-agent messaging | No liaison/vault delegation | Single agent reads all context directly |
 | No task dependency tracking | No automated phase progression | User manually invokes next prompt |
-| No persistent agents | Context reloaded each prompt invocation | WorkGroup files carry state between invocations |
+| No persistent agents | Context reloaded each prompt invocation | Workstream files carry state between invocations |
 | No dynamic agent spawning | Cannot create specialized agents at runtime | Prompt files encode all phase specialization |
 | CLI lacks `#prompt:` support | Cannot use prompt shorthand in CLI | Check CLI docs for file reference syntax, or paste prompt content |
 
@@ -174,7 +174,7 @@ VS Code allows model selection per chat session. For complex features, prefer st
 
 - Agent mode provides full file editing and terminal access
 - `#file:` references efficiently pull in methodology and context
-- WorkGroup files maintain state across sessions
+- Workstream files maintain state across sessions
 - Copilot Coding Agent follows `copilot-instructions.md` for autonomous issue resolution
 - MCP tools integrate via Knowz Claude plugin OAuth / marketplace (do not scrape project config files)
 
@@ -184,8 +184,8 @@ VS Code allows model selection per chat session. For complex features, prefer st
 
 When a user invokes `#prompt:knowzcode-continue`:
 
-1. **Find active WorkGroup**: List `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard and cross-check `knowzcode/workgroups/*.md`
-2. **Determine current phase**: Read the WorkGroup file's Phase History table
+1. **Find active Workstream**: List `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard and cross-check `knowzcode/workgroups/*.md`
+2. **Determine current phase**: Read the Workstream file's Phase History table
 3. **Resume or advance**:
    - If mid-phase (incomplete todos): Resume the current phase
    - If at a quality gate (phase complete, awaiting approval): Present results and await decision
@@ -194,7 +194,7 @@ When a user invokes `#prompt:knowzcode-continue`:
 
 ### Phase Detection Logic
 
-| WorkGroup State | Action |
+| Workstream State | Action |
 |----------------|--------|
 | Phase 1A complete, no approval recorded | Present Change Set for approval |
 | Phase 1A approved, no specs drafted | Advise: `#prompt:knowzcode-specify` |
@@ -203,4 +203,4 @@ When a user invokes `#prompt:knowzcode-continue`:
 | Phase 2A complete | Advise: `#prompt:knowzcode-audit` |
 | Phase 2B complete, gaps found | Advise: fix gaps then `#prompt:knowzcode-implement`, or `#prompt:knowzcode-finalize` to accept |
 | Phase 2B complete, no gaps | Advise: `#prompt:knowzcode-finalize` |
-| No active WorkGroup | Inform user, suggest `#prompt:knowzcode-work` |
+| No active Workstream | Inform user, suggest `#prompt:knowzcode-work` |

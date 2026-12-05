@@ -23,7 +23,7 @@ Build one disk-verified local continuation handoff at `knowzcode/handoffs/{YYYYM
 - **Session brief required:** Refuse if no session brief was provided. Never silently switch `quick ↔ full`.
 - **No Knowz vault writes:** Never save the handoff itself to Knowz vaults; list durable learnings only under `## Durable Learning Candidates`.
 - **Read-only checks only:** Never run test suites, builds, or servers. Never run mutating git commands (`branch --show-current`, `rev-parse --short HEAD`, `status --short`, `log --oneline -5` are required for grounding).
-- **Disk beats memory:** Verify git state, WorkGroup file, and every cited path on disk; note any discrepancy with the brief.
+- **Disk beats memory:** Verify git state, Workstream file, and every cited path on disk; note any discrepancy with the brief.
 
 ## Output
 Write the canonical KnowzCode handoff schema (adding `## Standing Rules & Red Lines`, `## Gotchas (Trigger Rows)`, and `## Readiness Check` when `Mode: full`) and return the handoff path, discrepancies found, and copy/paste `Fresh Context Prompt`.

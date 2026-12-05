@@ -32,7 +32,7 @@ Unlike traditional setups, KnowzCode has a unique workflow:
 2. **Build** an initial prototype with AI
 3. **Install** KnowzCode to manage the project going forward
 4. **Develop** systematically using the KnowzCode loop
-5. **Start the automated loop** with `/kc` to capture your PrimaryGoal and initialize the active WorkGroup todo list
+5. **Start the automated loop** with `/kc` to capture your PrimaryGoal and initialize the active Workstream todo list
 
 This approach ensures KnowzCode documents what you ACTUALLY built, not just what you planned.
 
@@ -231,7 +231,7 @@ Every feature you build follows this robust, structured, and verification-driven
 *   **Your Job:** Review and approve the proposed Change Set.
 
 **`knowzcode/prompts/[LOOP_1B]__Draft_Specs.md`**
-*   **Agent's Job:** Opens the WorkGroup for the approved nodes and writes detailed specifications.
+*   **Agent's Job:** Opens the Workstream for the approved nodes and writes detailed specifications.
 *   **Your Job:** Review the specs in the `knowzcode/specs/` directory.
 *   **Quality Gate:** For large Change Sets (≥10 NodeIDs), the AI will recommend running a `Spec_Verification_Checkpoint` to ensure quality before implementation.
 
@@ -282,7 +282,7 @@ Agent: "Specification Verification Checkpoint complete. All specs are present an
 
 You: knowzcode/prompts/[LOOP_2A]__Implement_Change_Set.md
 Agent: [Implements all 12 nodes...]
-      "Implementation and Initial Verification for WorkGroupID [ID] is complete. The Change Set is now ready for the Loop 2B Implementation Completeness Audit."
+      "Implementation and Initial Verification for WorkstreamID [ID] is complete. The Change Set is now ready for the Loop 2B Implementation Completeness Audit."
 
 You: knowzcode/prompts/[LOOP_2B]__Verify_Implementation.md
 Agent: "Audit complete.
@@ -405,7 +405,7 @@ Before building, research your approach:
 
 **Solutions:**
 - Follow the complete 4-step Loop
-- Check `knowzcode/journal/` — a completed WorkGroup should have an
+- Check `knowzcode/journal/` — a completed Workstream should have an
   `arc-completion` shard in its folder, and its specs should read "As-Built"
 - Verify git commits are happening (journal shards are committed with the change)
 - Don't skip steps - each updates different files
@@ -531,7 +531,7 @@ If you used KnowzCode during pre-release with `.claude/` directories:
 4. **Agents consolidated**: 24 → 10 (same functionality, less overhead)
 5. **Commands simplified**: 16 → 11
 
-Removed commands: `/knowzcode:step`, `/knowzcode:continue` (command), `/knowzcode:compliance`, `/knowzcode:resolve-conflicts`, `/knowzcode:migrate-knowledge`. The `continue` skill still works — just say "continue" in conversation to resume active WorkGroups.
+Removed commands: `/knowzcode:step`, `/knowzcode:continue` (command), `/knowzcode:compliance`, `/knowzcode:resolve-conflicts`, `/knowzcode:migrate-knowledge`. The `continue` skill still works — just say "continue" in conversation to resume active Workstreams.
 
 > **Enterprise compliance was re-homed, not removed.** The standalone `/knowzcode:compliance` command is gone, but the capability is current and stronger: run it via `/knowzcode:audit compliance`, and during `/knowzcode:work` it's enforced automatically by the `enterprise-enforcer` agent driven by `knowzcode/enterprise/compliance_manifest.md`. See [enterprise-compliance.md](enterprise-compliance.md).
 

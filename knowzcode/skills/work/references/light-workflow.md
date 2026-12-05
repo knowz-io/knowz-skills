@@ -35,7 +35,7 @@ Inline — the lead coordinates. A knowledge-liaison is used only as step 2 belo
 ```markdown
 ## Light Mode: Change Set + Spec Approval
 
-**WorkGroupID**: {wgid}
+**WorkstreamID**: {wgid}
 **Tier**: 2 (Light)
 **NodeID**: {NodeID} — {description}
 **Affected Files**: {list}
@@ -49,7 +49,7 @@ Approve Change Set and spec to proceed to implementation?
 ```
 
 6. **Gate decision**: If `AUTONOMOUS_MODE = true`, log `[AUTO-APPROVED] Light mode gate`. If `AUTONOMOUS_MODE = false` and the user rejects, adjust based on feedback and re-present. Once approved, in either mode, before implementation: The Light gate carries no gate-time vault capture, so no `vault-delta` call is needed here; the single classification happens in Light Phase 3.
-   - Record the WorkGroup and its NodeIDs in `knowzcode/workgroups/{wgid}.md`. Do not write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive.
+   - Record the Workstream and its NodeIDs in `knowzcode/workgroups/{wgid}.md`. Do not write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive.
    - Pre-implementation commit: inspect `git status --short` and scoped diffs, then run `git add -- {approved-spec-paths} {any-new-journal-shards}`. Verify `git diff --cached --check` and `git diff --cached --name-only`; abort on any unapproved path before `git commit -m "KnowzCode: Light spec approved for {wgid}"`.
 
 ---
@@ -97,22 +97,22 @@ After builder completes successfully:
 3. **Architecture**: if the change added, renamed, or removed a NodeID, update `knowzcode/knowzcode_architecture.md` to match (see `knowzcode_loop.md` section 3.5).
 4. **Knowledge capture**:
    - Classify the consolidated delta with `vault-delta` and `explicit_save: true`; store `FINAL_CAPTURE_ACTION` and its stable identity/reason.
-   - When `MCP_AGENTS_ENABLED = false` (for example `--no-mcp`), still run that classification (it is read-only) and record the returned action in the WorkGroup file, then stop: make no MCP or pending-queue write, dispatch no writer, and say so in the report. The remaining bullets and the persistence items of the checklist do not apply.
+   - When `MCP_AGENTS_ENABLED = false` (for example `--no-mcp`), still run that classification (it is read-only) and record the returned action in the Workstream file, then stop: make no MCP or pending-queue write, dispatch no writer, and say so in the report. The remaining bullets and the persistence items of the checklist do not apply.
    - For `skip`, make no MCP or pending-queue write. For `batch` (defensive fallback), retain it and reclassify at the explicit final boundary. For `amend`, `update`, or `flush`, send the exact classified action, content-bound parent identity/key, explicit mutation plan, and known `KnowledgeId` values to a compatible knowledge-liaison or dispatch one writer directly. Each logical mutation receives a distinct deterministic child key. Missing amend/update identity returns `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY` and never falls through to create. Wait for the bounded result (max 2 minutes), then release the lineage.
 5. **Vault Write Checklist (MUST — do not skip, do not defer)**:
    You MUST attempt every item. Check each off or report failure to the user.
-   - [ ] WorkGroup file `knowzcode/workgroups/{wgid}.md` exists and its `**Status**` is set to `Closed` (an `Active` status makes `/knowzcode:continue` treat the WorkGroup as still open)
+   - [ ] Workstream file `knowzcode/workgroups/{wgid}.md` exists and its `**Status**` is set to `Closed` (an `Active` status makes `/knowzcode:continue` treat the Workstream as still open)
    - [ ] ARC-completion journal shard written with required frontmatter
    - [ ] No writes made to `knowzcode_log.md` or `knowzcode_tracker.md`
    - [ ] Classified persistence handled exactly once when `FINAL_CAPTURE_ACTION` is `amend`, `update`, or `flush`:
-     - Read `knowz-vaults.md`, resolve vault IDs. Read the WorkGroup file for the `**KnowledgeId:**` value.
+     - Read `knowz-vaults.md`, resolve vault IDs. Read the Workstream file for the `**KnowledgeId:**` value.
      - **For `amend`/`update`**: give the writer the exact `KnowledgeId`, operation, and stable mutation key for the targeted mutation. A missing ID is an explicit error; never create a duplicate or replacement implicitly.
      - **For `flush`**: give one writer the consolidated journal, complete ordered mutation plan, content-bound parent key, and distinct child key for every exact create/amend/update identity.
-     - **After create**: write the returned ID back as `**KnowledgeId:**` in the WorkGroup file.
+     - **After create**: write the returned ID back as `**KnowledgeId:**` in the Workstream file.
    - [ ] If MCP is unavailable for a required persistence action (not applicable when `MCP_AGENTS_ENABLED = false`, e.g. `--no-mcp`: then make no vault or pending-queue write and say so in the report) before writer dispatch: have the knowledge-liaison queue each eligible logical mutation exactly once in project-root `knowz-pending.md` using its distinct stable child key; never queue an amend/update missing its exact `KnowledgeId`. If a writer already started, require confirmation for every expected mutation key and do not append again. Announce: `**Vault capture skipped — MCP unavailable. Consolidated delta queue status: {confirmed mutation keys | confirmation required}. Run /knowz flush when confirmed.**`
 
    Do NOT silently skip. "Light mode" means fewer agents — not fewer artifacts.
-6. Final commit: inspect `git status --short` and `git diff -- {explicit-approved-paths}`; stage only the approved specs, the new journal shard, an updated `knowzcode_architecture.md` if any, and approved implementation files (the WorkGroup file is gitignored and the tracker is a frozen archive) with `git add -- {explicit-approved-paths}`. Verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before `git commit -m "feat: {goal} (WorkGroup {wgid})"`. Never stage a directory wholesale.
+6. Final commit: inspect `git status --short` and `git diff -- {explicit-approved-paths}`; stage only the approved specs, the new journal shard, an updated `knowzcode_architecture.md` if any, and approved implementation files (the Workstream file is gitignored and the tracker is a frozen archive) with `git add -- {explicit-approved-paths}`. Verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before `git commit -m "feat: {goal} (Workstream {wgid})"`. Never stage a directory wholesale.
 7. Report completion.
 
 **DONE** — Lightweight workflow: bounded knowledge context + one builder lineage. Skipped: analyst, architect, reviewer, closer, scanners, and default specialist fan-out.

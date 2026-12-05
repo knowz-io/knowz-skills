@@ -1,20 +1,20 @@
 # KnowzCode: [LOOP 3] Finalize & Commit Change Set
 
-**WorkGroupID for Finalization:**
-[Orchestrator: Re-state the `WorkGroupID` that has passed implementation and verification, authorizing its finalization and commit.]
+**WorkstreamID for Finalization:**
+[Orchestrator: Re-state the `WorkstreamID` that has passed implementation and verification, authorizing its finalization and commit.]
 
 > **Automation Path:** `/knowzcode:work` runs this phase with the `closer` agent, which writes the completion journal shard and reconciles the architecture document.
 
 **Remember:**
 - Finalize every spec in `knowzcode/specs/` to reflect the as-built system.
-- Close or add remaining todos in `knowzcode/workgroups/<WorkGroupID>.md`, ensuring all entries keep the `KnowzCode:` prefix.
+- Close or add remaining todos in `knowzcode/workgroups/<WorkstreamID>.md`, ensuring all entries keep the `KnowzCode:` prefix.
 
-**WorkGroupID:** `[WorkGroupID]`
+**WorkstreamID:** `[WorkstreamID]`
 
 ---
 
 ## Your Mission
-The implementation and verification for the specified `WorkGroupID` is complete. You are now authorized to execute the final phase of the KnowzCode loop: documentation, logging, and committing.
+The implementation and verification for the specified `WorkstreamID` is complete. You are now authorized to execute the final phase of the KnowzCode loop: documentation, logging, and committing.
 
 **CRITICAL RULE: The implementation phase is complete. Your work in this phase is strictly limited to updating KnowzCode's own project and specification files (`.md` files) to reflect the finished work. You MUST NOT write or modify any more application source code (e.g., `.js`, `.py`, `.html` files).**
 
@@ -25,7 +25,7 @@ The implementation and verification for the specified `WorkGroupID` is complete.
 ### Execution Protocol
 
 1.  **Finalize Specifications (Step 7):**
-    *   For **each** `NodeID` in the `WorkGroupID`, update its spec file in `knowzcode/specs/` to the "as-built" state in the 4-section format, ensuring it perfectly reflects the verified code.
+    *   For **each** `NodeID` in the `WorkstreamID`, update its spec file in `knowzcode/specs/` to the "as-built" state in the 4-section format, ensuring it perfectly reflects the verified code.
     *   Before overwriting, compare the approved `VERIFY:` lines (Pre-Implementation Commit) with the as-built lines and list every changed, dropped, or added criterion, old and new wording verbatim, for the Step 9 shard. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording. If such a change has no recorded decision, stop and ask.
     *   Optionally append ` [test: <path>::<test name>]` to a `VERIFY:` line its test proves. Never invent a test reference.
 
@@ -33,8 +33,8 @@ The implementation and verification for the specified `WorkGroupID` is complete.
     *   Review `knowzcode_architecture.md` against the Change Set. If you find a simple discrepancy, fix `knowzcode_architecture.md` directly. If it's complex, document it in the Step 9 shard.
 
 3.  **Write ARC-Completion Shard (Step 9):**
-    *   Create one new immutable journal shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` using an environment-sourced UTC timestamp. Required frontmatter: `wgid`, `type: arc-completion`, `timestamp`, `agent`, `nodeids`, `knowz_sync: pending`, `summary` (see `knowzcode_loop.md` section 2.1). The body must include the flowchart check outcome, any unforeseen ripple effects, and project overview updates.
-    *   Never prepend or append `knowzcode_log.md`, and never edit an existing shard. This shard is the terminal record that closes the WorkGroup.
+    *   Create one new immutable journal shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` using an environment-sourced UTC timestamp. Required frontmatter: `wgid`, `type: arc-completion`, `timestamp`, `agent`, `nodeids`, `knowz_sync: pending`, `summary` (see `knowzcode_loop.md` section 2.1). The body must include the flowchart check outcome, any unforeseen ripple effects, and project overview updates.
+    *   Never prepend or append `knowzcode_log.md`, and never edit an existing shard. This shard is the terminal record that closes the Workstream.
 
 4.  **Schedule Debt & Check Project Overview (Step 10):**
     *   **Do not mutate `knowzcode_tracker.md`** — it is a frozen archive. NodeID status is implied by the ARC-completion shard plus the as-built specs.
@@ -53,7 +53,7 @@ The implementation and verification for the specified `WorkGroupID` is complete.
 *   Once all steps above are complete, provide a final confirmation report.
 
 **Example Response Format:**
-> "Finalization for `WorkGroupID: [ID]` is complete.
+> "Finalization for `WorkstreamID: [ID]` is complete.
 >
 > *   All specifications have been updated to the 'as-built' state.
 > *   **Verification Criteria Delta:** [None | changed/dropped/added `VERIFY:` lines with their recorded decisions]
@@ -68,6 +68,6 @@ The implementation and verification for the specified `WorkGroupID` is complete.
 
 ### Final State
 
-*   Upon successful completion, the KnowzCode loop for this `WorkGroupID` is **finished**. You will return to an idle state.
+*   Upon successful completion, the KnowzCode loop for this `WorkstreamID` is **finished**. You will return to an idle state.
 
 ---

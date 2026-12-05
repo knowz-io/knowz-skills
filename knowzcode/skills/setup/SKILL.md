@@ -27,7 +27,7 @@ White-label applies to brand naming only. Vault connect via Knowz Claude plugin 
 KnowzCode is a structured development methodology that provides:
 - **Structured TDD workflow** with quality gates
 - **Specification-driven development** with living documentation
-- **Comprehensive tracking** of WorkGroups and specifications
+- **Comprehensive tracking** of Workstreams and specifications
 - **Platform-agnostic** — works with Claude Code, Codex, Gemini, Cursor, Copilot, and more
 
 ## When NOT to Trigger
@@ -74,7 +74,7 @@ knowzcode/
 └── enterprise/ (optional)
 ```
 
-`journal/` is where all work events are recorded, one immutable shard per event at `journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`. `knowzcode_log.md` and `knowzcode_tracker.md` are created as archive stubs that point at `journal/`; nothing ever writes to them.
+`journal/` is where all work events are recorded, one immutable shard per event at `journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`. `knowzcode_log.md` and `knowzcode_tracker.md` are created as archive stubs that point at `journal/`; nothing ever writes to them.
 
 ### 3. Copy the framework files
 

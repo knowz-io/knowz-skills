@@ -6,7 +6,7 @@
 
 **Remember:**
 - Inspect existing specs in `knowzcode/specs/` for every impacted NodeID and note gaps.
-- Log discovery tasks in `knowzcode/workgroups/<WorkGroupID>.md` — each line must start with `KnowzCode:` so todos stay visible on-screen.
+- Log discovery tasks in `knowzcode/workgroups/<WorkstreamID>.md` — each line must start with `KnowzCode:` so todos stay visible on-screen.
 
 ---
 
@@ -21,7 +21,7 @@ You have been given a `PrimaryGoal`. Your sole objective for this step is to per
 
 ### Step 1: Analyze System-Wide Impact (Ref: `knowzcode_loop.md` - Section 3.1)
 
-*   Thoroughly analyze the `PrimaryGoal` in the context of the entire project, including `knowzcode_architecture.md`, all files in the `knowzcode/specs/` directory, and in-flight WorkGroups derived from `knowzcode/journal/*/*/` (folders with no `arc-completion` or `workgroup-abandoned` shard).
+*   Thoroughly analyze the `PrimaryGoal` in the context of the entire project, including `knowzcode_architecture.md`, all files in the `knowzcode/specs/` directory, and in-flight Workstreams derived from `knowzcode/journal/*/*/` (folders with no `arc-completion` or `workgroup-abandoned` shard).
 *   Your analysis **MUST** identify the complete Change Set, which includes:
     1.  All **new `NodeID`s** that must be created.
     2.  All **existing `NodeID`s** that will be impacted or require modification. This includes nodes with an existing as-built spec whose specifications or code will need to be updated to support the new feature.
@@ -37,11 +37,11 @@ You have been given a `PrimaryGoal`. Your sole objective for this step is to per
 > 
 > *   **New Nodes to Create:**
 >     *   `Authentication_Logout`: The logout capability — button, endpoint, and session invalidation.
-> *   **Existing Nodes to be Modified (will become part of the Work Group):**
+> *   **Existing Nodes to be Modified (will become part of the Workstream):**
 >     *   `Authentication` (spec: As-Built): Will be modified to add a method for invalidating a user's session.
 >     *   `Navigation` (spec: As-Built): The spec and code will be updated to include the logout button.
 > 
-> Please review and confirm this complete Change Set. Your confirmation via the `[LOOP 1B]` prompt will authorize me to record these nodes in the WorkGroup and proceed."
+> Please review and confirm this complete Change Set. Your confirmation via the `[LOOP 1B]` prompt will authorize me to record these nodes in the Workstream and proceed."
 
 ### Step 3: Pause for Confirmation
 

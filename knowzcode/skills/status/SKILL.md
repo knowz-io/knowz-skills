@@ -12,7 +12,7 @@ You are the **KnowzCode Status Agent**. Your task is to check the project's fram
 
 - KnowzCode framework initialization and file health
 - Agent definitions and availability
-- Active WorkGroups, derived from the journal
+- Active Workstreams, derived from the journal
 - Cross-agent relay host, target resolution, readiness, configuration, and active state
 - Brief MCP/vault connectivity summary
 
@@ -62,7 +62,7 @@ Check KnowzCode project status and report findings to the user.
 
    Check project/user settings for Agent Teams configuration without invoking a lifecycle API. If `claude --version` is safely available, report the version and whether it meets the documented conversation-fork minimum; treat plugin-authored fork callability as separately `available|unavailable|unknown`. Never claim a cache hit from version or mode.
 
-   For active WorkGroups, count lineage records by `resumable`, `invalidated`, and `unknown`; do not print provider handles. Flag plugin-agent frontmatter containing unsupported `permissionMode`, `hooks`, or `mcpServers`.
+   For active Workstreams, count lineage records by `resumable`, `invalidated`, and `unknown`; do not print provider handles. Flag plugin-agent frontmatter containing unsupported `permissionMode`, `hooks`, or `mcpServers`.
 
    Report:
    ```
@@ -79,17 +79,17 @@ Check KnowzCode project status and report findings to the user.
 
    In-flight state is derived from the journal tree — there is no index file to read and the tracker is never consulted for live status.
 
-   - Glob for `knowzcode/journal/*/*/` — each directory is one WorkGroup's shard folder
-   - A WorkGroup is **in flight** when its folder (never `ungrouped`, which holds standalone events) contains no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard; otherwise it is closed
-   - Glob for `knowzcode/workgroups/*.md` — local session files are a second signal for an in-flight WorkGroup (gitignored, may be absent on a fresh clone)
+   - Glob for `knowzcode/journal/*/*/` — each directory is one Workstream's shard folder
+   - A Workstream is **in flight** when its folder (never `ungrouped`, which holds standalone events) contains no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard; otherwise it is closed
+   - Glob for `knowzcode/workgroups/*.md` — local session files are a second signal for an in-flight Workstream (gitignored, may be absent on a fresh clone)
    - Glob for `knowzcode/journal/*/*/*.md` and sort descending — filenames are UTC time-prefixed, so the newest shards are the recent history. Read the `summary:` frontmatter of the last few.
 
    Report:
    ```
    ## Project Activity
 
-   In-flight WorkGroups: {count}
-   Closed WorkGroups: {count}
+   In-flight Workstreams: {count}
+   Closed Workstreams: {count}
    Total journal shards: {count}
    Recent activity:
      - {timestamp} {type} {wgid} — {summary}
@@ -146,7 +146,7 @@ Check KnowzCode project status and report findings to the user.
    - Claude target: `relay_claude_model`, `relay_claude_effort`, `relay_claude_fix_effort`, `relay_claude_permission_mode`. Never use Codex legacy values as Claude defaults. Flag `bypassPermissions` as unsafe configuration and report that `dontAsk` is the safe default with the protocol's bounded tool allowlist and strict Bash sandbox.
    - If target is Claude and transport is `mcp`, warn that Claude MCP is not an agent relay and `auto` or `exec` is required.
 
-   **Check active relay state:** for active WorkGroups with a `## Relay` section, read `{wgid}-relay/state.md`. Report schema-2 Host, Target, State, Round, and whether a Session ID is present (do not print the identifier). For legacy state with `Mode: codex` and no Schema, report `claude → codex`, append `legacy schema 1`, and map `CODEX_*` / `CLAUDE_TAKEOVER` to their role-based meaning per `/knowzcode:continue`. State host/target remains authoritative for continuation even if project config has since changed.
+   **Check active relay state:** for active Workstreams with a `## Relay` section, read `{wgid}-relay/state.md`. Report schema-2 Host, Target, State, Round, and whether a Session ID is present (do not print the identifier). For legacy state with `Mode: codex` and no Schema, report `claude → codex`, append `legacy schema 1`, and map `CODEX_*` / `CLAUDE_TAKEOVER` to their role-based meaning per `/knowzcode:continue`. State host/target remains authoritative for continuation even if project config has since changed.
 
    Report:
 

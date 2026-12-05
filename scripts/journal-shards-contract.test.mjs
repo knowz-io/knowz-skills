@@ -120,7 +120,7 @@ test('no shipped surface asks agents to maintain a journal index file', () => {
 test('the loop defines the journal shard contract', () => {
   const loop = readFileSync(join(ROOT, 'knowzcode', 'knowzcode', 'knowzcode_loop.md'), 'utf8');
   for (const [label, pattern] of [
-    ['the shard path', /knowzcode\/journal\/YYYY-MM\/<WorkGroupID>\/YYYYMMDDTHHMMSSZ-<type>-<shortid>\.md/],
+    ['the shard path', /knowzcode\/journal\/YYYY-MM\/<WorkstreamID>\/YYYYMMDDTHHMMSSZ-<type>-<shortid>\.md/],
     ['immutability', /[Nn]ever edit or delete an existing shard/],
     ['corrections as new shards', /correction is a \*\*new shard\*\*/],
     ['in-flight derivation', /no `\*-arc-completion-\*\.md`|-\(arc-completion\|workgroup-abandoned\)-/],

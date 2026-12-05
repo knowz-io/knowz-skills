@@ -2,7 +2,7 @@
 description = "Explore, research, or plan before implementing"
 prompt = """Read .gemini/skills/knowzcode-explore/SKILL.md for full instructions.
 Investigate the codebase for: {{args}}
-Explore files, check specs, review architecture, scan workgroup history, query vault knowledge.
+Explore files, check specs, review architecture, scan workstream history, query vault knowledge.
 For exploration queries: present findings with current state, patterns, options, and recommended approach.
 For planning queries: produce a structured implementation plan saved to knowzcode/planning/.
 Say 'implement' to transition to /knowzcode:work."""

@@ -1,20 +1,20 @@
 # KnowzCode: [LOOP 2B] Verify Implementation Completeness
 
-**WorkGroupID for Audit:**
-[Orchestrator: Re-state the `WorkGroupID` that has completed Loop 2A and requires an implementation audit.]
+**WorkstreamID for Audit:**
+[Orchestrator: Re-state the `WorkstreamID` that has completed Loop 2A and requires an implementation audit.]
 
-> **Automation Path:** `/knowzcode:work` runs this phase with the `reviewer` agent in read-only mode; `/knowzcode:audit` runs the same checks outside a WorkGroup.
+> **Automation Path:** `/knowzcode:work` runs this phase with the `reviewer` agent in read-only mode; `/knowzcode:audit` runs the same checks outside a Workstream.
 
 **Remember:**
 - Flag any spec discrepancies you uncover in your report so the lead can update the relevant files in `knowzcode/specs/`.
-- List follow-up todos in your report (each entry prefixed `KnowzCode:`) for the lead to record in `knowzcode/workgroups/<WorkGroupID>.md`, so unresolved work is obvious.
+- List follow-up todos in your report (each entry prefixed `KnowzCode:`) for the lead to record in `knowzcode/workgroups/<WorkstreamID>.md`, so unresolved work is obvious.
 
-**WorkGroupID:** `[WorkGroupID]`
+**WorkstreamID:** `[WorkstreamID]`
 
 ---
 
 ## Your Mission
-This is a **READ-ONLY** quality gate to audit the completeness of the implementation for the given `WorkGroupID`. You will compare the work done against the approved specifications and report an objective completion percentage.
+This is a **READ-ONLY** quality gate to audit the completeness of the implementation for the given `WorkstreamID`. You will compare the work done against the approved specifications and report an objective completion percentage.
 
 **CRITICAL RULE: You MUST NOT modify any files. This is a verification step, not a correction step.**
 
@@ -25,8 +25,8 @@ This is a **READ-ONLY** quality gate to audit the completeness of the implementa
 ### Execution Protocol
 
 #### Phase 0: Reconnaissance (READ-ONLY)
-1.  **Identify Audit Scope:** Get all `NodeID`s associated with the `WorkGroupID` from `knowzcode/workgroups/<WorkGroupID>.md` and the WorkGroup's `knowzcode/journal/YYYY-MM/<WorkGroupID>/` shards.
-2.  **List Artifacts:** List all source code files that were created or modified for this `WorkGroupID`.
+1.  **Identify Audit Scope:** Get all `NodeID`s associated with the `WorkstreamID` from `knowzcode/workgroups/<WorkstreamID>.md` and the Workstream's `knowzcode/journal/YYYY-MM/<WorkstreamID>/` shards.
+2.  **List Artifacts:** List all source code files that were created or modified for this `WorkstreamID`.
 3.  **Map Built Features:** Briefly map what was built (e.g., components, functions, features, tests).
 
 #### Phase 1: Specification-to-Code Audit
@@ -42,7 +42,7 @@ This is a **READ-ONLY** quality gate to audit the completeness of the implementa
 ### Audit Report Structure
 
 Your report **must** include the following sections:
-> **WorkGroupID:** `[ID]`
+> **WorkstreamID:** `[ID]`
 > **Overall Implementation Completion:** [Calculated Percentage]%
 >
 > **1. Fully Implemented Requirements:**
@@ -68,6 +68,6 @@ Based on your report, the Orchestrator will choose one of the following paths:
 *   **(A) Complete Gaps:** Return to implementation (Phase 2A) to address the identified gaps.
 *   **(B) Accept & Proceed:** Accept the current implementation as-is and proceed to Loop 3 for finalization.
 *   **(C) Modify Specs:** Update the specifications to match the "as-built" code, formally accepting the deviations. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording. List each such `VERIFY:` change in the report so the decision can be recorded.
-*   **(D) Cancel:** Cancel the WorkGroupID and potentially revert the changes.
+*   **(D) Cancel:** Cancel the WorkstreamID and potentially revert the changes.
 
 ---

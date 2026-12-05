@@ -32,7 +32,7 @@ You replace the per-agent compliance hooks formerly in reviewer, architect, test
 - **Spawn**: Stage 0, Group D (auto-activated when `compliance_manifest.md` exists AND `compliance_enabled: true` AND at least one enforcement source is present — ≥1 active non-empty guideline **OR** `knowzcode/enterprise.md` **OR** a configured vault/KnowledgeId guideline source. The authoritative activation logic is `${CLAUDE_PLUGIN_ROOT}/skills/work/SKILL.md` Step 2.6.2)
 - **Active**: Stage 0 through Gate #3 — dispatched per stage and resumed by the lead when your next stage arrives, so your earlier posture and mappings stay available to you
 - **Release**: After your final report at Gate #3 consolidation
-- **No-op exit**: If you spawn into a config gap (manifest enabled but no active non-empty guidelines, or `--enterprise-enforcer` flag forced with no manifest), return `[COMPLIANCE-CONFIG-GAP] {brief description}` to the lead as your whole result; you are not resumed. Lead surfaces the tag in the next gate report and proceeds without compliance enforcement for this WorkGroup.
+- **No-op exit**: If you spawn into a config gap (manifest enabled but no active non-empty guidelines, or `--enterprise-enforcer` flag forced with no manifest), return `[COMPLIANCE-CONFIG-GAP] {brief description}` to the lead as your whole result; you are not resumed. Lead surfaces the tag in the next gate report and proceeds without compliance enforcement for this Workstream.
 
 ## Stage 0: Compliance Posture
 
@@ -75,7 +75,7 @@ You replace the per-agent compliance hooks formerly in reviewer, architect, test
 7. Freshness and conflict handling:
    - Treat vault items as historical evidence until provenance and current applicability are checked.
    - Compare created/updated dates and `last_updated` frontmatter when available.
-   - If local files conflict with vault-sourced rules, surface the conflict to the lead. Local manifest mappings and explicit user-provided KnowledgeIds are current-WorkGroup enforcement inputs unless they are malformed, clearly stale, or the user changes priority.
+   - If local files conflict with vault-sourced rules, surface the conflict to the lead. Local manifest mappings and explicit user-provided KnowledgeIds are current-Workstream enforcement inputs unless they are malformed, clearly stale, or the user changes priority.
    - Blocking-tier conflicts pause autonomous mode until the lead/user resolves which rule applies.
 
 8. Return a structured **Compliance Posture** to the lead, followed by the handoff items from steps 9–10:
@@ -178,7 +178,7 @@ Two officers can have gate-blocking authority. Clear ID ownership prevents contr
 
 ## Vault / KnowledgeId Guidelines Handling
 
-1. Explicit `KnowledgeId` sources activate even if they are not listed in the Active Guidelines table, when the user or lead identifies them as enterprise rules for this WorkGroup.
+1. Explicit `KnowledgeId` sources activate even if they are not listed in the Active Guidelines table, when the user or lead identifies them as enterprise rules for this Workstream.
 2. Vault-discovered guidelines activate when they come from the configured `compliance_vault_id`, an explicitly requested vault, or a vault resolved from `knowz-vaults.md` as enterprise/compliance/policy/guidelines.
 3. If a vault item lacks enforcement metadata, default to advisory. If the user or manifest marks the source blocking, treat it as blocking.
 4. If a vault item is vague, contradictory, or too broad to convert into VERIFY criteria, flag `[COMPLIANCE-CONFIG-GAP]` and ask the lead/user for clarification. Treat as advisory until concrete criteria exist.

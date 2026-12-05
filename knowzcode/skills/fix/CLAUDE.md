@@ -48,4 +48,4 @@ Frontier profile: keeps the micro-fix on Opus (execution work). `--fable-executi
 
 - Journal shard: `knowzcode/journal/YYYY-MM/<wgid-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`
 - Commit: in the project's git history (`fix:` prefix)
-- No WorkGroup file, no specs, no planning documents
+- No Workstream file, no specs, no planning documents

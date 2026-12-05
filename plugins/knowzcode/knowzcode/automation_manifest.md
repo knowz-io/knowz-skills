@@ -14,7 +14,7 @@ Each skill is invoked by name. Claude Code and Gemini CLI use the `/knowzcode:<n
 | `fix` | Targeted single-file micro-fix |
 | `setup` | Initialize KnowzCode in a project and generate platform adapters |
 | `status` | Framework health, agent availability, MCP and vault summary |
-| `continue` | Resume an active WorkGroup or the latest handoff |
+| `continue` | Resume an active Workstream or the latest handoff |
 | `regroup` | Write a local handoff before clearing context |
 | `relay` | Delegate implementation to the other supported coding agent |
 | `telemetry` | Investigate production telemetry |
@@ -60,7 +60,7 @@ Vault commands (`/knowz setup`, `/knowz save`, `/knowz register`) come from the 
 ## State Files
 
 The authoritative state:
-- `knowzcode/journal/` — immutable shards, one per work event; the operational record. A WorkGroup is in flight until its folder gains an `arc-completion` or `workgroup-abandoned` shard. Never edit a shard, never maintain an index file.
+- `knowzcode/journal/` — immutable shards, one per work event; the operational record. A Workstream is in flight until its folder gains an `arc-completion` or `workgroup-abandoned` shard. Never edit a shard, never maintain an index file.
 - `knowzcode/specs/` — NodeID specifications and as-built node status
 - `knowzcode/workgroups/` — session todo queues (local, gitignored)
 - `knowzcode/knowzcode_architecture.md` — architecture documentation

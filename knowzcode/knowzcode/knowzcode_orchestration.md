@@ -44,7 +44,7 @@ default_specialists: []
 # [list]: explicit subset, e.g. [lens-loose-ends, lens-errors, lens-types]
 review_lenses: auto
 
-# Maximum diff-triggered review lenses dispatched per WorkGroup (default: 4, range: 1-7)
+# Maximum diff-triggered review lenses dispatched per Workstream (default: 4, range: 1-7)
 max_review_lenses: 4
 
 # Pre-Gate #2 spec/plan critics in Tier 3 and /knowzcode:explore Planning mode (default: auto)

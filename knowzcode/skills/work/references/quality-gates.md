@@ -35,7 +35,7 @@ Present the Change Set for user approval:
 ```markdown
 ## Approval Gate #1: Change Set
 
-**WorkGroupID**: {wgid}
+**WorkstreamID**: {wgid}
 **Proposed Change Set** ({N} nodes):
 {NodeIDs with descriptions}
 
@@ -57,7 +57,7 @@ Approve this Change Set to proceed to specification?
 ```
 
 **Autonomous Mode**: If `AUTONOMOUS_MODE = true`, present gate info for transparency, log `[AUTO-APPROVED] Gate #1`, and proceed immediately.
-If `AUTONOMOUS_MODE = false`: If rejected — re-run analyst with user feedback. If approved — record the approved NodeIDs in the WorkGroup file, proceed.
+If `AUTONOMOUS_MODE = false`: If rejected — re-run analyst with user feedback. If approved — record the approved NodeIDs in the Workstream file, proceed.
 
 ### Lead Responsibility: Progress Capture (Gate #1) — MUST
 
@@ -102,7 +102,7 @@ git diff -- {approved-spec-paths} {new-journal-shards}
 git add -- {approved-spec-paths} {new-journal-shards}
 git diff --cached --check
 git diff --cached --name-only
-git commit -m "KnowzCode: Specs approved for {WorkGroupID}"
+git commit -m "KnowzCode: Specs approved for {WorkstreamID}"
 ```
 
 Resolve `{approved-spec-paths}` to an explicit, reviewed list before running these commands. Abort if the staged name list contains anything outside the approved specs and newly created journal shards. `knowzcode/workgroups/` is gitignored local session state and is never staged; `knowzcode_tracker.md` is a frozen archive and has no changes to stage. Never stage the `knowzcode/` directory wholesale.
@@ -174,9 +174,9 @@ How would you like to proceed?
 - If safety checks pass and gaps found → log `[AUTO-APPROVED] Gate #3 — proceeding to gap loop`, auto-proceed to gap loop.
 - If safety checks pass and no gaps → log `[AUTO-APPROVED] Gate #3`, auto-proceed to Phase 3.
 
-- **Safety check**: If closing the gate would drop, weaken, or substitute a `VERIFY:` criterion → **PAUSE** autonomous mode for this gate. Present the old and proposed wording and record the user's decision in the WorkGroup file. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
+- **Safety check**: If closing the gate would drop, weaken, or substitute a `VERIFY:` criterion → **PAUSE** autonomous mode for this gate. Present the old and proposed wording and record the user's decision in the Workstream file. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 
-If `AUTONOMOUS_MODE = false`: User decides — proceed / fix gaps / modify specs / cancel. A "modify specs" decision that changes a `VERIFY:` line is recorded in the WorkGroup file with the old and new wording so the closer can carry it into the ARC-completion shard.
+If `AUTONOMOUS_MODE = false`: User decides — proceed / fix gaps / modify specs / cancel. A "modify specs" decision that changes a `VERIFY:` line is recorded in the Workstream file with the old and new wording so the closer can carry it into the ARC-completion shard.
 
 ---
 
@@ -188,7 +188,7 @@ If `AUTONOMOUS_MODE = false`: User decides — proceed / fix gaps / modify specs
 2. The lead resumes the scope's builder by agent ID with only the gap delta: file path, `VERIFY:` criterion, expected vs actual, checkpoint, and artifact path.
 3. The builder fixes the bounded gaps, re-runs the affected tests, and returns its bounded result.
 4. The lead resumes the same independent reviewer with only the fix delta and waits for the bounded re-audit result.
-5. Update the WorkGroup ledger after each round. (In the optional coordinated-team mode the same steps are also rendered as tasks — see the appendix in [parallel-orchestration.md](parallel-orchestration.md).)
+5. Update the Workstream ledger after each round. (In the optional coordinated-team mode the same steps are also rendered as tasks — see the appendix in [parallel-orchestration.md](parallel-orchestration.md).)
 6. Each builder-reviewer pair repeats independently until clean — no cross-scope blocking unless dependencies require it
 7. Keep builder/reviewer handles through the bounded gap-loop lease. Resume with a delta; do not replay full specs or raw logs.
 8. **3-iteration cap per scope**: If a scope exceeds 3 gap-fix iterations without resolution, **PAUSE** autonomous mode for that scope (even if `AUTONOMOUS_MODE = true`). Announce: `> **Autonomous Mode Paused** — Scope {N} failed 3 gap-fix iterations. Manual review required.`
@@ -226,10 +226,10 @@ Classify the audit/fix delta with the Context-Efficient Progress Capture Policy.
 
 Applies only when enterprise compliance is enabled AND `COMPLIANCE_CONFIG.require_signoff_for_finalization: true` (manifest default: `false`). Checked by the lead at the transition from Gate #3 to Phase 3, before dispatching the closer. Evaluate in order:
 
-1. **Nothing to enforce → PROCEED.** If there were no active enforcement sources this WorkGroup (the enterprise-enforcer was legitimately SKIPPED for "no active non-empty guidelines" and no `enterprise.md`/vault source applied), the sign-off is vacuously satisfied — record "no active guidelines; sign-off N/A" and proceed to Phase 3. Do NOT block.
+1. **Nothing to enforce → PROCEED.** If there were no active enforcement sources this Workstream (the enterprise-enforcer was legitimately SKIPPED for "no active non-empty guidelines" and no `enterprise.md`/vault source applied), the sign-off is vacuously satisfied — record "no active guidelines; sign-off N/A" and proceed to Phase 3. Do NOT block.
 2. **Unresolved blocking violation → BLOCK.** Otherwise, if any blocking-tier compliance finding (`[COMPLIANCE-BLOCK]` / `[COMPLIANCE-BLOCK-SPEC]`) is still unresolved, **block finalization** and route back to the gap loop. Announce: `> **Finalization blocked** — require_signoff_for_finalization is true and {N} blocking compliance violation(s) are unresolved.`
 3. **Active guidelines but no audit ran → BLOCK once.** If active guidelines/sources existed but no compliance audit executed (enforcer disabled/unavailable AND the reviewer fallback did not run), block and run `/knowzcode:audit compliance` (or re-enable the enforcer) to produce a result to sign off. Announce: `> **Finalization blocked** — compliance is enabled with active guidelines but no compliance audit ran; running one now.`
-4. **Audit ran, no unresolved blocking → PROCEED.** Record the sign-off in WorkGroup context and proceed to Phase 3.
+4. **Audit ran, no unresolved blocking → PROCEED.** Record the sign-off in Workstream context and proceed to Phase 3.
 
 This gate is a safety exception: cases 2–3 pause even when `AUTONOMOUS_MODE = true`. When `require_signoff_for_finalization: false`, Phase 3 proceeds normally; advisory violations never block.
 
@@ -244,8 +244,8 @@ Invoke `vault-delta` with `explicit_save: true`, consolidate all retained deltas
 ### Vault Write Checklist (Tier 3)
 
 Before reporting "Workflow Complete", verify:
-- [ ] WorkGroup file created and updated to "Closed" in `knowzcode/workgroups/`
-- [ ] ARC-completion journal shard written at `knowzcode/journal/YYYY-MM/{WorkGroupID}/` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`)
+- [ ] Workstream file created and updated to "Closed" in `knowzcode/workgroups/`
+- [ ] ARC-completion journal shard written at `knowzcode/journal/YYYY-MM/{WorkstreamID}/` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`)
 - [ ] No writes made to `knowzcode_log.md` or `knowzcode_tracker.md` (both frozen archives)
 - [ ] MCP progress capture attempted (or every failed logical mutation confirmed exactly once in `knowz-pending.md` with its distinct idempotency key and announced to the user)
 - [ ] Specs updated to As-Built / FINAL status
@@ -253,12 +253,12 @@ Before reporting "Workflow Complete", verify:
 - [ ] As-built specs, components, diagrams, integration contracts, corrections/deprecations, and enterprise guideline provenance captured or explicitly skipped with reason
 - [ ] Smoke test approach captured (if smoke testing ran): launch method, endpoints tested, test method, project-specific quirks
 
-Update workgroup to "Closed" and report:
+Update workstream to "Closed" and report:
 
 ```markdown
 ## Workflow Complete
 
-**WorkGroupID**: {wgid}
+**WorkstreamID**: {wgid}
 **Primary Goal**: {$ARGUMENTS}
 **Status**: VERIFIED and CLOSED
 

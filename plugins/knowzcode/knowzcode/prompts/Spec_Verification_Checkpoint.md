@@ -1,16 +1,16 @@
 # KnowzCode: Spec Verification Checkpoint
 
-**WorkGroupID for Verification:**
-[Orchestrator: Re-state the `WorkGroupID` that requires specification verification.]
+**WorkstreamID for Verification:**
+[Orchestrator: Re-state the `WorkstreamID` that requires specification verification.]
 
 > **Automation Path:** Use `/knowzcode:audit spec` to run the `reviewer` subagent against the draft specs before implementation.
 
-**WorkGroupID:** `[WorkGroupID]`
+**WorkstreamID:** `[WorkstreamID]`
 
 ---
 
 ## Your Mission
-This is a **READ-ONLY** quality gate to ensure all specifications for the given `WorkGroupID` are complete and ready for implementation. You must systematically check every spec file associated with the WorkGroupID against the quality criteria.
+This is a **READ-ONLY** quality gate to ensure all specifications for the given `WorkstreamID` are complete and ready for implementation. You must systematically check every spec file associated with the WorkstreamID against the quality criteria.
 
 **CRITICAL RULE: You MUST NOT modify any files during this check. This is a verification step, not a correction step.**
 
@@ -21,7 +21,7 @@ This is a **READ-ONLY** quality gate to ensure all specifications for the given 
 ### Execution Protocol
 
 1.  **Identify Scope:**
-    *   Using the `WorkGroupID`, identify all `NodeID`s from `knowzcode/workgroups/<WorkGroupID>.md` and the WorkGroup's `knowzcode/journal/YYYY-MM/<WorkGroupID>/` shards that are part of this verification task.
+    *   Using the `WorkstreamID`, identify all `NodeID`s from `knowzcode/workgroups/<WorkstreamID>.md` and the Workstream's `knowzcode/journal/YYYY-MM/<WorkstreamID>/` shards that are part of this verification task.
 
 2.  **Systematic Spec Review:**
     *   For **each** `NodeID` in the scope, read its corresponding `knowzcode/specs/[NodeID].md` file.
@@ -38,11 +38,11 @@ This is a **READ-ONLY** quality gate to ensure all specifications for the given 
 
 *   **On Success:** If all specs are present, complete, and meet quality standards.
     *   **Success Report:**
-    > "Specification Verification Checkpoint for `WorkGroupID: [ID]` is complete. All specs are present, complete, and meet quality standards. Ready to proceed to implementation. Awaiting the `[LOOP_2A]__Implement_Change_Set.md` command."
+    > "Specification Verification Checkpoint for `WorkstreamID: [ID]` is complete. All specs are present, complete, and meet quality standards. Ready to proceed to implementation. Awaiting the `[LOOP_2A]__Implement_Change_Set.md` command."
 
 *   **On Issues Found:** If any specs are missing, incomplete, or have quality issues.
     *   **Issues Report:**
-    > "Specification Verification Checkpoint for `WorkGroupID: [ID]` is complete. The following issues were found:
+    > "Specification Verification Checkpoint for `WorkstreamID: [ID]` is complete. The following issues were found:
     >
     > *   **Missing Specs:**
     >     *   `[NodeID_X]`

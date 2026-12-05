@@ -45,7 +45,7 @@ Valid comment classes: external workaround rationale, invariants the type system
 Flag for removal comments that add zero information beyond the code's names and structure:
 - Line-by-line narration restating the adjacent statement
 - Tutorial explanations of standard language syntax
-- Process/session narration (WorkGroup IDs, "changed in Phase 2", "fixed per audit") that belongs in git/journal shards rather than source files (a decision rationale in plain words may stay; bare process IDs are surplus)
+- Process/session narration (Workstream IDs, "changed in Phase 2", "fixed per audit") that belongs in git/journal shards rather than source files (a decision rationale in plain words may stay; bare process IDs are surplus)
 
 ### 4. TODO / FIXME Forensics
 - **Silently deleted debt markers:** When the diff deletes a `TODO` or `FIXME`, verify whether the underlying issue was actually resolved or merely deleted alongside an unrelated refactor.

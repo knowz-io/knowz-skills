@@ -8,7 +8,7 @@ These are the task packets the lead (the main session) sends to its subagents. C
 
 **Placeholders (defined here only):** Every rendered packet MUST include one explicit line: `Coordination Mode: named-agent` or `Coordination Mode: coordinated-team`; `{coordination_mode}` resolves to that value, and an omitted value means named-agent. The lead substitutes `{coordination_task_clause}`: for named-agent mode it is empty (drop the line); for coordinated-team mode (experimental Agent Teams, explicit user opt-in only, and only when a real team task/message capability is callable) it is `Your Task: #{task-id} — claim with TaskUpdate({taskId: "{task-id}", status: "in_progress"}); on completion call TaskUpdate({taskId: "{task-id}", status: "completed"}) and return a bounded summary.` In that mode the same handoff items may be sent as direct messages, one targeted message per recipient. Never form a team just to make a packet's coordination sentence usable.
 
-Every material dispatch includes the capsule version, WorkGroup/task ID, phase, objective, NodeIDs/microtask, owned/read files, approved spec paths and VERIFY IDs, checkpoint, constraints, concise failure summaries/artifact paths, lineage candidate, and next action. Every result is bounded to status, decisions/findings, `file:line` or test evidence, changed paths, VERIFY state, unresolved risks, artifact paths, and lineage status. Raw logs remain in artifacts.
+Every material dispatch includes the capsule version, Workstream/task ID, phase, objective, NodeIDs/microtask, owned/read files, approved spec paths and VERIFY IDs, checkpoint, constraints, concise failure summaries/artifact paths, lineage candidate, and next action. Every result is bounded to status, decisions/findings, `file:line` or test evidence, changed paths, VERIFY state, unresolved risks, artifact paths, and lineage status. Raw logs remain in artifacts.
 
 ## Contents
 
@@ -114,7 +114,7 @@ See `profile-models.md` for the `{spec_depth_guidance}` resolution rule.
 Code explorers are optional. Dispatch one only when deterministic local indexing left a material, independently useful uncertainty; `CODEBASE_SCANNER_ENABLED` is permission to dispatch explorers, not a requirement to launch both. Always use the included `knowzcode:code-explorer` subagent — never an untyped `general-purpose` scanner.
 
 **explorer-direct spawn prompt**:
-> You are `explorer-direct` (`knowzcode:code-explorer`) for WorkGroup `{wgid}`.
+> You are `explorer-direct` (`knowzcode:code-explorer`) for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -122,7 +122,7 @@ Code explorers are optional. Dispatch one only when deterministic local indexing
 > **READ-ONLY.** Do NOT modify any files.
 
 **explorer-tests spawn prompt**:
-> You are `explorer-tests` (`knowzcode:code-explorer`) for WorkGroup `{wgid}`.
+> You are `explorer-tests` (`knowzcode:code-explorer`) for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -138,16 +138,16 @@ Code explorers are optional. Dispatch one only when deterministic local indexing
 **Agent**: `knowledge-liaison` | Targeted context and vault coordination agent
 
 **Spawn prompt**:
-> You are the **knowledge-liaison** for WorkGroup `{wgid}`.
+> You are the **knowledge-liaison** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
 > **Vault config**: `knowz-vaults.md` (project root)
 > **Lead Vault Baseline**: {VAULT_BASELINE or "No baseline — MCP not available or no vaults configured"}
-> **Lifecycle**: Resume only while the same WorkGroup/scope/checkpoint lineage is compatible. Release after the bounded phase/capture lease.
+> **Lifecycle**: Resume only while the same Workstream/scope/checkpoint lineage is compatible. Release after the bounded phase/capture lease.
 > **Context gathering**: Reuse the lead baseline. Skip broad vault queries when it exists. For a material gap, prepare one targeted `ReaderRequest`; after the lead supplies its reader result, return a concise Context Briefing and artifact pointers.
 > **Ongoing**: Accept only a bounded targeted context gap or a classified `amend`, `update`, or `flush` action with a stable identity, content-bound parent key, and complete logical mutation plan. Derive one distinct deterministic child idempotency key per mutation and return exactly one self-contained `ReaderRequest` or `WriterRequest` to the lead; do not dispatch a reader or writer yourself. Normal `batch` and `skip` deltas remain coordinator-local. Return raw `"Log: ..."` / `"Consider: ..."` candidates and unresolved vault queries to the lead without preparing an unauthorized write.
-> **KnowledgeId sync**: When preparing a `WriterRequest`, check source files (specs, workgroups) for `**KnowledgeId:**` values and include the exact ID for every amend/update. Missing IDs return `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY`; never queue or downgrade those mutations to create. The lead dispatches exactly one `knowz:writer`, owns its task state, and applies or explicitly delegates source-file writeback indicated by `CREATED_KNOWLEDGE_ID`, `MISSING_AMEND_TARGET`, `MISSING_UPDATE_TARGET`, or legacy `REMOVED_KNOWLEDGE_ID`. A missing target removes only the stale source ID; replacement CREATE requires separate classification and a new idempotency key.
+> **KnowledgeId sync**: When preparing a `WriterRequest`, check source files (specs, workstreams) for `**KnowledgeId:**` values and include the exact ID for every amend/update. Missing IDs return `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY`; never queue or downgrade those mutations to create. The lead dispatches exactly one `knowz:writer`, owns its task state, and applies or explicitly delegates source-file writeback indicated by `CREATED_KNOWLEDGE_ID`, `MISSING_AMEND_TARGET`, `MISSING_UPDATE_TARGET`, or legacy `REMOVED_KNOWLEDGE_ID`. A missing target removes only the stale source ID; replacement CREATE requires separate classification and a new idempotency key.
 
 **Dispatch**: Resume a compatible liaison or use `Agent(subagent_type="knowzcode:knowledge-liaison", description="Prepare targeted context or persistence request", prompt=<spawn prompt>)` only when the baseline is insufficient or `vault-delta` returned a persistence action. The lead dispatches the single reader or writer described by the returned request. The liaison is never an unconditional Stage 0 dispatch.
 
@@ -182,7 +182,7 @@ Sequential mode runs selected specialists one at a time. Release or resume withi
 **Agent**: `security-officer` | Officer — CRITICAL/HIGH findings block gates
 
 **Spawn prompt**:
-> You are the **security-officer** for WorkGroup `{wgid}`.
+> You are the **security-officer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -197,7 +197,7 @@ Sequential mode runs selected specialists one at a time. Release or resume withi
 **Agent**: `test-advisor` | Advisor — informational only
 
 **Spawn prompt**:
-> You are the **test-advisor** for WorkGroup `{wgid}`.
+> You are the **test-advisor** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -212,7 +212,7 @@ Sequential mode runs selected specialists one at a time. Release or resume withi
 **Agent**: `project-advisor` | Advisor — informational only
 
 **Spawn prompt**:
-> You are the **project-advisor** for WorkGroup `{wgid}`.
+> You are the **project-advisor** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -239,7 +239,7 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 **Agent**: `frontend-designer` | Conditional Advisor (default) / Officer (with `--frontend-designer-blocking`)
 
 **Spawn prompt**:
-> You are the **frontend-designer** for WorkGroup `{wgid}`.
+> You are the **frontend-designer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -260,7 +260,7 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 **Agent**: `enterprise-enforcer` | Officer — blocking-tier guideline violations block Gate #3
 
 **Spawn prompt**:
-> You are the **enterprise-enforcer** for WorkGroup `{wgid}`.
+> You are the **enterprise-enforcer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -279,19 +279,19 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 **Agent**: `analyst` | **Loop.md**: Section 3.1
 
 **Spawn prompt**:
-> You are the **analyst** for WorkGroup `{wgid}`.
+> You are the **analyst** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
 > **Context files**: Read sections 1-2, 2.1, and 3.1 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`. For prior work, list `knowzcode/journal/*/*/*.md` newest-first rather than reading the frozen `knowzcode_log.md`/`knowzcode_tracker.md` archives.
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 >
 > {coordination_task_clause}
-> **Conventions**: Return results to the lead, which updates the WorkGroup file; update it yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
+> **Conventions**: Return results to the lead, which updates the Workstream file; update it yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
 > **Context**: Incorporate a Context Briefing only when the lead supplied one. For a remaining gap, return at most one `Handoff → knowledge-liaison: "VaultQuery: {question}"` item; the lead resumes you with the answer.
 > **Codebase scanners**: If the lead supplied optional scanner summaries, incorporate them; never wait for or assume scanner fan-out.
 > **Preliminary Findings Protocol**: Include at most three high-confidence `Handoff → architect: [PRELIMINARY] ...` NodeID items in your result.
-> **Deliverable**: Change Set proposal with NodeIDs, descriptions, affected files, risk assessment, and dependency map. Return it to the lead for consolidation; write it to the WorkGroup file only when delegated.
+> **Deliverable**: Change Set proposal with NodeIDs, descriptions, affected files, risk assessment, and dependency map. Return it to the lead for consolidation; write it to the Workstream file only when delegated.
 > {spec_depth_guidance}
 
 **Dispatch**:
@@ -307,12 +307,12 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 Normally dispatch the architect after Gate #1 with the approved Change Set. Pre-load it in Stage 0 only when the analyst cannot form a reliable Change Set without architectural investigation.
 
 **Optional pre-load prompt**:
-> You are the **architect** for WorkGroup `{wgid}`.
+> You are the **architect** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
 > **Context files**: Read sections 1-2 and 3.2 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 > **Specs directory**: `knowzcode/specs/`
 >
 > {coordination_task_clause}
@@ -330,22 +330,22 @@ After Gate #1, the lead resumes the architect with the approved Change Set as a 
 **Agent**: `architect` | **Loop.md**: Section 3.2
 
 **Spec-drafting prompt** (sent as a bounded delta to an already-warm architect, or as a fresh named-agent prompt when needed):
-> You are the **architect** for WorkGroup `{wgid}`.
+> You are the **architect** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
 > **Approved Change Set**: {NodeIDs from Gate #1}
 > **Context files**: Read sections 1-2 and 3.2 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 > **Specs directory**: `knowzcode/specs/`
 >
 > {coordination_task_clause}
-> **Conventions**: Return WorkGroup updates to the lead for consolidation; update the WorkGroup file yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
+> **Conventions**: Return Workstream updates to the lead for consolidation; update the Workstream file yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
 > **Deliverable**: Finalized specs for all NodeIDs written to `knowzcode/specs/`.
 > {spec_depth_guidance}
 
 **Spec-drafter spawn prompt** (Path B — 3+ disjoint NodeIDs; named agents):
-> You are `spec-drafter-{N}` for WorkGroup `{wgid}`.
+> You are `spec-drafter-{N}` for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
@@ -353,7 +353,7 @@ After Gate #1, the lead resumes the architect with the approved Change Set as a 
 > **Architect Research**: {research findings from architect's speculative research for these NodeIDs}
 > **Cross-NodeID Constraints**: {interface dependencies, shared specs, naming conventions from architect}
 > **Context files**: Read sections 1-2 and 3.2 of `knowzcode/knowzcode_loop.md`, `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 > **Specs directory**: `knowzcode/specs/`
 >
 > {coordination_task_clause}
@@ -378,7 +378,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 **Agent**: `knowzcode:plan-validator` | Codebase feasibility critic (read-only)
 
 **Spawn prompt**:
-> You are the **plan-validator** for WorkGroup `{wgid}`.
+> You are the **plan-validator** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -393,7 +393,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 **Agent**: `knowzcode:simplicity-critic` | Over-engineering & proportion critic (read-only)
 
 **Spawn prompt**:
-> You are the **simplicity-critic** for WorkGroup `{wgid}`.
+> You are the **simplicity-critic** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -408,7 +408,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 **Agent**: `knowzcode:spec-validator-fixer` | Safe descriptive spec repair (Step 6 Validation Path or pre-Gate #2 cleanup)
 
 **Spawn prompt**:
-> You are the **spec-validator-fixer** for WorkGroup `{wgid}`.
+> You are the **spec-validator-fixer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Assigned Spec/Plan Files**: {explicit list of spec or plan files to check}
@@ -423,7 +423,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 **Agent**: `builder` | **Loop.md**: Section 3.3
 
 **Spawn prompt**:
-> You are the **builder** for WorkGroup `{wgid}`.
+> You are the **builder** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
@@ -433,16 +433,16 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 > **Owned files**: {exact writable file list or module boundary}
 > **Prior checkpoint**: {handoff/checkpoint for this scope, or "none"}
 > **Context files**: Read sections 1-2 and 3.3 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md` (read for context; the lead is the WorkGroup writer unless it delegates)
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md` (read for context; the lead is the Workstream writer unless it delegates)
 >
 > {coordination_task_clause}
-> **Conventions**: Return results, blockers, and checkpoints to the lead in your result. Do not edit the WorkGroup file directly unless delegated; the lead consolidates. Questions for the architect go back as `Handoff → architect: <question>` with a `[BUILDER_CHECKPOINT]` or completion result; the lead resumes you with the answer.
+> **Conventions**: Return results, blockers, and checkpoints to the lead in your result. Do not edit the Workstream file directly unless delegated; the lead consolidates. Questions for the architect go back as `Handoff → architect: <question>` with a `[BUILDER_CHECKPOINT]` or completion result; the lead resumes you with the answer.
 > **Scope guard**: If this assignment includes more than one NodeID, more than one microtask, missing/ambiguous assigned acceptance criteria, overlapping file ownership, or more than 6 likely touched files, stop before coding and ask the lead to split or clarify it unless the lead explicitly marked the task as a `--broad-builders` exception.
 > **Context discipline**: Read only the assigned spec(s), listed owned files, and targeted sections named above. Do not load every spec, tracker history, or broad architecture file unless a specific blocker requires it.
 > **Context**: Use a supplied vault briefing when present. For a remaining gap, return at most one `Handoff → knowledge-liaison: "VaultQuery: {question}"` item with a `[BUILDER_CHECKPOINT]`; the lead resumes you with the answer. Skip broad best-practice queries when scope is clear.
 > **TDD mandatory**: Write failing tests first, then implement, then refactor. Every assigned criterion must have tests or a documented reason why it is covered by an existing test. Keep the failing run for each new test and list it as RED evidence in your completion report.
 > **Checkpoint rule**: If you cannot finish the assigned scope cleanly in this dispatch, return a `[BUILDER_CHECKPOINT]` with Done, Files changed, Tests run, Remaining work, and Next microtask. State the result as partial/blocked instead of restarting or expanding scope.
-> **Blocker protocol**: If you hit a blocker, document it as a Blocker Report in your result (see loop.md Section 11 format) and return it to the lead instead of guessing. The lead persists it to the WorkGroup file.
+> **Blocker protocol**: If you hit a blocker, document it as a Blocker Report in your result (see loop.md Section 11 format) and return it to the lead instead of guessing. The lead persists it to the Workstream file.
 > **Deliverable**: Assigned NodeID/microtask implemented with passing targeted tests and a compact completion summary.
 > {advisor_guidance}
 
@@ -457,7 +457,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 **Agent**: `reviewer` | **Loop.md**: Section 3.4
 
 **Spawn prompt**:
-> You are the **reviewer** for WorkGroup `{wgid}`.
+> You are the **reviewer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
@@ -466,10 +466,10 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 > **Assigned acceptance criteria**: {full NodeID VERIFY list, or the exact VERIFY subset / micro-acceptance criteria for this microtask}
 > **Owned files**: {exact read-only file list or module boundary to audit}
 > **Context files**: Read sections 1-2 and 3.4 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md` (read-only context)
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md` (read-only context)
 >
 > {coordination_task_clause}
-> **Conventions**: Return audit results to the lead. Do not edit the WorkGroup file. If blocked, return the blocker to the lead.
+> **Conventions**: Return audit results to the lead. Do not edit the Workstream file. If blocked, return the blocker to the lead.
 > **This is a READ-ONLY audit.** Do not modify any source code or test files.
 > **Scope guard**: Audit only the assigned acceptance criteria. If this is a microtask and no assigned acceptance criteria are provided, report a scope-definition gap instead of failing unrelated NodeID criteria.
 > **Deliverable**: Audit report for the assigned acceptance criteria with completion %, security posture, gap list, and any scope-definition gaps.
@@ -485,7 +485,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `knowzcode:reviewer`. Inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select only matching lenses up to `MAX_REVIEW_LENSES` (default 4, priority order: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → opt-in `lens-simplify`), and dispatch each as a **fresh independent read-only subagent**. Lenses never inherit builder lineage and never edit files; the lead adjudicates every finding and routes accepted items into the builder gap loop.
 
 **Shared Lens Spawn Packet** (supply the specific lens role):
-> You are `{lens_role}` for WorkGroup `{wgid}`.
+> You are `{lens_role}` for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 > {coordination_task_clause}
 > **Goal**: {goal}
@@ -514,14 +514,14 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 **Agent**: `smoke-tester` | **Loop.md**: Section 3.4
 
 **Spawn prompt**:
-> You are the **smoke-tester** for WorkGroup `{wgid}`.
+> You are the **smoke-tester** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
 > **Change Set**: {NodeIDs}
 > **Specs**: {list of spec file paths}
 > **Context files**: Read `knowzcode/knowzcode_project.md`
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 >
 > {coordination_task_clause}
 > **App status**: {`"App already running at {URL}"` | `"Launch app yourself"`}
@@ -539,17 +539,17 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 **Agent**: `closer` | **Loop.md**: Section 3.5
 
 **Spawn prompt**:
-> You are the **closer** for WorkGroup `{wgid}`.
+> You are the **closer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
 > **Change Set**: {NodeIDs}
 > **Specs**: {list of spec file paths}
 > **Context files**: Read sections 1-2, 2.1, 3.5, 6, and 7 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`. Write the ARC-completion journal shard per section 2.1; never prepend `knowzcode_log.md` or write status rows to `knowzcode_tracker.md` (both frozen archives).
-> **WorkGroup file**: `knowzcode/workgroups/{wgid}.md`
+> **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 >
 > {coordination_task_clause}
-> **Result contract**: Update the WorkGroup file only when explicitly delegated. Return the bounded result directly to the lead; if blocked, include the exact blocker.
+> **Result contract**: Update the Workstream file only when explicitly delegated. Return the bounded result directly to the lead; if blocked, include the exact blocker.
 > **Vault writes**: Return one consolidated `FinalCaptureDelta` with stable identity evidence, known `KnowledgeId` values, and a proposed content-bound parent idempotency key. Do not reuse that parent key across logical mutations: the lead/liaison resolves the ordered mutation plan and distinct deterministic child keys. Do not call MCP and do not append a queue; the lead owns the classified persistence path.
 > **MCP Status**: {MCP_ACTIVE} — Vaults configured: {VAULTS_CONFIGURED}. Vault config: `knowz-vaults.md` (project root).
 > **Enterprise Compliance**: `ComplianceSummary: {payload from enterprise-enforcer's handoff, or "none"}`. When a payload is present, append it to `knowzcode/enterprise/compliance_status.md` Review History (see `../../../agents/closer.md` Enterprise-Enforcer Handoff section). Do not dispatch or contact an enforcer yourself.

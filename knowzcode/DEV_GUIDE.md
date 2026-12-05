@@ -95,6 +95,7 @@ Build locally with `node scripts/build-gemini-extension.mjs` (output in `dist/`,
 - **Source-of-truth rule:** source skills under `knowzcode/skills/` are canonical. Packaged Codex skills under `plugins/knowzcode/skills/` and templates in both `platform_adapters.md` files must stay behaviorally aligned; platform-specific frontmatter may differ.
 - Run `node scripts/sync-codex-relay-surfaces.mjs` from the repository root after changing packaged Codex skill surfaces or canonical framework/contracts; it refreshes generated-adapter blocks and byte-coupled plugin mirrors. CI/read-only checks use `--check`.
 - **`agents/`** contains agent definitions — each `.md` file defines one specialized agent
+- **Terminology:** write "Workstream" in prose. Storage paths, shard types, and machine-readable fields keep the earlier spelling; see "Stable names" in `knowzcode/knowzcode_loop.md` section 2.1 and `scripts/workstream-naming-contract.test.mjs`
 - **`workflows/`** contains optional workflow scripts (`build-review.js` → `/knowzcode:build-review`). They are fan-out helpers only; quality gates never move into a workflow because a run cannot ask the user
 - **Orchestration default:** ordinary subagents with lead-routed handoffs. Agent Teams is experimental and stays an explicit opt-in appendix; never make a default path depend on it
 - **`knowzcode/platform_adapters.md`** holds the adapter templates for all 6 platforms (Claude Code, Gemini, Codex, Cursor, Copilot, Windsurf)

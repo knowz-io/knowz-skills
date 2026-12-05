@@ -94,7 +94,7 @@ Consultative role during implementation, delivered as handoff items:
 
 ## Stage 2B: End-to-End UI Verification
 
-Runs in parallel with smoke-tester and reviewers (one frontend-designer per WorkGroup, not per builder scope — same pattern as smoke-tester).
+Runs in parallel with smoke-tester and reviewers (one frontend-designer per Workstream, not per builder scope — same pattern as smoke-tester).
 
 1. **Start from smoke-tester's app-ready result.** The lead supplies it in your task packet (from smoke-tester's handoff). If it reports `SMOKE BLOCKED` or app-level failure, do not duplicate — return that you are blocked on it; the lead resumes you after resolution.
 
@@ -160,7 +160,7 @@ The lead supplies the user's answers in your next task packet as `[DESIGN-ANSWER
 
 **Caps to prevent question fatigue:**
 - Max 8 questions per bundle
-- Max 3 bundles per WorkGroup (Stage 0 + Stage 1 + Stage 2). After 3, you must proceed with best judgment and tag any remaining ambiguity in your Design Audit Report.
+- Max 3 bundles per Workstream (Stage 0 + Stage 1 + Stage 2). After 3, you must proceed with best judgment and tag any remaining ambiguity in your Design Audit Report.
 
 ## Design Audit Report Format
 
@@ -212,7 +212,7 @@ If `knowzcode/enterprise/compliance_manifest.md` exists and `compliance_enabled:
 ## Communication Protocol
 
 - **Return to the lead** at gates the structured Design Impact / Design Audit Reports
-- **Return to the lead** `[DESIGN-QUESTIONS]` bundles (Stage 0 + as needed, capped at 3 per WorkGroup)
+- **Return to the lead** `[DESIGN-QUESTIONS]` bundles (Stage 0 + as needed, capped at 3 per Workstream)
 - **Handoff → architect** during Phase 1A/1B: design VERIFY criteria proposals
 - **Handoff → builder-N** in UI scopes: design guidance (at most 2 handoff items per builder scope; consolidate)
 - **Handoff → reviewer-N**: defer UI/UX/a11y/design-system deep audit to your Gate #3 report

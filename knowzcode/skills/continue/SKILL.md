@@ -1,12 +1,12 @@
 ---
 name: continue
-description: "Detect continuation intent and resume active WorkGroup workflow or latest KnowzCode handoff. Triggers when user says continue, keep going, resume, resume handoff, or similar continuation intent"
+description: "Detect continuation intent and resume active Workstream workflow or latest KnowzCode handoff. Triggers when user says continue, keep going, resume, resume handoff, or similar continuation intent"
 user-invocable: false
 ---
 
 # Continue Skill
 
-**Purpose**: Detect when user wants to continue work and resume the active WorkGroup with proper context restoration.
+**Purpose**: Detect when user wants to continue work and resume the active Workstream with proper context restoration.
 
 ## Trigger Patterns
 
@@ -45,8 +45,8 @@ List `knowzcode/handoffs/*.md` metadata before choosing a resume target; read on
 
 - If the user supplied a handoff path or slug, load that handoff.
 - If no explicit path was supplied, find the newest handoff by filename timestamp.
-- If the newest handoff points to an active WorkGroup, use it to supplement the WorkGroup context.
-- If there are no handoffs, continue with active WorkGroup discovery.
+- If the newest handoff points to an active Workstream, use it to supplement the Workstream context.
+- If there are no handoffs, continue with active Workstream discovery.
 
 Handoffs are local operational state. Do not search Knowz vaults for workflow handoffs.
 
@@ -64,29 +64,29 @@ git status --short
 - If any differ, report each mismatch in one line (`Branch: handoff {x} → live {y}`) before resuming, and trust the live result. Re-check any handoff claim that depends on the stale value — file references, line numbers, "clean tree", "no code changed" — against the working tree before acting on it.
 - Never switch branches, reset, stash, or discard changes to make the repository match the handoff.
 
-### Step 1: Find Active WorkGroup
+### Step 1: Find Active Workstream
 
-Derive active WorkGroups from the journal tree and local session files — do not rely on `knowzcode_tracker.md` `[WIP]` rows; the tracker is a frozen archive.
+Derive active Workstreams from the journal tree and local session files — do not rely on `knowzcode_tracker.md` `[WIP]` rows; the tracker is a frozen archive.
 
-- Glob `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) — a WorkGroup is active when its folder has no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard
-- Glob `knowzcode/workgroups/*.md` — a local session file marked `Status: Active` confirms the same WorkGroup (gitignored, may be absent)
-- Prefer the WorkGroup named by the selected handoff when one exists
-- Read only the shards in the chosen WorkGroup's folder; do not load closed WorkGroup history
+- Glob `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) — a Workstream is active when its folder has no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard
+- Glob `knowzcode/workgroups/*.md` — a local session file marked `Status: Active` confirms the same Workstream (gitignored, may be absent)
+- Prefer the Workstream named by the selected handoff when one exists
+- Read only the shards in the chosen Workstream's folder; do not load closed Workstream history
 
-- **One active WorkGroup**: Use it automatically
+- **One active Workstream**: Use it automatically
 - **Multiple active**: Present options to user
 - **None active**: Inform user and suggest `/knowzcode:work`
 - **Handoff with WorkGroupID: none**: Present the handoff context and suggest `/knowzcode:work` if the user wants to convert it into a formal workflow
 
-### Step 2: Load WorkGroup Context
+### Step 2: Load Workstream Context
 
-Read `knowzcode/workgroups/{WorkGroupID}.md` to determine:
+Read `knowzcode/workgroups/{WorkstreamID}.md` to determine:
 - Current phase
 - Primary goal
 - Change Set
 - Outstanding todos
-- **Autonomous Mode**: If the WorkGroup file contains `**Autonomous Mode**: Active`, restore `AUTONOMOUS_MODE = true` and announce: `> **Autonomous Mode: RESTORED** — continuing with auto-approved gates.`
-- **Orchestration Config**: Search only keys needed by the remaining phase. Restore builder caps for unfinished implementation, MCP/TTL only for a pending context/capture action, specialists only when an outstanding task names them, and `context_efficiency` caps/lease/result settings when lineage is present. Read `relay*` values only when the WorkGroup has a `## Relay` section. Defaults apply when a needed key is absent. Relay state records the already-resolved host and target; configuration must not re-resolve or change them during continuation.
+- **Autonomous Mode**: If the Workstream file contains `**Autonomous Mode**: Active`, restore `AUTONOMOUS_MODE = true` and announce: `> **Autonomous Mode: RESTORED** — continuing with auto-approved gates.`
+- **Orchestration Config**: Search only keys needed by the remaining phase. Restore builder caps for unfinished implementation, MCP/TTL only for a pending context/capture action, specialists only when an outstanding task names them, and `context_efficiency` caps/lease/result settings when lineage is present. Read `relay*` values only when the Workstream has a `## Relay` section. Defaults apply when a needed key is absent. Relay state records the already-resolved host and target; configuration must not re-resolve or change them during continuation.
 
 If a handoff was selected in Step 0, also parse:
 - `## Goal`
@@ -99,12 +99,12 @@ Use the handoff as the freshest record of intent; where it disagrees with the li
 
 ### Step 2.5: Relay Detection
 
-If the WorkGroup file contains a `## Relay` section, read both:
+If the Workstream file contains a `## Relay` section, read both:
 
 - `knowzcode/workgroups/{wgid}-relay/state.md` — authoritative state
 - `${CLAUDE_PLUGIN_ROOT}/skills/work/references/relay-execution.md` (`../work/references/relay-execution.md` from this skill's directory) — provider-neutral state machine and target adapters
 
-Resume the recorded relay instead of entering native Phase 2A. Do not infer a new target from the current prompt or current project configuration: the state file's host/target pair is fixed for the WorkGroup.
+Resume the recorded relay instead of entering native Phase 2A. Do not infer a new target from the current prompt or current project configuration: the state file's host/target pair is fixed for the Workstream.
 
 #### Schema 2
 
@@ -139,7 +139,7 @@ When `Schema` is absent and `Mode: codex` is present, interpret the state in mem
 | `DONE` | `DONE` |
 | `ABORTED` | `ABORTED` |
 
-Continue recognizing legacy `codex-log-r{N}.jsonl`, `codex-last-r{N}.md`, and `codex-err-r{N}.log` artifacts. Do not rewrite a legacy state file merely because it was read. After the next successful state transition, persist it as schema 2 with `Host: claude`, `Target: codex`, role-based state, `Session ID`, and target-qualified artifact names; update the WorkGroup snapshot at the same time.
+Continue recognizing legacy `codex-log-r{N}.jsonl`, `codex-last-r{N}.md`, and `codex-err-r{N}.log` artifacts. Do not rewrite a legacy state file merely because it was read. After the next successful state transition, persist it as schema 2 with `Host: claude`, `Target: codex`, role-based state, `Session ID`, and target-qualified artifact names; update the Workstream snapshot at the same time.
 
 #### Dead-process reconciliation
 
@@ -162,8 +162,8 @@ Read only Sections 1-2 plus the detected phase/gate subsection of `knowzcode/kno
 
 #### Parallel Mode Detection
 
-If the WorkGroup file contains a `## Current Stage` section (instead of `Current Phase`):
-- This is a **parallel-mode WorkGroup**
+If the Workstream file contains a `## Current Stage` section (instead of `Current Phase`):
+- This is a **parallel-mode Workstream**
 - Read the per-NodeID phase table to determine what's in progress
 - Restore any `knowzcode.agent-lineage/v1` records and validate role, scope, spec, checkpoint, model/effort, tools, permissions, sensitivity, lease, and transcript availability before dispatch.
 - Resume a compatible named agent by its recorded handle with a bounded delta. Record an invalidation reason and use the durable capsule when any field is incompatible or the transcript is unavailable.
@@ -176,13 +176,13 @@ If the WorkGroup file contains a `## Current Stage` section (instead of `Current
 
 If resuming mid-Stage-2 (e.g., builder was implementing, reviewer had started auditing):
 - Read the per-NodeID status table to determine which NodeIDs need builders and which need reviewer
-- Carry forward existing context by reading the WorkGroup file
+- Carry forward existing context by reading the Workstream file
 
 #### Sequential Mode Detection
 
-If the WorkGroup file contains `Current Phase:` (standard format):
-- This is a **sequential-mode WorkGroup**
-- Plan only the **remaining** phases (record them in the WorkGroup file), not completed ones:
+If the Workstream file contains `Current Phase:` (standard format):
+- This is a **sequential-mode Workstream**
+- Plan only the **remaining** phases (record them in the Workstream file), not completed ones:
 
 | Detected Phase | Remaining Work |
 |----------------|----------------|
@@ -201,14 +201,14 @@ Follow the same phase delegation patterns (spawn prompts, quality gates, gap loo
 ### Step 4: Present Status
 
 ```markdown
-## Resuming WorkGroup: {wgid}
+## Resuming Workstream: {wgid}
 
 **Goal**: {primary goal}
 **Phase**: {current phase}
 **NodeIDs**: {list}
 
 **Outstanding Todos**:
-{list from WorkGroup file}
+{list from Workstream file}
 
 Continuing from where we left off...
 ```
@@ -217,5 +217,5 @@ Then proceed with the appropriate phase using the same agents as `/knowzcode:wor
 
 ## Related Skills
 
-- `/knowzcode:work` — Start a new WorkGroup (if nothing to continue)
+- `/knowzcode:work` — Start a new Workstream (if nothing to continue)
 - `/knowzcode:status` — Check current project state

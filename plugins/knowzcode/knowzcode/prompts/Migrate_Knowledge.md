@@ -211,14 +211,14 @@ Content:
 - Next steps checklist
 
 ### 3. Journal Shard (unless dry-run)
-Location: `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-knowledge-migration-<shortid>.md` (new file)
+Location: `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-knowledge-migration-<shortid>.md` (new file)
 
-Use `ungrouped` in place of `<WorkGroupID>` when the migration runs outside a WorkGroup. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
+Use `ungrouped` in place of `<WorkstreamID>` when the migration runs outside a Workstream. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
 
 Format:
 ```markdown
 ---
-wgid: {WorkGroupID or ungrouped}
+wgid: {WorkstreamID or ungrouped}
 type: knowledge-migration
 timestamp: {ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z}
 agent: knowledge-migrator

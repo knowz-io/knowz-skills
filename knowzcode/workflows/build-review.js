@@ -89,7 +89,7 @@ for (const scope of scopes) {
 const list = (items) => (items || []).map((item) => `- ${item}`).join('\n')
 
 const buildPrompt = (scope) => `Coordination Mode: named-agent
-WorkGroup: ${input.wgid}
+Workstream: ${input.wgid}
 Scope: ${scope.id}
 Spec path(s):
 ${list(scope.specPaths)}
@@ -102,7 +102,7 @@ ${scope.notes ? `Notes from the lead:\n${scope.notes}\n` : ''}
 Implement this scope with strict TDD: write each failing test first, keep its failing run as RED evidence, then write the minimal code to pass. Run the narrow tests and targeted static checks for this scope. Do not stage or commit. Do not ask the user anything; if a spec is wrong or unclear, tag [SPEC_ISSUE], use your best judgment, and list the question under handoffs. Return status, every changed path, RED evidence for each new test, the tests you ran with their result, and a short summary.`
 
 const auditPrompt = (scope, build) => `Coordination Mode: named-agent
-WorkGroup: ${input.wgid}
+Workstream: ${input.wgid}
 Scope: ${scope.id}
 Spec path(s):
 ${list(scope.specPaths)}

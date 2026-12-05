@@ -92,9 +92,9 @@ Search for context in this priority order:
 2. If found: Extract top recommendation and key findings
 3. Handle "option N" phrases by extracting that specific option
 
-#### Priority C: Active WorkGroup
-1. Derive active WorkGroups from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) — a folder with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard is still in flight. Cross-check `knowzcode/workgroups/*.md` session files when present. Do not read `knowzcode_tracker.md` for live status; it is a frozen archive.
-2. If found: Use existing primary goal from the WorkGroup session file or the folder's `start-work` shard
+#### Priority C: Active Workstream
+1. Derive active Workstreams from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) — a folder with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard is still in flight. Cross-check `knowzcode/workgroups/*.md` session files when present. Do not read `knowzcode_tracker.md` for live status; it is a frozen archive.
+2. If found: Use existing primary goal from the Workstream session file or the folder's `start-work` shard
 
 #### Priority D: User's Explicit Statement
 1. If user message contains actionable content beyond trigger phrase
@@ -227,14 +227,14 @@ This skill prepares context for /knowzcode:work, which will then:
 Create one immutable `start-work` journal shard. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-start-work-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-start-work-<shortid>.md
 ```
 
-Use `ungrouped` in place of `<WorkGroupID>` when no WorkGroup has been generated yet.
+Use `ungrouped` in place of `<WorkstreamID>` when no Workstream has been generated yet.
 
 ```markdown
 ---
-wgid: {WorkGroupID or ungrouped}
+wgid: {WorkstreamID or ungrouped}
 type: start-work
 timestamp: {ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z}
 agent: lead
@@ -253,7 +253,7 @@ summary: {goal or context summary}
 
 - `/knowzcode:work` — The workflow this skill invokes
 - `/knowzcode:explore` — Research before implementing
-- `/knowzcode:continue` — Resume an active WorkGroup instead
+- `/knowzcode:continue` — Resume an active Workstream instead
 
 ## Skill Configuration
 

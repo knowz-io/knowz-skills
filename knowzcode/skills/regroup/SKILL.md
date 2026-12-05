@@ -1,6 +1,6 @@
 ---
 name: regroup
-description: "Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active WorkGroup later without losing workflow state."
+description: "Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active Workstream later without losing workflow state."
 user-invocable: true
 argument-hint: "[next-step hint]"
 ---
@@ -22,7 +22,7 @@ Platform-specific frontmatter may differ, but the workflow contract and handoff 
 
 ## Ownership Boundary
 
-- KnowzCode owns workflow state: active WorkGroup, phase, branch, dirty files, blockers, next steps, autonomy mode, and resume instructions.
+- KnowzCode owns workflow state: active Workstream, phase, branch, dirty files, blockers, next steps, autonomy mode, and resume instructions.
 - Knowz owns durable knowledge: decisions, patterns, workarounds, conventions, architecture findings, audit findings, and completion records.
 - Do not write the handoff itself to Knowz. If durable learnings are discovered, list them as extraction candidates or route them through the normal KnowzCode knowledge-liaison / `/knowz save` path.
 
@@ -36,20 +36,20 @@ Verify this is a KnowzCode project:
 2. Check for `knowzcode/knowzcode_loop.md`.
 3. If missing, stop and suggest `/knowzcode:setup`.
 
-### Step 2: Resolve WorkGroup
+### Step 2: Resolve Workstream
 
-Find the WorkGroup this handoff belongs to:
+Find the Workstream this handoff belongs to:
 
-1. If the user supplied a WorkGroup ID or path, use it.
-2. Else derive active WorkGroups: glob `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) for folders with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard, cross-checked against `knowzcode/workgroups/*.md` session files. Do not read `knowzcode_tracker.md` — it is a frozen archive.
-3. If one active WorkGroup exists, use it.
-4. If multiple active WorkGroups exist, choose the one clearly referenced by the current session; otherwise ask the user to choose.
+1. If the user supplied a Workstream ID or path, use it.
+2. Else derive active Workstreams: glob `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) for folders with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard, cross-checked against `knowzcode/workgroups/*.md` session files. Do not read `knowzcode_tracker.md` — it is a frozen archive.
+3. If one active Workstream exists, use it.
+4. If multiple active Workstreams exist, choose the one clearly referenced by the current session; otherwise ask the user to choose.
 5. If none exist, create a standalone handoff with `WorkGroupID: none` and point the user toward `/knowzcode:work` after resume.
 
-Read the selected WorkGroup file when available:
+Read the selected Workstream file when available:
 
 ```text
-knowzcode/workgroups/{WorkGroupID}.md
+knowzcode/workgroups/{WorkstreamID}.md
 ```
 
 ### Step 3: Collect Local Resume State
@@ -61,8 +61,8 @@ Summarize the current session and local repo state. Keep it dense and actionable
 - Current blockers and unresolved questions
 - Next step from `$ARGUMENTS`, if supplied
 - Active autonomy mode:
-  - `Active` if the user requested autonomous mode, auto-approved gates, hands-off continuation, or the WorkGroup contains `**Autonomous Mode**: Active`
-  - `Inactive` if the WorkGroup or current session clearly expects manual gates
+  - `Active` if the user requested autonomous mode, auto-approved gates, hands-off continuation, or the Workstream contains `**Autonomous Mode**: Active`
+  - `Inactive` if the Workstream or current session clearly expects manual gates
   - `Unspecified` if there is no clear signal
 - Important files, commands, and references
 - Current branch, commit, and dirty-file summary from:
@@ -80,7 +80,7 @@ Prefer delegating disk-verified handoff assembly to the included `knowzcode:hand
 Agent(
   subagent_type="knowzcode:handoff-builder",
   description="Build disk-verified session handoff",
-  prompt=<Session Brief: mode (quick|full), goal, WorkGroupID, WorkGroup file, current phase, autonomous mode, completed work, verbal decisions, pending approvals, blockers, next step, trap candidates, durable learning candidates, target output path>
+  prompt=<Session Brief: mode (quick|full), goal, WorkstreamID, Workstream file, current phase, autonomous mode, completed work, verbal decisions, pending approvals, blockers, next step, trap candidates, durable learning candidates, target output path>
 )
 ```
 
@@ -94,7 +94,7 @@ Write a new file:
 knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md
 ```
 
-Use a 2-5 word kebab-case slug from the goal or WorkGroup. If a file already exists, append `-2`, `-3`, etc.
+Use a 2-5 word kebab-case slug from the goal or Workstream. If a file already exists, append `-2`, `-3`, etc.
 
 Use this schema:
 
@@ -139,22 +139,22 @@ Resume this KnowzCode work.
 
 Read:
 - {handoff path}
-- {WorkGroup file or "no active WorkGroup"}
+- {Workstream file or "no active Workstream"}
 - knowzcode/knowzcode_loop.md
 
 Goal: {goal}
 Continue from the saved state. Preserve Autonomous Mode only if the user confirms it in the new session.
 ```
 
-### Step 5: Link From WorkGroup
+### Step 5: Link From Workstream
 
-If an active WorkGroup file exists, append or update a `## Handoffs` section with:
+If an active Workstream file exists, append or update a `## Handoffs` section with:
 
 ```markdown
 - {timestamp}: `knowzcode/handoffs/{file}.md` - {next step summary}
 ```
 
-Do not rewrite unrelated WorkGroup content.
+Do not rewrite unrelated Workstream content.
 
 ### Step 6: Durable Knowledge Extraction
 
@@ -176,7 +176,7 @@ Report:
 KnowzCode handoff saved.
 
 Path: {handoff path}
-WorkGroup: {id or none}
+Workstream: {id or none}
 Next: {next step}
 Autonomous Mode: {Active|Inactive|Unspecified}
 ```
@@ -185,6 +185,6 @@ Then provide the `Fresh Context Prompt` from the file for copy/paste.
 
 ## Related Skills
 
-- `/knowzcode:continue` - Load the latest handoff or active WorkGroup and resume
-- `/knowzcode:work` - Start a WorkGroup if there is no active workflow
+- `/knowzcode:continue` - Load the latest handoff or active Workstream and resume
+- `/knowzcode:work` - Start a Workstream if there is no active workflow
 - `/knowz save` - Capture durable learnings, not workflow handoffs

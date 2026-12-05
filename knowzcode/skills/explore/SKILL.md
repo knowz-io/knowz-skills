@@ -168,7 +168,7 @@ If local work is cheaper or named-agent dispatch is unavailable, the lead perfor
    - Call `search_knowledge({vault_id}, "{specific_aspect_of_topic}")` for targeted follow-ups.
    - Call `ask_question({vault_id}, "{question_about_topic}")` for synthesized answers.
 
-3. **Local context**: Start with topic grep/file inventory. Read matching specs first; load architecture only for a boundary/design question, project standards only for a convention decision, in-flight journal folders only for an active-scope conflict, and closed WorkGroup shards (or the frozen `knowzcode_log.md`/`knowzcode_tracker.md` archives for pre-journal history) only when historical implementation evidence is needed.
+3. **Local context**: Start with topic grep/file inventory. Read matching specs first; load architecture only for a boundary/design question, project standards only for a convention decision, in-flight journal folders only for an active-scope conflict, and closed Workstream shards (or the frozen `knowzcode_log.md`/`knowzcode_tracker.md` archives for pre-journal history) only when historical implementation evidence is needed.
 
 4. **Codebase exploration** (lead reads directly):
    - Grep for topic-related keywords across source files
@@ -207,7 +207,7 @@ Present findings inline (no file saved):
 
 ### Existing Knowledge
 - **Relevant Specs**: {list or "None found"}
-- **Prior WorkGroups**: {list or "None found"}
+- **Prior Workstreams**: {list or "None found"}
 - **Vault Knowledge (Baseline)**: {VAULT_BASELINE results or "N/A — MCP not configured"}
 - **Vault Knowledge (Deep)**: {knowledge-liaison findings beyond baseline, or "N/A — agents not available" or "N/A — MCP not configured"}
 
@@ -268,7 +268,7 @@ Save to `knowzcode/planning/{slug}.md` where slug is derived from the topic (2-4
 - **Spec consolidation**: {existing specs to update vs new specs}
 
 ## Project Context
-- **In-flight conflicts**: {overlapping in-flight WorkGroups, or "None"}
+- **In-flight conflicts**: {overlapping in-flight Workstreams, or "None"}
 - **Related backlog**: {REFACTOR tasks to bundle, or "None"}
 - **Recent similar work**: {relevant journal shards, or "None"}
 

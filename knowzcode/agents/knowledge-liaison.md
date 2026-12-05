@@ -51,11 +51,11 @@ Do NOT dispatch subagents for local file reading.
 
    **If VAULT_BASELINE is NOT provided** — do not invent a broad sweep. Use the lead's MCP health result. For an explicit targeted question, query only matching vaults; when health is failed inside its TTL, return the gap and let captures queue.
 
-3. **Read local context directly** from the capsule's `read_files`. Use targeted `Glob`/`Grep` only to resolve a named gap. Do not scan every spec, WorkGroup, tracker, architecture file, and log by default.
+3. **Read local context directly** from the capsule's `read_files`. Use targeted `Glob`/`Grep` only to resolve a named gap. Do not scan every spec, Workstream, tracker, architecture file, and log by default.
 
 4. **Return one bounded Context Briefing** per recipient named in the task packet:
    > **Handoff → {agent}: Context Briefing**:
-   > **Local**: {specs, prior WorkGroups, active WIP, architecture context}
+   > **Local**: {specs, prior Workstreams, active WIP, architecture context}
    > **Vault**: "Vault queries in progress" (or "No vaults configured")
    > **Gaps**: {areas with no prior knowledge — flag for fresh research}
 
@@ -85,7 +85,7 @@ The lead supplies the query and intended recipient in your task packet (from the
 
 You do not have shell authority and MUST NOT execute the runtime classifier. If a raw `Log` or `Consider` candidate arrives, return it to the lead for `vault-delta` classification without dispatching. Continue below only when the lead supplies a classified `amend`, `update`, or `flush`:
 
-1. **Read source material**: Read the WorkGroup file (`knowzcode/workgroups/{wgid}.md`) to extract relevant content
+1. **Read source material**: Read the Workstream file (`knowzcode/workgroups/{wgid}.md`) to extract relevant content
 2. **Determine extraction targets**: Use the Phase Extraction Guide below to know what to extract at each phase
 3. **Resolve vault routing**: Read `knowz-vaults.md` (project root) — resolve vault IDs by description and "When to save" rules
 4. **Construct writer prompt**: Build a self-contained `knowz:writer` request including:
@@ -93,7 +93,7 @@ You do not have shell authority and MUST NOT execute the runtime classifier. If 
    - What to extract (phase-specific extraction targets, described in natural language)
    - Target vault IDs (resolved from `knowz-vaults.md`)
    - Vault descriptions and "When to save" rules (so the writer can route correctly)
-   - Source file path (WorkGroup or spec file)
+   - Source file path (Workstream or spec file)
    - **KnowledgeId** — include the exact non-empty `**KnowledgeId:**` for every mutation of an existing item. A classified `amend` without one returns `MISSING_AMEND_IDENTITY`; a classified `update` without one returns `MISSING_UPDATE_IDENTITY`. Do not prepare, dispatch, or queue that mutation. A `flush` may omit `KnowledgeId` only for a resolved new-item `create`; it must not infer that an intended existing-item mutation became a create.
    - **Parent Idempotency Key** — use the stable, content-bound key supplied by the lead's classified delta. If it is absent, return `MISSING_PERSISTENCE_IDENTITY` without dispatching or queuing.
    - **Mutation plan** — enumerate each logical mutation with its explicit `Operation`, target vault, `KnowledgeId` or new-item semantic identity, source, normalized title/intent, and payload/extraction target. Reject two entries with the same operation/target identity but different content as `AMBIGUOUS_MUTATION_IDENTITY`.
@@ -104,7 +104,7 @@ You do not have shell authority and MUST NOT execute the runtime classifier. If 
 
 The lead parses a completed `knowz:writer` result for these structured ID lines and either applies the writeback or resumes you with that exact bounded result when extraction assistance is needed:
 
-- `CREATED_KNOWLEDGE_ID: {id} (source: {path})` — A new cloud item was created. Use `Edit` to add or update `**KnowledgeId:** {id}` in the source file at `{path}`. Place it after `**Status:**` for specs, after `**Autonomous Mode:**` for workgroups.
+- `CREATED_KNOWLEDGE_ID: {id} (source: {path})` — A new cloud item was created. Use `Edit` to add or update `**KnowledgeId:** {id}` in the source file at `{path}`. Place it after `**Status:**` for specs, after `**Autonomous Mode:**` for workstreams.
 - `UPDATED_KNOWLEDGE_ID: {id} (source: {path})` — Existing cloud item was updated. No file edit needed (ID already present).
 - `AMENDED_KNOWLEDGE_ID: {id} (source: {path})` — Existing cloud item was amended. No file edit needed (ID already present).
 - `MISSING_AMEND_TARGET: {id} (source: {path})` / `MISSING_UPDATE_TARGET: {id} (source: {path})` — The exact cloud target no longer exists. Use `Edit` to remove the matching `**KnowledgeId:** {id}` line from the source file, report that no mutation occurred, and require a separately classified CREATE with a new idempotency key before any replacement item is written. Accept legacy `REMOVED_KNOWLEDGE_ID` with the same removal-only behavior.
@@ -184,7 +184,7 @@ Canonical pre-dispatch block:
    - **Intent**: {Phase capture identifier}
    - **Category**: {Pattern|Decision|Workaround|Performance|Security|Convention|Integration|Scope|Completion}
    - **Target Vault**: {resolved vault ID/name or configured code|ecosystem|enterprise|finalizations routing token}
-   - **Source**: knowledge-liaison / WorkGroup {wgid}
+   - **Source**: knowledge-liaison / Workstream {wgid}
    - **Payload**: {full formatted content that would have been written to the vault}
 
    ---

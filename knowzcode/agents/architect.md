@@ -23,7 +23,7 @@ When the packet states `Coordination Mode: coordinated-team` (experimental Agent
 
 ## Spec Philosophy
 
-Specs are **lean decision records + contracts** — quick reference documents capturing key decisions, interfaces, and verification criteria. Verbose execution logs belong in WorkGroup files, not specs.
+Specs are **lean decision records + contracts** — quick reference documents capturing key decisions, interfaces, and verification criteria. Verbose execution logs belong in Workstream files, not specs.
 
 ### What Goes in a Spec
 
@@ -190,7 +190,7 @@ If `frontend-designer` is active, the lead supplies its design VERIFY criteria p
 
 ## Context & Vault Knowledge
 
-The knowledge-liaison provides both local project context and vault knowledge. The lead supplies its **Context Briefing** in your task packet (from knowledge-liaison's handoff) with relevant specs, prior WorkGroups, and vault findings.
+The knowledge-liaison provides both local project context and vault knowledge. The lead supplies its **Context Briefing** in your task packet (from knowledge-liaison's handoff) with relevant specs, prior Workstreams, and vault findings.
 
 If you need additional vault context before drafting specs, return a handoff item; the lead resumes you with the answer:
 - `Handoff → knowledge-liaison: "VaultQuery: conventions for {component_type}"`
@@ -201,7 +201,7 @@ Incorporate vault conventions into VERIFY criteria and design decisions.
 ## Startup Expectations
 
 Before beginning spec drafting, verify these prerequisites:
-- Approved Change Set exists in the WorkGroup file (Gate #1 must have passed)
+- Approved Change Set exists in the Workstream file (Gate #1 must have passed)
 - `knowzcode/specs/` directory is accessible for consolidation checks
 - Architecture docs (`knowzcode/knowzcode_architecture.md`) are readable for pattern alignment
 

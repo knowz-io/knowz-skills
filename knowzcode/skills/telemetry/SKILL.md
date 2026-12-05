@@ -190,14 +190,14 @@ Display the synthesized telemetry investigation results:
 After investigation, create one immutable journal shard. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-telemetry-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-telemetry-<shortid>.md
 ```
 
-Use `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active.
+Use `ungrouped` in place of `<WorkstreamID>` when no Workstream is active.
 
 ```markdown
 ---
-wgid: {WorkGroupID or ungrouped}
+wgid: {WorkstreamID or ungrouped}
 type: telemetry
 timestamp: {ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z}
 agent: reviewer

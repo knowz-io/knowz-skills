@@ -424,7 +424,7 @@ const continueHandoffFiles = [
 for (const file of continueHandoffFiles) {
   expect(existsSync(file), `Missing KnowzCode continue handoff surface: ${file}`);
   if (!existsSync(file)) continue;
-  expectFileContains(file, /knowzcode\/handoffs/, `Continue surface must check local handoffs before WorkGroups: ${file}`);
+  expectFileContains(file, /knowzcode\/handoffs/, `Continue surface must check local handoffs before Workstreams: ${file}`);
 }
 
 const codexSupportDir = join(ROOT, 'plugins', 'knowzcode', 'knowzcode');

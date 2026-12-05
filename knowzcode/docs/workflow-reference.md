@@ -132,12 +132,12 @@ If one parallel agent fails while others succeed:
 ## The Complete Workflow Loop
 
 ```
-START LOOP (for WorkGroupID)
+START LOOP (for WorkstreamID)
   |-- Phase 1A - Impact Analysis (loop §3.1)
   |    |-- Delegate to analyst
   |    |-- PAUSE for user approval
   |    |-- If rejected: restart Phase 1A
-  |    \-- On approval: open the WorkGroup session file
+  |    \-- On approval: open the Workstream session file
   |-- Phase 1B - Specification (loop §3.2)
   |    |-- Delegate to architect
   |    |-- PAUSE for user approval
@@ -180,7 +180,7 @@ Agent(subagent_type="analyst"):
   Perform Loop 1A impact analysis.
 
   Context:
-  - WorkGroupID: {wgid}
+  - WorkstreamID: {wgid}
   - Primary Goal: {goal}
   - Phase: 1A - Change Set Identification
 
@@ -188,7 +188,7 @@ Agent(subagent_type="analyst"):
   1. Load knowzcode_loop.md Section 3.1 requirements
   2. Identify complete Change Set (primary + all dependencies)
   3. Mark [NEEDS_SPEC] dependencies
-  4. Create workgroup file with KnowzCode: prefixed discovery tasks
+  4. Create workstream file with KnowzCode: prefixed discovery tasks
   5. Present Change Set for approval
 
   Return: Change Set proposal with NodeIDs and risk assessment
@@ -202,7 +202,7 @@ Agent(subagent_type="architect"):
   Draft specifications for all Change Set nodes.
 
   Context:
-  - WorkGroupID: {wgid}
+  - WorkstreamID: {wgid}
   - Phase: 1B - Specification
   - Change Set: {list of NodeIDs}
 
@@ -211,7 +211,7 @@ Agent(subagent_type="architect"):
   2. For EACH NodeID in Change Set, draft spec with:
      - All required sections
      - `VERIFY:` criteria (minimum 2)
-     - Technical debt notes (mirror in workgroup with KnowzCode: prefix)
+     - Technical debt notes (mirror in workstream with KnowzCode: prefix)
   3. Present specs for approval
 
   Return: Complete spec set ready for review
@@ -225,7 +225,7 @@ Agent(subagent_type="builder"):
   Implement the Change Set using strict TDD.
 
   Context:
-  - WorkGroupID: {wgid}
+  - WorkstreamID: {wgid}
   - Phase: 2A - Implementation with verification cycle
   - Approved Specs: All NodeIDs have approved specs
 
@@ -253,7 +253,7 @@ Agent(subagent_type="reviewer"):
   Perform independent completeness audit (READ-ONLY).
 
   Context:
-  - WorkGroupID: {wgid}
+  - WorkstreamID: {wgid}
   - Phase: 2B - Implementation Audit
   - Status: Implementation claimed complete from Phase 2A
 
@@ -274,10 +274,10 @@ Agent(subagent_type="reviewer"):
 ### Phase 3 - Atomic Finalization
 ```
 Agent(subagent_type="closer"):
-  Execute atomic finalization for verified WorkGroup.
+  Execute atomic finalization for verified Workstream.
 
   Context:
-  - WorkGroupID: {wgid}
+  - WorkstreamID: {wgid}
   - Phase: 3 - Finalization (Steps 7-11)
   - Status: Implementation verified and approved
 
@@ -291,7 +291,7 @@ Agent(subagent_type="closer"):
      Step 11: Create final commit
   3. Report completion with any REFACTOR_ tasks created
 
-  Return: Finalization complete, WorkGroup closed
+  Return: Finalization complete, Workstream closed
 ```
 
 ---
@@ -299,8 +299,8 @@ Agent(subagent_type="closer"):
 ## Critical Rules
 
 ### 1. State Persistence
-- ALWAYS read `knowzcode/workgroups/{WorkGroupID}.md` at workflow start
-- Track current phase in workgroup file
+- ALWAYS read `knowzcode/workgroups/{WorkstreamID}.md` at workflow start
+- Track current phase in workstream file
 - Record approval decisions
 - Count iteration attempts
 
@@ -317,22 +317,22 @@ Agent(subagent_type="closer"):
 - Any critical unresolvable issue
 
 ### 4. KnowzCode: Prefix Enforcement
-**EVERY todo in workgroup file MUST start with `KnowzCode:`**
+**EVERY todo in workstream file MUST start with `KnowzCode:`**
 - Format: `- KnowzCode: Task description`
 - Verify this in each sub-agent delegation
-- Check when reading workgroup file
+- Check when reading workstream file
 
 ### 5. File Update Protocol
 At EVERY phase transition:
-1. Update `knowzcode/workgroups/{WorkGroupID}.md` (phase progress, todos)
+1. Update `knowzcode/workgroups/{WorkstreamID}.md` (phase progress, todos)
 2. At completion, create one immutable shard at
-   `knowzcode/journal/YYYY-MM/{WorkGroupID}/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`
+   `knowzcode/journal/YYYY-MM/{WorkstreamID}/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`
 
 Never prepend `knowzcode/knowzcode_log.md` and never write status rows to
 `knowzcode/knowzcode_tracker.md` — both are frozen archives. Status is derived
 from the journal tree, not recorded in a shared table.
 
-Use Read -> Edit -> Verify for the WorkGroup file. Journal shards are plain
+Use Read -> Edit -> Verify for the Workstream file. Journal shards are plain
 creates: never edit an existing shard, and record corrections as a new shard
 referencing the earlier filename.
 
@@ -377,7 +377,7 @@ KnowzCode runs on ordinary Claude Code subagents by default; no experimental fea
 - Independent builders in a ready wave are dispatched together and own disjoint files. Each scope is audited by a fresh reviewer.
 - Agents never message each other. An agent addresses a peer by returning a handoff item, which the lead delivers in that peer's next dispatch.
 - An agent needed again (a gap fix, a re-audit, an advisor's next stage) is resumed with its history instead of being restarted.
-- Dependencies and status are kept in the WorkGroup file.
+- Dependencies and status are kept in the Workstream file.
 
 **Optional workflow fan-out:** pass `--workflow` (or ask for a workflow) and each ready build wave runs through the packaged `/knowzcode:build-review` workflow, which builds and audits scopes concurrently. A workflow cannot pause for input, so gates and decisions stay with the lead.
 

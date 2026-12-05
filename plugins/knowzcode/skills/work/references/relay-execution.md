@@ -295,7 +295,7 @@ Target qualification preserves current Codex filenames (`codex-log-*`, `codex-la
 | 1 | host-review | {ts} | {ts} | — | {gaps found} |
 ```
 
-Rewrite state (including round log, PID/session/result paths, and timestamp) **before** performing the action a transition triggers. Update the WorkGroup snapshot whenever State, Round, Target, or Session ID changes.
+Rewrite state (including round log, PID/session/result paths, and timestamp) **before** performing the action a transition triggers. Update the Workstream snapshot whenever State, Round, Target, or Session ID changes.
 
 ### Manual Attach line
 
@@ -306,7 +306,7 @@ Rewrite state (including round log, PID/session/result paths, and timestamp) **b
 
 Never auto-open a deeplink. Present attach commands as a post-leg affordance (`TARGET_DONE`, `TARGET_FAILED`, `HOST_TAKEOVER`) so an interactive client does not contend with a live headless process.
 
-### WorkGroup `## Relay` snapshot
+### Workstream `## Relay` snapshot
 
 ```markdown
 ## Relay
@@ -416,7 +416,7 @@ Run only after the workflow is known to be Tier 3 and Gate #2 has approved the s
 2. Refuse the default branch. Create `kc-relay/{wgid}` from current HEAD or reuse an approved non-default feature branch.
 3. Require a clean tree without mutating unrelated state. The Gate #2 checkpoint stages only new journal shards, approved specs, and other explicit reviewed paths. If any other tracked or untracked change remains, do not commit, stash, revert, clean, or absorb it into the relay checkpoint; stop relay preflight, report the exact paths, and use a separately approved clean worktree or wait for the user to resolve them. Record HEAD as C0 only after the scoped baseline is clean.
 4. Record the exact absolute cwd. All initial/resume subprocesses must use it.
-5. Write schema-2 state and the WorkGroup snapshot before launch.
+5. Write schema-2 state and the Workstream snapshot before launch.
 6. For a Claude target, write:
 
    `claude-settings.json`:
@@ -489,7 +489,7 @@ Prefer the `-o` file. JSONL fallback: `jq -r 'select(.item.type=="agent_message"
 
 The lead must pass concrete provider-built selectors to the relay runner; the
 runner must never infer them. For round 0, use this `COMPLETION_COMMAND` after
-substituting the WorkGroup ID:
+substituting the Workstream ID:
 
 ```bash
 test "$(cat "knowzcode/workgroups/{wgid}-relay/exit-r0")" = "0" &&
@@ -739,14 +739,14 @@ any state -> ABORTED
 
 ## Resume After Context Clear
 
-When the WorkGroup has `## Relay`, read the referenced `state.md` before ordinary phase restoration.
+When the Workstream has `## Relay`, read the referenced `state.md` before ordinary phase restoration.
 
 - Schema 2 -> restore recorded Host, Target, transport, exact cwd, Session ID, target-qualified paths, and role state. Dispatch reconciliation through the target adapter.
 - Legacy schema 1 (`Mode: codex`) -> apply the explicit mapping above; retain old Codex artifact paths.
 - `TARGET_IMPLEMENTING` after a clear -> the in-turn runner is no longer attached. Reconcile from evidence: exit marker + valid provider completion + final message means `TARGET_DONE`; otherwise `TARGET_FAILED`. Do not assume a Claude JSONL record uses Codex event types or vice versa.
 - All other states resume at the corresponding state-machine transition. Upgrade legacy state only on a successful transition.
 
-`/knowzcode:regroup` requires no relay-specific change; its Next Step and References should point to the WorkGroup and state file.
+`/knowzcode:regroup` requires no relay-specific change; its Next Step and References should point to the Workstream and state file.
 
 ---
 

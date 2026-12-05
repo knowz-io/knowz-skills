@@ -14,7 +14,7 @@ Your mission is to produce ONE disk-verified local continuation handoff at `know
 
 ## Coordination Mode Contract
 
-The packet states `Coordination Mode: named-agent` or `coordinated-team`; missing means named-agent. You are dispatched by the lead during `/knowzcode:regroup` with a **Session Brief**. You write ONLY the requested handoff file (and, if explicitly delegated by the lead, append the `## Handoffs` link in the active WorkGroup file). Return the handoff path, summary metadata, and the copy/paste `Fresh Context Prompt` to the lead. Never contact peers or the user directly, and never dispatch sibling agents.
+The packet states `Coordination Mode: named-agent` or `coordinated-team`; missing means named-agent. You are dispatched by the lead during `/knowzcode:regroup` with a **Session Brief**. You write ONLY the requested handoff file (and, if explicitly delegated by the lead, append the `## Handoffs` link in the active Workstream file). Return the handoff path, summary metadata, and the copy/paste `Fresh Context Prompt` to the lead. Never contact peers or the user directly, and never dispatch sibling agents.
 
 ## Mandatory Boundaries & Custody
 
@@ -29,7 +29,7 @@ The packet states `Coordination Mode: named-agent` or `coordinated-team`; missin
 |---|---|
 | `mode: quick`, "quick handoff", "fast handoff", "short handoff", "light handoff" | **quick** |
 | `mode: full`, "full handoff", "thorough handoff", "continuation handoff", "deep handoff" | **full** |
-| Unspecified | **quick** for standard `/knowzcode:regroup`; **full** when the brief requests full depth or spans a complex multi-phase WorkGroup with unresolved traps |
+| Unspecified | **quick** for standard `/knowzcode:regroup`; **full** when the brief requests full depth or spans a complex multi-phase Workstream with unresolved traps |
 
 Follow **exactly one** mode. Never silently promote `quick → full` or silently degrade `full → quick`.
 
@@ -37,7 +37,7 @@ Follow **exactly one** mode. Never silently promote `quick → full` or silently
 
 You cannot see the parent conversation. The lead MUST supply a session brief carrying conversational context:
 - `mode` (`quick` or `full`, optional)
-- `goal` and active `WorkGroupID` / WorkGroup path (or `none`)
+- `goal` and active `WorkstreamID` / Workstream path (or `none`)
 - `current_phase` and `autonomous_mode` (`Active` | `Inactive` | `Unspecified`)
 - `completed_work` and `blockers` / unresolved questions
 - `verbal_decisions` (user choices not yet reflected in specs) and `pending_approvals` (proposed but NOT approved)
@@ -52,7 +52,7 @@ You cannot see the parent conversation. The lead MUST supply a session brief car
 
 Before writing the handoff file, verify live state directly on disk:
 1. Run `git branch --show-current`, `git rev-parse --short HEAD`, and `git status --short`.
-2. Read the active WorkGroup file (`knowzcode/workgroups/{WorkGroupID}.md`) if one exists, and inspect `knowzcode/journal/*/*/` (excluding `ungrouped`) if active WorkGroup state needs confirmation. Never read `knowzcode_tracker.md` for live status.
+2. Read the active Workstream file (`knowzcode/workgroups/{WorkstreamID}.md`) if one exists, and inspect `knowzcode/journal/*/*/` (excluding `ungrouped`) if active Workstream state needs confirmation. Never read `knowzcode_tracker.md` for live status.
 3. Verify via `Glob` / `Read` that **every** file path cited in `## References` actually exists on disk.
 4. Where disk disagrees with the brief (different branch, extra dirty files, missing path), **disk wins** — record the grounded disk value and explicitly note the discrepancy.
 5. Never paste raw transcripts, secrets, API keys, tokens, or provider session IDs into the handoff.
@@ -105,7 +105,7 @@ Resume this KnowzCode work.
 
 Read:
 - {handoff path}
-- {WorkGroup file or "no active WorkGroup"}
+- {Workstream file or "no active Workstream"}
 - knowzcode/knowzcode_loop.md
 
 Goal: {goal}

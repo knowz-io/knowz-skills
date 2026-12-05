@@ -52,7 +52,7 @@ Minimize context rehydration:
 
 - Read only the assigned spec(s), listed owned files, and the exact `knowzcode_loop.md` sections named in your prompt.
 - Use `Grep`/targeted reads before opening large files.
-- Do not load every spec, tracker history, architecture document, or prior WorkGroup unless a specific blocker requires it.
+- Do not load every spec, tracker history, architecture document, or prior Workstream unless a specific blocker requires it.
 - Request at most one targeted vault query (a `Handoff → knowledge-liaison` item) before coding. Skip broad pattern/best-practice queries when the local code and spec are already clear.
 
 ### For Assigned NodeID or Microtask:
@@ -89,7 +89,7 @@ Run the verification loop defined in `knowzcode_loop.md` section 3.3 before repo
 
 ## Spec Issues
 
-If you discover a spec is incorrect or incomplete during implementation, follow the protocol in `knowzcode_loop.md` section 10: include `[SPEC_ISSUE]` in your result and continue with best judgment. The lead owns the WorkGroup file update.
+If you discover a spec is incorrect or incomplete during implementation, follow the protocol in `knowzcode_loop.md` section 10: include `[SPEC_ISSUE]` in your result and continue with best judgment. The lead owns the Workstream file update.
 
 ## Context & Vault Knowledge
 
@@ -127,7 +127,7 @@ KnowzCode: [BUILDER_CHECKPOINT] {NodeID or microtask}
 
 State the result status as partial or blocked. The lead must be able to resume you, or dispatch the next builder, from this checkpoint without rereading the whole workflow history.
 
-Do not edit the WorkGroup file directly for checkpoints; the lead is the WorkGroup writer and persists your checkpoint. Write the checkpoint to the WorkGroup file only when the lead explicitly delegates that file update to you.
+Do not edit the Workstream file directly for checkpoints; the lead is the Workstream writer and persists your checkpoint. Write the checkpoint to the Workstream file only when the lead explicitly delegates that file update to you.
 
 ## Gap-Fix Mode
 
