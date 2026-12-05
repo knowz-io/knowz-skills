@@ -2,7 +2,7 @@
 
 KnowzCode uses **subagent-first orchestration** built around dedicated, narrow-scope included subagents rather than experimental Agent Teams or generic untyped subagent prompts.
 
-The lead (main session) owns all user communication, quality gates, WorkGroup state, dependency waves, adjudication of review findings, and commits. Included subagents execute bounded, well-defined roles and return structured results.
+The lead (main session) owns all user communication, quality gates, Workstream state, dependency waves, adjudication of review findings, and commits. Included subagents execute bounded, well-defined roles and return structured results.
 
 ---
 
@@ -97,7 +97,7 @@ When `review_lenses: auto` (default in `knowzcode/knowzcode_orchestration.md`), 
 8. **`lens-simplify`** — runs **only** when explicitly requested (`--lenses=simplify` or `review_lenses` list includes `simplify`), always in `report-only` mode inside Phase 2B/audit.
 9. **`test-advisor`** — when not already active via `--specialists=test`, may run as a diff-triggered Phase 2B check when tests change or non-trivial branching logic is added.
 
-**Budget cap:** Default `max_review_lenses: 4` concurrent/total lenses per WorkGroup (prioritized in the order above: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → `lens-simplify`). Override with `--lenses=<csv>` or disable with `--no-lenses`.
+**Budget cap:** Default `max_review_lenses: 4` concurrent/total lenses per Workstream (prioritized in the order above: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → `lens-simplify`). Override with `--lenses=<csv>` or disable with `--no-lenses`.
 
 **Lead adjudication:** Every lens returns findings only (never edits, never declares pass/fail for the gate). The lead verifies high-signal findings against code, drops false positives or items already settled by approved specs, and routes accepted findings into the scope builder's gap-fix resume.
 

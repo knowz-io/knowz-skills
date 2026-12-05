@@ -156,8 +156,8 @@ Every key below is honored by the workflow (defaults in parentheses):
 | `guideline_knowledge_ids` / `guideline_vault_sources` | `[]` | Pull guidelines from specific Knowz items/vaults. |
 | `pull_standards_at_start` | `true` | Pull team-wide standards from the enterprise vault at workflow start. |
 | `push_audit_results` | `true` | Push Phase 2B audit results to the audit-trail vault. |
-| `push_completion_records` | `true` | Push WorkGroup completion records after Phase 3. |
-| `preserve_guideline_provenance` | `true` | Record vault/KnowledgeId provenance in WorkGroup + reports. |
+| `push_completion_records` | `true` | Push Workstream completion records after Phase 3. |
+| `preserve_guideline_provenance` | `true` | Record vault/KnowledgeId provenance in Workstream + reports. |
 
 ---
 

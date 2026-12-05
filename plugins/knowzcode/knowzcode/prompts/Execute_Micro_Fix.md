@@ -3,7 +3,7 @@
 **Target:** [NodeID or specific file path]
 **Issue:** [Brief, one-line description of the small change needed]
 
-Remember to log follow-up tasks in `knowzcode/workgroups/<WorkGroupID>.md` with the `KnowzCode:` prefix.
+Remember to log follow-up tasks in `knowzcode/workgroups/<WorkstreamID>.md` with the `KnowzCode:` prefix.
 
 > **Automation Path:** Prefer invoking `/knowzcode:fix "<description>"` to delegate to the `microfix-specialist` subagent while keeping scope under the 50-line threshold.
 
@@ -29,12 +29,12 @@ You have been instructed to perform a "Micro-Fix." This protocol is for small, l
 3.  **Record Operation (Ref: `knowzcode_loop.md` - Section 2.1 and Section 4):**
     *   Create one new immutable journal shard. Never prepend or append `knowzcode/knowzcode_log.md` and never write rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives.
         ```
-        knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md
+        knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md
         ```
-    *   Use `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active. `YYYY-MM` and `YYYYMMDDTHHMMSSZ` come from an environment-sourced UTC timestamp; `<shortid>` is 4–8 hex/alphanumeric characters.
+    *   Use `ungrouped` in place of `<WorkstreamID>` when no Workstream is active. `YYYY-MM` and `YYYYMMDDTHHMMSSZ` come from an environment-sourced UTC timestamp; `<shortid>` is 4–8 hex/alphanumeric characters.
         ```markdown
         ---
-        wgid: [WorkGroupID or ungrouped]
+        wgid: [WorkstreamID or ungrouped]
         type: microfix
         timestamp: [ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z]
         agent: microfix-specialist

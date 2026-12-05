@@ -77,4 +77,4 @@ When using the KnowzCode plugin with Claude Code, these commands orchestrate the
 1. **The loop must be followed completely** - don't skip steps, they ensure quality at each phase
 2. **Use `/knowzcode:explore` before diving into code** - research saves time by thinking through complexity upfront
 3. **Regular audits** (`/knowzcode:audit`) prevent technical debt accumulation
-4. **Maintain the WorkGroup todo file** (`knowzcode/workgroups/<WorkGroupID>.md`) and prefix every entry with `KnowzCode:` so automation keeps tasks on-screen
+4. **Maintain the Workstream todo file** (`knowzcode/workgroups/<WorkstreamID>.md`) and prefix every entry with `KnowzCode:` so automation keeps tasks on-screen

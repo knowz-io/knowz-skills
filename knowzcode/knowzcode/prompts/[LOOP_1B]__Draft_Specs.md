@@ -7,7 +7,7 @@
 
 **Remember:**
 - Update each affected spec in `knowzcode/specs/` using the lean 4-section template (Rules & Decisions, Interfaces, Verification Criteria, Debt & Gaps).
-- Capture spec todo items in `knowzcode/workgroups/<WorkGroupID>.md` (prefix every bullet with `KnowzCode:`).
+- Capture spec todo items in `knowzcode/workgroups/<WorkstreamID>.md` (prefix every bullet with `KnowzCode:`).
 
 *   **New Nodes to Create:**
     *   `[NodeID_A]`
@@ -19,7 +19,7 @@
 ---
 
 ## Your Mission
-The Change Set has been confirmed. Your first action is to **record the approved Change Set in the existing WorkGroup session file**. Then, proceed to draft or refine all required specifications directly in their respective files.
+The Change Set has been confirmed. Your first action is to **record the approved Change Set in the existing Workstream session file**. Then, proceed to draft or refine all required specifications directly in their respective files.
 
 **CRITICAL RULE: Your work in this phase is strictly limited to updating KnowzCode's own project and specification files (`.md` files). You MUST NOT write or modify any application source code (e.g., `.js`, `.py`, `.html` files).**
 
@@ -27,16 +27,16 @@ The Change Set has been confirmed. Your first action is to **record the approved
 
 ---
 
-### Step 1: Record the Change Set in the WorkGroup (Ref: `knowzcode_loop.md` - Section 3.1)
+### Step 1: Record the Change Set in the Workstream (Ref: `knowzcode_loop.md` - Section 3.1)
 
-*   Use the `WorkGroupID` generated at session start (format `kc-{type}-{slug}-YYYYMMDD-HHMMSS`); do not generate a new one.
-*   Record every node in the confirmed Change Set in the existing `knowzcode/workgroups/<WorkGroupID>.md`, creating the file only if it is missing. This is local session state (gitignored).
-*   Do **not** write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive. The WorkGroup counts as in flight until its `knowzcode/journal/YYYY-MM/<WorkGroupID>/` folder gains an `arc-completion` or `workgroup-abandoned` shard.
+*   Use the `WorkstreamID` generated at session start (format `kc-{type}-{slug}-YYYYMMDD-HHMMSS`); do not generate a new one.
+*   Record every node in the confirmed Change Set in the existing `knowzcode/workgroups/<WorkstreamID>.md`, creating the file only if it is missing. This is local session state (gitignored).
+*   Do **not** write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive. The Workstream counts as in flight until its `knowzcode/journal/YYYY-MM/<WorkstreamID>/` folder gains an `arc-completion` or `workgroup-abandoned` shard.
 *   This action reserves the nodes for this task.
 
 ### Step 2: Draft and Refine Specifications (Ref: `knowzcode_loop.md` - Section 3.2)
 
-*   Now that the WorkGroup is open, read the project, architecture, and affected spec files to gather all necessary information for the entire Change Set.
+*   Now that the Workstream is open, read the project, architecture, and affected spec files to gather all necessary information for the entire Change Set.
 *   Proceed to specification drafting in the 4-section format with `VERIFY:` lines (never the old numbered-section or `ARC_XXX` format):
     *   For each **new** node in the Change Set, **create and write** its complete specification to a new file at `knowzcode/specs/[NodeID].md`.
     *   For each **existing** node in the Change Set, **read, modify, and save** its specification file at `knowzcode/specs/[NodeID].md`.
@@ -47,7 +47,7 @@ The Change Set has been confirmed. Your first action is to **record the approved
 *   Instead, report that the administrative and drafting phases are complete, providing a clear list of the files that are now ready for the Orchestrator's review.
 
 **Example Response Format:**
-> "Authorization received. The WorkGroup session file for `WorkGroupID: [ID]` is open and all Change Set nodes are reserved for it.
+> "Authorization received. The Workstream session file for `WorkstreamID: [ID]` is open and all Change Set nodes are reserved for it.
 >
 > The specification drafting and refinement phase is also complete. The following files are now ready for your review in the `knowzcode/specs/` directory:
 >

@@ -90,7 +90,7 @@ KnowzCode organizes AI-assisted development into a systematic, maintainable proc
 | ├── `specs/` | ← The Blueprint Library for Components |
 | │   └── `[NodeID].md` | Individual Component Contracts |
 | ├── `planning/` | ← Strategic & Brainstorming Artifacts |
-| ├── `workgroups/` | ← Live WorkGroup todo queues (each entry begins `KnowzCode:`) |
+| ├── `workgroups/` | ← Live Workstream todo queues (each entry begins `KnowzCode:`) |
 | │   └── `feature_breakdown_...md`| Feature Analysis Reports |
 | └── `prompts/` | ← The Orchestrator's Command Toolkit |
 |     └── `ND__*.md` | Workflow & Loop Templates |
@@ -112,8 +112,8 @@ The brain of your operation—five essential files that orchestrate strategy.
 
 **`knowzcode/journal/`** - The Project's Memory and Live Dashboard
 *   **Purpose:** A complete, chronological history of all significant decisions, actions, and outcomes — and the source of current status.
-*   **Layout:** `journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`, one immutable file per event.
-*   **Reading it:** Filenames are UTC time-prefixed, so `ls knowzcode/journal/*/*/*.md | sort -r` is the recent history. A WorkGroup folder with no `arc-completion` or `workgroup-abandoned` shard is still in flight.
+*   **Layout:** `journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`, one immutable file per event.
+*   **Reading it:** Filenames are UTC time-prefixed, so `ls knowzcode/journal/*/*/*.md | sort -r` is the recent history. A Workstream folder with no `arc-completion` or `workgroup-abandoned` shard is still in flight.
 *   **Writing it:** Agents create shards; they never edit or delete one. Corrections are new shards.
 
 **`knowzcode/knowzcode_tracker.md`** and **`knowzcode/knowzcode_log.md`** - Frozen Archives

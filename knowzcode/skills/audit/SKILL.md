@@ -50,7 +50,7 @@ These phrases indicate `/knowzcode:audit` intent:
 Default to `RESULT_MODE = ephemeral`, `PERSIST_AUTHORIZED = false`, and `RUNTIME_WRITES_AUTHORIZED = false`. An audit is strictly zero-write unless the user separately authorizes a write class:
 
 - `--persist` or an explicit local-report request authorizes one local report artifact only. Log and vault targets must be named separately.
-- An explicit request to run write-capable tests, launch agents (including `--agents` or `--lenses=...`), or use Team/task runtime state sets `RUNTIME_WRITES_AUTHORIZED = true`. This never authorizes a report, artifact, log, WorkGroup/settings mutation, or vault capture.
+- An explicit request to run write-capable tests, launch agents (including `--agents` or `--lenses=...`), or use Team/task runtime state sets `RUNTIME_WRITES_AUTHORIZED = true`. This never authorizes a report, artifact, log, Workstream/settings mutation, or vault capture.
 - General audit intent, autonomous mode, an available vault, a prior preference, or persistence authorization does not authorize runtime writes.
 
 In the strict default, use only `Read`, `Glob`, and `Grep`. Do not invoke Bash, tests/builds/formatters, Task/Agent, Agent Teams, task-list operations, hooks that persist output, or scripts that may write caches or generated files. Return one bounded chat report. When runtime writes are explicitly authorized, Bash and agent tools remain normally permission-gated rather than pre-approved; state the exact command/runtime state before use and keep persistence authorization separate.
@@ -209,14 +209,14 @@ Default: return the bounded Step 4 report and make zero writes.
 Only when `PERSIST_AUTHORIZED = true`, persist exactly the authorized targets. If local persistence was explicitly requested, request write permission and create one new immutable journal shard. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-audit-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-audit-<shortid>.md
 ```
 
-Use `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active.
+Use `ungrouped` in place of `<WorkstreamID>` when no Workstream is active.
 
 ```markdown
 ---
-wgid: {WorkGroupID or ungrouped}
+wgid: {WorkstreamID or ungrouped}
 type: audit
 timestamp: {ISO-8601 UTC}
 agent: reviewer

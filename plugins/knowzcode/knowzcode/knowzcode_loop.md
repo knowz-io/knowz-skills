@@ -6,6 +6,7 @@
 ## 1. Core Principles
 
 * **Change Set-Driven Development**: Work is performed on a "Change Set" — a group of NodeIDs (new capabilities) and affected files. This ensures system-wide consistency.
+* **Workstreams**: A Workstream is one tracked unit of work: a goal, its Change Set, a local session file, and the journal shards it writes, all sharing one WorkstreamID. It runs from the Change Set proposal to finalization or abandonment, across as many sessions as that takes.
 * **Spec-Driven Development**: `knowzcode/specs/[NodeID].md` files define what to build. They are drafted, approved, implemented against, then finalized to "as-built" state.
 * **Mandatory TDD**: Every feature must follow Red-Green-Refactor. No production code without a failing test first.
 * **Quality Gates**: You MUST pause at defined checkpoints for user approval. Never skip a phase that the selected tier defines. The Full tier runs all five phases with an independent audit; the Light tier is a defined shorter path (combined Change Set and spec gate, one builder that self-verifies against the spec's `VERIFY:` criteria, then finalization) and the micro-fix path is shorter still. Choosing a tier is not skipping phases; dropping a step within the chosen tier is.
@@ -20,7 +21,7 @@
 * **`knowzcode/knowzcode_tracker.md`**: Frozen archive. Read-only historical NodeID statuses. **Never write to it.**
 * **`knowzcode/knowzcode_log.md`**: Frozen archive of pre-journal entries. Read-only. **Never prepend or append to it.**
 * **`knowzcode/specs/[NodeID].md`**: Create, read, and finalize specifications. Specs carry as-built NodeID state.
-* **`knowzcode/workgroups/<WorkGroupID>.md`**: Session todo list (local, gitignored). Every entry must begin with `KnowzCode:`.
+* **`knowzcode/workgroups/<WorkstreamID>.md`**: Session todo list (local, gitignored). Every entry must begin with `KnowzCode:`.
 * **This document (`knowzcode/knowzcode_loop.md`)**: Your primary workflow reference.
 
 ### 2.1 Journal Contract
@@ -28,11 +29,11 @@
 Every work event is recorded as one **immutable shard**:
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
 ```
 
 * `YYYY-MM` — UTC year and month of the event timestamp.
-* `<WorkGroupID>` — the active `kc-{type}-{slug}-YYYYMMDD-HHMMSS` id, or `ungrouped` for an event with no active WorkGroup (a micro-fix, a standalone audit, a knowledge migration).
+* `<WorkstreamID>` — the active `kc-{type}-{slug}-YYYYMMDD-HHMMSS` id, or `ungrouped` for an event with no active Workstream (a micro-fix, a standalone audit, a knowledge migration).
 * `YYYYMMDDTHHMMSSZ` — UTC timestamp, so filenames sort chronologically.
 * `<type>` — kebab-case event type: `arc-completion`, `microfix`, `refactor-completion`, `audit`, `telemetry`, `start-work`, `knowledge-migration`, `init`, `workgroup-abandoned`.
 * `<shortid>` — 4–8 lowercase hex/alphanumeric characters for uniqueness.
@@ -62,17 +63,19 @@ The body after the frontmatter holds the prose that used to go in the log entry:
 
 **Deriving state from the tree** (no index file needed):
 ```bash
-# open WorkGroups: journal WG folders with no terminal shard
-for wg in knowzcode/journal/*/*/; do
-  case "$wg" in */ungrouped/) continue;; esac
-  ls "$wg" | grep -qE -- '-(arc-completion|workgroup-abandoned)-' || echo "IN FLIGHT: $wg"
+# open Workstreams: journal folders with no terminal shard
+for ws in knowzcode/journal/*/*/; do
+  case "$ws" in */ungrouped/) continue;; esac
+  ls "$ws" | grep -qE -- '-(arc-completion|workgroup-abandoned)-' || echo "IN FLIGHT: $ws"
 done
 
 # recent history, newest first (filenames are time-prefixed)
 ls knowzcode/journal/*/*/*.md | sort -r | head -20
 ```
-A WorkGroup is in flight while its journal folder has no `arc-completion` or `workgroup-abandoned` shard. An active `knowzcode/workgroups/<id>.md` session file is a second, local-only signal for the same thing. A journal folder is created by its first shard, so a WorkGroup that has not written one yet is visible only through that local session file. Write a `start-work` shard at Change Set approval whenever another session or teammate needs to see the WorkGroup before it completes.
+A Workstream is in flight while its journal folder has no `arc-completion` or `workgroup-abandoned` shard. An active `knowzcode/workgroups/<id>.md` session file is a second, local-only signal for the same thing. A journal folder is created by its first shard, so a Workstream that has not written one yet is visible only through that local session file. Write a `start-work` shard at Change Set approval whenever another session or teammate needs to see the Workstream before it completes.
 Use the shell commands above to inspect journal state without requiring an agent.
+
+**Stable names.** Earlier releases called a Workstream a WorkGroup. Storage paths, shard types, and machine-readable fields and values keep that spelling, so existing projects, shared journals, and older plugin versions keep working with nothing to migrate: the session folder `knowzcode/workgroups/`, the `workgroup-abandoned` shard type, the `wgid` frontmatter key, the handoff labels `WorkGroupID` and `WorkGroup File`, and the contract fields `workgroup_id`, `accepted_workgroup`, `authorize_workgroup_write`, and `WORKGROUP_MISMATCH`. Each one names a Workstream.
 
 ## 3. The Main Operational Loop
 
@@ -84,7 +87,7 @@ Receive the goal from the user. Identify the **Change Set** — all components a
 
 **Change Set Format:**
 ```markdown
-## Change Set for WorkGroup [ID]
+## Change Set for Workstream [ID]
 
 ### New Capabilities (NodeIDs)
 | NodeID | Description |
@@ -113,18 +116,18 @@ NodeIDs must be **domain concepts**, not tasks.
 3. **Use Case NodeIDs** (optional): `UC_` for cross-domain workflows
    - Only when genuinely spanning multiple unrelated domains
 
-**Never use task-oriented names**: `FIX-001`, `TASK-X`, `FEATURE-Y`. Tasks belong in WorkGroup files.
+**Never use task-oriented names**: `FIX-001`, `TASK-X`, `FEATURE-Y`. Tasks belong in Workstream files.
 
 **Consolidation Rule:** Before creating a new NodeID, check existing specs. If >50% domain overlap exists with an existing spec, UPDATE that spec instead. Target <20 specs per project.
 
-**Historical Context:** Before proposing the Change Set, scan `knowzcode/workgroups/` for completed WorkGroups that touched similar components. Reference relevant context in your proposal.
+**Historical Context:** Before proposing the Change Set, scan `knowzcode/workgroups/` for completed Workstreams that touched similar components. Reference relevant context in your proposal.
 
 #### Quality Gate: Change Set Approval
 Present the proposed Change Set to the user. **PAUSE and await user approval.** Do NOT proceed to Phase 1B until the user explicitly approves. In autonomous mode, auto-approve and proceed immediately (see Section 5).
 
-The WorkGroupID and its session file `knowzcode/workgroups/<WorkGroupID>.md` are created when the work session starts (generate them now if they do not exist yet). Upon approval, record the Change Set NodeIDs in that file. Optionally write a `start-work` journal shard recording the approved scope. Do **not** write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive. In-flight state is derived from the journal and the session file.
+The WorkstreamID and its session file `knowzcode/workgroups/<WorkstreamID>.md` are created when the work session starts (generate them now if they do not exist yet). Upon approval, record the Change Set NodeIDs in that file. Optionally write a `start-work` journal shard recording the approved scope. Do **not** write `[WIP]` rows to `knowzcode_tracker.md` — it is a frozen archive. In-flight state is derived from the journal and the session file.
 
-**WorkGroupID Format**: `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (the timestamp is UTC, like journal paths and shard timestamps)
+**WorkstreamID Format**: `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (the timestamp is UTC, like journal paths and shard timestamps)
 - Valid types: `feat`, `fix`, `refactor`, `issue`
 - Slug: 2-4 word kebab-case descriptor from the goal
 - Example: `kc-feat-user-auth-jwt-20250115-143022`
@@ -165,7 +168,7 @@ Known limitations and future work.
 
 **Minimum valid spec:** 1+ Rules item, 1+ Interface item, 2+ `VERIFY:` statements.
 
-**VERIFY IDs:** `VERIFY:` lines carry no written label. When a capsule, gap report, or dispatch needs to name one, its ID is `V` plus its position in the spec's Verification Criteria section, counted from 1 (`V1`, `V2`, …), prefixed with the NodeID when more than one spec is in play (`LIB_Math#V2`). IDs are positional references for one WorkGroup, not text to add to the spec.
+**VERIFY IDs:** `VERIFY:` lines carry no written label. When a capsule, gap report, or dispatch needs to name one, its ID is `V` plus its position in the spec's Verification Criteria section, counted from 1 (`V1`, `V2`, …), prefixed with the NodeID when more than one spec is in play (`LIB_Math#V2`). IDs are positional references for one Workstream, not text to add to the spec.
 
 > **KnowledgeId** is optional and managed automatically by vault sync. Do not set manually. When present, vault captures update the existing cloud item instead of creating duplicates. If the cloud item is deleted, the field is automatically removed.
 
@@ -174,7 +177,7 @@ Known limitations and future work.
 **Backward compatibility (read-only):** Old numbered-section specs and their `ARC_XXX` criteria remain readable and auditable until naturally touched. Never author a new spec or a new criterion in that format; when finalizing a touched spec, rewrite it in the 4-section format with `VERIFY:` lines.
 
 #### Quality Gate: Spec Approval
-Present drafted specs to the user. **PAUSE and await user approval.** Record the approval (specs approved, timestamp) in the WorkGroup file. In autonomous mode, auto-approve and proceed immediately (see Section 5).
+Present drafted specs to the user. **PAUSE and await user approval.** Record the approval (specs approved, timestamp) in the Workstream file. In autonomous mode, auto-approve and proceed immediately (see Section 5).
 
 **Pre-Implementation Commit:** After specs are approved, inspect status and scoped diffs, then stage only new journal shards and explicit approved spec paths. Verify `git diff --cached --check` and the exact staged name list before committing. Abort if any unrelated path is staged; never stage the `knowzcode/` directory wholesale.
 
@@ -251,7 +254,7 @@ An independent, READ-ONLY audit verifying what percentage of specifications were
 - Return to Phase 2A to complete missing requirements
 - Accept current implementation and proceed to finalization
 - Modify specs to match implementation — any dropped, weakened, or substituted `VERIFY:` line needs the recorded user decision described in §3.5 Step 7
-- Cancel the WorkGroup
+- Cancel the Workstream
 
 #### Quality Gate: Audit Approval
 Present audit results to the user. **PAUSE for decision.** Only proceed to Phase 3 when the user approves. In autonomous mode, auto-approve and proceed immediately unless safety exceptions apply (see Section 5).
@@ -275,10 +278,10 @@ Review `knowzcode/knowzcode_architecture.md` against the Change Set.
 - Complex discrepancies: document for user review
 
 **Step 9: Write ARC-Completion Shard**
-Create one new file at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` (see §2.1). Never prepend to `knowzcode/knowzcode_log.md`.
+Create one new file at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` (see §2.1). Never prepend to `knowzcode/knowzcode_log.md`.
 ```markdown
 ---
-wgid: [WorkGroupID]
+wgid: [WorkstreamID]
 type: arc-completion
 timestamp: [ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z]
 agent: closer
@@ -291,24 +294,24 @@ Successfully implemented and verified the Change Set for [goal].
 
 - **Verification Summary:** [key checks]
 - **Architectural Learnings:** [discoveries]
-- **Unforeseen Ripple Effects:** [affected nodes outside this WorkGroup, or None]
+- **Unforeseen Ripple Effects:** [affected nodes outside this Workstream, or None]
 - **Specification Finalization:** All specs updated to "as-built" state.
 - **Verification Criteria Delta:** [None, or one line per changed/dropped/added `VERIFY:` — NodeID, old wording → new wording, and the user decision that authorized it]
 - **Architecture Check Outcome:** [outcome]
 ```
 
-This shard is the completion record for the WorkGroup. Its presence is what marks the WorkGroup no longer in flight.
+This shard is the completion record for the Workstream. Its presence is what marks the Workstream no longer in flight.
 
 **Step 10: Schedule Debt**
-- Do **not** mutate `knowzcode_tracker.md`. NodeID status is implied by the ARC-completion shard, the as-built specs, and the WorkGroup session file.
+- Do **not** mutate `knowzcode_tracker.md`. NodeID status is implied by the ARC-completion shard, the as-built specs, and the Workstream session file.
 - If significant tech debt documented, create `REFACTOR_[NodeID]` tasks
 - Check if changes impact `knowzcode_project.md` (new features, stack changes)
 
 **Step 11: Final Commit**
-Inspect `git status --short` and scoped diffs. Resolve an explicit reviewed list containing only active WorkGroup artifacts and approved implementation paths, stage it with `git add -- {explicit-paths}`, then verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before committing. Abort on unrelated or ambiguous paths; never use broad directory staging, `git add -A`, or `git add .`.
+Inspect `git status --short` and scoped diffs. Resolve an explicit reviewed list containing only active Workstream artifacts and approved implementation paths, stage it with `git add -- {explicit-paths}`, then verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before committing. Abort on unrelated or ambiguous paths; never use broad directory staging, `git add -A`, or `git add .`.
 
 **Step 12: Report & Close**
-Report completion, mention any `REFACTOR_` tasks created. WorkGroup is closed.
+Report completion, mention any `REFACTOR_` tasks created. Workstream is closed.
 
 ---
 
@@ -318,10 +321,10 @@ For single-file, no-ripple-effect changes (results in a single `fix:` commit):
 
 1. Implement the small change. If the fix needs a `VERIFY:` line changed, it is not a micro-fix — stop and use the full loop
 2. Quick focused verification
-3. Write a `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`, using `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active. Never prepend to `knowzcode/knowzcode_log.md`.
+3. Write a `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`, using `ungrouped` in place of `<WorkstreamID>` when no Workstream is active. Never prepend to `knowzcode/knowzcode_log.md`.
 ```markdown
 ---
-wgid: [WorkGroupID or ungrouped]
+wgid: [WorkstreamID or ungrouped]
 type: microfix
 timestamp: [ISO-8601 UTC]
 agent: microfix-specialist
@@ -363,7 +366,7 @@ The lead should interpret the **spirit** of the user's instruction, not just exa
 * >3 gap-fix iterations per builder scope without resolution
 * A `VERIFY:` criterion would be dropped, weakened, or substituted. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 
-Autonomous mode is per-WorkGroup and does not carry over.
+Autonomous mode is per-Workstream and does not carry over.
 
 ---
 
@@ -394,7 +397,7 @@ Vault routing is driven by `knowz-vaults.md` — each vault entry has "When to q
 On platforms with multi-agent orchestration (e.g., Claude Code subagents), **`knowz:reader`** has read-only access to MCP vaults, and **`knowz:writer`** has full read/write access to MCP vaults. Both have read/write access to local knowzcode files:
 
 - **`knowz:reader`** is dispatched only for a bounded Stage 0 gap — queries vaults for business context, conventions, and past decisions, then returns one bounded result to the lead. The lead routes findings to analyst and architect directly; in Team mode it uses one targeted `SendMessage` per recipient because no broadcast primitive exists.
-- **`knowz:writer`** is dispatched only after `vault-delta` returns `amend`, `update`, or `flush`. It receives the explicit mutation plan, content-bound parent identity/key, one distinct deterministic child key per logical mutation, exact `KnowledgeId` values for amend/update, phase, WorkGroup ID, and consolidated content; normal `skip`/`batch` gates create no writer.
+- **`knowz:writer`** is dispatched only after `vault-delta` returns `amend`, `update`, or `flush`. It receives the explicit mutation plan, content-bound parent identity/key, one distinct deterministic child key per logical mutation, exact `KnowledgeId` values for amend/update, phase, Workstream ID, and consolidated content; normal `skip`/`batch` gates create no writer.
 - Writers are short-lived and action-triggered; readers are dispatched only for named unresolved questions rather than automatic Stage 0 hydration.
 
 On platforms without multi-agent orchestration, the current lead executes the same classified mutation plan directly (see Section 7); a separately dispatched closer never owns vault mutation authority.
@@ -420,7 +423,7 @@ All phases work without MCP. MCP enhances analysis depth and organizational lear
 
 ## 7. Learning Capture (Optional)
 
-> **Content Detail Principle:** Vault entries live in a vector search index — they are chunked and retrieved via semantic search. Unlike local files (specs, workgroups, journal shards) which are read directly and benefit from being scannable, vault entries must be **self-contained, detailed, and keyword-rich** because they are discovered by meaning, not by file path.
+> **Content Detail Principle:** Vault entries live in a vector search index — they are chunked and retrieved via semantic search. Unlike local files (specs, workstreams, journal shards) which are read directly and benefit from being scannable, vault entries must be **self-contained, detailed, and keyword-rich** because they are discovered by meaning, not by file path.
 >
 > **Include in every vault entry:**
 > - Full reasoning and context — why, not just what
@@ -433,7 +436,7 @@ All phases work without MCP. MCP enhances analysis depth and organizational lear
 
 ### Minimum Capture Requirements
 
-Agents MUST classify and retain these categories at quality gates. Normal `batch` entries remain in the WorkGroup journal until final consolidation; the table does not itself authorize a per-gate write:
+Agents MUST classify and retain these categories at quality gates. Normal `batch` entries remain in the Workstream journal until final consolidation; the table does not itself authorize a per-gate write:
 
 | Category | When | What |
 |----------|------|------|
@@ -481,7 +484,7 @@ Each architectural entry should include file paths, code references, and enough 
 
 ### Signal Types
 
-During finalization, scan the WorkGroup for insight-worthy patterns:
+During finalization, scan the Workstream for insight-worthy patterns:
 
 | Signal Type | Examples |
 |-------------|----------|
@@ -500,9 +503,9 @@ During finalization, scan the WorkGroup for insight-worthy patterns:
 
 ### Auto-Capture Triggers
 
-Learning candidates are detected at each quality gate. **The lead/outer orchestrator is responsible for classifying each delta** with `node knowzcode/context_efficiency_runtime.mjs vault-delta`. A normal `batch` result stays in the coordinator-owned WorkGroup journal; it does not dispatch a writer or create a pending-capture entry at that gate. The lead routes `amend`, `update`, and `flush` results through the knowledge liaison on multi-agent platforms or the direct-write fallback on single-agent/sequential platforms. `skip` produces no write.
+Learning candidates are detected at each quality gate. **The lead/outer orchestrator is responsible for classifying each delta** with `node knowzcode/context_efficiency_runtime.mjs vault-delta`. A normal `batch` result stays in the coordinator-owned Workstream journal; it does not dispatch a writer or create a pending-capture entry at that gate. The lead routes `amend`, `update`, and `flush` results through the knowledge liaison on multi-agent platforms or the direct-write fallback on single-agent/sequential platforms. `skip` produces no write.
 
-Maintain an append-only local knowledge delta for the WorkGroup. Before a
+Maintain an append-only local knowledge delta for the Workstream. Before a
 writer dispatch, resolve the complete ordered mutation plan, compare it with
 already queued/saved content, and reject empty, conflicting, or ambiguous
 identities. Give every logical mutation a distinct deterministic child key from
@@ -515,7 +518,7 @@ path; liaison and direct-capture paths must not both write the same outcome.
 
 **Multi-agent platforms (knowledge-liaison prepares requests):**
 
-For a classified `amend`, `update`, or `flush`, the lead sends the knowledge-liaison the action, complete mutation plan, stable parent identity/key, exact `KnowledgeId` values, phase, WorkGroup ID, and any coordinated-team task ID. The liaison prepares exactly one self-contained `WriterRequest` with one distinct deterministic child key per logical mutation; missing amend/update identity returns `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY` and never becomes create. The lead dispatches `knowz:writer` and owns its task state. At Phase 3, the closer returns the consolidated journal delta to the lead; the lead classifies with `explicit_save: true`, obtains one request, and dispatches one writer. Normal per-gate `batch` results do not create liaison/writer tasks.
+For a classified `amend`, `update`, or `flush`, the lead sends the knowledge-liaison the action, complete mutation plan, stable parent identity/key, exact `KnowledgeId` values, phase, Workstream ID, and any coordinated-team task ID. The liaison prepares exactly one self-contained `WriterRequest` with one distinct deterministic child key per logical mutation; missing amend/update identity returns `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY` and never becomes create. The lead dispatches `knowz:writer` and owns its task state. At Phase 3, the closer returns the consolidated journal delta to the lead; the lead classifies with `explicit_save: true`, obtains one request, and dispatches one writer. Normal per-gate `batch` results do not create liaison/writer tasks.
 
 The knowledge-liaison owns bounded request preparation and vault-routing advice. The lead alone dispatches `knowz:reader`/`knowz:writer`; the writer owns any post-dispatch failure queue entry. No other agent calls `create_knowledge` directly.
 
@@ -541,13 +544,13 @@ If MCP is available but no `knowz:writer`, resolve vault IDs from `knowz-vaults.
 ### Capture Protocol
 
 **When knowz:writer is available (multi-agent platforms), after `vault-delta` returns `amend`, `update`, or `flush`:**
-1. The lead dispatches `knowz:writer` with the liaison's self-contained request including explicit per-item operations, parent identity/key, distinct mutation keys, exact amend/update `KnowledgeId` values, phase identifier, and WorkGroup ID
+1. The lead dispatches `knowz:writer` with the liaison's self-contained request including explicit per-item operations, parent identity/key, distinct mutation keys, exact amend/update `KnowledgeId` values, phase identifier, and Workstream ID
 2. The writer resolves vault IDs, preflights the exact target/identity, reconciles already-applied content, and executes each eligible logical mutation at most once. It does not reinterpret or prompt to change the lead-classified operation.
 3. No other agent should call `create_knowledge` directly
 
 **When no knowz:writer (single-agent / sequential), after a persistence action:**
 1. Read `knowz-vaults.md` (project root) to resolve vault IDs and routing rules
-2. Detect learning candidates from WorkGroup file content
+2. Detect learning candidates from Workstream file content
 3. Resolve the complete ordered mutation plan and one distinct deterministic key per logical mutation from the content-bound classification identity. Require an exact non-empty `KnowledgeId` for every amend/update; missing identity fails explicitly and never becomes create.
 4. Preflight each exact target. For create, one materially equivalent match reconciles success, no match permits create, and conflicts/multiple matches stop. For amend/update, fetch the exact `KnowledgeId`, reconcile already-applied content, and leave a missing or ambiguous target unchanged.
 5. Execute only the classified operation with the matching MCP tool and only in an unambiguously configured target vault. Never reinterpret amend/update as create.
@@ -558,7 +561,7 @@ If MCP is available but no `knowz:writer`, resolve vault IDs from `knowz-vaults.
 After Phase 3:
 1. Read `knowz-vaults.md` to find a vault whose description mentions "enterprise", "compliance", or "audit"
 2. Only push if `mcp_compliance_enabled: true`, an enterprise vault is configured, and `push_completion_records: true` (default)
-- Push WorkGroup completion record with goal, NodeIDs, audit score, and decisions
+- Push Workstream completion record with goal, NodeIDs, audit score, and decisions
 - Push architecture drift findings if any detected during finalization
 
 If MCP is not available, queue each eligible durable learning mutation exactly
@@ -638,16 +641,16 @@ For platforms like Cursor, Copilot, or Windsurf where there is no agent orchestr
 FOR each phase in [1A, 1B, 2A, 2B, 3]:
 
     1. Read the phase prompt: knowzcode/prompts/[LOOP_{phase}]__*.md
-    2. Read the WorkGroup file: knowzcode/workgroups/{WorkGroupID}.md
+    2. Read the Workstream file: knowzcode/workgroups/{WorkstreamID}.md
     3. Execute the phase instructions
-    4. Write output to the WorkGroup file (prefix entries with "KnowzCode:")
+    4. Write output to the Workstream file (prefix entries with "KnowzCode:")
     5. STOP at quality gate — present results to user
     6. Wait for user approval before reading the next phase prompt
 ```
 
 **Key differences from orchestrated execution:**
 - The user manually triggers each phase transition
-- Context is carried via WorkGroup files, not inter-agent messaging
+- Context is carried via Workstream files, not inter-agent messaging
 - All phase prompts are self-contained — they read context from knowzcode/ files
 - Quality gates work identically (user approval required at each gate)
 
@@ -666,34 +669,34 @@ See your platform's adapter file for agent configuration details.
 When phases transition (whether via agents or sequentially), the following data MUST be communicated to the next phase:
 
 ### 1A → 1B Handoff
-- WorkGroupID
+- WorkstreamID
 - Approved Change Set (NodeIDs + affected files)
 - Risk assessment and classification
-- Historical context from prior WorkGroups
+- Historical context from prior Workstreams
 - User-approved scope boundaries
 
 ### 1B → 2A Handoff
-- WorkGroupID
+- WorkstreamID
 - Approved specifications (file paths)
-- WorkGroup session file listing the in-flight NodeIDs
+- Workstream session file listing the in-flight NodeIDs
 - Compliance constraints (if enterprise enabled)
 - Pre-implementation commit hash
 
 ### 2A → 2B Handoff
-- WorkGroupID
+- WorkstreamID
 - Implementation artifacts (changed files list)
 - Test results (pass counts, coverage)
 - Verification iteration count
 - Any `[SPEC_ISSUE]` tags (see below)
 
 ### 2B → 3 Handoff
-- WorkGroupID
+- WorkstreamID
 - Audit report with completion percentage
 - Gap list with severity assessment
 - User decision (proceed / return to 2A / modify specs)
 - Security findings summary
 
-On platforms with multi-agent orchestration, the lead agent manages this context. On platforms without orchestration, the user carries context by referencing WorkGroup files between phases.
+On platforms with multi-agent orchestration, the lead agent manages this context. On platforms without orchestration, the user carries context by referencing Workstream files between phases.
 
 ---
 
@@ -701,7 +704,7 @@ On platforms with multi-agent orchestration, the lead agent manages this context
 
 If the builder discovers a spec is incorrect or incomplete during Phase 2A:
 
-1. **Tag the issue**: Add `[SPEC_ISSUE]` comment in the WorkGroup file with details
+1. **Tag the issue**: Add `[SPEC_ISSUE]` comment in the Workstream file with details
 2. **Continue implementing**: Use best judgment for the affected criterion
 3. **Report in completion**: Include spec issues in the Phase 2A completion report
 4. **Phase 2B catches it**: The auditor flags spec-vs-implementation divergences
@@ -718,7 +721,7 @@ When the verification loop reaches the maximum iteration count (10 for implement
 ### Blocker Report Format
 
 ```markdown
-## Blocker Report: {WorkGroupID}
+## Blocker Report: {WorkstreamID}
 
 **Phase:** 2A Implementation
 **Iteration Count:** 10 (maximum reached)
@@ -732,9 +735,9 @@ When the verification loop reaches the maximum iteration count (10 for implement
 ### Recommended Recovery Options
 1. **Modify spec**: Relax or adjust the criterion that cannot be met (recorded with old and new wording per Section 5)
 2. **Change approach**: Use a different implementation strategy
-3. **Split WorkGroup**: Extract the blocked NodeID into a separate WorkGroup
+3. **Split Workstream**: Extract the blocked NodeID into a separate Workstream
 4. **Accept partial**: Proceed with documented gap (debt item)
-5. **Cancel**: Abandon this WorkGroup
+5. **Cancel**: Abandon this Workstream
 
 ### Files Involved
 - [list of files with the issue]
@@ -746,16 +749,16 @@ The user MUST select a recovery option before work continues.
 
 ## 12. Workflow Abandonment Protocol
 
-If a WorkGroup needs to be abandoned mid-workflow:
+If a Workstream needs to be abandoned mid-workflow:
 
-1. **Preserve user state and unwind only proven workflow-owned changes**: Compare the pre-WorkGroup checkpoint, `git status --short`, and the explicit writer-owned path list. Never run a blanket revert, reset, checkout, clean, or stash. Restore a path only when the workflow created its current delta, the prior state is known, and restoration cannot overwrite unrelated user work; otherwise preserve the delta and list it in the abandonment record for user direction.
-2. **Write an abandonment shard**: Create `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-workgroup-abandoned-<shortid>.md`. This is the terminal shard for the WorkGroup — it closes the WorkGroup for in-flight derivation just like an ARC-completion shard. Do not mutate `knowzcode_tracker.md`.
-3. **Close WorkGroup file**: Mark the WorkGroup session file as abandoned with reason
+1. **Preserve user state and unwind only proven workflow-owned changes**: Compare the pre-Workstream checkpoint, `git status --short`, and the explicit writer-owned path list. Never run a blanket revert, reset, checkout, clean, or stash. Restore a path only when the workflow created its current delta, the prior state is known, and restoration cannot overwrite unrelated user work; otherwise preserve the delta and list it in the abandonment record for user direction.
+2. **Write an abandonment shard**: Create `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-workgroup-abandoned-<shortid>.md`. This is the terminal shard for the Workstream — it closes the Workstream for in-flight derivation just like an ARC-completion shard. Do not mutate `knowzcode_tracker.md`.
+3. **Close Workstream file**: Mark the Workstream session file as abandoned with reason
 4. **Preserve learnings**: If any useful patterns were discovered, capture them before closing
 
 ```markdown
 ---
-wgid: [WorkGroupID]
+wgid: [WorkstreamID]
 type: workgroup-abandoned
 timestamp: [ISO-8601 UTC]
 agent: [role]

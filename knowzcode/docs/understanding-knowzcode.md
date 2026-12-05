@@ -87,7 +87,7 @@ be hand-maintained and no two agents ever edit the same row:
 
 | Question | How it is answered |
 |:---|:---|
-| **What is in flight?** | A `journal/YYYY-MM/<WorkGroupID>/` folder with no `arc-completion` or `workgroup-abandoned` shard |
+| **What is in flight?** | A `journal/YYYY-MM/<WorkstreamID>/` folder with no `arc-completion` or `workgroup-abandoned` shard |
 | **What shipped recently?** | The newest shard filenames — they are UTC time-prefixed, so `ls | sort -r` is the history |
 | **What does a NodeID look like now?** | Its spec at `knowzcode/specs/[NodeID].md`, kept at "as-built" state |
 | **What was learned?** | The shard body: verification summary, architectural learnings, ripple effects |
@@ -103,7 +103,7 @@ projects that used it before the journal:
 | Column | What It Reveals |
 |:---|:---|
 | **Status** | ⚪️ TODO, 📝 NEEDS_SPEC, 🟡 WIP, 🟢 VERIFIED, ❗ ISSUE |
-| **WorkGroupID** | Which features are being built together (e.g., `feat-20250107-143022`) |
+| **WorkGroupID** | The Workstream a row belonged to (e.g., `feat-20250107-143022`) |
 | **NodeID** | The unique building block identifier |
 | **Label** | Human-friendly name |
 | **Dependencies** | What must be built first |
@@ -120,7 +120,7 @@ every important decision, change, and event.
 Every event is one **immutable file**:
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
 ```
 
 Shards are created and never edited. A correction is a new shard that references
@@ -315,7 +315,7 @@ KnowzCode operates on a "trust but verify" principle, enforced by two critical q
 
 These gates ensure that what is claimed to be done is actually done, and that what is being built is based on solid plans.
 
-### 8. Change Sets & WorkGroupIDs - Coordinated Development
+### 8. Change Sets & WorkstreamIDs - Coordinated Development
 
 One of KnowzCode's key innovations is recognizing that features rarely touch just one component. Change Sets ensure everything that needs to change together, changes together.
 
@@ -333,16 +333,18 @@ Change Set:
 - MODIFY: Notifications (add reset email method)
 ```
 
-#### What is a WorkGroupID?
+#### What is a WorkstreamID?
 
-When work begins on a Change Set, all nodes get tagged with the same WorkGroupID:
-- Format: `[type]-[date]-[time]`
-- Example: `feat-20250115-093045`
+When work begins on a Change Set, all nodes get tagged with the same WorkstreamID:
+- Format: `kc-[type]-[slug]-[date]-[time]`
+- Example: `kc-feat-user-auth-20250115-093045`
 
 This creates a "work bubble" where:
 - All related changes are tracked together
 - No node can be marked complete alone
 - Everything ships as one cohesive update
+
+That bubble is a **Workstream**. Earlier releases called it a WorkGroup, which is why its session folder is still named `knowzcode/workgroups/`.
 
 #### Why This Prevents Broken Systems
 

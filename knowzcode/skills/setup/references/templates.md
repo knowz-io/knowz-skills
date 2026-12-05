@@ -21,12 +21,12 @@ through one file and produced merge conflicts.
 ## Path
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md
 ```
 
 - `YYYY-MM` — UTC year and month of the event
-- `<WorkGroupID>` — `kc-{type}-{slug}-YYYYMMDD-HHMMSS`, or `ungrouped` for an
-  event with no active WorkGroup (micro-fix, standalone audit, migration)
+- `<WorkstreamID>` — `kc-{type}-{slug}-YYYYMMDD-HHMMSS`, or `ungrouped` for an
+  event with no active Workstream (micro-fix, standalone audit, migration)
 - `YYYYMMDDTHHMMSSZ` — UTC timestamp, so filenames sort chronologically
 - `<type>` — `arc-completion`, `microfix`, `refactor-completion`, `audit`,
   `telemetry`, `start-work`, `knowledge-migration`, `init`, `workgroup-abandoned`
@@ -62,10 +62,10 @@ knowledge id. Knowz is optional and never a gate — a shard with
 ## Deriving state
 
 ```bash
-# in-flight WorkGroups: folders with no terminal shard
-for wg in knowzcode/journal/*/*/; do
-  case "$wg" in */ungrouped/) continue;; esac
-  ls "$wg" | grep -qE -- '-(arc-completion|workgroup-abandoned)-' || echo "IN FLIGHT: $wg"
+# in-flight Workstreams: folders with no terminal shard
+for ws in knowzcode/journal/*/*/; do
+  case "$ws" in */ungrouped/) continue;; esac
+  ls "$ws" | grep -qE -- '-(arc-completion|workgroup-abandoned)-' || echo "IN FLIGHT: $ws"
 done
 
 # recent history, newest first

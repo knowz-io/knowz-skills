@@ -7,7 +7,7 @@ Read these files before starting any feature work (use @import syntax for direct
 - `knowzcode/knowzcode_loop.md` — Complete workflow methodology
 - `knowzcode/knowzcode_project.md` — Project context and tech stack
 - `knowzcode/knowzcode_architecture.md` — Architecture documentation
-- `knowzcode/journal/README.md` — Journal shard contract; in-flight WorkGroups are derived from `knowzcode/journal/*/*/`
+- `knowzcode/journal/README.md` — Journal shard contract; in-flight Workstreams are derived from `knowzcode/journal/*/*/`
 
 ## Phase Walkthrough
 
@@ -36,7 +36,7 @@ Read these files before starting any feature work (use @import syntax for direct
 - STOP for user decision
 
 ### Phase 3: Finalization
-- Update specs to As-Built, then write one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md`
+- Update specs to As-Built, then write one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md`
 - Check architecture doc for drift
 - Final commit
 
@@ -51,7 +51,7 @@ Read these files before starting any feature work (use @import syntax for direct
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md`.
 

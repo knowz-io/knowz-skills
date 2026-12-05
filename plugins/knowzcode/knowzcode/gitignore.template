@@ -5,7 +5,7 @@
 # Environment context (filled during init, unique per dev environment)
 environment_context.md
 
-# Session-specific WorkGroup data
+# Session-specific Workstream data
 workgroups/
 handoffs/
 

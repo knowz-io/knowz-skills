@@ -16,7 +16,7 @@ You have been assigned a technical debt task to refactor the specified `TargetNo
 
 ### Pre-Flight Check
 Before proceeding, confirm the following:
-*   The `TargetNodeID` has a finalized as-built spec at `knowzcode/specs/[TargetNodeID].md` and is not part of an in-flight WorkGroup (no `knowzcode/journal/*/*/` folder naming it that lacks an `arc-completion` or `workgroup-abandoned` shard).
+*   The `TargetNodeID` has a finalized as-built spec at `knowzcode/specs/[TargetNodeID].md` and is not part of an in-flight Workstream (no `knowzcode/journal/*/*/` folder naming it that lacks an `arc-completion` or `workgroup-abandoned` shard).
 *   The goal is purely internal improvement, not adding features or fixing functional bugs. If this is not the case, **STOP** and inform the Orchestrator that a different protocol is required.
 
 ---
@@ -25,7 +25,7 @@ Before proceeding, confirm the following:
 
 #### Phase 1: Planning & Setup
 1.  **Initiate Work:**
-    *   Generate a new, unique `WorkGroupID` for this refactor (e.g., `kc-refactor-<slug>-YYYYMMDD-HHMMSS`) and record it in `knowzcode/workgroups/<WorkGroupID>.md`. Do **not** write `[WIP]` rows to `knowzcode/knowzcode_tracker.md` — it is a frozen archive.
+    *   Generate a new, unique `WorkstreamID` for this refactor (e.g., `kc-refactor-<slug>-YYYYMMDD-HHMMSS`) and record it in `knowzcode/workgroups/<WorkstreamID>.md`. Do **not** write `[WIP]` rows to `knowzcode/knowzcode_tracker.md` — it is a frozen archive.
 2.  **Review & Plan:**
     *   Thoroughly review the existing code for the `TargetNodeID`.
     *   Review its spec at `knowzcode/specs/[TargetNodeID].md`, paying close attention to the `VERIFY:` statements in the Verification Criteria section. These are your success metrics.
@@ -48,12 +48,12 @@ Before proceeding, confirm the following:
 2.  **Record Operation (Ref: `knowzcode_loop.md` - Section 2.1):**
     *   Create one new immutable journal shard. Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
         ```
-        knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-refactor-completion-<shortid>.md
+        knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-refactor-completion-<shortid>.md
         ```
     *   `YYYY-MM` and `YYYYMMDDTHHMMSSZ` come from an environment-sourced UTC timestamp; `<shortid>` is 4-8 hex/alphanumeric characters.
         ```markdown
         ---
-        wgid: [The WorkGroupID for this refactor]
+        wgid: [The WorkstreamID for this refactor]
         type: refactor-completion
         timestamp: [ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z]
         agent: builder
@@ -66,7 +66,7 @@ Before proceeding, confirm the following:
         - **Summary of Improvements:** [List of specific improvements made, e.g., "Replaced N+1 query with a single JOIN", "Extracted duplicated logic into a helper function"].
         - **Verification:** Confirmed that all original Verification Criteria for the node still pass, ensuring no functional regressions.
         ```
-    *   This shard records the refactor. Then close the WorkGroup: write one `arc-completion` shard in the same journal folder (see `knowzcode_loop.md` section 3.5, Step 9) that names this `refactor-completion` shard, and include it in the final commit. Shards are immutable: a later correction is a new shard referencing this filename.
+    *   This shard records the refactor. Then close the Workstream: write one `arc-completion` shard in the same journal folder (see `knowzcode_loop.md` section 3.5, Step 9) that names this `refactor-completion` shard, and include it in the final commit. Shards are immutable: a later correction is a new shard referencing this filename.
 3.  **Resolve Debt Item:**
     *   Do **not** mutate `knowzcode/knowzcode_tracker.md`. Remove the resolved `REFACTOR_[TargetNodeID]` item from the `Debt & Gaps` section of `knowzcode/specs/[TargetNodeID].md` and note its resolution in the shard body.
 4.  **Final Commit:**

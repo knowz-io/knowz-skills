@@ -13,7 +13,7 @@ Codex uses a **single coordinator + bounded subagents** model:
 - The **coordinator** owns user communication, quality gates, shared state, approvals, and final decisions.
 - **Explorer** subagents handle bounded read-only discovery, audits, and codebase research.
 - **Worker** subagents handle bounded implementation tasks with explicit file ownership.
-- Approved specifications, repository checkpoints, initialized KnowzCode files, and the active WorkGroup are durable project state.
+- Approved specifications, repository checkpoints, initialized KnowzCode files, and the active Workstream are durable project state.
 - Provider threads, inherited conversations, warm workers, and caches are execution optimizations, never the recoverable source of truth.
 
 Do **not** simulate Claude-style Agent Teams. Codex does not gain team mailboxes, peer broadcasts, or a shared task-list API through KnowzCode. The coordinator owns dependency state and integrates all child results.
@@ -41,7 +41,7 @@ Capability fallback is deterministic:
 - Missing context inheritance -> use `fresh-capsule`.
 - Missing follow-up/resume -> use a fresh compatible capsule worker or run locally.
 - Missing spawn or exhausted capacity -> queue, reuse a compatible worker, or run locally.
-- Missing peer coordination -> keep coordination in the parent WorkGroup; do not fabricate a team.
+- Missing peer coordination -> keep coordination in the parent Workstream; do not fabricate a team.
 
 The coordinator keeps immediate blocking work local. Delegate sidecar work only when its independent progress or context isolation is worth the additional model/tool work.
 
@@ -58,7 +58,7 @@ Every non-trivial delegated unit resolves exactly one mode and records a reason 
 | `inherit-full` | Spawn with full parent history only when the runtime explicitly supports it and compatibility, relevance, sensitivity, and budget checks pass |
 | `inherit-recent` | Spawn with the bounded recent decision/failure window when supported; otherwise use a capsule |
 | `fresh-capsule` | Spawn with no or minimal inherited history and a versioned context capsule |
-| `coordinated-team` | Do not emulate on Codex; use the coordinator plus scoped workers and WorkGroup state |
+| `coordinated-team` | Do not emulate on Codex; use the coordinator plus scoped workers and Workstream state |
 
 Evaluate modes in this order: `local` -> compatible `resume` -> compatible inherited mode -> `fresh-capsule`. `coordinated-team` degrades to coordinator-managed workers because Codex has no portable equivalent here.
 
@@ -73,7 +73,7 @@ Use these deterministic reason codes: `LOCAL_CHEAPER`, `BLOCKING`, `RESUME_COMPA
 
 ### Context capsule
 
-A cold or low-context worker receives a compact `knowzcode.context-capsule/v1` record with the task/WorkGroup/phase, objective, NodeIDs, owned and read files, spec paths and assigned `VERIFY` IDs, approved decisions, checkpoint SHA, bounded failure summaries/artifact paths, risks, constraints, and next action. Use stable serialization and record its hash.
+A cold or low-context worker receives a compact `knowzcode.context-capsule/v1` record with the task/Workstream/phase, objective, NodeIDs, owned and read files, spec paths and assigned `VERIFY` IDs, approved decisions, checkpoint SHA, bounded failure summaries/artifact paths, risks, constraints, and next action. Use stable serialization and record its hash.
 
 Capsules MUST NOT contain raw unbounded logs, full chat transcripts, credentials, provider session identifiers, or ambient tool output. Send paths and hashes instead of pasting source or framework documents.
 
@@ -83,7 +83,7 @@ Capsules MUST NOT contain raw unbounded logs, full chat transcripts, credentials
 
 Record reusable worker lineage using `knowzcode.agent-lineage/v1`, including:
 
-- lineage ID, provider handle, parent lineage, WorkGroup, role, scope, and selected mode;
+- lineage ID, provider handle, parent lineage, Workstream, role, scope, and selected mode;
 - model/effort, tool and permission hashes, sensitivity class, spec and scope hashes;
 - expected checkpoint SHA, capsule hash, resumability, last-use time, and lease expiry.
 
@@ -91,12 +91,12 @@ Record reusable worker lineage using `knowzcode.agent-lineage/v1`, including:
 
 Prefer `resume` before spawning when all of the following remain compatible:
 
-- same WorkGroup, role, NodeID/microtask, assigned criteria, and owned/read scope;
+- same Workstream, role, NodeID/microtask, assigned criteria, and owned/read scope;
 - current spec/scope hashes and expected repository checkpoint reconcile with the worker's last checkpoint;
 - model/effort, tools, sandbox, permissions, and sensitivity remain acceptable;
 - the provider handle is resumable and the lease still covers a likely bounded continuation.
 
-Reject blind resume and use reconciliation or a fresh capsule when specs/criteria change, unexpected repository changes exist outside the worker checkpoint, scope expands, model/effort must change incompatibly, tools or permissions change, sensitivity narrows, provenance is unknown, or the WorkGroup changes.
+Reject blind resume and use reconciliation or a fresh capsule when specs/criteria change, unexpected repository changes exist outside the worker checkpoint, scope expands, model/effort must change incompatibly, tools or permissions change, sensitivity narrows, provenance is unknown, or the Workstream changes.
 
 ### Warm lease lifecycle
 
@@ -117,7 +117,7 @@ The first independent reviewer MUST NOT inherit or resume the builder's reasonin
 
 Load the minimum authoritative context for the chosen path:
 
-1. Read the active WorkGroup or a compact context capsule and the current phase contract.
+1. Read the active Workstream or a compact context capsule and the current phase contract.
 2. Read only the assigned specs/criteria and owned/read files needed for the current unit.
 3. Load this execution guide or its compact routing reference only when native delegation/context routing is eligible.
 4. Load `knowzcode/relay_execution.md` only after relay resolves to a non-`none` external target.
@@ -170,7 +170,7 @@ Required only when Status is partial; include the exact next microtask and files
 Paths, lineage/checkpoint notes, and inputs the coordinator or next phase must consume.
 ```
 
-Return the handoff path and a bounded status. The coordinator reconciles it into the WorkGroup; only coordinator-consolidated phase, approval, checkpoint, and lineage state is authoritative.
+Return the handoff path and a bounded status. The coordinator reconciles it into the Workstream; only coordinator-consolidated phase, approval, checkpoint, and lineage state is authoritative.
 
 ### `artifact`
 
@@ -293,7 +293,7 @@ If sources conflict, surface the conflict at the next gate. Blocking-tier confli
 - Do not use parallel writers unless ownership is explicit and non-overlapping.
 - Do not reflexively wait; keep integrating local work while sidecars run.
 - Do not reuse stale, incompatible, or sensitivity-broader context to save consumption.
-- Do not let a provider session/cache replace specs, checkpoints, repository state, or WorkGroup recovery.
+- Do not let a provider session/cache replace specs, checkpoints, repository state, or Workstream recovery.
 - Do not infer billed savings when the provider does not expose the relevant accounting field.
 
 ---

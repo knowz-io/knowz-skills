@@ -17,7 +17,7 @@ Execute the finalization phase after implementation is verified. Update the expl
 
 ## Coordination Mode Contract
 
-The dispatch packet MUST state `Coordination Mode: named-agent` or `Coordination Mode: coordinated-team`; if the mode is omitted, default to `named-agent`. You are a subagent dispatched by the lead (the main session). Return one bounded result to the lead. Anything meant for another agent goes in that result as a labelled item, `Handoff → <recipient>: <payload>`; the lead routes each handoff into the recipient's next dispatch or resume. You never contact peers or the user yourself. Officer and compliance results reach you only through the lead's task packet. You are dispatched for finalization and resumed by the lead with a bounded delta when needed again; you are released after your final result. The lead owns WorkGroup coordination, persistence, staging, and commits.
+The dispatch packet MUST state `Coordination Mode: named-agent` or `Coordination Mode: coordinated-team`; if the mode is omitted, default to `named-agent`. You are a subagent dispatched by the lead (the main session). Return one bounded result to the lead. Anything meant for another agent goes in that result as a labelled item, `Handoff → <recipient>: <payload>`; the lead routes each handoff into the recipient's next dispatch or resume. You never contact peers or the user yourself. Officer and compliance results reach you only through the lead's task packet. You are dispatched for finalization and resumed by the lead with a bounded delta when needed again; you are released after your final result. The lead owns Workstream coordination, persistence, staging, and commits.
 
 When the packet states `Coordination Mode: coordinated-team` (experimental Agent Teams, explicit user opt-in only), the same handoff items may be sent as direct messages and the lead-assigned task ID is used; everything else in this file is unchanged.
 
@@ -71,7 +71,7 @@ Review `knowzcode/knowzcode_architecture.md` against the Change Set:
 Create one new immutable journal shard (format and frontmatter in `knowzcode_loop.md` section 2.1 and section 3.5 Step 9):
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md
 ```
 
 Use `type: arc-completion`, `agent: closer`, `knowz_sync: pending`, and a one-line `summary`. The body carries the verification summary, architectural learnings, ripple effects, spec finalization, the **Verification Criteria Delta** from Step 1 (`None` when every approved `VERIFY:` line survived unchanged), and architecture check outcome.
@@ -96,12 +96,12 @@ During finalization:
 
 ## Learning Capture
 
-Scan the WorkGroup for insight-worthy patterns using the signal types from `knowzcode_loop.md` section 7 (Spec, Component, System Boundary, Diagram, Integration Contract, Pattern, Decision, Workaround, Performance, Security, Convention, Integration, Scope, Correction/Deprecation, Completion).
+Scan the Workstream for insight-worthy patterns using the signal types from `knowzcode_loop.md` section 7 (Spec, Component, System Boundary, Diagram, Integration Contract, Pattern, Decision, Workaround, Performance, Security, Convention, Integration, Scope, Correction/Deprecation, Completion).
 
 ### Writer Dispatch
 
 When MCP is connected and vaults are configured:
-- Return one `FinalCaptureDelta` containing the consolidated WorkGroup journal to the lead. The closer has no shell authority and does not invoke the classifier.
+- Return one `FinalCaptureDelta` containing the consolidated Workstream journal to the lead. The closer has no shell authority and does not invoke the classifier.
 - The lead runs `vault-delta` with `explicit_save: true`, then sends the classified Phase 3 flush to the knowledge-liaison.
 - The knowledge-liaison prepares a bounded `WriterRequest` after that classification; the lead alone dispatches `knowz:writer` and owns its task state (see `${CLAUDE_PLUGIN_ROOT}/agents/knowledge-liaison.md` — Phase Extraction Guide)
 - Do NOT call `create_knowledge` or dispatch `knowz:writer` directly — return the delta and explicit changed paths to the lead
@@ -159,7 +159,7 @@ Follow the Content Detail Principle: write self-contained entries with full reas
 
 - **Title**: Use the prefix from the routing table + descriptive summary with technology names
 - **Tags**: learning category, `phase-3`, domain tags, technology names
-- **Source**: `KnowzCode WorkGroup {wgid}`
+- **Source**: `KnowzCode Workstream {wgid}`
 
 #### Step 4: Existing Identity Evidence
 
@@ -171,7 +171,7 @@ Return one consolidated `FinalCaptureDelta` to the lead. Do not call `create_kno
 
 #### Phase 3 Extraction Guide
 
-When scanning the WorkGroup for learnings, extract:
+When scanning the Workstream for learnings, extract:
 - **As-built specs**: Final NodeID/component purpose, interfaces, VERIFY criteria, material differences from approved specs
 - **Component details**: Purpose, ownership boundary, dependencies, data flow, config, error behavior, affected files
 - **System boundaries and diagrams**: Component relationships, Mermaid/data-flow diagrams, dependency direction, known omissions
@@ -179,10 +179,10 @@ When scanning the WorkGroup for learnings, extract:
 - **Architectural learnings**: Structural discoveries, component relationships that were not obvious, integration patterns that emerged during implementation
 - **Convention patterns established**: New team conventions with full rationale and examples
 - **Consolidation decisions**: What was merged or refactored during finalization and why
-- **Implementation patterns**: Any Pattern/Workaround/Performance insights captured in the WorkGroup during Phase 2A that were not already written by a writer
+- **Implementation patterns**: Any Pattern/Workaround/Performance insights captured in the Workstream during Phase 2A that were not already written by a writer
 - **Scope decisions**: What was included/excluded and the rationale (from Phase 1A)
 - **Security findings**: From Phase 2B audit, with severity and remediation
-- **Corrections/deprecations**: Any older vault guidance that was contradicted by live code, tests, current docs, or this WorkGroup's verified behavior
+- **Corrections/deprecations**: Any older vault guidance that was contradicted by live code, tests, current docs, or this Workstream's verified behavior
 
 #### Enterprise Audit Trail
 
@@ -227,12 +227,12 @@ If the lead reports that classified MCP persistence failed or MCP is unavailable
    - **Intent**: Phase 3 capture
    - **Category**: {Spec|Component|System Boundary|Diagram|Integration Contract|Pattern|Decision|Workaround|Performance|Security|Convention|Integration|Scope|Correction/Deprecation|Completion}
    - **Target Vault**: {resolved vault ID/name or configured code|ecosystem|enterprise|finalizations routing token}
-   - **Source**: closer / WorkGroup {wgid}
+   - **Source**: closer / Workstream {wgid}
    - **Payload**: {full formatted content that would have been written to the vault}
 
    ---
    ```
-2. Ask the lead to record the confirmed queue result in the WorkGroup only after the liaison/writer returns every expected mutation key.
+2. Ask the lead to record the confirmed queue result in the Workstream only after the liaison/writer returns every expected mutation key.
 3. Note in the finalization report which mutation keys are requested or confirmed; never claim success from an unexecuted request.
 4. Confirmed blocks are flushed later via `/knowz flush`.
 

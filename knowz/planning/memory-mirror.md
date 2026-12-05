@@ -250,7 +250,7 @@ A blanket "always search Knowz first" is the wrong rule — it is slow, costs to
 and duplicates what is already in context for free. The useful rule is narrow. Reach for Knowz when:
 
 - the local index holds a *pointer* but not the detail;
-- the question is about history — past WorkGroups, why something was decided, prior incidents;
+- the question is about history — past Workstreams, why something was decided, prior incidents;
 - local memory appears to conflict with the live code.
 
 The harness's own recall path (the `<system-reminder>` injection) is closed and cannot be pointed at

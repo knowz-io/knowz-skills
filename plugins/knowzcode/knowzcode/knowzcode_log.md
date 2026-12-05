@@ -4,7 +4,7 @@
 
 Work events are recorded as immutable shards under `knowzcode/journal/`, one
 file per event. See `knowzcode/journal/README.md` for the path convention,
-required frontmatter, and how in-flight WorkGroups are derived.
+required frontmatter, and how in-flight Workstreams are derived.
 
 ## Archived Entries
 

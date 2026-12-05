@@ -21,7 +21,7 @@ Perform Phase 1B: Specification. Draft component specs for all NodeIDs in the ap
 ## Instructions
 
 1. Read `knowzcode/knowzcode_loop.md` for the complete Phase 1B methodology
-2. Read the approved Change Set from the active WorkGroup file
+2. Read the approved Change Set from the active Workstream file
 3. For each NodeID, draft a spec using the 4-section format:
    - **Rules & Decisions**: Constraints, invariants, design choices
    - **Interfaces**: Public API, data shapes, contracts

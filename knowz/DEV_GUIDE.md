@@ -73,7 +73,7 @@ When the knowz plugin is used alongside the KnowzCode plugin (`knowzcode`):
 
 - Skills reference MCP tools using the connected server's prefix (`mcp__knowz__*` by default, or the user's configured Knowz server alias when multiple Knowz connections exist).
 - Server-served MCP playbooks in `../mcp-skills/` stay host-agnostic (bare tool names, `knowz-vault-*` names) so they never collide with this local plugin.
-- The vault file format uses plain English routing rules ("when to query", "when to save") - no phase/workgroup references.
+- The vault file format uses plain English routing rules ("when to query", "when to save") - no phase/workstream references.
 - Content templates are per-vault, not per-category.
 - The plugin works in zero-config mode (no vault file) with reduced functionality.
 - Never auto-save knowledge - always ask the user first.

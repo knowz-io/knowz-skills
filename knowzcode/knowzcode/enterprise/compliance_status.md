@@ -1,12 +1,12 @@
 # Enterprise Compliance Status
 
-**Purpose:** Track compliance review status per WorkGroup.
+**Purpose:** Track compliance review status per Workstream.
 
 ---
 
-## Current WorkGroup
+## Current Workstream
 
-**WorkGroupID:** (none active)
+**WorkstreamID:** (none active)
 **Last Review:** N/A
 **Status:** N/A
 
@@ -14,7 +14,7 @@
 
 ## Review History
 
-| Timestamp | WorkGroupID | Scope | Guidelines | Blocking | Advisory | Result |
+| Timestamp | WorkstreamID | Scope | Guidelines | Blocking | Advisory | Result |
 |:----------|:------------|:------|:-----------|:---------|:---------|:-------|
 | | | | | | | |
 

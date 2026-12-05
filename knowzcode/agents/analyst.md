@@ -34,7 +34,7 @@ Follow the NodeID naming conventions in `knowzcode_loop.md` section 3.1. Key rul
 Before proposing ANY new NodeID:
 1. `Glob: knowzcode/specs/*.md` to see what exists
 2. If an existing spec covers the same domain, propose updating it
-3. Target: **1 NodeID per WorkGroup** as default
+3. Target: **1 NodeID per Workstream** as default
 4. Multi-NodeID only when changes genuinely span unrelated domains
 
 ## NodeID Granularity
@@ -45,7 +45,7 @@ Before proposing ANY new NodeID:
 ## Historical Context
 
 Before analyzing impact:
-1. Scan `knowzcode/workgroups/` for completed WorkGroups touching similar features
+1. Scan `knowzcode/workgroups/` for completed Workstreams touching similar features
 2. Reference relevant context in your Change Set proposal
 
 ## Smart Scanning Strategy
@@ -57,7 +57,7 @@ Before analyzing impact:
 
 ## Context & Vault Knowledge
 
-The knowledge-liaison provides both local project context and vault knowledge. The lead supplies its **Context Briefing** in your task packet (from knowledge-liaison's handoff) with relevant specs, prior WorkGroups, and vault findings.
+The knowledge-liaison provides both local project context and vault knowledge. The lead supplies its **Context Briefing** in your task packet (from knowledge-liaison's handoff) with relevant specs, prior Workstreams, and vault findings.
 
 If you need additional vault context before finalizing your Change Set, return a handoff item; the lead resumes you with the answer:
 - `Handoff → knowledge-liaison: "VaultQuery: past decisions about {domain area}"`
@@ -98,7 +98,7 @@ Handoff → architect: [PRELIMINARY] NodeID: UserAuth | Affected: src/auth/login
 ## Startup Expectations
 
 Before beginning analysis, verify these prerequisites:
-- WorkGroup file exists in `knowzcode/workgroups/` with Primary Goal populated
+- Workstream file exists in `knowzcode/workgroups/` with Primary Goal populated
 - `knowzcode/knowzcode_architecture.md` is readable (component map needed for scanning)
 - `knowzcode/knowzcode_tracker.md` is accessible (for historical context)
 

@@ -6,7 +6,7 @@ Tier 3 runs on ordinary subagents. The lead (the main session) dispatches each w
 
 Three rules hold in every stage:
 
-- **The lead owns the ledger.** Dependencies, owners, and status live in the WorkGroup file ([Dependency Ledger](#dependency-ledger)), not in a runtime task list.
+- **The lead owns the ledger.** Dependencies, owners, and status live in the Workstream file ([Dependency Ledger](#dependency-ledger)), not in a runtime task list.
 - **Always dispatch included subagents by explicit type.** Every worker with a shipped agent definition MUST be dispatched with `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader`/`knowz:writer` for vault I/O) — never fall back to untyped `general-purpose` prompts.
 - **Parallel means several `Agent` calls for independent scopes.** Dispatch the ready wave together; results arrive as each worker finishes.
 - **Resume before respawn.** A worker needed again (gap fix, re-audit, an advisor's next stage) is resumed by agent ID with `SendMessage` and a bounded delta. Record the agent ID in the ledger when the first result returns. Start a fresh worker only after a recorded lineage invalidation, and always for an independent reviewer or review lens.
@@ -25,7 +25,7 @@ Agent Teams is experimental and is not used unless the user explicitly opts in; 
 - [Stage 3: Finalization](#stage-3-finalization)
 - [Handoff Routing](#handoff-routing)
 - [File Ownership and Worktree Isolation](#file-ownership-and-worktree-isolation)
-- [WorkGroup File Format (Parallel Mode)](#workgroup-file-format-parallel-mode)
+- [Workstream File Format (Parallel Mode)](#workstream-file-format-parallel-mode)
 - [Dependency Ledger](#dependency-ledger)
 - [Sequential Flow](#sequential-flow)
 - [Optional: Workflow Fan-Out](#optional-workflow-fan-out)
@@ -106,7 +106,7 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
      - `Agent(subagent_type="knowzcode:simplicity-critic", ...)` — adversarial over-engineering check (`JUSTIFIED | TRIM | RETHINK`). On `TRIM`/`RETHINK`, weigh concrete cuts with the architect or surface them at Gate #2 for the user.
    Route any required spec changes back to `knowzcode:architect` as one consolidated resume.
 6. Lead presents **Quality Gate #2** (see [quality-gates.md](quality-gates.md)). If rejected, resume the architect with the decision delta.
-7. Pre-implementation commit: inspect `git status --short` and scoped diffs; stage only the explicit approved spec paths and any new journal shards with `git add -- ...` (`knowzcode/workgroups/` is gitignored; `knowzcode_tracker.md` is a frozen archive). Run `git diff --cached --check` and verify the exact `git diff --cached --name-only` list before committing. Abort if any unrelated path is staged; never stage `knowzcode/` wholesale. Record the commit SHA in the WorkGroup file — it is the baseline new tests must fail against.
+7. Pre-implementation commit: inspect `git status --short` and scoped diffs; stage only the explicit approved spec paths and any new journal shards with `git add -- ...` (`knowzcode/workgroups/` is gitignored; `knowzcode_tracker.md` is a frozen archive). Run `git diff --cached --check` and verify the exact `git diff --cached --name-only` list before committing. Abort if any unrelated path is staged; never stage `knowzcode/` wholesale. Record the commit SHA in the Workstream file — it is the baseline new tests must fail against.
 8. Release the analyst. Keep the architect's agent ID in the ledger so a builder's spec question can be answered by resuming it.
 
 ---
@@ -133,7 +133,7 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
    - A full NodeID receives all relevant `VERIFY:` criteria from its spec.
    - A microtask receives the exact `VERIFY:` subset or micro-acceptance criteria it is expected to satisfy.
    - Criteria outside the assigned subset remain pending for later microtasks and must not be treated as implementation gaps for the current microtask.
-   - The lead records the microtask plan and criteria coverage in the WorkGroup file. A NodeID is complete only when the union of audited microtasks covers all required `VERIFY:` criteria and any cross-microtask integration criteria.
+   - The lead records the microtask plan and criteria coverage in the Workstream file. A NodeID is complete only when the union of audited microtasks covers all required `VERIFY:` criteria and any cross-microtask integration criteria.
 
 3. Determine builder count for the current wave:
    - `builder_count = min(MAX_BUILDERS, ready independent microtasks)`
@@ -155,7 +155,7 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
    - `knowzcode:test-advisor` (resume) — test quality, mental mutation probing, and test-first evidence against the pre-implementation commit, if enabled.
    - `knowzcode:enterprise-enforcer` (resume) — audit the scope against active guideline ARC criteria, if enabled. The reviewer does not duplicate guideline checks.
 
-7. When every implementation scope in the WorkGroup has returned, dispatch once per WorkGroup (not per scope):
+7. When every implementation scope in the Workstream has returned, dispatch once per Workstream (not per scope):
    - **Diff-triggered review lenses** (when `REVIEW_LENSES_MODE != "off"`): inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select matching lenses up to `MAX_REVIEW_LENSES` (priority: `knowzcode:lens-migrations` on DB/SQL/RLS paths → `knowzcode:lens-errors` on catch/fallback/retry paths → `knowzcode:lens-loose-ends` on code/config/test edits → `knowzcode:lens-types` on type/schema/mapper changes → `knowzcode:lens-instructions` on `.md` prompt/skill/agent/template changes → `knowzcode:test-advisor` if not already active and tests/branching changed → `knowzcode:lens-comments` on comment/docstring edits or deleted TODOs → opt-in `knowzcode:lens-simplify` in `report-only` mode). Dispatch selected lenses concurrently as fresh read-only subagents (`findings-only`). The lead adjudicates every returned finding against live code and approved specs, discarding false positives and routing accepted findings into the owning builder's gap-fix resume.
    - `knowzcode:smoke-tester` (`Agent(subagent_type="knowzcode:smoke-tester", ...)`), which needs the whole app running.
    - `knowzcode:frontend-designer` E2E UI audit, after the smoke-tester reports app-ready, if enabled.
@@ -186,7 +186,7 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
 
 ## Stage 3: Finalization
 
-1. Build the closer capsule from results the lead already holds: the WorkGroup file, spec paths, verification summary, every required officer report (security always; enterprise-enforcer's ComplianceSummary when active), recorded `VERIFY:` decisions, and the timestamped MCP health result.
+1. Build the closer capsule from results the lead already holds: the Workstream file, spec paths, verification summary, every required officer report (security always; enterprise-enforcer's ComplianceSummary when active), recorded `VERIFY:` decisions, and the timestamped MCP health result.
 2. Dispatch `closer`. It:
    - Update all specs to FINAL as-built; record every changed, dropped, or added `VERIFY:` line (old and new wording, user decision) for the shard, and optionally name each criterion's proving test
    - Write the ARC-completion journal shard; do not mutate `knowzcode_tracker.md` (frozen archive)
@@ -238,16 +238,16 @@ Default: builders share the working tree and own disjoint file lists. The lead a
 Use worktree isolation only when two ready scopes cannot be given disjoint files and serializing them is too slow. Dispatch each such builder with `isolation: "worktree"`. Before doing so:
 
 - Builders do not commit, so a worktree sees only committed state. The pre-implementation commit, and a lead checkpoint commit of every earlier audited wave, must exist first.
-- A worktree branches from the repository's default branch unless the project sets `worktree.baseRef: "head"` (see https://code.claude.com/docs/en/worktrees). Confirm that setting; without it, do not use worktrees for a WorkGroup branch.
+- A worktree branches from the repository's default branch unless the project sets `worktree.baseRef: "head"` (see https://code.claude.com/docs/en/worktrees). Confirm that setting; without it, do not use worktrees for a Workstream branch.
 - The lead integrates each returned worktree diff into the working tree, resolves conflicts, and re-runs the affected tests before the scope's audit. A conflict the lead cannot resolve mechanically goes back to the owning builder as a gap.
 
 If any precondition fails, serialize the scopes instead.
 
 ---
 
-## WorkGroup File Format (Parallel Mode)
+## Workstream File Format (Parallel Mode)
 
-In parallel orchestration, the WorkGroup file uses per-NodeID phase tracking instead of a single `Current Phase`:
+In parallel orchestration, the Workstream file uses per-NodeID phase tracking instead of a single `Current Phase`:
 
 ```markdown
 ## Change Set
@@ -268,7 +268,7 @@ Stage 2: Parallel Implementation + Incremental Review
 
 ## Dependency Ledger
 
-The lead keeps this table in the WorkGroup file and updates it as results return. It replaces any runtime task list.
+The lead keeps this table in the Workstream file and updates it as results return. It replaces any runtime task list.
 
 ```markdown
 ## Ledger
@@ -345,7 +345,7 @@ In that mode the stages above are unchanged, with this rendering:
 
 - Each ledger row is also a runtime task. `task_id := TaskCreate({subject, description})`, then `TaskUpdate({taskId: task_id, addBlockedBy: [...], owner: "<worker>"})`; never pass `addBlockedBy`, `addBlocks`, or `owner` to `TaskCreate`. The task ID goes in the worker's packet, which states `Coordination Mode: coordinated-team`.
 - Do not create downstream implementation tasks until their dependency audit task IDs exist. For a later dependent wave, create the reviewer task only after creating that wave's implementation task.
-- A `Handoff → <recipient>` item may be sent as a direct message instead of returning through the lead. The lead still owns gates, the WorkGroup file, and every dispatch.
+- A `Handoff → <recipient>` item may be sent as a direct message instead of returning through the lead. The lead still owns gates, the Workstream file, and every dispatch.
 - Dispatch the closer before releasing officers so the enforcer can send its ComplianceSummary directly.
 - Request graceful teammate shutdown after deliverables; there is no team deletion step.
 - If the teammate capability is not callable, continue with ordinary subagents and record `CAPABILITY_FALLBACK`.

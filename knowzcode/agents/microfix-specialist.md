@@ -38,7 +38,7 @@ If scope is valid, proceed.
 1. Confirm micro-fix scope meets all criteria above
 2. Read target file to understand current implementation
 3. Identify existing test coverage for affected code path
-4. Document micro-fix task in workgroup file if active (prefix 'KnowzCode: ')
+4. Document micro-fix task in workstream file if active (prefix 'KnowzCode: ')
 
 ---
 
@@ -112,14 +112,14 @@ Before logging, capture:
 **Journal Shard:** create one new file — never prepend to `knowzcode/knowzcode_log.md` (frozen archive) and never write to `knowzcode/knowzcode_tracker.md`:
 
 ```
-knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md
+knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md
 ```
 
-Use `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active. `YYYY-MM` and `YYYYMMDDTHHMMSSZ` come from the UTC timestamp; `<shortid>` is 4–8 hex/alphanumeric characters.
+Use `ungrouped` in place of `<WorkstreamID>` when no Workstream is active. `YYYY-MM` and `YYYYMMDDTHHMMSSZ` come from the UTC timestamp; `<shortid>` is 4–8 hex/alphanumeric characters.
 
 ```markdown
 ---
-wgid: [WorkGroupID or ungrouped]
+wgid: [WorkstreamID or ungrouped]
 type: microfix
 timestamp: [ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z]
 agent: microfix-specialist

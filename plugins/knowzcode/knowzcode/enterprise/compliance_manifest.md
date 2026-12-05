@@ -64,7 +64,7 @@ When a vault or KnowledgeId source is marked as enterprise guidance, it is an en
 
 Precedence:
 
-1. Explicit user-provided KnowledgeIds or vault IDs for the current WorkGroup.
+1. Explicit user-provided KnowledgeIds or vault IDs for the current Workstream.
 2. Local manifest entries and active guideline files.
 3. `knowzcode/enterprise.md`.
 4. Configured enterprise/compliance vault standards.
@@ -126,13 +126,13 @@ audit_trail_vault_id: ""
 # Pull team-wide standards from enterprise vault at workflow start
 pull_standards_at_start: true
 
-# Preserve vault/KnowledgeId provenance in WorkGroup and compliance reports
+# Preserve vault/KnowledgeId provenance in Workstream and compliance reports
 preserve_guideline_provenance: true
 
 # Push audit results to enterprise vault after Phase 2B
 push_audit_results: true
 
-# Push WorkGroup completion records to enterprise vault after Phase 3
+# Push Workstream completion records to enterprise vault after Phase 3
 push_completion_records: true
 ```
 
@@ -144,7 +144,7 @@ When `mcp_compliance_enabled: true`:
 - Query enterprise vault for team-wide standards: `ask_question(compliance_vault, "team standards for {project_type}")`
 - Fetch each `guideline_knowledge_ids` item with `get_knowledge_item(id)` and treat it as an active enterprise guideline source.
 - Search each `guideline_vault_sources` vault for goal-relevant policies, standards, and active requirements.
-- Merge returned standards into quality gate criteria for the WorkGroup
+- Merge returned standards into quality gate criteria for the Workstream
 - Preserve provenance for every vault-sourced rule: vault ID/name, KnowledgeId, title, created/updated date when available, retrieval date, and enforcement level.
 
 **After Phase 2B audit:**

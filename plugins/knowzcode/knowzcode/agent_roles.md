@@ -164,6 +164,6 @@ After implementation completes (or at audit start), inspect `git diff --name-sta
 
 ### `handoff-builder`
 - **Role:** Build a disk-verified local session handoff in `knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md` for `/knowzcode:regroup`. Never saves workflow handoffs to Knowz vaults.
-- **Requires:** A session brief from the lead containing conversational context (goal, WorkGroup, verbal decisions, pending approvals, blockers, next step, autonomy mode, durable learning candidates). Refuses if no brief is supplied.
+- **Requires:** A session brief from the lead containing conversational context (goal, Workstream, verbal decisions, pending approvals, blockers, next step, autonomy mode, durable learning candidates). Refuses if no brief is supplied.
 - **Two depths:** `quick` (fast, compact KnowzCode handoff schema) vs `full` (thorough handoff + explicit trap/gotcha trigger rows + 5–8 cold-start readiness check questions). Follow exactly one mode — never silently promote or degrade.
-- **Grounding:** Verify git branch, short SHA, `git status --short`, WorkGroup file, and every referenced file path directly on disk (`Read`/`Glob`/read-only `git`). Never run test suites, builds, or servers; report last recorded outputs. Where disk disagrees with the brief, disk wins and the discrepancy is noted.
+- **Grounding:** Verify git branch, short SHA, `git status --short`, Workstream file, and every referenced file path directly on disk (`Read`/`Glob`/read-only `git`). Never run test suites, builds, or servers; report last recorded outputs. Where disk disagrees with the brief, disk wins and the discrepancy is noted.

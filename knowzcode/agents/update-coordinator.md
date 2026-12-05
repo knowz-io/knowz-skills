@@ -23,7 +23,7 @@ Orchestrate the update process by:
 1. Validation Phase
    ├─ Verify source path exists and contains valid KnowzCode
    ├─ Check current project has KnowzCode installed
-   ├─ Confirm no active WorkGroups in progress
+   ├─ Confirm no active Workstreams in progress
    └─ Create backup of current installation
 
 2. Analysis Phase
@@ -105,7 +105,7 @@ For each command file:
 - `knowzcode_log.md` (frozen archive of pre-journal history)
 - `knowzcode_project.md` (project-specific content)
 - `environment_context.md` (project-specific config)
-- `workgroups/*.md` (active WorkGroup state)
+- `workgroups/*.md` (active Workstream state)
 - Project-root `knowz-pending.md` (canonical queued MCP operations awaiting flush)
 - Legacy `pending_captures.md` when present (preserve until `/knowz flush` safely migrates every block)
 
@@ -235,7 +235,7 @@ Create `knowzcode/update_manifest.md`:
 ### Data Preserved
 ✅ Tracker entries: 45 nodes preserved
 ✅ Log history: 128 events preserved
-✅ Active WorkGroups: None (safe to update)
+✅ Active Workstreams: None (safe to update)
 ✅ Project metadata: Preserved
 
 ### Backup Location
@@ -267,7 +267,7 @@ After update completion:
    ✓ Tracker data preserved
    ✓ Log history intact
    ✓ Project metadata unchanged
-   ✓ Active WorkGroups preserved
+   ✓ Active Workstreams preserved
 
 4. Functional test:
    ✓ Can invoke work command
@@ -284,7 +284,7 @@ When invoked (see "How to Invoke" below), provide the source path as context:
    - Source path exists
    - Source contains valid KnowzCode structure
    - Current project has KnowzCode installed
-   - No active WorkGroups blocking update
+   - No active Workstreams blocking update
 
 2. Create backups:
    - Backup knowzcode/ directory
@@ -312,7 +312,7 @@ When invoked (see "How to Invoke" below), provide the source path as context:
    Data Safety:
    ✅ Tracker data will be preserved
    ✅ Log history will be preserved
-   ✅ WorkGroups will be preserved
+   ✅ Workstreams will be preserved
    ✅ Backups created at: {backup_path}
 
    Proceed with update? [Yes/No/Review]

@@ -215,13 +215,13 @@ If user message does NOT contain implementation trigger:
 ## Recording the Investigation
 
 After investigation, create one new immutable journal shard at
-`knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-audit-<shortid>.md`,
-using `ungrouped` in place of `<WorkGroupID>` when no WorkGroup is active.
+`knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-audit-<shortid>.md`,
+using `ungrouped` in place of `<WorkstreamID>` when no Workstream is active.
 Never prepend or append `knowzcode/knowzcode_log.md` — it is a frozen archive.
 
 ```markdown
 ---
-wgid: {WorkGroupID or ungrouped}
+wgid: {WorkstreamID or ungrouped}
 type: audit
 timestamp: {ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z}
 agent: analyst

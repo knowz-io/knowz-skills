@@ -41,7 +41,7 @@ Verify KnowzCode is initialized:
 
 If missing: inform user to run `/knowzcode:setup` first. STOP.
 
-## Step 1: Generate WorkGroup ID
+## Step 1: Generate Workstream ID
 
 **Format**: `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (timestamp in UTC)
 
@@ -51,7 +51,7 @@ If missing: inform user to run `/knowzcode:setup` first. STOP.
 
 ## Step 1.4: Classify and Reuse Before Side Effects
 
-This is a read-only preflight. Complete it before any WorkGroup write, discretionary spawn, broad vault query, or team formation.
+This is a read-only preflight. Complete it before any Workstream write, discretionary spawn, broad vault query, or team formation.
 
 1. Classify the request:
    - Question/research intent -> redirect to `/knowzcode:explore`.
@@ -118,7 +118,7 @@ Announce one workflow mode before phase work:
 - `**Execution Mode: Sequential Delegation** — bounded named agents, resume-first gap loops`
 - `**Execution Mode: Coordinated Team** — experimental Agent Teams, explicit user opt-in only; smallest viable roster`
 
-Subagent delegation is the default and the only mode that needs no experimental feature: the lead dispatches workers with `Agent`, keeps the dependency ledger in the WorkGroup file, routes handoffs itself, and resumes a worker by agent ID when it is needed again. Team mode follows the appendix in [references/parallel-orchestration.md](references/parallel-orchestration.md); the lead still coordinates and remains the sole WorkGroup writer. All paths preserve the same phases, quality gates, captures, and safety exceptions.
+Subagent delegation is the default and the only mode that needs no experimental feature: the lead dispatches workers with `Agent`, keeps the dependency ledger in the Workstream file, routes handoffs itself, and resumes a worker by agent ID when it is needed again. Team mode follows the appendix in [references/parallel-orchestration.md](references/parallel-orchestration.md); the lead still coordinates and remains the sole Workstream writer. All paths preserve the same phases, quality gates, captures, and safety exceptions.
 
 ## Step 2.3: Resolve Execution Profile
 
@@ -142,7 +142,7 @@ Parse the complete `context_efficiency` block and consume it:
 - `disk_handoff_threshold` -> `CE_RESULT_POLICY=material`: tiny read-only checks are ephemeral; material cross-agent/phase work is durable; large authorized raw output is artifact-backed. Never create an artifact when writes are prohibited.
 - `telemetry` -> `CE_TELEMETRY=local` (`off|local|provider`); `canary_percent` -> `CE_CANARY_PERCENT=10` (clamp 0-100). Telemetry records only redacted logical, billed, and outcome namespaces—never prompt bodies, repository paths, or provider handles.
 
-Rollout behavior: disabled implies `off`; `off` uses safe local/resume/fresh routing without conversation inheritance and emits no efficiency event; `observe` records the actual safe route; `shadow` executes that route and records the adaptive recommendation; `canary` applies adaptive routing only to a stable anonymous WorkGroup bucket below `CE_CANARY_PERCENT`; `on` applies it to all eligible units. Every mode still permits a smallest viable coordinated team only for real peer coordination and preserves all gates/safety controls. `quality` favors fuller safe context, `economy` favors local/resume/capsules and minimum fan-out, `latency` permits bounded parallelism, and `balanced` uses defaults.
+Rollout behavior: disabled implies `off`; `off` uses safe local/resume/fresh routing without conversation inheritance and emits no efficiency event; `observe` records the actual safe route; `shadow` executes that route and records the adaptive recommendation; `canary` applies adaptive routing only to a stable anonymous Workstream bucket below `CE_CANARY_PERCENT`; `on` applies it to all eligible units. Every mode still permits a smallest viable coordinated team only for real peer coordination and preserves all gates/safety controls. `quality` favors fuller safe context, `economy` favors local/resume/capsules and minimum fan-out, `latency` permits bounded parallelism, and `balanced` uses defaults.
 
 ### Executable Context Runtime Boundary
 
@@ -184,7 +184,7 @@ If `AUTONOMOUS_MODE = true`, announce after the execution mode announcement:
 > **Autonomous Mode: ACTIVE** — Gates presented for transparency but auto-approved.
 > Safety exceptions still pause: critical blockers, HIGH/CRITICAL security findings, >3 same-phase failures, complex architecture discrepancies, >3 gap-fix iterations per builder scope, and any dropped, weakened, or substituted `VERIFY:` criterion. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 
-**Autonomous + Vault Write Rule**: Autonomous mode auto-approves quality gates — it does NOT skip mandatory `vault-delta` classification, WorkGroup files, or journal shards. `skip` and `batch` intentionally perform no gate-time persistence; only `amend`, `update`, or `flush` may write. Final consolidation and completion artifacts remain mandatory. "Autonomous" means "no user approval needed for gates" — it does not mean "skip the workflow structure."
+**Autonomous + Vault Write Rule**: Autonomous mode auto-approves quality gates — it does NOT skip mandatory `vault-delta` classification, Workstream files, or journal shards. `skip` and `batch` intentionally perform no gate-time persistence; only `amend`, `update`, or `flush` may write. Final consolidation and completion artifacts remain mandatory. "Autonomous" means "no user approval needed for gates" — it does not mean "skip the workflow structure."
 
 ## Step 2.6: Specialist Detection
 
@@ -216,11 +216,11 @@ Otherwise reuse a timestamped probe/baseline younger than `MCP_HEALTH_TTL_MINUTE
 
 Query only vaults relevant by routing description to the named question—never every vault for generic coverage. Store a bounded `VAULT_BASELINE` with item refs/dates/conflicts, treat it as historical context, and verify it against live code/tests/docs. Children reuse it and make only documented targeted follow-ups. If no question/capture currently needs MCP, leave the baseline null and defer the probe.
 
-## Step 4: Create WorkGroup File
+## Step 4: Create Workstream File
 
-Create `knowzcode/workgroups/{WorkGroupID}.md`:
+Create `knowzcode/workgroups/{WorkstreamID}.md`:
 ```markdown
-# WorkGroup: {WorkGroupID}
+# Workstream: {WorkstreamID}
 
 **Primary Goal**: {$ARGUMENTS}
 **Created**: {timestamp}
@@ -233,7 +233,7 @@ Create `knowzcode/workgroups/{WorkGroupID}.md`:
 (Populated after Phase 1A)
 
 ## Todos
-- KnowzCode: Initialize WorkGroup
+- KnowzCode: Initialize Workstream
 - KnowzCode: Complete Phase 1A impact analysis
 
 ## Phase History
@@ -244,7 +244,7 @@ Create `knowzcode/workgroups/{WorkGroupID}.md`:
 
 Write the Primary Goal as the request text with flags removed (for example `--tier light`, `--autonomous`, `--no-mcp`); flags are settings, not part of the goal, and the same cleaned text is used in commit messages.
 
-Track planned work in the WorkGroup file throughout, including the dependency ledger for delegated units. Add entries as discoveries or needs emerge during each phase.
+Track planned work in the Workstream file throughout, including the dependency ledger for delegated units. Add entries as discoveries or needs emerge during each phase.
 
 ## Step 5: Confirm Input Classification
 
@@ -293,7 +293,7 @@ If `$ARGUMENTS` contains `--tier light`, force Tier 2. If `--tier full`, force T
 
 When Tier 2 is selected, execute this streamlined workflow instead of the 5-phase Tier 3 below.
 
-> **Tier 2 still requires**: WorkGroup file (Step 4), the ARC-completion journal shard, and a vault capture attempt (with `--no-mcp`, the `vault-delta` classification still runs but nothing is written). "Light" means fewer agents and phases — not fewer artifacts or vault writes.
+> **Tier 2 still requires**: Workstream file (Step 4), the ARC-completion journal shard, and a vault capture attempt (with `--no-mcp`, the `vault-delta` classification still runs but nothing is written). "Light" means fewer agents and phases — not fewer artifacts or vault writes.
 
 > **Relay**: not supported in Tier 2. If `RELAY_ACTIVE`, announce `> **Relay: SKIPPED** — Tier 2 Light uses the native builder flow.` and proceed normally.
 
@@ -301,7 +301,7 @@ Read [references/light-workflow.md](references/light-workflow.md) for complete p
 
 **Phase summary**:
 - **Dispatch**: Resume a compatible knowledge-liaison or dispatch one bounded named agent only when the baseline needs deeper research. Team mode is not required.
-- **Light Phase 1** (inline): Impact scan → draft lightweight spec → present combined Change Set + Spec gate → on approval, record the NodeIDs in the WorkGroup file and create the pre-implementation commit.
+- **Light Phase 1** (inline): Impact scan → draft lightweight spec → present combined Change Set + Spec gate → on approval, record the NodeIDs in the Workstream file and create the pre-implementation commit.
 - **Light Phase 2A**: Resume a compatible builder or dispatch `Agent(subagent_type="knowzcode:builder", description="Light Phase 2A implementation", prompt=<compact capsule>)`. Builder self-verifies against VERIFY criteria — no separate audit.
 - **Light Phase 2B** (opt-in): Spawn smoke-tester if user requested `--smoke-test`. 3-iteration cap. Skip if not requested.
 - **Light Phase 3** (inline): Update spec to As-Built, record any changed or dropped `VERIFY:` lines, write one immutable ARC-completion journal shard, dispatch one classified writer persistence, verify explicit staged paths, and create the final commit.
@@ -339,7 +339,7 @@ Scan `knowzcode/specs/*.md` `Debt & Gaps` sections and recent `knowzcode/journal
 
 ## Parallel Orchestration (Tier 3 Default)
 
-**Parallel Orchestration**: Read [references/parallel-orchestration.md](references/parallel-orchestration.md) for Stages 0-3 orchestration details, WorkGroup file format, and task dependency graph.
+**Parallel Orchestration**: Read [references/parallel-orchestration.md](references/parallel-orchestration.md) for Stages 0-3 orchestration details, Workstream file format, and task dependency graph.
 
 > **MCP Health Note:** Reuse the lead's timestamped health/baseline inside the configured TTL. Child agents do not repeat the probe; retry only after expiry or a material connectivity/configuration change.
 
@@ -355,7 +355,7 @@ Scan `knowzcode/specs/*.md` `Debt & Gaps` sections and recent `knowzcode/journal
 When `RELAY_ACTIVE = true` (Step 1.6), Phase 2A and the builder gap loop are replaced by the cross-agent relay — read [references/relay-execution.md](references/relay-execution.md) and follow it exactly. `RELAY_HOST` retains planning, specifications, gates, review, checkpoints, and finalization; `RELAY_TARGET` implements and performs bounded fix rounds. Phases 1A/1B (Gates #1/#2), Phase 2B (Gate #3), and Phase 3 otherwise run unchanged.
 
 Summary (authoritative detail lives in the reference):
-1. **Live preflight + branch**: run the full target-specific `RELAY_DETECT` now (Step 1.6 only checked executable existence). Refuse the default branch — create/reuse `kc-relay/{wgid}`; require a clean tree; record checkpoint C0. Create `knowzcode/workgroups/{wgid}-relay/` with schema-2 `state.md` (`Host`, `Target`, role-based state, `Session ID`) and add the `## Relay` snapshot to the WorkGroup file.
+1. **Live preflight + branch**: run the full target-specific `RELAY_DETECT` now (Step 1.6 only checked executable existence). Refuse the default branch — create/reuse `kc-relay/{wgid}`; require a clean tree; record checkpoint C0. Create `knowzcode/workgroups/{wgid}-relay/` with schema-2 `state.md` (`Host`, `Target`, role-based state, `Session ID`) and add the `## Relay` snapshot to the Workstream file.
 2. **Brief**: after Gate #2 approval, write `brief-r0.md` from the Change Set + spec *path* references — the target reads every spec in-repo; do not inline spec bodies unless a spec file is missing.
 3. **Target leg**: the lead runs the in-turn polling protocol directly in adaptive, sequential, and named-agent modes. Delegate one leg to **relay-runner** only as a teammate when coordinated Team mode was already independently justified, explicitly approved, and its live messaging capability is callable; never dispatch relay-runner as an ordinary named `Agent()` because it cannot exchange session-ID/progress/time decisions mid-turn. Codex supports synchronous MCP or `codex exec`; Claude supports exec/stream-json only. Every exec path uses an exit marker and **in-turn polling — never end a turn to await a background notification**. Persist the target session ID immediately (`thread.started.thread_id`, MCP `structuredContent.threadId`, or Claude `system/init.session_id`). Artifacts are target-qualified (`{target}-log-rN.jsonl`, `{target}-last-rN.md`, `{target}-err-rN.log`). No builders spawn; `max_builders` does not apply.
 4. **Checkpoint + review**: on a successful target result, the lead commits `KnowzCode relay: {Target} round {N} for {wgid}`; Phase 2B reviews exactly that checkpoint diff; Gate #3 runs normally.
@@ -400,14 +400,14 @@ When `frontend-designer` is active alongside `smoke-tester`: smoke-tester owns a
 
 Follow the abandonment protocol from `knowzcode_loop.md` Section 12:
 
-1. **Preserve user state and unwind only proven workflow-owned changes** — inspect the pre-WorkGroup checkpoint, `git status --short`, and explicit owned paths. Never run a blanket revert, reset, checkout, clean, or stash. Restore a path only when the workflow created its current delta, the preexisting state is known, and doing so cannot overwrite unrelated user work; otherwise preserve the delta, record it in the abandonment report, and ask the user how to handle it.
-2. **Write the abandonment shard** — create one immutable `workgroup-abandoned` journal shard with the reason, the phase at abandonment, and each affected NodeID's state. This terminal shard closes the WorkGroup; the frozen tracker and log archives stay untouched
-3. **Close WorkGroup file** — mark the WorkGroup as `Abandoned` with timestamp and reason
+1. **Preserve user state and unwind only proven workflow-owned changes** — inspect the pre-Workstream checkpoint, `git status --short`, and explicit owned paths. Never run a blanket revert, reset, checkout, clean, or stash. Restore a path only when the workflow created its current delta, the preexisting state is known, and doing so cannot overwrite unrelated user work; otherwise preserve the delta, record it in the abandonment report, and ask the user how to handle it.
+2. **Write the abandonment shard** — create one immutable `workgroup-abandoned` journal shard with the reason, the phase at abandonment, and each affected NodeID's state. This terminal shard closes the Workstream; the frozen tracker and log archives stay untouched
+3. **Close Workstream file** — mark the Workstream as `Abandoned` with timestamp and reason
 4. **Preserve learnings** — if any useful patterns were discovered, capture them before closing
 5. **Worker teardown** — gracefully release active teammates or named workers after checkpoint/capture; runtime-managed team cleanup requires no delete step
-6. **Parallel mode**: If cancelled mid-Stage-2, stop writers, preserve their explicit path/checkpoint evidence, unwind only safely attributable workflow-owned changes under step 1, and mark the WorkGroup abandoned
+6. **Parallel mode**: If cancelled mid-Stage-2, stop writers, preserve their explicit path/checkpoint evidence, unwind only safely attributable workflow-owned changes under step 1, and mark the Workstream abandoned
 
-The WorkGroup file remains in `knowzcode/workgroups/` for reference. It can be resumed later with `/knowzcode:work` referencing the same goal.
+The Workstream file remains in `knowzcode/workgroups/` for reference. It can be resumed later with `/knowzcode:work` referencing the same goal.
 
 ---
 
@@ -415,7 +415,7 @@ The WorkGroup file remains in `knowzcode/workgroups/` for reference. It can be r
 
 - Phase 1A rejected: re-run analyst with feedback
 - Phase 1B rejected: resume the architect with a bounded delta when lineage remains compatible; otherwise start fresh and record the invalidation
-- Phase 2A blocker encountered: present Blocker Report (per loop.md Section 11) to user with 5 recovery options: (1) modify spec, (2) change approach, (3) split WorkGroup, (4) accept partial with documented gap, (5) cancel WorkGroup
+- Phase 2A blocker encountered: present Blocker Report (per loop.md Section 11) to user with 5 recovery options: (1) modify spec, (2) change approach, (3) split Workstream, (4) accept partial with documented gap, (5) cancel Workstream
 - Phase 2B audit shows gaps: return to 2A with gap list (see Gap Loop in [references/quality-gates.md](references/quality-gates.md))
 - If >3 failures on same phase: PAUSE and ask user for direction (applies even when `AUTONOMOUS_MODE = true` — this is a safety exception)
 
@@ -432,7 +432,7 @@ These flags override corresponding config defaults in `knowzcode/knowzcode_orche
 | `--no-specialists` | Disable specialists even if configured |
 | `--lenses=<csv>` | Override diff-triggered Phase 2B review lenses (`loose-ends,errors,types,migrations,instructions,comments,simplify`) |
 | `--no-lenses` | Disable diff-triggered Phase 2B review lenses (`reviewer` still runs) |
-| `--max-lenses=N` | Cap diff-triggered review lenses per WorkGroup (default 4, range 1-7) |
+| `--max-lenses=N` | Cap diff-triggered review lenses per Workstream (default 4, range 1-7) |
 | `--spec-critics[=csv]` | Enable pre-Gate #2 critics (`plan-validator,simplicity-critic`) |
 | `--no-spec-critics` | Skip pre-Gate #2 spec critics |
 | `--no-mcp` | Skip MCP vault agents |
@@ -464,8 +464,8 @@ The `advisor` profile controls model/advisor behavior and requires Claude Code v
 - `/knowzcode:fix` — Single-file micro-fix (<50 lines)
 - `/knowzcode:audit` — Read-only quality and security scan
 - `/knowz save` — Capture learnings to vault
-- `/knowzcode:continue` — Resume an active WorkGroup
+- `/knowzcode:continue` — Resume an active Workstream
 
 ## KnowzCode: Prefix Enforcement
 
-Every task item in workgroup files MUST start with `KnowzCode:`. Pass this to all agents.
+Every task item in workstream files MUST start with `KnowzCode:`. Pass this to all agents.

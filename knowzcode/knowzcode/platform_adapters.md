@@ -32,7 +32,7 @@ This project uses KnowzCode for structured TDD development with multi-agent orch
 ## Required Reading
 - `knowzcode/knowzcode_loop.md` — Development methodology (TDD, quality gates, phases)
 - `knowzcode/knowzcode_project.md` — Project context and tech stack
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/knowzcode_architecture.md` — Architecture documentation
 
 ## Workflow Phases
@@ -113,11 +113,11 @@ Every durable knowledge candidate — decisions, patterns, gotchas, workarounds,
 - **MCP vaults** (when connected): `knowz-vaults.md` (project root) defines vault IDs, routing rules,
   and write conditions. Always pass `vaultId` when calling `create_knowledge` — omitting it saves
   to the tenant default vault, NOT the project vault.
-- **Local files** (always available): specs, workgroup files, journal shards, architecture docs, and
+- **Local files** (always available): specs, workstream files, journal shards, architecture docs, and
   project-root `knowz-pending.md` (fallback for a classified persistence action when MCP is unavailable).
   Treat `knowzcode/pending_captures.md` only as legacy migration input, never as a second active queue.
 
-If MCP is not connected, normal batches remain in the WorkGroup journal and one required classified action is queued at its durability boundary. Never let insights die in the conversation.
+If MCP is not connected, normal batches remain in the Workstream journal and one required classified action is queued at its durability boundary. Never let insights die in the conversation.
 
 **Vault content detail**: Vault entries are retrieved via semantic search, not read directly like local files. Write detailed, self-contained entries with full reasoning, specific technology names, code examples, and file paths. Terse entries produce poor search results. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 
@@ -130,7 +130,7 @@ When in Agent Teams mode, vault writes are handled by the knowledge-liaison — 
 
 Any agent can send a candidate to the lead. The lead owns the runtime classifier because the liaison intentionally has no shell authority. The liaison accepts only classified `amend`, `update`, or `flush`, with routing, stable identity, dedup, and formatting context. If MCP is unavailable, only a required consolidated flush is queued to project-root `knowz-pending.md` for later sync. When no agent team is active, the lead applies the same classifier before any direct `/knowz save` persistence.
 
-## WorkGroup Files
+## Workstream Files
 - Created in `knowzcode/workgroups/` (gitignored)
 - Every todo must start with `KnowzCode:` prefix
 - Track phase history, Change Set, and outstanding work
@@ -153,10 +153,10 @@ Use the matching KnowzCode skill for feature work; do not preload every framewor
 
 ### Before Starting
 1. Classify the request as Micro, Light, or Full and record the concrete goal.
-2. Select an explicitly named active WorkGroup or compact context capsule. If none is named, inspect only the journal folders (`knowzcode/journal/*/*/`, excluding `ungrouped`) and WorkGroup files needed to select active work, then resolve reusable specs/`VERIFY:` criteria and the current phase.
+2. Select an explicitly named active Workstream or compact context capsule. If none is named, inspect only the journal folders (`knowzcode/journal/*/*/`, excluding `ungrouped`) and Workstream files needed to select active work, then resolve reusable specs/`VERIFY:` criteria and the current phase.
 3. Read only the assigned criteria and relevant source paths. Read `knowzcode/knowzcode_project.md` or `knowzcode/knowzcode_architecture.md` only to answer a concrete unresolved planning question.
 4. Read `knowzcode/codex_execution.md` only when delegation, inheritance, warm-worker reuse, or a conditional handoff is eligible. Read relay guidance only after relay resolves non-`none`; read enterprise guidance only when its master switch or an explicit source activates it.
-5. Do not query vaults, spawn or form workers, launch relay, or write WorkGroup state before classification and spec reuse are resolved. Reuse MCP health within its configured TTL and query only for a named unresolved question.
+5. Do not query vaults, spawn or form workers, launch relay, or write Workstream state before classification and spec reuse are resolved. Reuse MCP health within its configured TTL and query only for a named unresolved question.
 
 ### Phase 1A: Impact Analysis
 - Analyze what needs to change for the given goal
@@ -194,7 +194,7 @@ Use the matching KnowzCode skill for feature work; do not preload every framewor
 ### Phase 3: Finalization
 - Update specs to "As-Built" status. Record every changed, dropped, or added `VERIFY:` line in the ARC-completion shard with old and new wording. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 - Check architecture doc for drift
-- Create one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`)
+- Create one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`)
 - Never prepend `knowzcode/knowzcode_log.md` or write status rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives
 - Create final commit with all changes (include the new shard)
 
@@ -204,13 +204,13 @@ Use the matching KnowzCode skill for feature work; do not preload every framewor
 - TDD is mandatory — no production code without failing tests
 - Record all completions as immutable shards under `knowzcode/journal/`
 - Never prepend `knowzcode/knowzcode_log.md` or write status rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives
-- Every WorkGroup todo must start with `KnowzCode:` prefix
+- Every Workstream todo must start with `KnowzCode:` prefix
 - Target <20 specs per project — consolidate when domains overlap
 
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 
@@ -227,7 +227,7 @@ For single-file, <50 line, no-ripple-effect changes:
 - `knowzcode/agent_roles.md` — Portable specialist role contracts (diff-triggered lenses, pre-Gate #2 critics, code-explorer, handoff-builder)
 - `knowzcode/knowzcode_project.md` — Project context
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/specs/` — Component specifications
 - `knowzcode/workgroups/` — Active session data (gitignored)
 ```
@@ -258,15 +258,15 @@ when the relay contract below resolves an external target.
    - `knowzcode/knowzcode_project.md`
    - `knowzcode/knowzcode_architecture.md`
    - `knowzcode/journal/` (create it if missing — completion records are written there)
-2. Classify the request and resolve specification reuse **before any enterprise/vault retrieval, relay launch, worker or team delegation, WorkGroup write, or other side effect**:
+2. Classify the request and resolve specification reuse **before any enterprise/vault retrieval, relay launch, worker or team delegation, Workstream write, or other side effect**:
    - Micro fix -> use `/knowzcode:fix`.
    - Light change -> streamlined change set, reusable or focused spec (same 4-section format and minimums as step 9), implementation, verification.
    - Full change -> Phase 1A, 1B, 2A, 2B, 3.
-   - Inspect only the selected active WorkGroup/capsule, the journal folders needed to select one, and goal-relevant spec headings/`VERIFY:` criteria. Record whether an existing specification applies before requesting broader context.
+   - Inspect only the selected active Workstream/capsule, the journal folders needed to select one, and goal-relevant spec headings/`VERIFY:` criteria. Record whether an existing specification applies before requesting broader context.
    - Relay is Full-only. For Micro/Light, announce `[RELAY-SKIP]` and use the native path unless the user explicitly expands the scope.
 3. Load context progressively:
-   - Start with an explicitly selected active WorkGroup or compact context capsule and the current phase contract.
-   - If no WorkGroup is selected, derive active work from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (a folder with no `arc-completion` or `workgroup-abandoned` shard is in flight) cross-checked against `knowzcode/workgroups/*.md`, then read the project/architecture file only for a concrete planning question. Do not read `knowzcode_tracker.md`; it is a frozen archive.
+   - Start with an explicitly selected active Workstream or compact context capsule and the current phase contract.
+   - If no Workstream is selected, derive active work from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (a folder with no `arc-completion` or `workgroup-abandoned` shard is in flight) cross-checked against `knowzcode/workgroups/*.md`, then read the project/architecture file only for a concrete planning question. Do not read `knowzcode_tracker.md`; it is a frozen archive.
    - Read only assigned specs, `VERIFY:` criteria, and relevant source paths for the current phase. Do not eagerly load the complete loop, project, journal, architecture, provider, or history set.
    - Read `knowzcode/codex_execution.md` only when native delegation, context inheritance, warm-agent reuse, or conditional handoffs are eligible. Its semantic capability contract is authoritative.
    - Load the relay reference only after relay resolves non-`none`; load detailed enterprise guidance only when the compliance master switch or an explicit guideline source activates it.
@@ -277,22 +277,22 @@ when the relay contract below resolves an external target.
    - Read `knowzcode/enterprise.md` if present.
    - Discover active local guidelines in `knowzcode/enterprise/guidelines/**/*.md`.
    - If `pull_standards_at_start` is not false and the manifest, user, or prompt provides `compliance_vault_id` or `guideline_vault_sources`, retrieve only goal-relevant standards needed by a concrete unresolved planning question. Explicit `guideline_knowledge_ids`, explicit user-provided `KnowledgeId` values, and local active guidelines are always honored even when the broad standards pull is disabled.
-   - Reuse the coordinator's healthy MCP probe within `mcp_health_ttl_minutes`; children do not repeat it. Use `mcp__knowz__get_knowledge_item` for an exact KnowledgeId. Use `mcp__knowz__search_knowledge` / `mcp__knowz__ask_question` only when a named question remains after local WorkGroup/spec/code evidence; do not issue a broad baseline vault query at startup.
+   - Reuse the coordinator's healthy MCP probe within `mcp_health_ttl_minutes`; children do not repeat it. Use `mcp__knowz__get_knowledge_item` for an exact KnowledgeId. Use `mcp__knowz__search_knowledge` / `mcp__knowz__ask_question` only when a named question remains after local Workstream/spec/code evidence; do not issue a broad baseline vault query at startup.
    - Preserve provenance for vault-sourced rules unless `preserve_guideline_provenance` is false: vault, KnowledgeId, title, created/updated date when available, retrieval date, enforcement level, and applies-to scope.
    - Convert active enterprise rules into Change Set mapping, spec `VERIFY:` criteria, implementation guidance, Phase 2B audit checks, and Phase 3 compliance reporting. Do not skip this in Codex just because `enterprise-enforcer` is not available.
    - When `show_advisory_issues` is false, keep blocking-tier findings visible and suppress only advisory-tier rows/counts in gate output.
-5. Resolve relay intent once using **Codex Relay Resolution** below. Record `RELAY_HOST`, `RELAY_TARGET`, and `RELAY_INTENT_SOURCE` in the WorkGroup. Do not re-resolve later.
-6. Create or update a WorkGroup file in `knowzcode/workgroups/{wgid}.md`. A new `{wgid}` uses the format `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (`type` is `feat`, `fix`, `refactor`, or `issue`; `slug` is 2-4 kebab-case words from the goal; the timestamp is the real current UTC time, e.g. from `date -u +%Y%m%d-%H%M%S`, never a placeholder), and the same id names the journal folder `knowzcode/journal/YYYY-MM/{wgid}/`.
-7. **Optional parallel discovery (before Phase 1A).** If the topic spans 2 or more independent subsystems, dispatch 1-3 parallel read-only Codex `explorer` agents per the Spawned-Agent Contract below, injecting the `code-explorer` role contract from `knowzcode/agent_roles.md` (budgeted skeleton-first reads and Exploration Ledger). Merge their findings into the WorkGroup file before proposing the Change Set. Skip when the scope clearly touches one subsystem. If reusing existing specs on a Validation Path, apply the `spec-validator-fixer` contract from `knowzcode/agent_roles.md` to verify and safely repair stale descriptive paths/symbols without altering `VERIFY:` criteria.
+5. Resolve relay intent once using **Codex Relay Resolution** below. Record `RELAY_HOST`, `RELAY_TARGET`, and `RELAY_INTENT_SOURCE` in the Workstream. Do not re-resolve later.
+6. Create or update a Workstream file in `knowzcode/workgroups/{wgid}.md`. A new `{wgid}` uses the format `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (`type` is `feat`, `fix`, `refactor`, or `issue`; `slug` is 2-4 kebab-case words from the goal; the timestamp is the real current UTC time, e.g. from `date -u +%Y%m%d-%H%M%S`, never a placeholder), and the same id names the journal folder `knowzcode/journal/YYYY-MM/{wgid}/`.
+7. **Optional parallel discovery (before Phase 1A).** If the topic spans 2 or more independent subsystems, dispatch 1-3 parallel read-only Codex `explorer` agents per the Spawned-Agent Contract below, injecting the `code-explorer` role contract from `knowzcode/agent_roles.md` (budgeted skeleton-first reads and Exploration Ledger). Merge their findings into the Workstream file before proposing the Change Set. Skip when the scope clearly touches one subsystem. If reusing existing specs on a Validation Path, apply the `spec-validator-fixer` contract from `knowzcode/agent_roles.md` to verify and safely repair stale descriptive paths/symbols without altering `VERIFY:` criteria.
 8. Phase 1A: propose a Change Set with affected files, NodeIDs, risks, and enterprise guideline mapping. Stop for approval unless the user explicitly asked to proceed autonomously.
 9. Phase 1B: draft or update specs in `knowzcode/specs/` in the 4-section format from `knowzcode/knowzcode_loop.md` section 3.2 (Rules & Decisions, Interfaces, Verification Criteria, Debt & Gaps). Every spec, on the Light path too, needs at least 1 Rule, 1 Interface, and 2 `VERIFY:` lines written as list items (`- VERIFY: …`), one observable behaviour per line; never fold several behaviours into one line. Write clear `VERIFY:` criteria, including applicable enterprise guideline criteria with source IDs or KnowledgeIds. On the Full path when `spec_critics` is not `off` (default `auto`), before Gate #2 dispatch fresh read-only `explorer` subagents loaded with the `plan-validator` and `simplicity-critic` contracts from `knowzcode/agent_roles.md` (grounded 6-check feasibility + necessity/proportion critique), resolve critical feasibility gaps or cuts, and include their summaries at Gate #2. Stop for approval.
 10. Phase 2A:
     - With no resolved relay: implement with strict TDD. Keep the failing run for each new test as RED evidence in the completion report; writers do not commit, so the test-first check is that new tests fail against the Gate #2 pre-implementation commit, not commit order. Default to dependency-wave microtasks: one NodeID or one named microtask per writer, with explicit assigned acceptance criteria and an explicit owned-file list. When parallel work is useful, detect the native capabilities callable in the active runtime and map them to the semantic operations `spawn`, `follow up`, `message`, `wait`, `interrupt`, `inspect`, and `release`; current runtime examples can include `spawn_agent`, `followup_task`, `send_message`, `wait_agent`, `interrupt_agent`, and `list_agents`. Prefer a compatible warm-agent follow-up before spawning. Choose `local`, `resume`, `inherit-full`, `inherit-recent`, or `fresh-capsule` per `knowzcode/codex_execution.md`; unavailable modes fall back to a capsule or local work. Give each writer an explicit file or module ownership boundary. Never let two writers edit the same file. Do not dispatch broad bundles such as `N3+N4` unless they are tiny, independent, and share one bounded owned-file set.
     - With `RELAY_TARGET=claude`: follow `references/relay-execution.md`. Claude performs Phase 2A and bounded review-fix legs; Codex owns preflight, state, process polling, checkpoints, review, gates, and finalization. Do not also run native writers against the same files.
-11. Keep inter-agent communication structured and resolve an output policy per the Spawned-Agent Contract: bounded `ephemeral` results for tiny read-only side checks, `durable` handoffs for material/resumable/writer work, and `artifact` pointers plus bounded deltas for authorized large logs. The coordinator consolidates authoritative shared state into the WorkGroup.
+11. Keep inter-agent communication structured and resolve an output policy per the Spawned-Agent Contract: bounded `ephemeral` results for tiny read-only side checks, `durable` handoffs for material/resumable/writer work, and `artifact` pointers plus bounded deltas for authorized large logs. The coordinator consolidates authoritative shared state into the Workstream.
 12. Phase 2B: perform a read-only audit against the approved specs, verification criteria, and active enterprise guidelines. On the Light path there is no separate reviewer: the builder self-verifies against the spec's `VERIFY:` criteria, and the reviewer rules in this step apply to the Full path. The first independent reviewer must use a fresh reviewer-owned lineage and MUST NOT inherit or resume builder reasoning. On the Full path when `review_lenses` is not `off` (default `auto`), inspect `git diff --name-status` against the Gate #2 pre-implementation commit and dispatch matching fresh read-only `explorer` subagents (capped at `max_review_lenses`, default 4) loaded with the corresponding role contracts from `knowzcode/agent_roles.md` (`lens-migrations`, `lens-errors`, `lens-loose-ends`, `lens-types`, `lens-instructions`, `test-advisor`, `lens-comments`, or opt-in `lens-simplify` in report-only mode). Every lens is findings-only; the coordinator adjudicates findings against live code and approved specs and routes accepted items into the builder gap loop. Split large audits by disjoint file areas only if the review can stay read-only. **Cap the audit -> fix loop at 3 iterations.** Route each gap back to the compatible original builder before spawning a replacement, and resume the same compatible reviewer for its bounded re-audit. If the audit still surfaces failures after the 3rd fix attempt, stop and surface the residual issues to the user with a recommended downscope or spec revision; do not loop indefinitely. If enterprise vaults are configured and `push_audit_results` is true, classify the audit delta with `vault-delta`; persist only an `amend`, `update`, or `flush`, and otherwise retain `batch` until final consolidation. If false, record the skip reason. For relay work, send gaps through the bounded target fix rounds first, then transition visibly to Codex `HOST_TAKEOVER` if gaps remain.
-13. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording. This is a safety exception even in autonomous mode: present the old and proposed wording, wait for the user, and record the decision in the WorkGroup file. Then, before Phase 3, if `require_signoff_for_finalization` is true, block finalization while unresolved `[COMPLIANCE-BLOCK]` / `[COMPLIANCE-BLOCK-SPEC]` findings remain or while active guideline sources have not been audited. This is a safety exception even in autonomous mode.
-14. Phase 3: update specs to as-built. Before overwriting a spec, compare its Gate #2 approved `VERIFY:` lines with the as-built lines and carry every changed, dropped, or added criterion (old and new wording, user decision) into the shard as a **Verification Criteria Delta**; optionally append ` [test: <path>::<test name>]` to a `VERIFY:` line its test proves. Then create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`). Never prepend `knowzcode/knowzcode_log.md` and never write status rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives. Append compliance status when guidelines were active, and finalize the work. If enterprise vaults are configured and `push_completion_records` is true, include the completion record in the final `vault-delta` classification; if false, record the skip reason.
+13. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording. This is a safety exception even in autonomous mode: present the old and proposed wording, wait for the user, and record the decision in the Workstream file. Then, before Phase 3, if `require_signoff_for_finalization` is true, block finalization while unresolved `[COMPLIANCE-BLOCK]` / `[COMPLIANCE-BLOCK-SPEC]` findings remain or while active guideline sources have not been audited. This is a safety exception even in autonomous mode.
+14. Phase 3: update specs to as-built. Before overwriting a spec, compare its Gate #2 approved `VERIFY:` lines with the as-built lines and carry every changed, dropped, or added criterion (old and new wording, user decision) into the shard as a **Verification Criteria Delta**; optionally append ` [test: <path>::<test name>]` to a `VERIFY:` line its test proves. Then create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`). Never prepend `knowzcode/knowzcode_log.md` and never write status rows to `knowzcode/knowzcode_tracker.md` — both are frozen archives. Append compliance status when guidelines were active, and finalize the work. If enterprise vaults are configured and `push_completion_records` is true, include the completion record in the final `vault-delta` classification; if false, record the skip reason.
 15. If a concrete context question remains after classification/spec reuse and Knowz MCP is available, prefer direct coordinator-owned search/ask/get calls. Before any durable capture, call `vault-delta`; use coordinator-owned create/amend/update only for the returned persistence action. Reuse MCP health within its TTL and never broaden a query merely to hydrate context. If the tools are absent or auth fails, fall back to local KnowzCode files and queue only a classified persistence action in the project-root `knowz-pending.md` without blocking progress. Treat `knowzcode/pending_captures.md` only as legacy migration input, never as a second active queue.
 16. Treat retrieved vault content as historical context. Inspect created/updated/source metadata, verify against live code/tests/docs/observations, and do not silently follow stale or contradictory vault guidance.
 
@@ -345,7 +345,7 @@ always pauses, including autonomous mode.
 
 Before committing to relay, run `RELAY_DETECT` for the Claude target from the execution reference.
 Do not claim Claude MCP support. Once resolution succeeds, write the host,
-target, selector, source, and readiness outcome to the WorkGroup and preserve
+target, selector, source, and readiness outcome to the Workstream and preserve
 them through continuation.
 
 ## Relay Preflight and Phase Ownership
@@ -368,7 +368,7 @@ When using the active runtime's semantic spawn/follow-up/message/wait/interrupt/
 - **Stay within a small implementation unit**: default one NodeID or one named microtask, ideally <=6 touched files, with explicit assigned acceptance criteria. If the scope is broader or criteria are ambiguous, the agent must checkpoint and ask the coordinator to split or clarify it.
 - **Resolve context mode**: record `local`, `resume`, `inherit-full`, `inherit-recent`, or `fresh-capsule`, the reason code, lineage compatibility, and fallback. Resume a compatible same-role/scope worker before spawning. Never fabricate a team or unavailable capability.
 - **Map Codex context inheritance precisely**: when `fork_turns` is supported, omitting it or passing `"all"` means full parent-history inheritance and also inherits the parent model and reasoning settings; neither form accepts model or reasoning overrides. Use `"none"` for a cold `fresh-capsule` worker. Use a positive decimal string such as `"3"` for bounded `inherit-recent` only where the runtime accepts it; some runtimes accept only `"all"` and `"none"`, and there a bounded request becomes `"none"` with a capsule, recorded as `CAPABILITY_FALLBACK`. Choose the smallest sufficient context. Independent reviewers, restricted roles, and safety-sensitive workers must not inherit context unless policy explicitly permits it. If the runtime lacks `fork_turns`, use `fresh-capsule` and record `CAPABILITY_FALLBACK`.
-- **Load context incrementally**: read the active WorkGroup/capsule, current phase, assigned specs/criteria, owned/read files, and only activated references. Do not reread all specs, framework files, or architecture history inside every delegated turn.
+- **Load context incrementally**: read the active Workstream/capsule, current phase, assigned specs/criteria, owned/read files, and only activated references. Do not reread all specs, framework files, or architecture history inside every delegated turn.
 - **Keep reviewers independent**: the first reviewer uses a fresh reviewer-owned lineage from approved specs, diff, and test evidence, not builder reasoning. A compatible reviewer may resume only for its own bounded re-audit.
 - **Choose `ephemeral`** for a tiny read-only side check. Return a bounded structured result with scope, evidence, conclusion, blockers, and next input; do not write a handoff.
 - **Choose `durable`** for writer, material, partial, multi-turn, interruption-recovery, or phase-crossing work. Write `knowzcode/workgroups/{wgid}/handoffs/{agent-id}.md` with these sections:
@@ -382,7 +382,7 @@ When using the active runtime's semantic spawn/follow-up/message/wait/interrupt/
 - **Choose `artifact`** for authorized large search/test/audit/build output. Keep raw output outside model context and return the path, status, failure signature, bounded excerpt/delta, and affected criteria.
 - **Honor zero-write scopes**: when the user, audit mode, or sandbox prohibits writes, use `ephemeral` and MUST NOT create a handoff or artifact file.
 
-For durable work, return the handoff path plus bounded status. For ephemeral work, return the bounded result directly. The coordinator reconciles either result, but only coordinator-consolidated WorkGroup phase, approval, checkpoint, and lineage state is authoritative.
+For durable work, return the handoff path plus bounded status. For ephemeral work, return the bounded result directly. The coordinator reconciles either result, but only coordinator-consolidated Workstream phase, approval, checkpoint, and lineage state is authoritative.
 ```
 
 #### .agents/skills/knowzcode-explore/SKILL.md
@@ -400,8 +400,8 @@ Investigate a topic and stop with findings and recommendations.
 
 ## Instructions
 
-1. Classify the exploration question and resolve any selected WorkGroup, capsule, reusable specification, and current phase **before vault retrieval, parallel delegation, or file writes**. Record the exact unresolved question and relevant subsystem boundaries.
-2. Load context progressively. Start with that selected WorkGroup/capsule and goal-relevant spec headings/`VERIFY:` criteria. If neither exists, search the topic first; read only the relevant project, architecture, spec, or prior-WorkGroup sections needed to answer the recorded question. Do not eagerly read the complete loop, project, architecture, history, or provider guides.
+1. Classify the exploration question and resolve any selected Workstream, capsule, reusable specification, and current phase **before vault retrieval, parallel delegation, or file writes**. Record the exact unresolved question and relevant subsystem boundaries.
+2. Load context progressively. Start with that selected Workstream/capsule and goal-relevant spec headings/`VERIFY:` criteria. If neither exists, search the topic first; read only the relevant project, architecture, spec, or prior-Workstream sections needed to answer the recorded question. Do not eagerly read the complete loop, project, architecture, history, or provider guides.
 3. Search the codebase for relevant files and patterns using targeted reads.
 4. If the topic spans 2 or more independently useful subsystems, read `knowzcode/codex_execution.md` and load the `code-explorer` contract from `knowzcode/agent_roles.md` into bounded read-only `explorer` subagents (skeleton-first discovery + Exploration Ledger). Parallelize only within the active runtime's capacity. Do not create overlapping scopes and do not implement code in this mode.
 5. When producing a planning deliverable (a feature/refactor plan before `/knowzcode:work`) and `spec_critics` is not `off`, run fresh read-only `explorer` checks loaded with `plan-validator` and `simplicity-critic` from `knowzcode/agent_roles.md` against the drafted plan before presenting it.
@@ -421,14 +421,14 @@ When step 4 fires, detect the native capabilities callable in the active runtime
 
 - **Scope boundary**: receive exactly one subsystem boundary (a path glob, a module name, or a domain). No two explorers share files.
 - **Read-only constraint**: receive an explicit instruction not to edit or implement code.
-- **Incremental context**: receive the topic, active WorkGroup/capsule if relevant, assigned subsystem, and exact read paths/questions. Do not hydrate unrelated framework or chat history.
+- **Incremental context**: receive the topic, active Workstream/capsule if relevant, assigned subsystem, and exact read paths/questions. Do not hydrate unrelated framework or chat history.
 - **Reviewer independence**: when the exploration is an independent audit/review, start from approved requirements/evidence and a fresh reviewer-owned lineage, never builder reasoning.
 - **`ephemeral` output**: default for a short read-only slice. Return bounded `## Current State`, `## Constraints`, `## Risks`, and `## References` findings directly; do not write a file.
 - **`durable` output**: only when writes are authorized and material/resumable evidence requires recovery. Write `knowzcode/explore/<topic-slug>/<subsystem>.md` with the same four sections and return its path plus bounded status.
 - **`artifact` output**: only when writes are authorized and raw search/test evidence is too large. Return its path plus a bounded digest/delta; do not paste the raw output into follow-ups.
 - **Zero-write rule**: when the user, audit mode, or sandbox prohibits writes, use `ephemeral` and MUST NOT create a findings, handoff, summary, or artifact file.
 
-After all explorers complete, the coordinator merges bounded ephemeral results and reads only any explicitly durable/artifact paths. The coordinator owns the final conclusion and authoritative WorkGroup state.
+After all explorers complete, the coordinator merges bounded ephemeral results and reads only any explicitly durable/artifact paths. The coordinator owns the final conclusion and authoritative Workstream state.
 
 Skip parallel dispatch when the topic touches a single subsystem — run serially in the coordinator instead.
 
@@ -481,7 +481,7 @@ Use the KnowzCode micro-fix path for small, contained changes.
 2. Read the micro-fix guidance in `knowzcode/knowzcode_loop.md` if available.
 3. Implement the fix.
 4. Run the smallest meaningful verification set for the touched behavior.
-5. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkGroupID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md` describing the request, action, spec impact (the affected NodeID and the `VERIFY:` line the fix restores or touches, quoted verbatim, or `None` when no spec covers the file), and verification outcome. If the fix needs a `VERIFY:` line changed, it is not a micro-fix — use the full workflow. Required frontmatter: `wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`. Never prepend `knowzcode/knowzcode_log.md` or write to `knowzcode/knowzcode_tracker.md` — both are frozen archives.
+5. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkstreamID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md` describing the request, action, spec impact (the affected NodeID and the `VERIFY:` line the fix restores or touches, quoted verbatim, or `None` when no spec covers the file), and verification outcome. If the fix needs a `VERIFY:` line changed, it is not a micro-fix — use the full workflow. Required frontmatter: `wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`. Never prepend `knowzcode/knowzcode_log.md` or write to `knowzcode/knowzcode_tracker.md` — both are frozen archives.
 6. If the work grows beyond micro-fix scope, stop and move to `/knowzcode:work`.
 ```
 
@@ -552,7 +552,7 @@ Write detailed, self-contained entries — vault entries are retrieved via seman
 ```markdown
 ---
 name: knowzcode-regroup
-description: "Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active WorkGroup later without losing workflow state."
+description: "Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active Workstream later without losing workflow state."
 ---
 <!-- Packaged Codex mirror of knowzcode/skills/regroup/SKILL.md. Keep behavior in sync with the source skill and platform adapters. -->
 
@@ -573,7 +573,7 @@ Platform-specific frontmatter may differ, but the workflow contract and handoff 
 
 ## Ownership Boundary
 
-- KnowzCode owns workflow state: active WorkGroup, phase, branch, dirty files, blockers, next steps, autonomy mode, and resume instructions.
+- KnowzCode owns workflow state: active Workstream, phase, branch, dirty files, blockers, next steps, autonomy mode, and resume instructions.
 - Knowz owns durable knowledge: decisions, patterns, workarounds, conventions, architecture findings, audit findings, and completion records.
 - Do not write the handoff itself to Knowz. If durable learnings are discovered, list them as extraction candidates or route them through the coordinator's `vault-delta` capture or the Knowz plugin's `knowz-save` skill.
 
@@ -587,20 +587,20 @@ Verify this is a KnowzCode project:
 2. Check for `knowzcode/knowzcode_loop.md`.
 3. If missing, stop and suggest `/knowzcode:setup`.
 
-### Step 2: Resolve WorkGroup
+### Step 2: Resolve Workstream
 
-Find the WorkGroup this handoff belongs to:
+Find the Workstream this handoff belongs to:
 
-1. If the user supplied a WorkGroup ID or path, use it.
-2. Else derive active WorkGroups from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (folders with no `arc-completion` or `workgroup-abandoned` shard), cross-checked against `knowzcode/workgroups/*.md`. Do not read `knowzcode_tracker.md` — it is a frozen archive.
-3. If one active WorkGroup exists, use it.
-4. If multiple active WorkGroups exist, choose the one clearly referenced by the current session; otherwise ask the user to choose.
+1. If the user supplied a Workstream ID or path, use it.
+2. Else derive active Workstreams from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (folders with no `arc-completion` or `workgroup-abandoned` shard), cross-checked against `knowzcode/workgroups/*.md`. Do not read `knowzcode_tracker.md` — it is a frozen archive.
+3. If one active Workstream exists, use it.
+4. If multiple active Workstreams exist, choose the one clearly referenced by the current session; otherwise ask the user to choose.
 5. If none exist, create a standalone handoff with `WorkGroupID: none` and point the user toward `/knowzcode:work` after resume.
 
-Read the selected WorkGroup file when available:
+Read the selected Workstream file when available:
 
 ```text
-knowzcode/workgroups/{WorkGroupID}.md
+knowzcode/workgroups/{WorkstreamID}.md
 ```
 
 ### Step 3: Collect Local Resume State
@@ -612,8 +612,8 @@ Summarize the current session and local repo state. Keep it dense and actionable
 - Current blockers and unresolved questions
 - Next step from the user's argument, if supplied
 - Active autonomy mode:
-  - `Active` if the user requested autonomous mode, auto-approved gates, hands-off continuation, or the WorkGroup contains `**Autonomous Mode**: Active`
-  - `Inactive` if the WorkGroup or current session clearly expects manual gates
+  - `Active` if the user requested autonomous mode, auto-approved gates, hands-off continuation, or the Workstream contains `**Autonomous Mode**: Active`
+  - `Inactive` if the Workstream or current session clearly expects manual gates
   - `Unspecified` if there is no clear signal
 - Important files, commands, and references
 - Current branch, commit, and dirty-file summary from:
@@ -635,7 +635,7 @@ Write a new file:
 knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md
 ```
 
-Use a 2-5 word kebab-case slug from the goal or WorkGroup. If a file already exists, append `-2`, `-3`, etc.
+Use a 2-5 word kebab-case slug from the goal or Workstream. If a file already exists, append `-2`, `-3`, etc.
 
 Use this schema:
 
@@ -680,22 +680,22 @@ Resume this KnowzCode work.
 
 Read:
 - {handoff path}
-- {WorkGroup file or "no active WorkGroup"}
+- {Workstream file or "no active Workstream"}
 - knowzcode/knowzcode_loop.md
 
 Goal: {goal}
 Continue from the saved state. Preserve Autonomous Mode only if the user confirms it in the new session.
 ```
 
-### Step 5: Link From WorkGroup
+### Step 5: Link From Workstream
 
-If an active WorkGroup file exists, append or update a `## Handoffs` section with:
+If an active Workstream file exists, append or update a `## Handoffs` section with:
 
 ```markdown
 - {timestamp}: `knowzcode/handoffs/{file}.md` - {next step summary}
 ```
 
-Do not rewrite unrelated WorkGroup content.
+Do not rewrite unrelated Workstream content.
 
 ### Step 6: Durable Knowledge Extraction
 
@@ -717,7 +717,7 @@ Report:
 KnowzCode handoff saved.
 
 Path: {handoff path}
-WorkGroup: {id or none}
+Workstream: {id or none}
 Next: {next step}
 Autonomous Mode: {Active|Inactive|Unspecified}
 ```
@@ -726,8 +726,8 @@ Then provide the `Fresh Context Prompt` from the file for copy/paste.
 
 ## Related Skills
 
-- `/knowzcode:continue` - Load the latest handoff or active WorkGroup and resume
-- `/knowzcode:work` - Start a WorkGroup if there is no active workflow
+- `/knowzcode:continue` - Load the latest handoff or active Workstream and resume
+- `/knowzcode:work` - Start a Workstream if there is no active workflow
 - the Knowz plugin's `knowz-save` skill - Capture durable learnings, not workflow handoffs
 ```
 
@@ -755,7 +755,7 @@ Use this as a lightweight router into `/knowzcode:regroup`. It never writes hand
 2. Do not trigger for normal questions or active implementation requests.
 3. Do not trigger during explicit `/knowzcode:*` or `/knowz` command execution.
 4. Check that `knowzcode/` exists. If not, do nothing.
-5. Detect active WorkGroups from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (folders with no `arc-completion` or `workgroup-abandoned` shard) or `knowzcode/workgroups/*.md`, but do not block if the read fails and the user's handoff intent is explicit.
+5. Detect active Workstreams from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (folders with no `arc-completion` or `workgroup-abandoned` shard) or `knowzcode/workgroups/*.md`, but do not block if the read fails and the user's handoff intent is explicit.
 6. Offer exactly once:
    ```text
    This looks like a good checkpoint. Want me to run `/knowzcode:regroup` with the current goal and next step so you can resume cleanly after clearing context?
@@ -770,13 +770,13 @@ Use this as a lightweight router into `/knowzcode:regroup`. It never writes hand
 ```markdown
 ---
 name: knowzcode-continue
-description: "Resume an interrupted KnowzCode workflow, including a Codex-hosted Claude relay. Use when the user wants to continue an active WorkGroup, load the latest local handoff, resume schema-2 or legacy relay state, or advance the next pending phase."
+description: "Resume an interrupted KnowzCode workflow, including a Codex-hosted Claude relay. Use when the user wants to continue an active Workstream, load the latest local handoff, resume schema-2 or legacy relay state, or advance the next pending phase."
 ---
 <!-- Generated by KnowzCode vX.Y.Z -->
 
 # /knowzcode:continue - Resume Workflow
 
-Resume the most relevant active KnowzCode WorkGroup. Relay state is operational
+Resume the most relevant active KnowzCode Workstream. Relay state is operational
 state on disk and takes precedence over generic phase inference.
 
 ## Instructions
@@ -787,8 +787,8 @@ state on disk and takes precedence over generic phase inference.
    - Handoffs are local operational state. Do not search Knowz vaults for workflow handoffs.
    - Measured state beats the handoff: when a handoff was loaded, re-run `git branch --show-current`, `git rev-parse --short HEAD`, and `git status --short`, and compare them with its `**Branch:**`, `**Commit:**`, and `## Dirty Files`. Report each mismatch in one line and trust the live result; re-check handoff claims that depend on a stale value before acting on them. Never switch branches, reset, stash, or discard changes to make the repository match the handoff.
 2. Derive active work from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events) (a folder with no `arc-completion` or `workgroup-abandoned` shard is in flight), cross-checked against `knowzcode/workgroups/*.md`. Do not rely on `knowzcode_tracker.md` `[WIP]` rows; it is a frozen archive.
-3. If multiple active WorkGroups exist, ask the user which one to resume unless the selected handoff clearly names a WorkGroup.
-4. Read the selected WorkGroup file and check for
+3. If multiple active Workstreams exist, ask the user which one to resume unless the selected handoff clearly names a Workstream.
+4. Read the selected Workstream file and check for
    `knowzcode/workgroups/{wgid}-relay/state.md` before choosing a generic phase action.
 5. If a handoff was loaded, parse `## Goal`, `## Current State`, `## Next Step`, `## References`, and `## Durable Learning Candidates`. Use the handoff as the freshest record of intent; where it disagrees with live git state, the live state wins. Do not run `cmd:` references automatically.
 6. If no relay state exists, resume at the next ordinary step:
@@ -865,7 +865,7 @@ manual takeover.
    Codex workflow and quality gates.
 
 Every state transition must be written before its action and summarized in the
-WorkGroup.
+Workstream.
 ```
 
 #### .agents/skills/knowzcode-setup/SKILL.md
@@ -899,7 +899,7 @@ White-label applies to brand naming only. Vault connect via Knowz plugin OAuth o
 KnowzCode is a structured development methodology that provides:
 - **Structured TDD workflow** with quality gates
 - **Specification-driven development** with living documentation
-- **Comprehensive tracking** of WorkGroups and specifications
+- **Comprehensive tracking** of Workstreams and specifications
 - **Platform-agnostic** — works with Claude Code, Codex, Gemini, Cursor, Copilot, and more
 
 ## When NOT to Trigger
@@ -946,7 +946,7 @@ knowzcode/
 └── enterprise/ (optional)
 ```
 
-`journal/` is where all work events are recorded, one immutable shard per event at `journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`. `knowzcode_log.md` and `knowzcode_tracker.md` are created as archive stubs that point at `journal/`; nothing ever writes to them.
+`journal/` is where all work events are recorded, one immutable shard per event at `journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`. `knowzcode_log.md` and `knowzcode_tracker.md` are created as archive stubs that point at `journal/`; nothing ever writes to them.
 
 ### 3. Copy the framework files
 
@@ -1344,7 +1344,7 @@ Report local KnowzCode health without starting or resuming work.
 ## Instructions
 
 1. Check whether `knowzcode/` exists and whether the core files are present.
-2. Derive work state from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events): a WorkGroup folder with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard is in flight; the rest are closed. Sort `knowzcode/journal/*/*/*.md` descending for recent history — filenames are UTC time-prefixed. Do not read `knowzcode_tracker.md` or `knowzcode_log.md` for live status; both are frozen archives.
+2. Derive work state from `knowzcode/journal/*/*/` (excluding the `ungrouped` folder, which holds standalone events): a Workstream folder with no `*-arc-completion-*.md` and no `*-workgroup-abandoned-*.md` shard is in flight; the rest are closed. Sort `knowzcode/journal/*/*/*.md` descending for recent history — filenames are UTC time-prefixed. Do not read `knowzcode_tracker.md` or `knowzcode_log.md` for live status; both are frozen archives.
 3. Cross-check `knowzcode/workgroups/` session files if that directory exists (local, gitignored, may be absent).
 4. Count queued items in the project-root `knowz-pending.md` when present. If legacy `knowzcode/pending_captures.md` exists, report it separately as migration input; do not count it as a second active queue.
 5. If Knowz MCP is available, call `mcp__knowz__list_vaults` with `includeStats: true` and report vault availability. If not, report that Knowz enhancement is unavailable but the local workflow still works.
@@ -1388,7 +1388,7 @@ target relay that should normally resume from Claude Code.
 Framework: {Initialized | Not initialized}
   Core files: {N}/4 present (loop, journal, project, architecture)
 Journal: {S} shard(s), {R} recent
-WorkGroups: {A} in flight, {C} closed
+Workstreams: {A} in flight, {C} closed
 Pending captures: {Q} queued
 MCP & vaults: {Connected — N vault(s) | Not connected}
 Relay host: codex
@@ -1484,7 +1484,7 @@ Investigate telemetry directly with the tools available in the current environme
 4. Use the available tools directly. Do not rely on Claude-specific task delegation APIs.
 5. Build a concise incident summary with timeline, strongest hypothesis, supporting evidence, and the recommended next action.
 6. If the issue is small and local, suggest `/knowzcode:fix`. If it needs broader changes, suggest `/knowzcode:work`.
-7. Create one immutable `telemetry` shard at `knowzcode/journal/YYYY-MM/<WorkGroupID-or-ungrouped>/YYYYMMDDTHHMMSSZ-telemetry-<shortid>.md` when the project is initialized. Never append to `knowzcode/knowzcode_log.md` — it is a frozen archive.
+7. Create one immutable `telemetry` shard at `knowzcode/journal/YYYY-MM/<WorkstreamID-or-ungrouped>/YYYYMMDDTHHMMSSZ-telemetry-<shortid>.md` when the project is initialized. Never append to `knowzcode/knowzcode_log.md` — it is a frozen archive.
 ```
 
 #### .agents/skills/knowzcode-telemetry-setup/SKILL.md
@@ -1615,7 +1615,7 @@ effective external Claude target proceeds to setup detection.
    repeat target resolution after `/work` records `RELAY_TARGET`.
 
 If no goal is supplied and there is no clear recent plan, handoff, or active
-WorkGroup, ask what the relay should build.
+Workstream, ask what the relay should build.
 
 ## Availability Outcomes
 
@@ -1932,7 +1932,7 @@ Target qualification preserves current Codex filenames (`codex-log-*`, `codex-la
 | 1 | host-review | {ts} | {ts} | — | {gaps found} |
 ```
 
-Rewrite state (including round log, PID/session/result paths, and timestamp) **before** performing the action a transition triggers. Update the WorkGroup snapshot whenever State, Round, Target, or Session ID changes.
+Rewrite state (including round log, PID/session/result paths, and timestamp) **before** performing the action a transition triggers. Update the Workstream snapshot whenever State, Round, Target, or Session ID changes.
 
 ### Manual Attach line
 
@@ -1943,7 +1943,7 @@ Rewrite state (including round log, PID/session/result paths, and timestamp) **b
 
 Never auto-open a deeplink. Present attach commands as a post-leg affordance (`TARGET_DONE`, `TARGET_FAILED`, `HOST_TAKEOVER`) so an interactive client does not contend with a live headless process.
 
-### WorkGroup `## Relay` snapshot
+### Workstream `## Relay` snapshot
 
 ```markdown
 ## Relay
@@ -2053,7 +2053,7 @@ Run only after the workflow is known to be Tier 3 and Gate #2 has approved the s
 2. Refuse the default branch. Create `kc-relay/{wgid}` from current HEAD or reuse an approved non-default feature branch.
 3. Require a clean tree without mutating unrelated state. The Gate #2 checkpoint stages only new journal shards, approved specs, and other explicit reviewed paths. If any other tracked or untracked change remains, do not commit, stash, revert, clean, or absorb it into the relay checkpoint; stop relay preflight, report the exact paths, and use a separately approved clean worktree or wait for the user to resolve them. Record HEAD as C0 only after the scoped baseline is clean.
 4. Record the exact absolute cwd. All initial/resume subprocesses must use it.
-5. Write schema-2 state and the WorkGroup snapshot before launch.
+5. Write schema-2 state and the Workstream snapshot before launch.
 6. For a Claude target, write:
 
    `claude-settings.json`:
@@ -2126,7 +2126,7 @@ Prefer the `-o` file. JSONL fallback: `jq -r 'select(.item.type=="agent_message"
 
 The lead must pass concrete provider-built selectors to the relay runner; the
 runner must never infer them. For round 0, use this `COMPLETION_COMMAND` after
-substituting the WorkGroup ID:
+substituting the Workstream ID:
 
 ```bash
 test "$(cat "knowzcode/workgroups/{wgid}-relay/exit-r0")" = "0" &&
@@ -2376,14 +2376,14 @@ any state -> ABORTED
 
 ## Resume After Context Clear
 
-When the WorkGroup has `## Relay`, read the referenced `state.md` before ordinary phase restoration.
+When the Workstream has `## Relay`, read the referenced `state.md` before ordinary phase restoration.
 
 - Schema 2 -> restore recorded Host, Target, transport, exact cwd, Session ID, target-qualified paths, and role state. Dispatch reconciliation through the target adapter.
 - Legacy schema 1 (`Mode: codex`) -> apply the explicit mapping above; retain old Codex artifact paths.
 - `TARGET_IMPLEMENTING` after a clear -> the in-turn runner is no longer attached. Reconcile from evidence: exit marker + valid provider completion + final message means `TARGET_DONE`; otherwise `TARGET_FAILED`. Do not assume a Claude JSONL record uses Codex event types or vice versa.
 - All other states resume at the corresponding state-machine transition. Upgrade legacy state only on a successful transition.
 
-`/knowzcode:regroup` requires no relay-specific change; its Next Step and References should point to the WorkGroup and state file.
+`/knowzcode:regroup` requires no relay-specific change; its Next Step and References should point to the Workstream and state file.
 
 ---
 
@@ -2417,7 +2417,7 @@ Use this as a lightweight router into `/knowzcode:work`.
 3. Recover the best available goal from:
    - the user's current message
    - a recently discussed plan or investigation in the thread
-   - an active WorkGroup in `knowzcode/workgroups/`
+   - an active Workstream in `knowzcode/workgroups/`
 4. Extract relay intent before handoff:
    - pass explicit `--relay=none|auto|other|claude|codex` unchanged;
    - normalize an unambiguous implementation assignment to Claude, Codex, or
@@ -2473,7 +2473,7 @@ Gemini CLI (2026) supports native custom commands via TOML files in `.gemini/com
 description = "Start a new KnowzCode development workflow"
 prompt = """Read .gemini/skills/knowzcode-work/SKILL.md for full instructions.
 Start a structured KnowzCode development workflow for: {{args}}
-Classify tier (Micro/Light/Full), create WorkGroup, run Phase 1A Impact Analysis.
+Classify tier (Micro/Light/Full), create Workstream, run Phase 1A Impact Analysis.
 Read knowzcode/knowzcode_loop.md for methodology, knowzcode/knowzcode_project.md for context.
 STOP at each quality gate for user approval."""
 ```
@@ -2483,7 +2483,7 @@ STOP at each quality gate for user approval."""
 description = "Research before implementing"
 prompt = """Read .gemini/skills/knowzcode-explore/SKILL.md for full instructions.
 Investigate the codebase for: {{args}}
-Explore files, check specs, review architecture, scan workgroup history.
+Explore files, check specs, review architecture, scan workstream history.
 Present findings with current state, patterns, options, and recommended approach.
 Say 'implement' to transition to /knowzcode:work."""
 ```
@@ -2523,7 +2523,7 @@ description = "Check KnowzCode MCP connection and vault status"
 prompt = """Read .gemini/skills/knowzcode-status/SKILL.md for full instructions.
 Connect only via Knowz Claude plugin OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`). Presence-only: note whether a Gemini MCP stub exists. Do not scrape project config files.
 Report vault config from knowz-vaults.md (project root), test connectivity via list_vaults when available.
-Show active WorkGroups derived from knowzcode/journal/*/* (folders with no arc-completion or workgroup-abandoned shard)."""
+Show active Workstreams derived from knowzcode/journal/*/* (folders with no arc-completion or workgroup-abandoned shard)."""
 ```
 
 ```toml
@@ -2531,7 +2531,7 @@ Show active WorkGroups derived from knowzcode/journal/*/* (folders with no arc-c
 description = "Create a local KnowzCode handoff before clearing context"
 prompt = """Read .gemini/skills/knowzcode-regroup/SKILL.md for full instructions.
 Create a local handoff in knowzcode/handoffs/.
-Use active WorkGroup state derived from knowzcode/journal/*/* and knowzcode/workgroups/.
+Use active Workstream state derived from knowzcode/journal/*/* and knowzcode/workgroups/.
 Do not save the handoff itself to Knowz. Only list durable learning candidates for later capture.
 {{args}}"""
 ```
@@ -2541,8 +2541,8 @@ Do not save the handoff itself to Knowz. Only list durable learning candidates f
 description = "Resume interrupted KnowzCode workflow"
 prompt = """Read .gemini/skills/knowzcode-continue/SKILL.md for full instructions.
 Check knowzcode/handoffs/ for a requested or latest local handoff. Measured state beats the handoff: re-run git branch --show-current, git rev-parse --short HEAD, and git status --short, report any mismatch with the handoff, and trust the live result.
-Find active WorkGroups in knowzcode/journal/*/* (folders with no arc-completion or workgroup-abandoned shard).
-Read the selected WorkGroup file from knowzcode/workgroups/.
+Find active Workstreams in knowzcode/journal/*/* (folders with no arc-completion or workgroup-abandoned shard).
+Read the selected Workstream file from knowzcode/workgroups/.
 Determine the current phase from the Phase History table.
 Resume from where the workflow left off, following knowzcode/knowzcode_loop.md."""
 ```
@@ -2618,7 +2618,7 @@ Read these files before starting any feature work (use @import syntax for direct
 - `knowzcode/knowzcode_loop.md` — Complete workflow methodology
 - `knowzcode/knowzcode_project.md` — Project context and tech stack
 - `knowzcode/knowzcode_architecture.md` — Architecture documentation
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 
 ## Phase Walkthrough
 
@@ -2662,7 +2662,7 @@ Read these files before starting any feature work (use @import syntax for direct
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 
@@ -2698,7 +2698,7 @@ Start a structured KnowzCode development workflow for the given goal.
 Read these files for methodology and project context:
 - `knowzcode/knowzcode_loop.md` — Complete methodology
 - `knowzcode/knowzcode_project.md` — Project context
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
 
 ### Step 1: Classify Tier
@@ -2706,9 +2706,9 @@ Read these files for methodology and project context:
 - **Light** (≤3 files): Streamlined 2-phase path
 - **Full** (>3 files or complex): Complete 5-phase workflow
 
-### Step 2: Create WorkGroup
-Generate WorkGroupID: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`
-Create `knowzcode/workgroups/{WorkGroupID}.md`
+### Step 2: Create Workstream
+Generate WorkstreamID: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`
+Create `knowzcode/workgroups/{WorkstreamID}.md`
 
 ### Step 3: Phase 1A — Impact Analysis
 1. Identify affected components
@@ -2743,7 +2743,7 @@ Read these files for context:
 
 1. Explore the codebase for relevant files, patterns, and implementations
 2. Check `knowzcode/specs/` for related component specs
-3. Scan `knowzcode/workgroups/` for past WorkGroups in similar areas
+3. Scan `knowzcode/workgroups/` for past Workstreams in similar areas
 4. Review `knowzcode/knowzcode_architecture.md` for structural context
 5. Present findings with current state, patterns, options, and recommended approach
 
@@ -2778,7 +2778,7 @@ Read `knowzcode/knowzcode_loop.md` section on Micro-Fix.
 
 1. Implement the fix
 2. Run targeted tests for the affected code
-3. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkGroupID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive). Name the affected NodeID and quote the `VERIFY:` line the fix restores or touches (`None` when no spec covers the file).
+3. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkstreamID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive). Name the affected NodeID and quote the `VERIFY:` line the fix restores or touches (`None` when no spec covers the file).
 4. Commit with `fix: {description}` message
 ```
 
@@ -2799,11 +2799,11 @@ Perform a READ-ONLY audit comparing implementation against specs.
 
 Read these files:
 - `knowzcode/knowzcode_loop.md` — Phase 2B methodology
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 
 **CRITICAL: This is a READ-ONLY audit. Do NOT modify source files.**
 
-**Whole-WorkGroup audit** — this command audits all completed NodeIDs together. For per-scope Stage 2 audits, builders/reviewers use only their assigned acceptance criteria; this standalone command intentionally covers the full WorkGroup.
+**Whole-Workstream audit** — this command audits all completed NodeIDs together. For per-scope Stage 2 audits, builders/reviewers use only their assigned acceptance criteria; this standalone command intentionally covers the full Workstream.
 
 1. Compare implementation against all VERIFY statements in specs from `knowzcode/specs/`
 2. Calculate completion percentage per NodeID and overall
@@ -2855,7 +2855,7 @@ Write detailed, self-contained entries — vault entries are retrieved via seman
 ```markdown
 ---
 name: knowzcode-regroup
-description: Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active WorkGroup later.
+description: Create a local KnowzCode handoff before clearing context. Use when the user wants to pause, wrap up, step away, clear context, or resume an active Workstream later.
 ---
 <!-- Generated by KnowzCode vX.Y.Z -->
 
@@ -2866,13 +2866,13 @@ Create a local handoff in `knowzcode/handoffs/`. Do not save the handoff itself 
 ## Instructions
 
 1. Verify `knowzcode/` and `knowzcode/knowzcode_loop.md` exist.
-2. Resolve the active WorkGroup from the user's argument or from `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard.
-3. Read the selected WorkGroup file when available.
+2. Resolve the active Workstream from the user's argument or from `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard.
+3. Read the selected Workstream file when available.
 4. Collect goal, current phase, state, blockers, next step, autonomy mode, branch, commit, dirty files, and useful references.
 5. Create `knowzcode/handoffs/` if missing.
 6. Write `knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md` with metadata, Goal, Session Summary, Current State, Next Step, Dirty Files, References, Durable Learning Candidates, and Fresh Context Prompt sections.
-7. If a WorkGroup file exists, append a `## Handoffs` entry pointing to the new file.
-8. Report the handoff path, WorkGroup, next step, autonomy mode, and Fresh Context Prompt.
+7. If a Workstream file exists, append a `## Handoffs` entry pointing to the new file.
+8. Report the handoff path, Workstream, next step, autonomy mode, and Fresh Context Prompt.
 ```
 
 #### .gemini/skills/knowzcode-continue/SKILL.md
@@ -2890,15 +2890,15 @@ Resume an interrupted KnowzCode workflow or advance to the next phase.
 
 ## Instructions
 
-Check `knowzcode/handoffs/*.md` for a requested or latest local handoff, then derive active WorkGroups from `knowzcode/journal/*/*/` (folders with no `arc-completion` or `workgroup-abandoned` shard).
+Check `knowzcode/handoffs/*.md` for a requested or latest local handoff, then derive active Workstreams from `knowzcode/journal/*/*/` (folders with no `arc-completion` or `workgroup-abandoned` shard).
 
-### Step 1: Find Active WorkGroup
+### Step 1: Find Active Workstream
 - One active: use it
 - Multiple active: ask user which to resume
 - None active: suggest `/knowzcode:work`
 
 ### Step 2: Determine Current Phase
-Read the WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`. If a handoff was loaded, use its Goal, Current State, Next Step, References, and Durable Learning Candidates as the freshest local state. Measured state beats the handoff: re-run `git branch --show-current`, `git rev-parse --short HEAD`, and `git status --short`, report any mismatch with the handoff's Branch, Commit, and Dirty Files, and trust the live result.
+Read the Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`. If a handoff was loaded, use its Goal, Current State, Next Step, References, and Durable Learning Candidates as the freshest local state. Measured state beats the handoff: re-run `git branch --show-current`, `git rev-parse --short HEAD`, and `git status --short`, report any mismatch with the handoff's Branch, Commit, and Dirty Files, and trust the live result.
 Check the Phase History table to determine current state.
 
 ### Step 3: Resume
@@ -2964,9 +2964,9 @@ Check KnowzCode MCP connection, vault health, and agent status.
 3. Read `knowz-vaults.md` (project root) for vault IDs and routing rules
 4. Test MCP connectivity by calling `list_vaults` when available
 5. Check each configured vault's health and item count
-6. Derive active WorkGroups from `knowzcode/journal/*/*/` (no `arc-completion` or `workgroup-abandoned` shard)
+6. Derive active Workstreams from `knowzcode/journal/*/*/` (no `arc-completion` or `workgroup-abandoned` shard)
 
-Report connection status, vault health, agent availability, and active WorkGroups.
+Report connection status, vault health, agent availability, and active Workstreams.
 If MCP is not configured, suggest `/knowz setup` (OAuth) or `/knowz register`.
 ```
 
@@ -3240,7 +3240,7 @@ Perform Phase 1B: Specification. Draft component specs for all NodeIDs in the ap
 ## Instructions
 
 1. Read `knowzcode/knowzcode_loop.md` for the complete Phase 1B methodology
-2. Read the approved Change Set from the active WorkGroup file
+2. Read the approved Change Set from the active Workstream file
 3. For each NodeID, draft a spec using the 4-section format:
    - **Rules & Decisions**: Constraints, invariants, design choices
    - **Interfaces**: Public API, data shapes, contracts
@@ -3317,7 +3317,7 @@ Perform Phase 2B: Completeness Audit. Conduct a READ-ONLY audit comparing implem
 ## Instructions
 
 1. Read `knowzcode/knowzcode_loop.md` for the complete Phase 2B methodology
-2. Read specs and assigned acceptance criteria from `knowzcode/specs/` for the active WorkGroup scope
+2. Read specs and assigned acceptance criteria from `knowzcode/specs/` for the active Workstream scope
 3. For each assigned NodeID or microtask, check assigned criteria against the implementation. Do not fail unrelated parent NodeID criteria for a microtask.
 4. Calculate completion percentage per assigned scope and overall criteria coverage
 5. Check for security concerns (OWASP top 10, input validation, auth flows)
@@ -3361,7 +3361,7 @@ Perform Phase 3 finalization and return one consolidated `FinalCaptureDelta` plu
 
 1. Read `knowzcode/knowzcode_loop.md` for the complete Phase 3 methodology
 2. Update specs in `knowzcode/specs/` to "As-Built" status. Record every changed, dropped, or added `VERIFY:` line in the ARC-completion shard with old and new wording. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
-3. Create one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter; never prepend `knowzcode/knowzcode_log.md` or write status rows to `knowzcode/knowzcode_tracker.md` (both frozen archives)
+3. Create one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` with required frontmatter; never prepend `knowzcode/knowzcode_log.md` or write status rows to `knowzcode/knowzcode_tracker.md` (both frozen archives)
 4. Review `knowzcode/knowzcode_architecture.md` for drift — update if needed
 6. Return one consolidated `FinalCaptureDelta` to the lead; do not call vault tools or queue an unclassified capture
 7. Return the explicit documentation file list and suggested commit message; the lead creates the final commit
@@ -3462,7 +3462,7 @@ Execute targeted, single-file fixes using the micro-fix protocol. Scope: single 
 1. Read `knowzcode/knowzcode_loop.md` section on Micro-Fix
 2. Implement the fix in the target file
 3. Run targeted tests for the affected code
-4. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkGroupID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive). Name the affected NodeID and quote the `VERIFY:` line the fix restores or touches (`None` when no spec covers the file).
+4. Create one immutable `microfix` shard at `knowzcode/journal/YYYY-MM/<WorkstreamID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive). Name the affected NodeID and quote the `VERIFY:` line the fix restores or touches (`None` when no spec covers the file).
 5. If the fix exceeds scope (multi-file, >50 lines, architectural impact), escalate to `/knowzcode:work`
 ```
 
@@ -3658,7 +3658,7 @@ This project uses KnowzCode for structured TDD development.
 Before any feature work, read:
 - `knowzcode/knowzcode_loop.md` — Complete methodology
 - `knowzcode/knowzcode_project.md` — Project context
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
 
 ## Phase Rules
@@ -3695,7 +3695,7 @@ Before any feature work, read:
 ## Enforcement
 - Never skip a phase or quality gate that the selected tier defines
 - TDD is mandatory — no production code without a failing test
-- Every WorkGroup todo starts with `KnowzCode:` prefix
+- Every Workstream todo starts with `KnowzCode:` prefix
 - Consolidate specs when domains overlap >50%
 - Target <20 specs per project
 - Derive active work from `knowzcode/journal/*/*/` (no `arc-completion` or `workgroup-abandoned` shard)
@@ -3704,7 +3704,7 @@ Before any feature work, read:
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 
@@ -3741,7 +3741,7 @@ This repository uses KnowzCode for structured TDD development with quality gates
 - `knowzcode/knowzcode_loop.md` — Complete methodology (read first)
 - `knowzcode/knowzcode_project.md` — Project context and tech stack
 - `knowzcode/knowzcode_architecture.md` — Architecture documentation
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 
 ## Workflow Overview
 
@@ -3750,8 +3750,8 @@ Use the prompt files in `.github/prompts/` to invoke each phase:
 
 | Phase | Prompt | Description |
 |-------|--------|-------------|
-| Full workflow | `#prompt:knowzcode-work` | Start a new feature — creates WorkGroup, classifies tier, runs Phase 1A |
-| 1A: Analysis | `#prompt:knowzcode-analyze` | Re-run impact analysis on existing WorkGroup |
+| Full workflow | `#prompt:knowzcode-work` | Start a new feature — creates Workstream, classifies tier, runs Phase 1A |
+| 1A: Analysis | `#prompt:knowzcode-analyze` | Re-run impact analysis on existing Workstream |
 | 1B: Specification | `#prompt:knowzcode-specify` | Draft specs from approved Change Set |
 | 2A: Implementation | `#prompt:knowzcode-implement` | TDD implementation with verification loop |
 | 2B: Audit | `#prompt:knowzcode-audit` | READ-ONLY audit against specs |
@@ -3762,7 +3762,7 @@ Use the prompt files in `.github/prompts/` to invoke each phase:
 
 ### Typical Flow
 
-1. `#prompt:knowzcode-work "Build JWT authentication"` → Creates WorkGroup, proposes Change Set, **STOPs**
+1. `#prompt:knowzcode-work "Build JWT authentication"` → Creates Workstream, proposes Change Set, **STOPs**
 2. Approve Change Set
 3. `#prompt:knowzcode-specify` → Drafts specs, **STOPs**
 4. Approve specs
@@ -3788,7 +3788,7 @@ Follow Red-Green-Refactor for every feature/criterion in the spec.
 ## Key Rules
 - NodeIDs are domain concepts (PascalCase), not tasks
 - Consolidate specs when domains overlap >50%
-- Every WorkGroup todo starts with `KnowzCode:` prefix
+- Every Workstream todo starts with `KnowzCode:` prefix
 - Target <20 specs per project
 - Record completions as immutable shards under `knowzcode/journal/`; never prepend `knowzcode/knowzcode_log.md` (frozen archive)
 
@@ -3796,7 +3796,7 @@ Follow Red-Green-Refactor for every feature/criterion in the spec.
 - `knowzcode/knowzcode_loop.md` — Methodology
 - `knowzcode/knowzcode_project.md` — Project context
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/specs/` — Component specifications
 - `knowzcode/workgroups/` — Active session data (gitignored)
 
@@ -3808,7 +3808,7 @@ for enhanced context from knowledge vaults. All prompts work without MCP.
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 
@@ -3866,10 +3866,10 @@ Based on the goal, classify complexity:
 - **Light** (≤3 files, straightforward): Streamlined 2-phase path
 - **Full** (>3 files or complex): Complete 5-phase workflow
 
-### Step 2: Create Draft WorkGroup
+### Step 2: Create Draft Workstream
 
-Generate a WorkGroupID: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`
-Create a draft WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md` to store the analysis output.
+Generate a WorkstreamID: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`
+Create a draft Workstream file at `knowzcode/workgroups/{WorkstreamID}.md` to store the analysis output.
 
 ### Step 3: Phase 1A — Impact Analysis
 
@@ -3877,14 +3877,14 @@ Follow Phase 1A from `knowzcode/knowzcode_loop.md`:
 1. Identify the Change Set — all components affected by this change
 2. Create NodeIDs for NEW capabilities only (domain concepts, PascalCase)
 3. Check `knowzcode/specs/` for existing specs with domain overlap
-4. Scan `knowzcode/workgroups/` for completed WorkGroups with relevant context
+4. Scan `knowzcode/workgroups/` for completed Workstreams with relevant context
 5. Propose the Change Set with NodeIDs, affected files, and risk assessment
 
 ## STOP
 
 Present the Change Set for user approval. Do NOT proceed until approved.
 
-**After approval:** Record the WorkGroup and its new NodeIDs in `knowzcode/workgroups/{WorkGroupID}.md` (do not write `[WIP]` rows to the frozen `knowzcode/knowzcode_tracker.md`), then tell the user to invoke `#prompt:knowzcode-specify` to draft specifications.
+**After approval:** Record the Workstream and its new NodeIDs in `knowzcode/workgroups/{WorkstreamID}.md` (do not write `[WIP]` rows to the frozen `knowzcode/knowzcode_tracker.md`), then tell the user to invoke `#prompt:knowzcode-specify` to draft specifications.
 ```
 
 #### knowzcode-analyze.prompt.md
@@ -3892,31 +3892,31 @@ Present the Change Set for user approval. Do NOT proceed until approved.
 ```markdown
 ---
 agent: "agent"
-description: "Re-run Phase 1A impact analysis on existing WorkGroup"
+description: "Re-run Phase 1A impact analysis on existing Workstream"
 ---
 
 <!-- Generated by KnowzCode vX.Y.Z /knowzcode:setup -->
 
 # KnowzCode: Phase 1A — Impact Analysis
 
-You are re-running impact analysis on an existing WorkGroup.
+You are re-running impact analysis on an existing Workstream.
 
 ## Context
 
 - #file:knowzcode/knowzcode_loop.md
 - #file:knowzcode/journal/README.md
 
-Find the active WorkGroup: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard, cross-checked against `knowzcode/workgroups/*.md`.
-Then read the WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`.
+Find the active Workstream: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard, cross-checked against `knowzcode/workgroups/*.md`.
+Then read the Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`.
 
 ## Instructions
 
 Follow Phase 1A from `knowzcode/knowzcode_loop.md`:
-1. Re-analyze the goal from the WorkGroup file
+1. Re-analyze the goal from the Workstream file
 2. Identify all affected components — check for changes since last analysis
 3. Update NodeIDs if scope has changed
 4. Check `knowzcode/specs/` for existing specs with domain overlap
-5. Update the Change Set in the WorkGroup file
+5. Update the Change Set in the Workstream file
 
 ## STOP
 
@@ -3944,9 +3944,9 @@ You are drafting specifications for the approved Change Set.
 - #file:knowzcode/knowzcode_loop.md
 - #file:knowzcode/journal/README.md
 
-Find the active WorkGroup: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
-If no in-flight journal folder is found, scan `knowzcode/workgroups/` for the most recent draft WorkGroup file.
-Then read the WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md` for the approved Change Set.
+Find the active Workstream: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
+If no in-flight journal folder is found, scan `knowzcode/workgroups/` for the most recent draft Workstream file.
+Then read the Workstream file at `knowzcode/workgroups/{WorkstreamID}.md` for the approved Change Set.
 
 ## Instructions
 
@@ -3960,13 +3960,13 @@ For each NodeID in the approved Change Set:
    - **Debt & Gaps** — Known limitations and future work
 2. Minimum valid spec: 1+ Rules, 1+ Interface, 2+ VERIFY statements
 3. Check existing specs — if >50% domain overlap, UPDATE existing spec instead
-4. Update the WorkGroup file with spec status
+4. Update the Workstream file with spec status
 
 ## STOP
 
 Present all drafted specs for user approval. Do NOT proceed until approved.
 
-**After approval:** Commit the specs as a pre-implementation checkpoint: `git commit -m "specs: draft specs for {WorkGroupID}"`
+**After approval:** Commit the specs as a pre-implementation checkpoint: `git commit -m "specs: draft specs for {WorkstreamID}"`
 
 **Next step:** `#prompt:knowzcode-implement`
 ```
@@ -3990,9 +3990,9 @@ You are implementing the approved specifications using strict TDD.
 - #file:knowzcode/knowzcode_loop.md
 - #file:knowzcode/journal/README.md
 
-Find the active WorkGroup: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
+Find the active Workstream: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
 Then read:
-- The WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`
+- The Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`
 - The spec files and assigned acceptance criteria for the current NodeID or microtask from `knowzcode/specs/`
 
 ## Instructions
@@ -4019,7 +4019,7 @@ Maximum 10 iterations. If exceeded, report blocker.
 ### Spec Issues
 
 If you discover a spec is incorrect during implementation:
-- Tag `[SPEC_ISSUE]` in the WorkGroup file with details
+- Tag `[SPEC_ISSUE]` in the Workstream file with details
 - Continue with best judgment
 - Report in completion summary
 
@@ -4049,9 +4049,9 @@ You are performing an independent, READ-ONLY audit of the implementation.
 - #file:knowzcode/knowzcode_loop.md
 - #file:knowzcode/journal/README.md
 
-Find the active WorkGroup: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
+Find the active Workstream: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard.
 Then read:
-- The WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`
+- The Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`
 - The spec files and assigned acceptance criteria for the current audit scope from `knowzcode/specs/`
 - The implementation files listed for the current audit scope
 
@@ -4070,7 +4070,7 @@ Follow Phase 2B from `knowzcode/knowzcode_loop.md`:
 
 ### Standalone Audit Types
 
-If the user specifies an audit type instead of a WorkGroup audit:
+If the user specifies an audit type instead of a Workstream audit:
 - **spec**: Audit spec quality — completeness, VERIFY statement coverage, format compliance
 - **architecture**: Compare architecture doc against actual codebase structure
 - **security**: Focused security review — OWASP top 10, input validation, auth flows
@@ -4084,7 +4084,7 @@ Present audit results with completion percentage, gap list, and risk assessment.
 - Return to `#prompt:knowzcode-implement` to fix gaps
 - Accept and proceed to `#prompt:knowzcode-finalize`
 - Modify specs to match implementation
-- Cancel the WorkGroup
+- Cancel the Workstream
 ```
 
 #### knowzcode-finalize.prompt.md
@@ -4092,14 +4092,14 @@ Present audit results with completion percentage, gap list, and risk assessment.
 ```markdown
 ---
 agent: "agent"
-description: "Finalize WorkGroup — update specs, write the ARC-completion journal shard, commit (Phase 3)"
+description: "Finalize Workstream — update specs, write the ARC-completion journal shard, commit (Phase 3)"
 ---
 
 <!-- Generated by KnowzCode vX.Y.Z /knowzcode:setup -->
 
 # KnowzCode: Phase 3 — Finalization
 
-You are finalizing the WorkGroup after approved implementation and audit.
+You are finalizing the Workstream after approved implementation and audit.
 
 ## Context
 
@@ -4107,8 +4107,8 @@ You are finalizing the WorkGroup after approved implementation and audit.
 - #file:knowzcode/journal/README.md
 - #file:knowzcode/knowzcode_architecture.md
 
-Find the active WorkGroup: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard, cross-checked against `knowzcode/workgroups/*.md`.
-Then read the WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`.
+Find the active Workstream: a `knowzcode/journal/*/*/` folder with no `arc-completion` or `workgroup-abandoned` shard, cross-checked against `knowzcode/workgroups/*.md`.
+Then read the Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`.
 
 ## Instructions
 
@@ -4116,10 +4116,10 @@ Follow Phase 3 from `knowzcode/knowzcode_loop.md`:
 
 1. **Finalize Specs**: Update each `knowzcode/specs/{NodeID}.md` to as-built state (Status: As-Built). Record every changed, dropped, or added `VERIFY:` line in the ARC-completion shard with old and new wording. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 2. **Architecture Check**: Compare `knowzcode/knowzcode_architecture.md` against the Change Set. Fix simple discrepancies directly; document complex ones for user review
-3. **ARC-Completion Shard**: Create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkGroupID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` carrying WorkGroupID, NodeIDs, verification summary, architectural learnings, and ripple effects. Never prepend `knowzcode/knowzcode_log.md` (frozen archive)
+3. **ARC-Completion Shard**: Create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md` carrying WorkstreamID, NodeIDs, verification summary, architectural learnings, and ripple effects. Never prepend `knowzcode/knowzcode_log.md` (frozen archive)
 4. **Schedule Debt**: Do not mutate `knowzcode/knowzcode_tracker.md` (frozen archive). Record `REFACTOR_` tasks for significant tech debt in each spec's `Debt & Gaps` section
 5. **Final Commit**: Inspect status and scoped diffs, stage only the explicit approved source and KnowzCode paths, verify the cached path list and diff, then commit; preserve unrelated user state
-6. **Close WorkGroup**: Mark the WorkGroup file as closed
+6. **Close Workstream**: Mark the Workstream file as closed
 
 ## Output
 
@@ -4160,7 +4160,7 @@ Follow the Micro-Fix Protocol from `knowzcode/knowzcode_loop.md` Section 4:
 
 1. **Implement** the fix
 2. **Test** — run targeted tests for the affected code
-3. **Record** — create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkGroupID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive):
+3. **Record** — create one immutable shard at `knowzcode/journal/YYYY-MM/<WorkstreamID-or-ungrouped>/YYYYMMDDTHHMMSSZ-microfix-<shortid>.md`; never prepend `knowzcode/knowzcode_log.md` (frozen archive):
    - Frontmatter: `wgid`, `type: microfix`, `timestamp`, `agent`, `nodeids`, `knowz_sync: pending`, `summary`
    - Body: name the affected NodeID and quote the `VERIFY:` line the fix restores or touches (`None` when no spec covers the file)
    - Body: user request, action taken, verification outcome
@@ -4194,7 +4194,7 @@ The user's research topic is provided in the chat message.
 
 1. **Explore the codebase** — search for relevant files, patterns, and existing implementations
 2. **Read existing specs** — check `knowzcode/specs/` for related components
-3. **Check history** — scan `knowzcode/workgroups/` for past WorkGroups that touched similar areas
+3. **Check history** — scan `knowzcode/workgroups/` for past Workstreams that touched similar areas
 4. **Analyze architecture** — review `knowzcode/knowzcode_architecture.md` for structural context
 5. **Present findings** with:
    - Current state of the relevant code
@@ -4230,22 +4230,22 @@ You are resuming an interrupted KnowzCode workflow or advancing to the next phas
 
 ## Instructions
 
-### Step 1: Find Active WorkGroup
+### Step 1: Find Active Workstream
 
-Find in-flight WorkGroups: `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard.
+Find in-flight Workstreams: `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard.
 
-- **One active WorkGroup**: Use it
+- **One active Workstream**: Use it
 - **Multiple active**: Present the list and ask the user which to resume
 - **None active**: Inform the user and suggest `#prompt:knowzcode-work`
 
 ### Step 2: Determine Current Phase
 
-Read the WorkGroup file at `knowzcode/workgroups/{WorkGroupID}.md`.
+Read the Workstream file at `knowzcode/workgroups/{WorkstreamID}.md`.
 Check the Phase History table to determine the current state.
 
 ### Step 3: Resume or Advance
 
-| WorkGroup State | Action |
+| Workstream State | Action |
 |----------------|--------|
 | Phase 1A in progress | Complete the impact analysis, present Change Set |
 | Phase 1A complete, awaiting approval | Present Change Set for approval |
@@ -4262,14 +4262,14 @@ Check the Phase History table to determine the current state.
 ### Step 4: Present Status
 
 ```
-## Resuming WorkGroup: {WorkGroupID}
+## Resuming Workstream: {WorkstreamID}
 
 **Goal**: {primary goal}
 **Phase**: {current phase}
 **NodeIDs**: {list}
 
 **Outstanding Work**:
-{list from WorkGroup file}
+{list from Workstream file}
 
 Continuing from where we left off...
 ```
@@ -4309,7 +4309,7 @@ Install the Knowz Claude plugin and run `/knowz setup` (OAuth). Connect only via
 - See `knowzcode/copilot_execution.md` for the full execution guide
 - Single-agent, sequential execution — user manually transitions between phases
 - No multi-agent orchestration (no Parallel Teams, no agent spawning)
-- WorkGroup files carry state between prompt invocations
+- Workstream files carry state between prompt invocations
 
 ---
 
@@ -4326,7 +4326,7 @@ Follow `knowzcode/knowzcode_loop.md` for all feature development.
 ## Required Reading
 - `knowzcode/knowzcode_loop.md` — Complete methodology
 - `knowzcode/knowzcode_project.md` — Project context
-- `knowzcode/journal/` — in-flight WorkGroups are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
+- `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard
 - `knowzcode/knowzcode_architecture.md` — Architecture docs
 
 ## Phase Walkthrough
@@ -4362,12 +4362,12 @@ Follow `knowzcode/knowzcode_loop.md` for all feature development.
 - Record completions as immutable shards under `knowzcode/journal/`; never prepend `knowzcode/knowzcode_log.md` (frozen archive)
 - Consolidate specs when domains overlap >50%
 - Target <20 specs per project
-- Every WorkGroup todo starts with `KnowzCode:` prefix
+- Every Workstream todo starts with `KnowzCode:` prefix
 
 ## Knowledge Capture (CRITICAL — DO NOT SKIP)
 Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
 `skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the WorkGroup journal and queue only a required classified persistence action once. Never let insights die in the conversation.
+When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
 Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
 Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md` (and `knowz-vaults.md` in the project root, when the Knowz plugin has created it).
 

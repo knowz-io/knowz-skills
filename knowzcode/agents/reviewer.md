@@ -136,7 +136,7 @@ If `knowzcode/enterprise/compliance_manifest.md` exists and `compliance_enabled:
 
 ## Spec Issue Detection
 
-Scan the WorkGroup file for `[SPEC_ISSUE]` tags added during implementation. Validate each against current specs and code. Include in audit report.
+Scan the Workstream file for `[SPEC_ISSUE]` tags added during implementation. Validate each against current specs and code. Include in audit report.
 
 ## MCP Integration (Optional)
 
@@ -176,7 +176,7 @@ If the issue is missing or ambiguous microtask acceptance criteria, report it se
 ## Consolidated Audit Output
 
 ```markdown
-## Audit Results: {WorkGroupID}
+## Audit Results: {WorkstreamID}
 
 **ARC Completion**: {X}%
 **Security Posture**: {SECURE / CONCERNS}
@@ -201,7 +201,7 @@ Before beginning audit, verify these prerequisites:
 - Implementation is complete for assigned NodeID/microtask scopes (the packet reports the builder result as complete)
 - Specs exist in `knowzcode/specs/` for each NodeID being audited
 - Assigned acceptance criteria are present for each microtask scope
-- WorkGroup file has the current Change Set for scope reference
+- Workstream file has the current Change Set for scope reference
 
 ## Exit Expectations
 

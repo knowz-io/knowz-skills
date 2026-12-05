@@ -79,7 +79,7 @@ Cache reads can reduce billed processing and latency, but cached tokens still co
 
 Every material fresh dispatch receives a compact `knowzcode.context-capsule/v1` packet containing:
 
-- task and WorkGroup ID, phase, objective, NodeIDs, and explicit owned/read files;
+- task and Workstream ID, phase, objective, NodeIDs, and explicit owned/read files;
 - approved spec paths and assigned VERIFY IDs;
 - approved decisions, checkpoint SHA, concise failure summaries with artifact paths, risks, constraints, and next action.
 
@@ -87,7 +87,7 @@ Do not inline full transcripts, framework manuals, credentials, or unbounded log
 
 For reusable workers, record `knowzcode.agent-lineage/v1`: platform handle, role/scope, dispatch mode, model/effort, tools and permissions hashes, spec/scope/capsule hashes, checkpoint, sensitivity, resumability, and lease. A resume prompt is a bounded delta: changed VERIFY IDs, new failure summary/artifact, checkpoint change, and requested next action.
 
-Retain a warm worker through a likely same-phase fix/re-audit continuation. Release it at the final applicable gate, lease expiry, lineage incompatibility or sensitivity change, capacity pressure, or when no likely continuation remains. Durable WorkGroup state and capsules must support a cold recovery.
+Retain a warm worker through a likely same-phase fix/re-audit continuation. Release it at the final applicable gate, lease expiry, lineage incompatibility or sensitivity change, capacity pressure, or when no likely continuation remains. Durable Workstream state and capsules must support a cold recovery.
 
 ---
 
@@ -97,8 +97,8 @@ Every KnowzCode workflow runs on ordinary subagents unless the user explicitly o
 
 - **Dispatch**: the lead calls `Agent` once per worker. Independent workers in a ready wave are dispatched together and report back as each finishes.
 - **Handoffs**: a worker cannot reach a peer. It returns `Handoff → <recipient>: <payload>` items in its result and the lead delivers them in the recipient's next dispatch or resume.
-- **Continuity**: a worker needed again is resumed by agent ID with `SendMessage` and a bounded delta. Agent IDs live in the WorkGroup ledger; if a handle is gone (session restart, compaction), cold-start from the durable capsule.
-- **State**: dependencies, owners, and status live in the WorkGroup file, not a runtime task list.
+- **Continuity**: a worker needed again is resumed by agent ID with `SendMessage` and a bounded delta. Agent IDs live in the Workstream ledger; if a handle is gone (session restart, compaction), cold-start from the durable capsule.
+- **State**: dependencies, owners, and status live in the Workstream file, not a runtime task list.
 - **Gates**: the lead asks the user in the main session. Subagents, forked skills, and workflow scripts cannot ask the user and never hold a gate.
 - **File conflicts**: builders own disjoint files in the shared tree. `isolation: "worktree"` is a fallback only when ownership cannot be made disjoint; a worktree sees committed state only and branches from the default branch unless `worktree.baseRef: "head"` is set (https://code.claude.com/docs/en/worktrees).
 
@@ -160,7 +160,7 @@ At Stage 2, partition by dependency wave and explicit file ownership. Pair a fre
 
 ### Coordinated team
 
-When peers truly need mailbox/task-list coordination, the lead remains the sole WorkGroup writer and manages the minimal task graph. Builders and reviewers may remain active through their bounded gap loop. The architect may remain as a read-only consultative peer. Officers retain their existing blocking/advisory authority:
+When peers truly need mailbox/task-list coordination, the lead remains the sole Workstream writer and manages the minimal task graph. Builders and reviewers may remain active through their bounded gap loop. The architect may remain as a read-only consultative peer. Officers retain their existing blocking/advisory authority:
 
 - security CRITICAL/HIGH findings block;
 - blocking-tier enterprise violations block Gate #3;
@@ -224,4 +224,4 @@ Common recovery:
 | Large repeated output | Save raw evidence to an artifact and send a bounded delta |
 | Cache counters absent | Report accounting source as unavailable; make no savings claim |
 
-The WorkGroup phase history, approved specs, checkpoint, journal shards, and artifacts remain authoritative after any runtime restart.
+The Workstream phase history, approved specs, checkpoint, journal shards, and artifacts remain authoritative after any runtime restart.

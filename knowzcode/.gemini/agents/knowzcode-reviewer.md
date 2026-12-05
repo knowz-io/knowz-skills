@@ -21,7 +21,7 @@ Perform Phase 2B: Completeness Audit. Conduct a READ-ONLY audit comparing implem
 ## Instructions
 
 1. Read `knowzcode/knowzcode_loop.md` for the complete Phase 2B methodology
-2. Read all specs from `knowzcode/specs/` for the active WorkGroup
+2. Read all specs from `knowzcode/specs/` for the active Workstream
 3. For each spec, check every VERIFY statement against the implementation
 4. Calculate completion percentage per NodeID and overall
 5. Check for security concerns (OWASP top 10, input validation, auth flows)

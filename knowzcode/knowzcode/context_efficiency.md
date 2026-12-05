@@ -48,6 +48,8 @@ constraints: [string]
 next_action: string
 ```
 
+`workgroup_id` holds the WorkstreamID, here and in the lineage record below. The field name is part of the v1 schema and stays as it is.
+
 Capsules contain bounded summaries and artifact paths. Do not include a raw/full/verbatim chat, prompt, transcript, log, tool output, credentials, secrets, provider/session/thread/agent/run identifiers, or ambient tool output. The shipped pipeline validates length and schema, rejects private markers and values before sealing, preserves mandatory fields on overflow, and hashes canonical JSON. Evidence externalization requires both `artifact_path` and an explicit `artifact_roots` authorization rooted beneath the runtime-owned `knowzcode/artifacts` boundary; a request cannot self-authorize arbitrary repository paths.
 
 ## 3. Agent lineage and leases
@@ -81,7 +83,7 @@ resumable: boolean
 lease_expires_at: RFC3339|null
 ```
 
-Reject blind resume or inheritance when WorkGroup, role, phase/fix loop, scope, spec, checkpoint, model/runtime-prefix/cache requirements, baseline, tools, permissions, or sensitivity differ. A capsule hash change within an otherwise compatible stable lineage requires reconciliation rather than automatic invalidation. Reconcile unexpected repository changes before reuse. An independent reviewer MUST start fresh from approved specs and diff evidence; it must not inherit the builder's reasoning. The same reviewer may resume its own bounded re-audit.
+Reject blind resume or inheritance when Workstream, role, phase/fix loop, scope, spec, checkpoint, model/runtime-prefix/cache requirements, baseline, tools, permissions, or sensitivity differ. A capsule hash change within an otherwise compatible stable lineage requires reconciliation rather than automatic invalidation. Reconcile unexpected repository changes before reuse. An independent reviewer MUST start fresh from approved specs and diff evidence; it must not inherit the builder's reasoning. The same reviewer may resume its own bounded re-audit.
 
 Defaults: at most two active inherited writers, nesting depth at most two, and zero overlapping writer ownership. A completed first dispatch may remain warm for a likely same-phase fix/re-audit. A null lease is valid cold provenance but never authorizes a hot resume. Evict at lease expiry, final gate, incompatibility, sensitivity transition, capacity pressure, or when no likely continuation remains.
 
@@ -90,18 +92,18 @@ Defaults: at most two active inherited writers, nesting depth at most two, and z
 Choose one result mode:
 
 - `ephemeral`: bounded structured result for a small read-only side check. No file write. Mandatory when the user/audit scope prohibits writes.
-- `durable`: WorkGroup handoff for writers, partial or multi-turn work, interruption recovery, phase evidence, or explicit durable-state requests.
+- `durable`: Workstream handoff for writers, partial or multi-turn work, interruption recovery, phase evidence, or explicit durable-state requests.
 - `artifact`: authorized file for large logs/evidence; return only digest, failure delta, and path.
 
-Only coordinator-consolidated WorkGroup state advances phases or approvals. Ephemeral results are evidence, not durable gate state.
+Only coordinator-consolidated Workstream state advances phases or approvals. Ephemeral results are evidence, not durable gate state.
 
-`resolveResultPolicy` in `knowzcode/context_efficiency_runtime.mjs` is authoritative for adapters. `write_prohibited: true` always resolves to `ephemeral` with handoff, artifact, vault, settings, and WorkGroup writes all false, even if the caller requests or authorizes another mode.
+`resolveResultPolicy` in `knowzcode/context_efficiency_runtime.mjs` is authoritative for adapters. `write_prohibited: true` always resolves to `ephemeral` with handoff, artifact, vault, settings, and Workstream writes all false, even if the caller requests or authorizes another mode.
 
 ## 5. Progressive context loading
 
 The selected skill body keeps phase ordering, autonomy/approval gates, TDD, ownership, security/compliance master switches, relay safety, independent audit, and final verification. Load other material conditionally:
 
-- active WorkGroup or capsule and current phase contract first;
+- active Workstream or capsule and current phase contract first;
 - project/architecture only for relevant decisions;
 - execution guide only if delegation is eligible;
 - relay reference only after a relay target resolves;
@@ -125,7 +127,7 @@ Efficiency event schema: `knowzcode.efficiency-event/v1`.
 
 - `logical`: context occupancy estimate, compactions, repeated reads, prompt bytes, tool-output bytes, capsule bytes.
 - `billed`: uncached input, cache creation input, cache-read input, output, provider-reported dollars/subscription units.
-- `outcome`: accepted WorkGroup, VERIFY passed/total, audit score, rework, escaped high/critical findings, elapsed time.
+- `outcome`: accepted Workstream, VERIFY passed/total, audit score, rework, escaped high/critical findings, elapsed time.
 
 Record finite allowlisted provider/runtime/model/profile/mode/reason labels or an `anon-model-<digest>` model pseudonym, an explicit accounting source, and an anonymous fixed-corpus or `anon-<digest>` ID. Do not record prompt bodies, credentials, paths, URLs, emails/account identifiers, provider/session IDs, repository-like labels, or repository-identifying content. Unknown billed fields are `null`; logical reduction is not billed savings.
 

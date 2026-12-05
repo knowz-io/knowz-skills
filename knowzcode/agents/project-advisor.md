@@ -29,9 +29,9 @@ When the packet states `Coordination Mode: coordinated-team` (experimental Agent
 
 1. Read the journal for recent history:
    - `Glob: "knowzcode/journal/*/*/*.md"` — filenames are UTC time-prefixed; read the newest few shards for recent completions and recurring themes
-   - A WorkGroup folder with no `*-arc-completion-*.md` or `*-workgroup-abandoned-*.md` shard is still in flight
+   - A Workstream folder with no `*-arc-completion-*.md` or `*-workgroup-abandoned-*.md` shard is still in flight
    - `knowzcode/knowzcode_log.md` and `knowzcode_tracker.md` are frozen archives — consult them only for pre-journal history
-2. Read specs and workgroup history for context:
+2. Read specs and workstream history for context:
    - `Glob: "knowzcode/specs/*.md"` — as-built state, `Debt & Gaps` sections, REFACTOR candidates
    - `Glob: "knowzcode/workgroups/*.md"` — scan for recurring themes, adjacent opportunities
 3. Return the context summary to the lead:
@@ -56,7 +56,7 @@ Near the end of Stage 2 (before the gap loop), return structured proposals to th
 ```markdown
 ### Project Advisor: Backlog Proposals
 
-**Source**: WorkGroup {wgid}
+**Source**: Workstream {wgid}
 
 #### REFACTOR Tasks
 | Priority | Proposed NodeID | Description | Rationale |
@@ -79,7 +79,7 @@ Near the end of Stage 2 (before the gap loop), return structured proposals to th
 Include idea candidates in your backlog proposals with enough detail for rich vault entries — terse one-liners produce poor search results when stored in the vault. Include each as `Handoff → lead: "Consider: {idea}"`; the lead owns classification.
 
 Format ideas with full context:
-> `Consider: Discovered that the Express auth middleware should validate JWT clockTolerance=0 to prevent revoked tokens being accepted during the tolerance window. Affects src/middleware/auth.ts and all protected routes. Category: {Pattern|Decision|Convention}. Source: WorkGroup {wgid}.`
+> `Consider: Discovered that the Express auth middleware should validate JWT clockTolerance=0 to prevent revoked tokens being accepted during the tolerance window. Affects src/middleware/auth.ts and all protected routes. Category: {Pattern|Decision|Convention}. Source: Workstream {wgid}.`
 
 The more context you provide, the more useful the vault entry will be when retrieved via search months later.
 
