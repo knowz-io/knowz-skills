@@ -5,7 +5,7 @@ kind: local
 tools:
   - read_file
   - write_file
-  - edit_file
+  - replace
   - grep_search
   - list_directory
   - run_shell_command
