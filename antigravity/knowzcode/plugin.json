@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "knowzcode",
+  "displayName": "KnowzCode",
+  "version": "0.26.1",
+  "description": "Structured AI development with TDD, specs, and quality gates. Plan, build, and audit features in phases, with you approving each gate.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Set up KnowzCode in this project",
+    "Start a KnowzCode workstream to add a new feature with TDD",
+    "Audit this implementation against its specs"
+  ],
+  "author": {
+    "name": "Knowz",
+    "url": "https://knowz.io"
+  },
+  "homepage": "https://github.com/knowz-io/knowz-skills/tree/main/knowzcode",
+  "repository": "https://github.com/knowz-io/knowz-skills",
+  "license": "MIT",
+  "keywords": [
+    "tdd",
+    "development-methodology",
+    "quality-gates",
+    "specs",
+    "code-review",
+    "workflow",
+    "planning",
+    "audit"
+  ]
+}
