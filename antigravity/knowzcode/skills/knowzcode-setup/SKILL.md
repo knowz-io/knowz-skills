@@ -17,7 +17,7 @@ Set up the KnowzCode framework in the current project.
 4. Detect project stack (language, frameworks, test runners, build tools)
 5. Select platform adapter(s): Antigravity (GEMINI.md or AGENTS.md), Claude Code, Codex, Cursor, Copilot, Windsurf
 6. Generate platform instruction file(s) with detected stack context
-7. Report generated files and suggest next steps (`/knowzcode-work`, `/knowz register`)
+7. Report generated files and suggest next steps (`/knowzcode-work`, or install the separate `knowz` plugin for vault-backed memory)
 
 ## Template Source
 

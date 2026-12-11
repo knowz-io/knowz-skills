@@ -18,4 +18,4 @@ Usage: `/knowzcode-telemetry "<natural language description>"`
 4. Correlate findings across sources
 5. Present timeline, root cause analysis, and recommended fixes
 
-If no telemetry sources are configured, suggest `/knowzcode-telemetry-setup`.
+If no telemetry sources are configured, suggest `/knowzcode-telemetry-setup`.

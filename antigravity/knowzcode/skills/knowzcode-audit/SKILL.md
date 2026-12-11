@@ -10,6 +10,8 @@ Perform a READ-ONLY audit comparing implementation against specs.
 
 ## Instructions
 
+> **Skill-only execution note (Antigravity):** This plugin ships skills without bundled `knowzcode-*` custom agents. Wherever a phase below names a `knowzcode-*` role (`knowzcode-analyst`, `knowzcode-architect`, `knowzcode-builder`, `knowzcode-reviewer`, `knowzcode-lens-*`, etc.), execute that role's checklist from `knowzcode/agent_roles.md` directly in the current agent (or delegate to a generic subagent briefed with that role's checklist).
+
 Read these files:
 - `knowzcode/knowzcode_loop.md` — Phase 2B methodology
 - `knowzcode/journal/` — in-flight Workstreams are folders under `knowzcode/journal/*/*/` with no `arc-completion` or `workgroup-abandoned` shard

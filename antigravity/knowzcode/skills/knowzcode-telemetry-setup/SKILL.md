@@ -28,4 +28,4 @@ Report configured sources and their status.
 
 - One H2 section per provider (e.g. `## Sentry`, `## Azure Application Insights`).
 - For each provider: a field table with `Enabled`, detection `Method` (`cli` | `mcp`), and identifying values; plus an **Environment Mapping** table from environment name (`production`, `staging`, `dev`) to project/resource id.
-- No secrets. Reference env-var names only (e.g. `SENTRY_AUTH_TOKEN`).
+- No secrets. Reference env-var names only (e.g. `SENTRY_AUTH_TOKEN`).

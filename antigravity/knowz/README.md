@@ -6,13 +6,19 @@ Knowz is an AI knowledge-management platform: the context layer you own. This pl
 
 ## What you get
 
-- **MCP server:** `https://mcp.knowz.io/mcp` (Streamable HTTP). You sign in with your browser the first time it connects (OAuth 2.1 with PKCE and dynamic client registration). No API key to paste, nothing stored in the plugin.
+- **MCP server:** `https://mcp.knowz.io/mcp` (Streamable HTTP, MCP revisions `2024-11-05` through `2026-07-28`). You sign in with your browser the first time it connects (OAuth 2.1 with PKCE and dynamic client registration). No API key to paste, nothing stored in the plugin.
 - **Skills** (all read or user-confirmed):
   - `knowz-search`: semantic search across your vaults
   - `knowz-ask`: grounded Q&A with sources
   - `knowz-browse`: explore vaults, topics, and recent items
   - `knowz-save`: capture a decision or learning after you approve the exact entry
   - `knowz-amend`: apply a targeted edit to an existing item after you approve it
+
+## Protocol & SEP-2640 coexistence
+
+- The hosted MCP endpoint speaks MCP `2024-11-05` through `2026-07-28` over Streamable HTTP (no SSE stream; HTTP `405` on `GET /mcp` is expected). Under `2026-07-28`, `tools/list` is cacheable for up to 5 minutes and each request authenticates independently.
+- If the connected server also exposes SEP-2640 MCP-served skills (`io.modelcontextprotocol/skills`, named `knowz-vault-*`), they coexist cleanly with these local `knowz-*` skills — never duplicate vault writes across both.
+- Protocol troubleshooting: JSON-RPC `-32022` indicates an unsupported MCP protocol revision; `-32020` indicates a proxy stripping `Mcp-Method` / `Mcp-Name` headers; `-32601` on `initialize`/`ping` indicates a client sending removed methods under `2026-07-28`.
 
 ## Install
 

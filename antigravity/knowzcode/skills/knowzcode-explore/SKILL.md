@@ -10,6 +10,8 @@ Explore a topic, investigate the codebase, or produce a structured implementatio
 
 ## Instructions
 
+> **Skill-only execution note (Antigravity):** This plugin ships skills without bundled `knowzcode-*` custom agents. Wherever a phase below names a `knowzcode-*` role (`knowzcode-analyst`, `knowzcode-architect`, `knowzcode-builder`, `knowzcode-reviewer`, `knowzcode-lens-*`, etc.), execute that role's checklist from `knowzcode/agent_roles.md` directly in the current agent (or delegate to a generic subagent briefed with that role's checklist).
+
 Read these files for context:
 - `knowzcode/knowzcode_loop.md` — Methodology
 - `knowzcode/knowzcode_project.md` — Project context

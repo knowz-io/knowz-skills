@@ -18,4 +18,5 @@ Saving is always user-directed. Never save in the background, and never save con
 3. Check for duplicates: call `search_knowledge` with the title scoped to that vault. If a close match exists, offer: create anyway, skip, or amend the existing item (see `knowz-amend`). Prefer amending over creating a near-duplicate.
 4. Show the user the exact title, vault, and body, and wait for a clear yes before writing.
 5. Call `create_knowledge` with the title, body, `vaultId`, and tags. Report the new item ID.
-6. Never put passwords, API keys, tokens, or other secrets in an entry. If the content contains any, stop and tell the user.
+6. If the connected MCP server also exposes SEP-2640 playbooks (`knowz-vault-capture` via `io.modelcontextprotocol/skills`), execute the capture once — never duplicate writes across this skill and the server playbook.
+7. Never put passwords, API keys, tokens, or other secrets in an entry. If the content contains any, stop and tell the user.
