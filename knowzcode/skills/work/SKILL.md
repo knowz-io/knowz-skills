@@ -209,13 +209,15 @@ If `MCP_AGENTS_ENABLED = false` (config, or `--no-mcp`), make no vault calls of 
 
 Otherwise the team's Knowz vault is part of the codebase's context. It holds decisions, conventions, and past gotchas that the code does not show, and a spec grounded in them avoids re-deciding or contradicting what the team already settled.
 
-**How to reach it** (set `VAULT_ACCESS` to the first that works):
+**How to reach it.** When `knowz-vaults.md` records a **Connection** for the vault, use that one. If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID. With no record, set `VAULT_ACCESS` to the first that works:
 
-1. `cli` — the `knowz` CLI is installed (`command -v knowz`): `knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`.
-2. `mcp` — Knowz MCP tools are available under any server prefix: `mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_knowz_*`, or a custom alias. Load deferred schemas with `ToolSearch`. Useful operations: `search_knowledge`, `ask_question`, `get_brief`, `graph_query`, `get_vault_map`.
-3. `none` — neither is present. Continue without vault context and say so once.
+1. `cli` — the `knowz` CLI is installed and signed in (`command -v knowz`; exit code `3` from any call means it is not signed in and `4` that it cannot reach the server, so try the next route): `knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`.
+2. `mcp` — Knowz MCP tools are available under any server prefix: `mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_<connector name>__*`, or a custom alias. Load deferred schemas with `ToolSearch`. Useful operations: `search_knowledge`, `ask_question`, `get_brief`, `graph_query`, `get_vault_map`.
+3. `none` — neither works. Continue without vault context and say so once, with the remedy: `/knowz setup`, or nothing to do now when Knowz is set up but cannot be reached.
 
-Read `knowz-vaults.md` (project root) when it exists to pick the vaults whose routing rules match the goal, rather than querying every vault. Query yourself; no liaison or reader agent is needed for a lookup.
+Read `knowz-vaults.md` (project root) when it exists to pick the vaults whose routing rules match the goal, rather than querying every vault. The CLI and an MCP connector can be signed in to different accounts, so write only through a connection whose vault list contains the target vault's ID, with the ID taken from `knowz-vaults.md` or the user. An ID you looked up yourself does not say which account was meant: when several connections work and none is recorded, name the connection next to the vault at the gate, and in autonomous mode queue the capture. For `cli:<profile>`, add `--profile <profile>` to every `knowz` command. Query yourself; no liaison or reader agent is needed for a lookup.
+
+When `knowz-vaults.md` is missing, search without a vault filter. For the Phase 3 capture, use the only vault if there is one; if there are several, propose the one whose name and description fit this project at the gate. In autonomous mode with several vaults and no clear fit, queue the capture instead of guessing. A capture queued without a chosen vault gets `Target Vault: ask`, and `/knowz flush` asks for it. Suggest `/knowz setup` once in the final report.
 
 **When to query, and why:**
 
@@ -445,9 +447,12 @@ Run the consolidated verification (full tests, lint, type-check, build) once mor
 **Security Posture**: {status}
 **Gaps Found**: {count} — fixed: {count}, disputed: {count}, open: {count}
 **Verification**: {test/lint/build results}
+**Vault capture**: {what will be saved or amended → vault, one line each | nothing durable to capture | vaults off} (reply `no capture` to skip it)
 
 **Recommendation**: {proceed / return to implementation}
 ```
+
+Approving Gate #3 approves the listed capture, so Phase 3 does not ask again. If the user replies `no capture`, make no vault or queue write and record that in the report.
 
 Autonomous mode pauses here for: a HIGH/CRITICAL security finding or `[SECURITY-BLOCK]`, any `[COMPLIANCE-BLOCK]`, ARC completion below 50%, incomplete criteria coverage, a selected security review that has not reported, a `FAILED` test-first baseline that is still unresolved after the gap loop, a reviewer gap you dispute that is HIGH/CRITICAL or concerns a `VERIFY:` criterion or the baseline, or any dropped, weakened, or substituted `VERIFY:` criterion. Otherwise log `[AUTO-APPROVED] Gate #3` and continue. The full template with specialist, officer, lens, and smoke sections is in [references/quality-gates.md](references/quality-gates.md); load it when any of those ran.
 
@@ -458,14 +463,16 @@ Do this yourself (`knowzcode_loop.md` section 3.5):
 1. **Specs → As-Built.** Update each spec to describe what was built. Record every changed, dropped, or added `VERIFY:` line with old and new wording and the user decision. Optionally append ` [test: <path>::<test name>]` to a criterion its test proves.
 2. **Journal shard.** Write one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/{wgid}/YYYYMMDDTHHMMSSZ-arc-completion-{shortid}.md` with frontmatter `wgid`, `type: arc-completion`, `timestamp`, `agent` (`lead` when you finalize inline), `nodeids`, `knowz_sync`, `summary`, and a body covering what changed, the verification evidence, the TDD baseline result, and the Verification Criteria Delta. Never write `knowzcode_log.md` or `knowzcode_tracker.md`.
 3. **Architecture.** If NodeIDs were added, renamed, or removed, update `knowzcode/knowzcode_architecture.md`. Record follow-up debt in the spec's `Debt & Gaps`.
-4. **Vault capture.** When `VAULT_ACCESS` is `cli` or `mcp`, write what a future session would want to find: decisions made and why, conventions established, gotchas and root causes discovered, and corrections to vault entries the code contradicted. Do it once, directly:
-   - Search for an existing item on the same subject first. Amend it (`knowz knowledge amend <id> "<delta>" --wait`, or `amend_knowledge_async`) rather than creating a duplicate; create (`knowz knowledge create ...`, or `create_knowledge`) only for a new subject. Route by `knowz-vaults.md`.
+4. **Vault capture.** When `VAULT_ACCESS` is `cli` or `mcp` and the user did not decline it at the gate, write what a future session would want to find: decisions made and why, conventions established, gotchas and root causes discovered, and corrections to vault entries the code contradicted. Do it once, directly:
+   - Search for an existing item on the same subject first. Amend it rather than creating a duplicate; create only for a new subject. Route by `knowz-vaults.md`.
+   - Amend with `knowz knowledge amend <id> "<delta>" --wait --json`, or `amend_knowledge_async`. The CLI exits `0` even when the amendment failed: it worked only when the JSON says `"status": "completed"`. Create with `knowz knowledge create "<Title>" --file <path> --vault <id>`, or `create_knowledge`.
+   - If the CLI amend reports "API route was not found", that server does not offer the route. Make the same edit with `knowz knowledge get <id> --content --json`, write the full content to a temporary file, and apply only the delta. Keep the rest word for word, because `update` replaces the whole body. Read the item again just before sending, and start over if its content changed. Send it with `knowz knowledge update <id> --file <path>` and read it back. This completes the amend, so do not queue it.
    - Make entries self-contained: names, file paths, numbers, and the reasoning.
-   - If a write fails through one route and the other is available, retry it once through the other (a CLI command can fail where the MCP tool succeeds, and the reverse). If it still fails, append the item once to project-root `knowz-pending.md` and tell the user to run `/knowz flush`.
+   - If a write still fails, look for it first (search the title, or read the item), because a write that timed out may have been applied. If it is not there, retry it once through the other route only when that route reaches the same vault ID. Otherwise append the item once to project-root `knowz-pending.md` and tell the user to run `/knowz flush`.
    - Write the returned ID to `**KnowledgeId:**` in the Workstream file and set the shard's `knowz_sync` accordingly.
    - Capture earlier than Phase 3 only for something that should not wait: an explicit `Log:` request from the user, a HIGH/CRITICAL security finding, or a correction to a vault entry that is actively misleading.
-   When `VAULT_ACCESS = none`, skip the write and say so in the report.
-5. **Close and commit.** Set the Workstream `**Status**` to `Closed`. Stage the implementation files, tests, specs, the new shard, and any architecture update by explicit path, verify `git diff --cached --name-only`, and commit `feat: {goal} (Workstream {wgid})`.
+   When vaults are off for this run, skip the write and say so in the report. When `VAULT_ACCESS = none` but `knowz-vaults.md` exists, Knowz is only out of reach: queue the approved items instead of dropping them. With neither, skip the write and suggest `/knowz setup`.
+5. **Close and commit.** Set the Workstream `**Status**` to `Closed`. Stage the implementation files, tests, specs, the new shard, and any architecture update by explicit path, verify `git diff --cached --name-only`, and commit `feat: {goal} (Workstream {wgid})`. Leave `knowz-pending.md` unstaged: it is a local queue, not project history.
 
 Report:
 
@@ -480,7 +487,7 @@ Report:
 - NodeIDs completed: {list}
 - Specs finalized: {count}
 - Reviewer gaps: {found} found, {fixed} fixed
-- Vault captures: {completed / skipped — reason}
+- Vault captures: {title → vault (ID) | queued: run `/knowz flush` | skipped — reason}
 ```
 
 ---

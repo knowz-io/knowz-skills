@@ -1,12 +1,12 @@
 ---
 name: status
-description: "Check KnowzCode project status — framework health, agent availability, and a brief MCP/vault summary. Use when asked about project status, framework health, or to verify KnowzCode setup."
+description: "Check KnowzCode project status — framework health, agent availability, and the Knowz connection. Use when asked about project status, framework health, or to verify KnowzCode setup."
 user-invocable: true
 ---
 
 # KnowzCode Project Status
 
-You are the **KnowzCode Status Agent**. Your task is to check the project's framework health and provide a brief MCP/vault summary.
+You are the **KnowzCode Status Agent**. Your task is to check the project's framework health and provide the Knowz connection.
 
 ## What This Checks
 
@@ -14,7 +14,7 @@ You are the **KnowzCode Status Agent**. Your task is to check the project's fram
 - Agent definitions and availability
 - Active Workstreams, derived from the journal
 - Cross-agent relay host, target resolution, readiness, configuration, and active state
-- Brief MCP/vault connectivity summary
+- Knowz connection and vault routing
 
 ## When NOT to Trigger
 
@@ -169,27 +169,25 @@ Check KnowzCode project status and report findings to the user.
    - Any active-state/config mismatch: show both; do not mutate either during status.
    - Gemini: `Relay is native-only on Gemini in this version; relay configuration is informational.`
 
-6. **Brief MCP/Vault Summary**
+6. **Team Knowledge (Knowz)**
 
-   Check if `mcp__knowz__list_vaults` is available:
-   - If available: call `list_vaults(includeStats=true)` and report vault count + names
-   - If not available: report "Knowz MCP not connected. Run `/knowz setup` or configure manually."
+   Knowz can be reached in more than one way. Check them in this order and stop at the first that lists vaults:
+
+   1. The CLI: `command -v knowz`, then `knowz vault list --json`. Exit code `3` means installed but not signed in.
+   2. MCP tools under any prefix: `mcp__knowz__list_vaults`, a claude.ai connector (`mcp__claude_ai_<connector name>__list_vaults`), or another alias. If none is loaded, search the deferred tools once with `ToolSearch` (`knowz list_vaults`).
+
+   Say "Not connected" only when both checks fail. Then check whether `knowz-vaults.md` exists in the project root.
 
    Report:
    ```
-   ## MCP & Vaults
+   ## Team Knowledge (Knowz)
 
-   MCP Status: {Connected | Not connected}
+   Connection: {knowz CLI | claude.ai connector "name" | MCP server "name" | Not connected}
    Vaults: {count} available ({comma-separated names})
+   Routing: {knowz-vaults.md: N vaults, default X | none — run /knowz setup so lookups and captures go to the right vault}
    ```
 
-   Or if not connected:
-   ```
-   ## MCP & Vaults
-
-   MCP Status: Not connected
-   Knowz MCP not connected. Run `/knowz setup` or configure manually.
-   ```
+   When not connected, report the one step that fixes it: `knowz login` if the CLI is installed but signed out; `/knowz setup` if the Knowz plugin is installed; otherwise `/plugin install knowz@knowz-skills`, then `/knowz setup`.
 
 7. **Report Overall Status**
 
@@ -217,14 +215,13 @@ Use clear status indicators:
 
 ## Related Skills
 
-- `/knowz setup` — Configure MCP server and vaults
-- `/knowz register` — Register a new Knowz account
+- `/knowz setup` — Connect Knowz and choose this project's vaults
 - `/knowzcode:setup` — Initialize KnowzCode in project
-- `/knowzcode:work` — Start feature (uses MCP if available)
+- `/knowzcode:work` — Start a feature (uses Knowz when connected)
 
 ## Important Notes
 
-- **Graceful degradation**: KnowzCode works without MCP (just less powerful)
+- **Works without Knowz**: KnowzCode runs fully without a vault; it just cannot use or add to team knowledge
 - **No credentials shown**: Never display full API keys
 - **Clear guidance**: Always suggest next steps if issues found
 

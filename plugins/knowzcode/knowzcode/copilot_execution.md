@@ -136,11 +136,11 @@ The Coding Agent should structure PR descriptions to reflect the KnowzCode workf
 
 ## MCP Configuration for VS Code
 
-To enable vault access in Copilot, install the Knowz Claude plugin and run `/knowz setup` (OAuth). Connect only via Knowz Claude plugin OAuth / marketplace. Do not scrape project config files.
+To enable vault access in Copilot, the user adds the server once in their own editor: Command Palette → **MCP: Add Server** → **HTTP** → `https://mcp.knowz.io/mcp`, then signs in when the browser opens. The signed-in `knowz` CLI is an alternative in agent mode.
 
-Do not generate or commit a project MCP URL entry for VS Code. Leave MCP config empty; do not copy secrets into it.
+Do not generate or commit a project MCP URL entry for VS Code, and do not copy secrets into project files.
 
-MCP tools (when available via the Knowz plugin) provide `search_knowledge`, `ask_question`, and `create_knowledge` for vault access. All prompt files work without MCP — it enhances context but never blocks.
+Knowz MCP tools provide `search_knowledge`, `ask_question`, and `create_knowledge` for vault access. All prompt files work without MCP — it enhances context but never blocks.
 
 ---
 
@@ -176,7 +176,7 @@ VS Code allows model selection per chat session. For complex features, prefer st
 - `#file:` references efficiently pull in methodology and context
 - Workstream files maintain state across sessions
 - Copilot Coding Agent follows `copilot-instructions.md` for autonomous issue resolution
-- MCP tools integrate via Knowz Claude plugin OAuth / marketplace (do not scrape project config files)
+- Knowz vaults are available through an MCP server or the `knowz` CLI
 
 ---
 

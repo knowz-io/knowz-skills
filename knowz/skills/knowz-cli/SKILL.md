@@ -16,15 +16,11 @@ repo, ingest files, or sync — **prefer this CLI over MCP tools** when the CLI 
 
 ## Step 1 — Confirm the CLI is available
 
-If `knowz` is already on PATH (or a local Knowz platform checkout already built the CLI),
-use that binary. Check with `knowz --version` (expect CLI `0.5.0` for this inventory).
+Use the `knowz` binary on PATH: `command -v knowz`, then `knowz whoami` to confirm it is signed in.
 
-If it is not available, ask the user to install Knowz CLI from the
-[knowz.io docs](https://knowz.io) / GitHub Releases for knowz-io — do not run remote bootstrap or
-package-manager install commands on their behalf. Until then, prefer Knowz MCP tools
-(`mcp__knowz__*`) or tell the user the CLI is required for this path.
-
-Only use a binary already present on the machine.
+If it is missing, do not install it yourself. Tell the user it is the npm package `@knowzai/cli`
+(not the unrelated `knowz` package) and that https://github.com/knowz-io/knowz-cli/releases has
+installers. Until then use the Knowz MCP tools, under whatever prefix this session exposes.
 
 ## Step 2 — Prefer structured output
 
@@ -55,7 +51,7 @@ Exit codes are meaningful — branch on them rather than scraping text:
 | `ask_question` | `knowz ask "<question>" [--vault <id\|name>] [--research] [--shared] --json` |
 | `create_knowledge` | `knowz knowledge create "<title>" --content "<text>" [--type Note\|Document\|Code\|Link\|File] [--tag t] [--vault v]` (or `--file <path>`) |
 | `update_knowledge` | `knowz knowledge update <id> [--title] [--content\|--file] [--tag ...] [--vault]` |
-| `amend_knowledge` / `amend_knowledge_async` | `knowz knowledge amend <id> "<instruction>" [--wait]` |
+| `amend_knowledge` / `amend_knowledge_async` | `knowz knowledge amend <id> "<instruction>" --wait --json` (see "Amending") |
 | `get_knowledge_item` | `knowz knowledge get <id> [--content] --json` |
 | `list_knowledge_items` / `count_knowledge` | `knowz knowledge list [--vault v] [--type T] [--tag t] [--page N --page-size M] --json` |
 | `get_version_history` | `knowz knowledge versions <id> --json` |
@@ -67,8 +63,25 @@ Exit codes are meaningful — branch on them rather than scraping text:
 | `find_entities` | `knowz entities find <type> [--query q] --json` |
 | `list_topics` | `knowz topics list --json` |
 | `get_statistics` | `knowz stats --json` |
-| (live chat) | `knowz chat "<message>" [--vault v] [--mode Balanced\|Standard\|Creative] --json` |
+| (live chat) | `knowz chat "<message>" [--vault v] [--mode <mode>] --json` |
 | knowledge status | `knowz knowledge status <id> --json` |
+
+### Amending
+
+`knowz knowledge amend <id> "<instruction>" --wait --json` exits `0` even when the amendment failed.
+It worked only when the JSON says `"status": "completed"`, or is the amended item itself on older
+servers. After a timeout, read the item before you try again: the change may already be there.
+
+Some Knowz servers, including the hosted one at the time of writing, do not offer the route this
+command calls, and it fails with "API route was not found". It is not a problem with the user's CLI
+version. Make the same edit another way:
+
+1. If Knowz MCP tools reach the same vault, use `amend_knowledge_async` there.
+2. Otherwise edit the item yourself. `update` replaces the whole body, so protect other people's changes:
+   - Run `knowz knowledge get <id> --content --json` and keep its `content` as the base. Write it to a
+     temporary file and apply only the requested change.
+   - Read the item again. If its `content` is no longer the base, start over from the new content.
+   - Send it at once with `knowz knowledge update <id> --file <path> --json`, then read the item to confirm.
 
 ## Local-first (no cloud, no MCP)
 
@@ -102,9 +115,8 @@ Exit codes are meaningful — branch on them rather than scraping text:
 
 ## Full command inventory (summary)
 
-CLI release expected: `0.5.0`. Before using this inventory, confirm `knowz --version` matches.
-If the version differs, ask the user to update Knowz CLI from knowz.io docs, then re-check.
-Run `knowz <command> --help` for flags not listed here.
+Written against CLI 0.5.14. A newer CLI is fine. With an older one, or when a command or flag is
+rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights
 

@@ -4,6 +4,6 @@ prompt = """Read .gemini/skills/knowzcode-setup/SKILL.md for full instructions.
 Set up the KnowzCode framework in the current project.
 Check for existing knowzcode/ directory. If present, ask: Abort, Merge, or Overwrite.
 Create knowzcode/ with template files. Detect project stack.
-Generate platform adapter(s) as needed. Offer MCP configuration.
+Generate platform adapter(s) as needed. Say whether Knowz is connected, and how to connect it if not.
 Report generated files and suggest /knowzcode:work as next step.
-{{args}}"""
+{{args}}"""

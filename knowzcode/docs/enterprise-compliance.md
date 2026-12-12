@@ -1,79 +1,67 @@
-# Enterprise Compliance & Custom Guidelines
+# Enterprise Compliance
 
-> **Status: Beta.** Stable enough to adopt; defaults are off so it never gets in your way until you opt in.
+> **Beta.** Off by default.
 
-KnowzCode lets an organization wire its **own** guidelines — security rules, API
-conventions, code-quality patterns, design/accessibility standards — into the development
-workflow so they are checked and enforced at the same quality gates a human approves.
+KnowzCode can check your organization's own rules during a run. You write the rules in markdown, list them in a manifest, and mark each one blocking or advisory. A blocking violation stops the gate until it is resolved.
 
-You author guidelines as markdown, register them in a manifest, and flip one switch. From
-then on a persistent **`enterprise-enforcer`** officer loads them, injects required
-verification criteria into specs, and **blocks the audit gate** on violations of any rule
-you mark *blocking*.
+Examples are security rules, API conventions, code quality patterns, and accessibility standards.
 
-> **"Wasn't this removed?"** No. Earlier versions shipped a separate `/knowzcode:compliance`
-> command and a default `enterprise/` folder. In v0.16.0 the command was folded into
-> `/knowzcode:audit compliance` and the folder became opt-in (created on demand), and
-> enforcement was re-homed onto the `enterprise-enforcer` agent. The capability is current
-> and more powerful than before — only its packaging changed.
+## Set it up
 
----
+**1. Create the folder.** Run setup, choose merge if the project is already set up, and answer yes to enterprise compliance:
 
-## Quick start (3 steps)
+```text
+/knowzcode:setup
+```
 
-1. **Create the folder** (if it isn't there yet). Run `/knowzcode:setup` and answer *yes* to
-   "set up enterprise compliance", or copy the skeleton from
-   `knowzcode/knowzcode/enterprise/` into your project's `knowzcode/enterprise/`.
+This creates `knowzcode/enterprise/` in your project.
 
-2. **Author a guideline** — copy `enterprise/templates/guideline-template.md` into
-   `enterprise/guidelines/custom/your-rule.md` and fill it in (see [format](#guideline-file-format)).
-   Or edit the shipped `security.md`, which already contains real rules.
+**2. Write a guideline.** Copy `knowzcode/enterprise/templates/guideline-template.md` to `knowzcode/enterprise/guidelines/custom/your-rule.md` and fill it in. The [format](#guideline-format) is below.
 
-3. **Activate it** — in `enterprise/compliance_manifest.md`, add a row to the **Active
-   Guidelines** table with `Active: true`, and set `compliance_enabled: true`.
+The `security.md` that setup creates is a placeholder. It has no rules in it. For a starting set, copy the [full security guideline](https://github.com/knowz-io/knowz-skills/blob/main/plugins/knowzcode/knowzcode/enterprise/guidelines/security.md) over it and edit it to match your policy.
 
-```bash
-# Verify it loads
+**3. Turn it on.** Make two changes in `knowzcode/enterprise/compliance_manifest.md`:
+
+- Add your file to the Active Guidelines table with `Active` set to `true`. Every guideline that ships is set to `false`.
+- Set `compliance_enabled: true`.
+
+**4. Check that it loads.**
+
+```text
 /knowzcode:audit compliance
 ```
 
-That's it. The next `/knowzcode:work` run auto-spawns the enforcer and enforces your rules.
-
----
+The report names the guidelines it checked. If yours is missing, look at the manifest row and the file name.
 
 ## Folder layout
 
-```
+```text
 knowzcode/enterprise/
-├── compliance_manifest.md        # master switch + which guidelines are active + config
-├── compliance_status.md          # audit history (written back after each run)
-├── guidelines/
-│   ├── security.md               # ships with real rules (SEC-* IDs), blocking
-│   ├── code-quality.md           # starter template (CQ-* IDs)
-│   ├── design.md                 # starter template (DSN-* IDs) — a11y, responsive, tokens
-│   └── custom/                   # YOUR org's guidelines go here
-└── templates/
-    └── guideline-template.md     # copy this to author a new guideline
+  compliance_manifest.md      on/off switch, active guidelines, settings
+  compliance_status.md        history of compliance results
+  guidelines/
+    security.md               placeholder, no rules
+    code-quality.md           starter template
+    design.md                 starter template
+    custom/                   your guidelines
+  templates/
+    guideline-template.md     copy this to start a new one
 ```
 
----
+## Guideline format
 
-## Guideline file format
-
-A guideline is markdown with YAML frontmatter and one or more testable requirements. Each
-requirement carries **ARC criteria** — the discrete, checkable conditions the workflow maps
-onto your code and verifies coverage of.
+A guideline is a markdown file with a short header and one or more requirements. Each requirement lists ARC criteria, the specific conditions KnowzCode checks in your code.
 
 ```markdown
 ---
 guideline_id: CUSTOM-001
-name: "Your Rule Name"
-enforcement: blocking        # blocking | advisory
-applies_to: both             # spec | implementation | both
+name: "API documentation"
+enforcement: blocking
+applies_to: both
 priority: high
 ---
 
-### CUSTOM-API-01: All endpoints require OpenAPI docs
+### CUSTOM-API-01: All endpoints have OpenAPI docs
 
 **Requirement:** Every new HTTP endpoint MUST have an OpenAPI operation entry.
 
@@ -83,132 +71,72 @@ priority: high
 
 **ARC Verification:**
 - ARC_CUSTOM_API_01a: Verify each new route appears in the OpenAPI spec
-- ARC_CUSTOM_API_01b: Verify request/response schemas are defined, not `any`
+- ARC_CUSTOM_API_01b: Verify request and response schemas are defined
 ```
 
-ARC IDs use **underscores** (`ARC_CUSTOM_API_01a`); requirement IDs use **hyphens**
-(`CUSTOM-API-01`). Empty/commented sections are skipped automatically, so the shipped
-`code-quality.md` and `design.md` templates never produce false findings until you fill
-them in.
+| Field | Values |
+|-------|--------|
+| `enforcement` | `blocking` stops the gate. `advisory` is reported, and the run continues |
+| `applies_to` | `spec` is checked at gate 2. `implementation` is checked at gate 3. `both` is checked at each |
 
----
+Requirement IDs use hyphens (`CUSTOM-API-01`). ARC IDs use underscores (`ARC_CUSTOM_API_01a`). Files that hold only template comments are skipped, so an unfilled template reports nothing.
 
-## The manifest
+## What happens in a run
 
-`enterprise/compliance_manifest.md` is the control file.
+Compliance is active when `compliance_enabled` is `true` and at least one active guideline has content. In the Full tier, a read-only agent named `enterprise-enforcer` then takes part:
 
-**Active Guidelines table** — only files listed here with `Active: true` are loaded:
+| Point in the run | What it does |
+|------------------|--------------|
+| Start | Loads the active guidelines and reports which ones apply |
+| Before gate 2 | Lists the criteria each spec must include. A missing blocking criterion stops gate 2 |
+| Build | Returns guidance for the code that a rule covers |
+| Before gate 3 | Checks the changed files, reports how many criteria are met, and passes or blocks |
+| Finish | The result is added to `compliance_status.md` |
 
-```markdown
-| Guideline File | Enforcement | Applies To | Active |
-|:---------------|:------------|:-----------|:-------|
-| security.md          | blocking | both           | true  |
-| custom/your-rule.md  | blocking | both           | true  |
-| code-quality.md      | advisory | implementation | false |
-```
+A block also stops an [autonomous run](./workflow-reference.md#what-still-stops-an-autonomous-run).
 
-**Enforcement levels:**
+**Light runs have no separate compliance check.** The agent applies the rules to its own work. If you have blocking rules, pass `--tier full` so the enforcer runs.
 
-| Level | Behavior |
-|:------|:---------|
-| **blocking** | Violations **stop** workflow progression. In autonomous mode they pause for you, tagged `[COMPLIANCE-BLOCK]`. Must be resolved. |
-| **advisory** | **Reported** only; the workflow continues with documented acceptance. |
+With `--no-enterprise-enforcer`, the reviewer and the other agents in the run check the rules instead. On Codex there is no separate enforcer, and the main agent does this work under the same settings.
 
-**Applies-to scope:** `spec` (checked at Gate #2), `implementation` (checked at Gate #3),
-or `both`.
+## Settings
 
----
+All settings are in the manifest.
 
-## How enforcement works
+| Setting | Default | Effect |
+|---------|---------|--------|
+| `compliance_enabled` | `false` | Turns compliance on |
+| `skip_empty_guidelines` | `true` | Skips files that hold only template comments |
+| `include_in_audit` | `true` | Includes compliance in a full `/knowzcode:audit`. An explicit `/knowzcode:audit compliance` always runs |
+| `require_signoff_for_finalization` | `false` | Blocks the final commit until blocking violations are resolved |
+| `show_advisory_issues` | `true` | Shows advisory findings in reports. Blocking findings always show |
+| `mcp_compliance_enabled` | `false` | Uses Knowz vaults for rules and audit history |
+| `compliance_vault_id` | empty | Vault that holds your standards |
+| `audit_trail_vault_id` | empty | Vault that receives audit history |
+| `guideline_knowledge_ids` | empty list | Specific Knowz entries to enforce |
+| `guideline_vault_sources` | empty list | Vaults to search for rules |
+| `pull_standards_at_start` | `true` | Loads vault standards when a run starts |
+| `push_audit_results` | `true` | Saves review results to the vault |
+| `push_completion_records` | `true` | Saves a record of each finished Workstream to the vault |
+| `preserve_guideline_provenance` | `true` | Records which vault and entry each rule came from |
 
-When `compliance_enabled: true` and at least one enforcement source exists, the
-`enterprise-enforcer` officer auto-spawns at Stage 0 of a `/knowzcode:work` Tier 3 run and
-rides through every gate:
+The last four apply only when `mcp_compliance_enabled` is `true`.
 
-| Stage / Gate | What the enforcer does |
-|:--|:--|
-| **Stage 0** | Loads the manifest + guidelines, returns the "Compliance Posture" with intended-recipient labels, and lets the lead route `SEC-*` IDs to the security-officer and `DSN-*` IDs to the frontend-designer with targeted messages. |
-| **Stage 1 → Gate #2 (Specs)** | Maps each unit of work to applicable guidelines and **injects required VERIFY/ARC criteria into the specs**. Missing blocking criteria → `[COMPLIANCE-BLOCK-SPEC]`. |
-| **Stage 2A (build)** | DMs builders working on guideline-relevant code with the exact requirements. |
-| **Stage 2B → Gate #3 (Audit)** | Cross-references changed files, produces the canonical finding table with ARC coverage %, and issues `PASS` or `[COMPLIANCE-BLOCK]`. A blocking tag **pauses autonomous mode**. |
-| **Phase 3 (finalize)** | Hands the audit summary to the closer, which appends it to `compliance_status.md`. |
+## Other places to keep rules
 
-**Fallback path.** When the enforcer is disabled (`--no-enterprise-enforcer`) or unavailable
-(Tier 2 Light or sequential delegation), per-agent compliance hooks in `reviewer`, `architect`,
-`test-advisor`, and `security-officer` perform the checks inline instead.
+- **One file.** Put a small set of rules in `knowzcode/enterprise.md`.
+- **A Knowz vault.** Set `mcp_compliance_enabled: true`, then set `compliance_vault_id`, `guideline_vault_sources`, or `guideline_knowledge_ids`. Every project that points at the vault then shares one set of rules. A vault entry that does not say how strict it is counts as advisory.
 
----
+With `--no-mcp`, or when the vault cannot be reached, vault rules are not loaded. KnowzCode says so at the next gate and does not count them as met.
 
-## Configuration keys
+## Use in CI
 
-All keys live in the manifest's `## Configuration` and `## MCP-Based Compliance` blocks.
-Every key below is honored by the workflow (defaults in parentheses):
-
-| Key | Default | Effect |
-|:----|:--------|:-------|
-| `compliance_enabled` | `false` | Master switch. |
-| `skip_empty_guidelines` | `true` | Skip guideline files that are only commented templates. |
-| `include_in_audit` | `true` | In a *general* `/knowzcode:audit`, run the compliance reviewer. (An explicit `/knowzcode:audit compliance` always runs regardless.) |
-| `require_signoff_for_finalization` | `false` | Block Phase 3 finalization until blocking-tier compliance is resolved (Phase 3 "Compliance Sign-Off" gate). |
-| `show_advisory_issues` | `true` | When false, gate/audit reports show blocking-tier findings only. |
-| `mcp_compliance_enabled` | `false` | Enable vault-based standards + audit trails. |
-| `compliance_vault_id` / `audit_trail_vault_id` | `""` | Enterprise vault(s) for standards and audit history. |
-| `guideline_knowledge_ids` / `guideline_vault_sources` | `[]` | Pull guidelines from specific Knowz items/vaults. |
-| `pull_standards_at_start` | `true` | Pull team-wide standards from the enterprise vault at workflow start. |
-| `push_audit_results` | `true` | Push Phase 2B audit results to the audit-trail vault. |
-| `push_completion_records` | `true` | Push Workstream completion records after Phase 3. |
-| `preserve_guideline_provenance` | `true` | Record vault/KnowledgeId provenance in Workstream + reports. |
-
----
-
-## Alternate guideline sources
-
-You don't have to use the `guidelines/` folder. The enforcer also accepts:
-
-- **A single `knowzcode/enterprise.md` file** — a lightweight way to drop in one set of
-  rules without the folder structure.
-- **MCP vault sources** — set `mcp_compliance_enabled: true` with a `compliance_vault_id`,
-  or list specific `guideline_vault_sources` / `guideline_knowledge_ids`, to pull org-wide
-  standards from Knowz vaults at kickoff (with provenance preserved and audit trails pushed
-  back).
-
-Any one of these is enough to activate enforcement.
-
----
-
-## CI integration
-
-For comprehensive compliance checking, use the agent audit:
-
-```bash
-# Full compliance audit (spec + implementation)
-/knowzcode:audit compliance
-```
-
-Spec-tier checks verify each active guideline's ARC criteria appear in `knowzcode/specs/`.
-Implementation-tier checks are reported with detail, covering your blocking and advisory
-rules. The agent audit is the authoritative gate — it loads your active guidelines, injects
-verification criteria into the workflow, and blocks Gate 3 on violations.
-
-> **For CI/CD pipelines:** Run `/knowzcode:audit compliance` in your pipeline to gate on
-> active guidelines. Substantive compliance enforcement requires the agent audit; static
-> script checks cannot verify implementation-tier rules accurately. The agent-driven audit
-> is the canonical gate.
-
----
-
-## Platform notes
-
-- **Claude Code** uses the `enterprise-enforcer` agent as the centralized owner.
-- **Codex** has no separate agents; its coordinator owns enforcement directly (see
-  `knowzcode/codex_execution.md`). All the config keys above behave identically.
-
----
+`/knowzcode:audit compliance` is read-only and reports in text. It does not set an exit code, so a pipeline has to read the report and decide whether to fail. Treat it as a review aid, and keep deterministic checks, such as linters and security scanners, as the hard gate.
 
 ## See also
 
-- [`enterprise/compliance_manifest.md`](../knowzcode/enterprise/compliance_manifest.md) — the live control file and full key reference.
-- [`enterprise/templates/guideline-template.md`](../knowzcode/enterprise/templates/guideline-template.md) — starting point for a new guideline.
-- [`agents/enterprise-enforcer.md`](../agents/enterprise-enforcer.md) — the enforcer's full behavior spec.
-- White-label config (`enterprise.json`) is a **separate** feature — brand name + MCP/API
-  endpoints — not related to compliance guidelines.
+- [Compliance manifest](../knowzcode/enterprise/compliance_manifest.md)
+- [Guideline template](../knowzcode/enterprise/templates/guideline-template.md)
+- [enterprise-enforcer agent](../agents/enterprise-enforcer.md)
+
+The white-label file `enterprise.json` is a separate feature. It changes brand names, not rules.

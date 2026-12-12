@@ -38,13 +38,9 @@ const STABLE_NAMES = [
   '{plan|investigation|workgroup|user_input|none}',
 ];
 
-// The only prose that may still say "WorkGroup": the rule itself, and the user
-// docs where they explain the folder name and the archived tracker's column.
+// The only prose that may still say "WorkGroup" is the rule itself.
 // Mirrors under plugins/knowzcode/knowzcode/ share their source's allowance.
-const EARLIER_TERM_LINES = new Map([
-  [LOOP, 1],
-  ['knowzcode/docs/understanding-knowzcode.md', 2],
-]);
+const EARLIER_TERM_LINES = new Map([[LOOP, 1]]);
 
 function allowance(file) {
   const mirrored = file.replace(/^plugins\/knowzcode\/knowzcode\//, 'knowzcode/knowzcode/');

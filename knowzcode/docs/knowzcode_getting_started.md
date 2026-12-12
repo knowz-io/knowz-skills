@@ -1,538 +1,134 @@
-# Getting Started with KnowzCode: A Complete Guide
+# Getting Started with KnowzCode
 
-KnowzCode is a systematic development methodology that adds TDD, quality gates, and living documentation to AI-assisted development. It uses a structured loop and a library of prompts to build software that is well-documented, properly tested, and robust enough for long-term maintenance.
+This guide covers your first run, the files it creates, and how to resume or upgrade. To install, follow the [quick start](../README.md#quick-start). Commands are written as they appear in Claude Code. Other tools [name them slightly differently](../README.md#platforms).
 
-**Why KnowzCode?** Without structure, AI-driven projects tend toward unmanageable complexity, outdated documentation, and inconsistent quality. KnowzCode adds process to prevent this.
+## Set up a project
 
----
+Run this once in each repository:
 
-## Table of Contents
-
-1. [Quick Start](#quick-start-your-first-project-with-knowzcode)
-2. [Installation](#installation)
-3. [Initial Setup Process](#initial-setup-process)
-4. [The KnowzCode Loop](#the-heart-of-knowzcode-the-four-step-loop)
-5. [Daily Workflow](#your-daily-workflow)
-6. [Specialized Workflows](#specialized-workflows)
-7. [Command Reference](#command-reference)
-8. [Troubleshooting](#troubleshooting)
-9. [Best Practices](#best-practices-for-success)
-10. [MCP Integration (Cloud Features)](#mcp-integration-cloud-features)
-11. [Migration from Pre-Release Versions](#migration-from-pre-release-versions)
-
----
-
-## Quick Start: Your First Project with KnowzCode
-
-### Overview of the Process
-
-Unlike traditional setups, KnowzCode has a unique workflow:
-
-1. **Prepare** your project vision (3 key files)
-2. **Build** an initial prototype with AI
-3. **Install** KnowzCode to manage the project going forward
-4. **Develop** systematically using the KnowzCode loop
-5. **Start the automated loop** with `/kc` to capture your PrimaryGoal and initialize the active Workstream todo list
-
-This approach ensures KnowzCode documents what you ACTUALLY built, not just what you planned.
-
----
-
-## Installation
-
-### Claude Code Plugin (Recommended)
-
-```bash
-/plugin marketplace add knowz-io/knowz-skills
-/plugin install knowzcode@knowz-skills
-cd your-project/
+```text
 /knowzcode:setup
 ```
 
-### Other Hosts
+Setup reads your project files to find the language, package manager, test command, and build command. Then it asks about:
 
-Each host installs KnowzCode with its own plugin system. No separate installer is needed.
+- the project's name, goal, and architecture style
+- your testing, code style, and quality preferences
+- the [execution profile](./execution-profiles.md)
+- optional parts: builder limits, files for other AI tools, the cross-agent relay, and enterprise compliance
+
+You can skip the project and preference questions and fill in the files later. If Knowz is connected, the last step offers to create `knowz-vaults.md`, which tells KnowzCode which vault to use for what. It holds no credentials, so commit it and your team gets the same routing.
+
+If `knowzcode/` already exists, setup asks what to do:
+
+- **Abort** changes nothing.
+- **Merge** adds files that are missing and leaves the rest alone.
+- **Overwrite** resets the framework files to the shipped templates. That includes your project, architecture, preference, and settings files. It keeps your specs, journal, Workstream files, and handoffs. Commit first, so you can bring your edits back.
+
+## Your first run
+
+Pick a small feature that has tests nearby.
+
+```text
+/knowzcode:work "Add password reset by email"
+```
+
+Not sure what to build, or how? Start with a question or a plan:
+
+```text
+/knowzcode:explore "how do we send email today?"
+/knowzcode:explore "plan password reset by email"
+```
+
+A question gets an answer in the chat. A planning request also writes `knowzcode/planning/{slug}.md`. Read it, then say "go ahead" to build it.
+
+### What each gate asks
+
+A larger change stops three times. A small one stops once: it shows the change, the spec, and the planned vault entry together.
+
+| Gate | What you see | What to check |
+|------|--------------|---------------|
+| 1. Change Set | The capabilities and files the change touches, and the risks | Is anything missing? Is anything there that you did not ask for? |
+| 2. Specifications | The rules, the interfaces, and the `VERIFY:` criteria | Would you accept the work if exactly these statements were true? |
+| 3. Audit results | How many criteria are proven, the test-first result, security findings, gaps found and fixed, and the planned vault entry | Are the open items acceptable? Is the vault entry worth keeping? |
+
+Answer in plain words. "Approved" moves on. Anything else is feedback, and the agent revises and asks again. At the last gate, "no capture" skips the vault entry and keeps everything else.
+
+Gate 2 matters most. The reviewer checks the code against those criteria, so a missing criterion is a check nobody makes. An approved criterion is never dropped or weakened without your recorded decision.
+
+To run without stopping, see [autonomous mode](./workflow-reference.md#autonomous-mode).
+
+## Concepts
+
+**NodeID.** A permanent name for one area of your system, such as `Authentication` or `Checkout`. It names a domain, not a file. Each NodeID has a spec, so the next change to that area starts from what is already written down.
+
+**Spec.** A short file at `knowzcode/specs/{NodeID}.md` with four sections: Rules & Decisions, Interfaces, Verification Criteria, and Debt & Gaps. After the build it is updated to describe what was really built.
+
+**`VERIFY:` criterion.** One testable statement in a spec. For example: `VERIFY: a reset link older than one hour is rejected`.
+
+**Change Set.** All the NodeIDs that have to change together for one goal. For password reset that might be a new `PasswordReset`, plus changes to `Authentication` and `Notifications`.
+
+**Workstream.** One run of the workflow, from goal to commit. Its ID looks like `kc-feat-password-reset-20260115-093045`. The journal entries and commits from the run carry that ID.
+
+**Journal.** One small file for each event, such as a finished Workstream or a fix. Entries are never edited. A correction is a new entry.
+
+## Where things are
+
+| You want | Look at |
+|----------|---------|
+| What an area does now, and why | `knowzcode/specs/{NodeID}.md` |
+| The system as a whole | `knowzcode/knowzcode_architecture.md` |
+| Project goals, stack, and standards | `knowzcode/knowzcode_project.md` |
+| Your preferences | `knowzcode/user_preferences.md` |
+| Plans from `/knowzcode:explore` | `knowzcode/planning/` |
+| What happened, and when | `knowzcode/journal/` |
+| Known debt | The Debt & Gaps section of each spec |
+| Settings | `knowzcode/knowzcode_orchestration.md` |
+| The rules the agent follows | `knowzcode/knowzcode_loop.md` |
+| Which vault is used for what | `knowz-vaults.md` in the project root |
+
+Commit the `knowzcode/` folder. Its `.gitignore` already leaves out files that belong to one machine or one session: `environment_context.md`, `workgroups/`, `handoffs/`, `.scratch/`, and `*.local.md`.
+
+To see recent history, sort the journal entries by file name. Each name starts with a UTC timestamp:
 
 ```bash
-# OpenAI Codex
-codex plugin marketplace add knowz-io/knowz-skills
-codex plugin add knowzcode@knowz-skills
-
-# GitHub Copilot CLI
-copilot plugin marketplace add knowz-io/knowz-skills
-copilot plugin install knowzcode@knowz-skills
-
-# Gemini CLI
-gemini extensions install https://github.com/knowz-io/knowz-skills --auto-update
+ls knowzcode/journal/*/*/*.md | sort -t/ -k5 -r | head
 ```
 
-**Cursor:** open **Customize**, choose **From GitHub Repository**, enter `knowz-io/knowz-skills`, and install **knowzcode**.
+Work is still in flight when its journal folder has no `arc-completion` or `workgroup-abandoned` entry. The `ungrouped` folder does not count, because it holds single events such as fixes. `/knowzcode:status` lists the work in flight for you.
 
-After installing, ask the agent to "set up KnowzCode in this project" (`/knowzcode:setup` in Claude Code and Gemini CLI; Codex, Copilot CLI and Cursor list the same skill unprefixed as `setup`). Setup also offers adapter files for hosts without a plugin system (Windsurf, Copilot in VS Code).
+## Recovery
 
-### Alternative: Download ZIP
+**The session ended or the context was cleared.** Say "continue". KnowzCode finds the latest handoff or the Workstream in flight and resumes at the recorded phase. It trusts the current state of git over anything the handoff says. If the run was autonomous, KnowzCode says so and keeps approving the gates. Tell it if you want them back.
 
-1. **Download the latest release:** [knowzcode.starter.zip](https://github.com/knowz-io/knowzcode/releases/latest)
-2. **Keep the ZIP file handy** - you'll extract it AFTER your initial build
+**You want to stop now and resume later.** Save a handoff first:
 
-The ZIP contains:
-```
-your-project/
-└── knowzcode/                    # Everything inside!
-    ├── knowzcode_project.md
-    ├── knowzcode_architecture.md
-    ├── knowzcode_loop.md
-    ├── knowzcode_tracker.md      # frozen archive stub
-    ├── knowzcode_log.md          # frozen archive stub
-    ├── environment_context.md
-    ├── journal/                  # immutable work shards (tracked in git)
-    ├── specs/
-    ├── workgroups/               # local session state (gitignored)
-    └── prompts/
+```text
+/knowzcode:regroup
 ```
 
----
+This writes `knowzcode/handoffs/{date}-{slug}.md` and prints a prompt to paste into a new session. Handoffs are not committed, so they stay on this machine.
 
-## Initial Setup Process
+**A gate looks wrong.** Say what to change. The agent revises and presents the gate again.
 
-### Step 1: Prepare Your Vision (Before Any Coding)
+**The agent is blocked.** It shows a Blocker Report with five choices: change the spec, change the approach, split the work, accept a documented gap, or cancel.
 
-You need to create three foundational documents. There are many ways to approach this - through conversation with your AI, using specific prompts, or a combination. Here's one structured approach:
+**You want to cancel.** Say so. KnowzCode does not reset, revert, or stash your files. It records why the work stopped, marks the Workstream abandoned, and leaves your working tree for you to decide.
 
-#### Option A: Structured Design Strategy Approach
+**A vault save failed.** The entry is kept in `knowz-pending.md` in the project root. That file is a local queue, so do not commit it. Send the entry later:
 
-1. **Blueprint/Design Document** (using a Design Strategy prompt)
-   - One effective method is using a UI/UX Design Strategy System prompt
-   - This generates Design Pillars → Implementation Tasks → Visual Blueprint
-   - Provides comprehensive strategic foundation for your project
-
-2. **Project Overview** (`knowzcode/knowzcode_project.md`)
-   - Create through conversation with your AI based on your blueprint
-   - Or use `/knowzcode:setup` to generate a starter template
-   - Defines technology stack, standards, and scope
-
-3. **Architecture Diagram** (`knowzcode/knowzcode_architecture.md`)
-   - Design through discussion with your AI using your blueprint as reference
-   - Or use `/knowzcode:setup` to generate a starter template
-   - Creates the technical system design
-
-#### Option B: Conversational Approach
-
-Simply have an extended conversation with your AI about:
-- What you want to build
-- Who will use it
-- Core features and functionality
-- Technical preferences
-- System design
-
-#### Option C: Hybrid Approach
-
-Mix prompts and conversation:
-- Start with a structured prompt for initial ideas
-- Refine through conversation
-- Use specific prompts for technical details
-
-**Pro tip:** Create all three documents in the same chat session, allowing each to inform and refine the others. The key is having clear, comprehensive plans before any code is written.
-
-### Step 2: Build Your Initial Prototype
-
-1. **Give all three documents to your AI**
-   ```
-   "Here are my project plans: [paste the 3 documents]
-   Please build the initial version of this application."
-   ```
-
-2. **Let the AI build the first version**
-   - It will create the basic structure
-   - Implement core features
-   - Set up the project
-
-3. **Test and verify** the initial build works
-
-### Step 3: Install KnowzCode (After Initial Build)
-
-NOW install KnowzCode into your project:
-
-```bash
-# Recommended: install the plugin for your host (see Installation), then
-cd your-project/
-/knowzcode:setup
-
-# Or extract the ZIP if you downloaded it
-unzip knowzcode.starter.zip -d your-project/
+```text
+/knowz flush
 ```
 
-You should see:
-```
-your-project/
-├── your-code-files...        (already built)
-└── knowzcode/                   (just installed)
-    ├── environment_context.md
-    ├── knowzcode_project.md
-    └── ... other KnowzCode files
-```
+**KnowzCode says it is not set up.** Run `/knowzcode:setup`, then check with `/knowzcode:status`.
 
-### Step 4: Initialize and Audit
+## Upgrading
 
-If using Claude Code with the KnowzCode plugin:
-```bash
-/knowzcode:setup
-/knowzcode:audit
-```
+Update the plugin through your tool's plugin manager. Behavior changes arrive with the plugin, and settings you left on `auto` pick up the new meaning.
 
-If using prompts directly with any AI:
-1. Give the AI your project context files
-2. Run the Loop 1A prompt to verify the system recognizes your codebase
-3. The AI will audit the installation and identify any missing NodeIDs
+The files in your project's `knowzcode/` folder are not updated with it. They keep working. To add files that a newer version introduced, run `/knowzcode:setup` and choose merge. To reset the ones you already have, choose overwrite, after reading [what it replaces](#set-up-a-project).
 
-### Step 5: Begin Systematic Development
+Two older files may still be there: `knowzcode_tracker.md` and `knowzcode_log.md`. They are read-only history from before the journal, and nothing writes to them.
 
-You're now ready to use the KnowzCode loop for all future development!
-
-If using Claude Code:
-```bash
-/knowzcode:work "your first feature goal"
-```
-
-If using prompts directly:
-> Start with `knowzcode/prompts/[LOOP_1A]__Propose_Change_Set.md`
-
----
-
-## The Heart of KnowzCode: The Four-Step Loop
-
-Every feature you build follows this robust, structured, and verification-driven loop:
-
-```
-┌────────────────────────────────────────────────────────┐
-│                    THE KNOWZCODE LOOP                     │
-│                                                        │
-│  You Provide a `PrimaryGoal` (e.g., "Add user login")  │
-│                      ↓                                 │
-│  [LOOP 1A] Propose Change Set                          │
-│       ↓ (Agent analyzes impact, you approve)           │
-│  [LOOP 1B] Draft Specs                                 │
-│       ↓ (Optional: Spec Verification for large sets)   │
-│  [LOOP 2A] Implement Change Set                        │
-│       ↓ (Agent builds & runs initial tests)            │
-│  [LOOP 2B] Verify Implementation                       │
-│       ↓ (Agent audits code vs. spec, reports %)        │
-│  [LOOP 3] Finalize & Commit                            │
-│       ↓ (Agent updates docs, logs, and commits)        │
-│                                                        │
-│  ← Return to Start Work Session for the next Goal      │
-└────────────────────────────────────────────────────────┘
-```
-
-### What Each Step Does:
-
-**`knowzcode/prompts/[LOOP_1A]__Propose_Change_Set.md`**
-*   **Agent's Job:** Analyzes the `PrimaryGoal` and identifies every single new or existing node that will be affected.
-*   **Your Job:** Review and approve the proposed Change Set.
-
-**`knowzcode/prompts/[LOOP_1B]__Draft_Specs.md`**
-*   **Agent's Job:** Opens the Workstream for the approved nodes and writes detailed specifications.
-*   **Your Job:** Review the specs in the `knowzcode/specs/` directory.
-*   **Quality Gate:** For large Change Sets (≥10 NodeIDs), the AI will recommend running a `Spec_Verification_Checkpoint` to ensure quality before implementation.
-
-**`knowzcode/prompts/[LOOP_2A]__Implement_Change_Set.md`**
-*   **Agent's Job:** Writes all code, runs tests, and performs an initial verification against specs.
-*   **Your Job:** Monitor progress, available for any blockers.
-
-**`knowzcode/prompts/[LOOP_2B]__Verify_Implementation.md`**
-*   **Agent's Job:** Performs a **read-only audit** comparing the implemented code to the specifications. It reports a factual completion percentage (e.g., "85% complete").
-*   **Your Job:** Decide whether to fix the gaps, accept the work, or modify the specs.
-
-**`knowzcode/prompts/[LOOP_3]__Finalize_And_Commit.md`**
-*   **Agent's Job:** Updates specs to "as-built" state, logs work, commits.
-*   **Your Job:** Nothing - this step is fully automated.
-
----
-
-## Your Daily Workflow
-
-### Starting Every Work Session
-
-If using Claude Code:
-```bash
-/knowzcode:work "your next feature goal"
-```
-
-If using prompts directly, start with Loop 1A. The agent will:
-- Sync with your project state
-- Review recent changes
-- Propose a Change Set for your goal
-
-### Building a New Feature (Example with Quality Gates)
-
-This example shows how the new quality gates work with a large feature.
-
-```
-You: /knowzcode:work "Implement a full e-commerce checkout flow"
-  (or: knowzcode/prompts/[LOOP_1A]__Propose_Change_Set.md)
-Agent: [Starts LOOP 1A]
-      "This is a large feature affecting 12 NodeIDs. [...] Approve this Change Set?"
-
-You: "I approve"
-Agent: [Starts LOOP 1B]
-      "...Drafted specs for all 12 NodeIDs. Based on a Change Set size of 12, I recommend we proceed to the Spec Verification Checkpoint."
-
-You: knowzcode/prompts/Spec_Verification_Checkpoint.md
-Agent: "Specification Verification Checkpoint complete. All specs are present and meet quality standards. Ready to proceed."
-
-You: knowzcode/prompts/[LOOP_2A]__Implement_Change_Set.md
-Agent: [Implements all 12 nodes...]
-      "Implementation and Initial Verification for WorkstreamID [ID] is complete. The Change Set is now ready for the Loop 2B Implementation Completeness Audit."
-
-You: knowzcode/prompts/[LOOP_2B]__Verify_Implementation.md
-Agent: "Audit complete.
-      - Overall Implementation Completion: 80%
-      - Fully Implemented: 8/12 nodes
-      - Partially Implemented: 2/12 nodes (missing error handling)
-      - Not Implemented: 2/12 nodes (payment gateway timeout logic)
-      Awaiting Orchestrator decision."
-
-You: "Return to Loop 2 to implement the missing requirements."
-Agent: [Returns to implementation to fix gaps...]
-```
-
----
-
-## Specialized Workflows
-
-### Quick Fixes (Micro-Fix)
-For tiny changes (typos, small CSS tweaks):
-```
-knowzcode/prompts/Execute_Micro_Fix.md
-
-Target: Authentication
-Issue: Fix typo in button text "Sigin" -> "Sign in"
-```
-
-### Handling Bugs
-When something is broken, use the micro-fix workflow or a full work session:
-```bash
-/knowzcode:fix "Authentication - Login returns 500 error after 5 failed attempts"
-# or for larger fixes:
-/knowzcode:work "Fix login 500 error after 5 failed attempts"
-```
-
-### Code Cleanup (Refactoring)
-To improve existing code:
-```
-knowzcode/prompts/Refactor_Node.md
-
-Target NodeID: UserSearch
-Refactoring Goal: Optimize database queries to reduce N+1 problem
-```
-
-### Planning Features
-Before building, research your approach:
-```bash
-/knowzcode:explore "Add social login with Google and GitHub OAuth"
-/knowzcode:explore "Email notification system architecture"
-```
-
----
-
-## Command Reference
-
-### Claude Code Commands
-| Command | Purpose | When to Use |
-|:--------|:--------|:------------|
-| `/knowzcode:setup` | Initialize KnowzCode in project | Once, at project setup |
-| `/knowzcode:work <goal>` | Start feature workflow | Every new feature or fix |
-| `/knowzcode:explore <topic>` | Research before implementing | When investigating options |
-| `/knowzcode:audit [type]` | Run quality audits | Periodic quality checks |
-| `/knowzcode:fix <target>` | Quick targeted fix | Typos, small bugs |
-| `/knowz save` | Capture learnings to vault | After discoveries |
-| `/knowzcode:status` | Check MCP connection | Verify setup |
-
-### Core Loop Prompts (for any AI platform)
-| Prompt | Purpose | When to Use |
-|:-------|:--------|:------------|
-| `knowzcode/prompts/[LOOP_1A]__Propose_Change_Set.md` | Analyze feature impact | Start of each feature |
-| `knowzcode/prompts/[LOOP_1B]__Draft_Specs.md` | Create blueprints | After approving Change Set |
-| `knowzcode/prompts/Spec_Verification_Checkpoint.md` | **Quality Gate:** Verify specs | Recommended for large Change Sets |
-| `knowzcode/prompts/[LOOP_2A]__Implement_Change_Set.md` | Build and test | After approving specs |
-| `knowzcode/prompts/[LOOP_2B]__Verify_Implementation.md` | **Quality Gate:** Audit code | After implementation |
-| `knowzcode/prompts/[LOOP_3]__Finalize_And_Commit.md` | Document and commit | After audit passes |
-
-### Quick Actions
-| Prompt | Use Case |
-|:-------|:---------|
-| `knowzcode/prompts/Execute_Micro_Fix.md` | Typos, small tweaks |
-| `knowzcode/prompts/Refactor_Node.md` | Code quality improvements |
-| `knowzcode/prompts/Investigate_Codebase.md` | Codebase questions |
-
----
-
-## Troubleshooting
-
-### Common Issues and Solutions
-
-#### "Command not found" or environment errors
-**Symptoms:** AI tries to run commands that don't work
-
-**Solutions:**
-- Check `knowzcode/environment_context.md` was filled out during installation
-- Verify commands work in your terminal
-- Common fixes:
-  - Use `python3` instead of `python`
-  - Add `npx` before commands
-  - Include virtual environment activation
-
-#### AI seems confused about project state
-**Symptoms:** AI suggests already-completed tasks or misunderstands architecture
-
-**Solutions:**
-- Run `/knowzcode:work` or start a new loop from Loop 1A to resync
-- Check every NodeID named in recent journal shards has a spec file
-- Verify architecture diagram matches implementation
-- Ensure recent changes were committed
-
-#### Initial build doesn't match plans
-**Symptoms:** What was built differs significantly from blueprints
-
-**Solutions:**
-- This is normal! Plans evolve during implementation
-- Run `/knowzcode:audit` to reconcile documentation with actual state
-- Review the reconciled files carefully before approving
-- The system documents reality, not ideals
-
-#### Changes aren't being tracked
-**Symptoms:** Progress percentage wrong, work not showing as verified
-
-**Solutions:**
-- Follow the complete 4-step Loop
-- Check `knowzcode/journal/` — a completed Workstream should have an
-  `arc-completion` shard in its folder, and its specs should read "As-Built"
-- Verify git commits are happening (journal shards are committed with the change)
-- Don't skip steps - each updates different files
-
-### Getting Help
-
-When stuck, check these in order:
-1. **Review recent journal shards** - `ls knowzcode/journal/*/*/*.md | sort -r | head`
-2. **Check `knowzcode/specs/`** - Ensure dependencies and as-built state are correct
-3. **Verify architecture** - Missing connections cause confusion
-4. **Test environment commands** - Manual testing reveals broken commands
-5. **Review recent git commits** - See what actually changed
-
----
-
-## Best Practices for Success
-
-### For Initial Setup
-- **There's no single "right way"** - Use prompts, conversation, or hybrid approaches
-- **Take time with your blueprints** - Good planning makes everything smoother
-- **Start with a simple project** - Learn KnowzCode with something manageable
-- **Review reconciliation carefully** - This sets the foundation
-
-### For Daily Development
-- **Always start with a work session** - Keeps AI synchronized
-- **Trust the process** - The loop prevents problems
-- **Review specs before implementation** - Catches issues early
-- **Use planning prompts for complex features** - Saves time overall
-
-### For Long-term Success
-- **Regular health checks** - Run Architecture Health Review monthly
-- **Address technical debt** - Don't let REFACTOR_ tasks pile up
-- **Keep environment updated** - When tools change, update the file
-- **Embrace the commits** - Clean history helps debugging
-
----
-
-## Next Steps
-
-1. Prepare your three foundational documents
-2. Build your initial prototype
-3. Install KnowzCode: install the plugin for your host and run `/knowzcode:setup`, or copy the `knowzcode/` directory
-4. Start systematic development with `/knowzcode:work "your first goal"`!
-
-Remember: The first project might feel slow as you learn the workflow, but each subsequent project becomes faster and more natural. KnowzCode's value increases as projects grow in complexity.
-
----
-
-## MCP Integration (Cloud Features)
-
-KnowzCode works perfectly without cloud features — agents use traditional file search and reading tools. But connecting to **KnowzCode Cloud** via Model Context Protocol (MCP) adds AI-powered enhancements:
-
-- **Vector Knowledge Search** — Semantic search across indexed code and documentation
-- **AI-Powered Q&A** — Ask questions with optional research mode (8000+ token comprehensive answers)
-- **Learning Capture** — Save patterns, decisions, and conventions to your knowledge vault
-- **Smart Context** — Agents automatically receive relevant context for their tasks
-
-### Available MCP Tools
-
-| Tool | Purpose |
-|:-----|:--------|
-| `search_knowledge` | Vector search across vaults with tag/date filtering |
-| `ask_question` | AI Q&A with optional `researchMode` for comprehensive answers |
-| `create_knowledge` | Save learnings, notes, decisions to vault |
-| `update_knowledge` | Update existing knowledge items |
-| `get_knowledge_item` | Retrieve item by ID with related items |
-| `bulk_get_knowledge_items` | Batch fetch up to 100 items |
-| `list_vaults` | List accessible vaults with stats |
-| `list_vault_contents` | Browse vault items with filters |
-| `find_entities` | Find people, locations, events in your knowledge |
-
-### Setup
-
-Connect through Claude OAuth / marketplace:
-
-```bash
-claude plugin install knowz
-/knowz setup
-```
-
-```bash
-# Install the Knowz companion plugin, then connect with OAuth / marketplace
-claude plugin install knowz
-/knowz setup
-
-# Confirm KnowzCode can see the connection
-/knowzcode:status
-```
-
-
-### How Agents Use MCP
-
-Once connected, KnowzCode agents automatically use MCP tools:
-
-| Agent | Uses MCP For |
-|:------|:-------------|
-| **Analyst** | `search_knowledge` to find related code and past decisions |
-| **Architect** | `ask_question` for conventions, `search_knowledge` for patterns |
-| **Builder** | `search_knowledge` for similar implementations |
-| **Closer** | `create_knowledge` to capture learnings automatically |
-
-### Configuration Scopes
-
-Choose the MCP scope during the `/knowz setup` OAuth flow:
-
-- **local** (default): Only this project, private to you
-- **project**: Shared team MCP endpoint config (never commit secret material)
-- **user**: Available across all your projects
-
-### Graceful Degradation
-
-KnowzCode works identically without MCP — agents simply use traditional grep/glob/read tools. MCP enhances their capabilities but is never required.
-
----
-
-## Migration from Pre-Release Versions
-
-If you used KnowzCode during pre-release with `.claude/` directories:
-
-1. **Install the plugin**: `/plugin install knowzcode@knowz-skills`
-2. **Your data is safe**: The `knowzcode/` directory is preserved automatically
-3. **Remove `.claude/`**: Commands now come from the plugin
-4. **Agents consolidated**: 24 → 10 (same functionality, less overhead)
-5. **Commands simplified**: 16 → 11
-
-Removed commands: `/knowzcode:step`, `/knowzcode:continue` (command), `/knowzcode:compliance`, `/knowzcode:resolve-conflicts`, `/knowzcode:migrate-knowledge`. The `continue` skill still works — just say "continue" in conversation to resume active Workstreams.
-
-> **Enterprise compliance was re-homed, not removed.** The standalone `/knowzcode:compliance` command is gone, but the capability is current and stronger: run it via `/knowzcode:audit compliance`, and during `/knowzcode:work` it's enforced automatically by the `enterprise-enforcer` agent driven by `knowzcode/enterprise/compliance_manifest.md`. See [enterprise-compliance.md](enterprise-compliance.md).
-
-See the [full documentation](../docs/) for more details on version changes.
+If you used a pre-release version that copied commands into `.claude/`, remove only the KnowzCode files from it. That folder also holds your own Claude Code settings, so do not delete the whole folder.

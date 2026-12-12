@@ -118,18 +118,19 @@ If `MCP_AGENTS_ENABLED = false` (from Step 3.5, e.g. `--no-mcp`), make no vault 
 
 The lead queries Knowz directly; no intermediary agent is required.
 
-- **CLI first**: if the `knowz` CLI is installed (`command -v knowz`), use it through Bash: `knowz vault list --json`, `knowz search "<query>" --vault <id> --json`, `knowz ask "<question>" --vault <id> --json`.
-- **MCP otherwise**: use the Knowz MCP tools under whatever server prefix is active (`mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_knowz_*`, or a custom alias): `list_vaults`, `search_knowledge`, `ask_question`, `get_knowledge_item`. Load deferred tool schemas with `ToolSearch` before the first call.
+- **Recorded connection**: when `knowz-vaults.md` has a **Connection** line for the vault, use that one. If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID. `cli:<profile>` means adding `--profile <profile>` to every `knowz` command.
+- **CLI first otherwise**: if the `knowz` CLI is installed (`command -v knowz`), use it through Bash. Exit code `3` means it is signed out and `4` that it cannot reach the server; try MCP then: `knowz vault list --json`, `knowz search "<query>" --vault <id> --json`, `knowz ask "<question>" --vault <id> --json`.
+- **MCP otherwise**: use the Knowz MCP tools under whatever server prefix is active (`mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_<connector name>__*`, or a custom alias): `list_vaults`, `search_knowledge`, `ask_question`, `get_knowledge_item`. Load deferred tool schemas with `ToolSearch` before the first call.
 
 **When to query**: at the start, whenever the topic touches an unfamiliar area, prior decisions, conventions, security or compliance policy, or a past incident. The vault holds the team's decisions and gotchas that the code alone does not show, so a plan or answer that ignores it can contradict an agreed direction. Make targeted follow-ups when a specific boundary or convention is still unclear. Treat results as prior knowledge to verify against live code, and flag any vault entry that the current code contradicts. Local code and current project files are authoritative for what the system does now.
 
 Determine vault availability:
 0. Reuse a timestamped availability result/baseline inside `mcp_health_ttl_minutes` (default 15) unless vault/connectivity configuration changed.
 1. Otherwise read `knowz-vaults.md` from project root — parse vault IDs and routing descriptions. If the file is not found, list vaults (`knowz vault list --json` or `list_vaults(includeStats=true)`).
-2. If listing fails AND no `knowz-vaults.md` exists -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = false`. Announce: `**MCP Status: Not connected**`
-3. If listing fails BUT `knowz-vaults.md` has vault IDs -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = true`. Announce: `**MCP Status: Probe failed — configured vaults retained; captures will queue**`.
+2. If listing fails AND no `knowz-vaults.md` exists -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = false`. Announce: `**Knowz: not connected** — run /knowz setup to use team knowledge`
+3. If listing fails BUT `knowz-vaults.md` has vault IDs -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = true`. Announce: `**Knowz: could not reach the configured vaults** — anything you save from this run will be queued`.
 4. If vaults are discovered but no `knowz-vaults.md` exists -> suggest `"Run /knowz setup to configure vault routing."` Set `VAULTS_CONFIGURED = true` (use discovered IDs for the baseline).
-5. Set `MCP_ACTIVE` and `VAULTS_CONFIGURED` based on results. Announce: `**MCP Status: Connected — N vault(s) available**` or `**MCP Status: Connected — no vaults configured (knowledge capture disabled)**`
+5. Set `MCP_ACTIVE` and `VAULTS_CONFIGURED` based on results. Announce: `**Knowz: connected — N vault(s) available**`
 
 If no vaults are configured, suggest `/knowz setup`.
 
@@ -285,7 +286,7 @@ Ready to implement? Say "implement" or "go ahead".
 
 ## Step 5.5: Vault Capture Prompt
 
-If `VAULTS_CONFIGURED = true` AND `MCP_ACTIVE = true`, present after findings:
+If `VAULTS_CONFIGURED = true`, present after findings. When `MCP_ACTIVE = false`, add that the capture will be queued in `knowz-pending.md` until `/knowz flush`:
 
 ```markdown
 **Save to vault?** These findings can be captured to Knowz for future reference.
@@ -302,12 +303,12 @@ If `VAULTS_CONFIGURED = true` AND `MCP_ACTIVE = true`, present after findings:
 **How to save** (one direct write per capture, by the lead):
 1. Pick the target vault from `knowz-vaults.md` routing.
 2. Dedup first: search the target vault for the title and key terms (`knowz search "<title or key terms>" --vault <id> --json`, or `search_knowledge`).
-3. If a substantially similar item exists, amend it with the new delta (`knowz knowledge amend <id> "<delta>" --wait`, or `amend_knowledge`). Otherwise create one item (`knowz knowledge create "<Title>" --content "<text>" --vault <id> --tag <t>`, or `create_knowledge`).
-4. If the write fails, append the entry to project-root `knowz-pending.md` exactly once, with the target vault, intended operation (create or amend), and KnowledgeId for an amend, then tell the user it is queued.
+3. If a substantially similar item exists, amend it with the new delta (`knowz knowledge amend <id> "<delta>" --wait --json`, which worked only when the JSON says `"status": "completed"`, or `amend_knowledge_async`). If the CLI reports "API route was not found", make the same edit with `knowz knowledge get <id> --content --json`, then `knowz knowledge update <id> --file <path>` with the full content and only the delta changed. Read the item again just before the update and start over if its content changed. Otherwise create one item (`knowz knowledge create "<Title>" --content "<text>" --vault <id> --tag <t>`, or `create_knowledge`).
+4. Write only through a connection whose vault list contains the target vault's ID, with the ID taken from `knowz-vaults.md` or the user. When several connections work and none is recorded, ask which one to use. If the write fails, check whether it was applied anyway; if not, append the entry to project-root `knowz-pending.md` exactly once, with the target vault, intended operation (create or amend), and KnowledgeId for an amend, then tell the user it is queued.
 
 For a large batch of separate entries, `knowz:writer` is an optional helper: `Agent(subagent_type="knowz:writer", description="Persist exploration findings", prompt=<entries + target vault + dedup instructions>)`.
 
-If `VAULTS_CONFIGURED = false` or `MCP_ACTIVE = false`, skip this step silently.
+If `VAULTS_CONFIGURED = false`, skip this step silently.
 
 ### Vault Write Continuation
 

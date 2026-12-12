@@ -1,106 +1,50 @@
-# Setup Flow Reference
+# Setup Flow: Choosing Vaults
 
-Detailed vault discovery, file creation, and routing logic for the `/knowz setup` action (Step S4 and beyond).
+Used by `/knowz setup` step 3, by `/knowz status` when it offers to create the routing file, and by `/knowzcode:setup`. It needs a working connection (Step 1 of the Knowz skill).
 
-## Contents
+## 1. List the vaults
 
-1. [Step S4: Vault File Creation / Update](#step-s4-vault-file-creation--update)
-2. [Smart Defaults for Routing Rules](#smart-defaults-for-routing-rules)
-3. [Success Report Template](#success-report-template)
+Run the list-vaults operation on the resolved connection. When several Knowz connections are present, list the vaults of each one and label them with the connection, because they may be different accounts.
 
----
+## 2. Create `knowz-vaults.md`
 
-## Step S4: Vault File Creation / Update
+**The account has vaults.** Pick the ones that fit this repository:
 
-**Precondition:** MCP is available. Call `mcp__knowz__list_vaults(includeStats: true)` to discover vaults.
+- the vault whose name or description matches the repository or product name,
+- vaults described as engineering, architecture, code, decisions, or conventions,
+- one general vault as the default, if nothing else fits.
 
-### If `knowz-vaults.md` already exists
+Select at most five. Infer the rules from the name and description:
 
-Read the existing file. Compare configured vaults against server vaults. Show what is configured vs available:
-
-```
-Current vault configuration:
-
-Configured:
-  - Engineering Knowledge (abc-123) — 42 items
-  - Company Wiki (def-456) — 18 items
-
-Available on server but not configured:
-  - Personal Notes (ghi-789) — 7 items
-
-Would you like to:
-1. Add missing vaults to your configuration
-2. Reconfigure from scratch
-3. Keep current configuration
-```
-
-Use AskUserQuestion to get their choice. Update the file accordingly.
-
-### If `knowz-vaults.md` does not exist
-
-**Case A — server has vaults:** Present discovered vaults to the user:
-
-```
-Found {N} vault(s) on the Knowz server:
-
-  1. {Vault Name} — {item count} items
-     "{vault description}"
-
-  2. {Vault Name} — {item count} items
-     "{vault description}"
-
-Which vaults would you like to connect to this project?
-(Enter numbers, "all", or "none")
-```
-
-Use AskUserQuestion to get their selection. For each selected vault, ask (or infer from the vault description):
-- Brief description of what this vault contains
-- When to query it (plain English rules)
-- When to save to it (plain English rules)
-
-Generate `knowz-vaults.md` using the bundled `vault-routing-template.md` beside this setup flow — including its **Trust & Freshness** block, so every consumer treats vault knowledge as verify-first (point-in-time, may be stale, check against live code/docs). Write the file to the project root.
-
-**Case B — server has NO vaults:** Offer to create one:
-
-```
-No vaults found on the Knowz server.
-
-Would you like to create a vault for this project?
-I can set up a general-purpose knowledge vault to get you started.
-
-Suggested vault:
-  Name: "{project-name} Knowledge"
-  Description: "Architecture decisions, code patterns, conventions, and technical learnings for {project-name}"
-```
-
-Use AskUserQuestion for confirmation and to let user customize the name/description. If confirmed → call `mcp__knowz__create_vault(name, description)` to create it. Then generate `knowz-vaults.md` with the newly created vault and pre-populate sensible routing rules based on the vault description.
-
----
-
-## Smart Defaults for Routing Rules
-
-When generating rules for a vault, infer from the vault's name and description:
-
-| Vault Signal | When to Query | When to Save |
+| Vault looks like | When to query | When to save |
 |---|---|---|
-| "Engineering Knowledge", "decisions" in description | Architecture decisions, conventions, "why did we...", best practices | Decisions about approach, new conventions, workarounds |
-| "Company Wiki", "processes" in description | Team processes, onboarding, "how do we...", policies | New processes, policy changes, team structure updates |
-| "patterns" or "code" in description | Code patterns, "how did we build...", implementation examples | Reusable patterns, workarounds, performance insights |
-| No match | Generic rules | Ask the user to customize |
+| Engineering, architecture, decisions | Before design decisions; "why did we"; conventions | Decisions, conventions, workarounds |
+| Code, patterns, examples | "How did we build"; looking for prior art | Reusable patterns, gotchas, performance facts |
+| Process, wiki, handbook | Team process, onboarding, policy | Process and policy changes |
+| Anything else | Questions on the topic in its description | Durable learnings on that topic |
 
----
-
-## Success Report Template
+Build the file from [vault-routing-template.md](vault-routing-template.md), with a **Connection** line for every vault, and show it once:
 
 ```
-Vault configuration saved to knowz-vaults.md
+Knowz has {N} vaults. For this project I suggest:
 
-Connected vaults:
-  - {Vault Name} (query + save)
-  - {Vault Name} (query only)
+{the finished knowz-vaults.md}
 
-You can now use:
-  /knowz ask "question"    — query your vaults
-  /knowz save "insight"    — save to your vaults
-  /knowz search "term"     — search across vaults
+Not included: {up to 10 other vault names, then "and N more"}
 ```
+
+Ask "Write this file?" with **Yes**, **Change vaults**, and **Cancel**. Ask nothing about individual rules; the user can edit the file later.
+
+**The account has no vaults.** Suggest one named `{project} Knowledge`, described as "Decisions, conventions, patterns, and lessons for {project}". Create it on a yes, then write the file.
+
+## 3. Update an existing file
+
+Read it first. Keep rules the user wrote. Propose only these changes, as one list with one confirmation:
+
+- vault IDs that are no longer on the server,
+- vaults that fit the project but are missing,
+- a missing **Connection** line.
+
+## 4. Commit or ignore
+
+The file holds vault names, IDs, and rules, with no credentials. Suggest committing it so teammates get the same routing. A teammate on another kind of connection can ignore the **Connection** line: the vault ID is what matters, and Step 1 falls back to whatever reaches it.

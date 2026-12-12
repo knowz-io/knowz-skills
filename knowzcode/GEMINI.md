@@ -1,69 +1,88 @@
 # KnowzCode Development Methodology
 
-This project uses KnowzCode for structured TDD development.
+This project uses KnowzCode: specs first, tests first, and approval gates.
 
-## Required Reading
-Read these files before starting any feature work (use @import syntax for direct inclusion):
-- `knowzcode/knowzcode_loop.md` — Complete workflow methodology
-- `knowzcode/knowzcode_project.md` — Project context and tech stack
-- `knowzcode/knowzcode_architecture.md` — Architecture documentation
-- `knowzcode/journal/README.md` — Journal shard contract; in-flight Workstreams are derived from `knowzcode/journal/*/*/`
+## Read First
 
-## Phase Walkthrough
+Before feature work, read:
 
-### Phase 1A: Impact Analysis
-- Identify components affected by the goal
-- Create NodeIDs for new capabilities (PascalCase domain concepts)
-- Check existing specs for domain overlap before creating new ones
-- Present Change Set for user approval — STOP until approved
+- `knowzcode/knowzcode_loop.md`: the complete workflow
+- `knowzcode/knowzcode_project.md`: project context and stack
+- `knowzcode/knowzcode_architecture.md`: architecture
+- `knowzcode/journal/README.md`: how journal entries work. Work in flight is found from `knowzcode/journal/*/*/`
 
-### Phase 1B: Specification
-- Draft specs using 4-section format (Rules, Interfaces, Verification Criteria, Debt)
-- Each spec needs 2+ VERIFY statements
-- Present for approval — STOP until approved
-- Commit specs as a pre-implementation checkpoint
+If `knowzcode/` does not exist, suggest `/knowzcode:setup`.
 
-### Phase 2A: Implementation (TDD Required)
-- Follow Red-Green-Refactor for every feature
-- Write failing test FIRST, then minimal code to pass, then refactor
-- Run full test suite + linter + build when all features done
-- STOP and report results
+## Pick a Tier
 
-### Phase 2B: Completeness Audit
-- READ-ONLY comparison of implementation vs specs
-- Calculate completion percentage
-- Report gaps and security concerns
-- STOP for user decision
+- **Fix:** one file, under 50 lines, no effect on other components. Use `/knowzcode:fix`.
+- **Light:** up to 3 files and one NodeID, with nothing security-sensitive, architectural, or external. Show the Change Set and the spec together at one gate. Then build test-first, check your own work, and finalize.
+- **Full:** anything else. Follow every phase below.
 
-### Phase 3: Finalization
-- Update specs to As-Built, then write one immutable ARC-completion shard at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md`
-- Check architecture doc for drift
-- Final commit
+## Phases
+
+### 1A: Impact Analysis
+
+- Find the components the goal affects.
+- Create NodeIDs for new capabilities (PascalCase domain concepts). Check existing specs for overlap first.
+- Present the Change Set. STOP until it is approved.
+
+### 1B: Specification
+
+- Write specs with four sections: Rules & Decisions, Interfaces, Verification Criteria, Debt & Gaps.
+- Give each spec at least two `VERIFY:` statements.
+- Present the specs. STOP until they are approved.
+- Commit the specs alone, as the checkpoint before implementation.
+
+### 2A: Implementation
+
+- For each criterion, write a failing test, then the smallest code that passes, then refactor.
+- Run the full test suite, linter, and build.
+
+### 2B: Audit
+
+- Compare the code with the specs, read-only. Use a fresh reviewer.
+- Report the completion percentage, gaps, security concerns, and the planned vault entry.
+- STOP for the user's decision.
+
+### 3: Finalization
+
+- Update specs to describe what was built.
+- Write one immutable journal entry at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSSZ-arc-completion-<shortid>.md`.
+- Check the architecture document for drift.
+- Commit explicit paths only.
 
 ## Rules
-- Follow quality gates strictly — STOP at each gate for user approval
-- TDD is mandatory for all feature work
-- Propose Change Sets before implementing
-- Update specs after implementation
-- Record completions as immutable journal shards under `knowzcode/journal/`; never prepend `knowzcode/knowzcode_log.md` or write status rows to `knowzcode/knowzcode_tracker.md` (both frozen archives)
-- Target <20 specs — consolidate when domains overlap >50%
 
-## Knowledge Capture (CRITICAL — DO NOT SKIP)
-Every durable candidate — decisions, patterns, gotchas, workarounds — **must** be classified by the lead with `node knowzcode/context_efficiency_runtime.mjs vault-delta`.
-`skip` and `batch` perform no MCP or pending-queue write. Persist only the returned `amend`, `update`, or consolidated `flush`, always passing the configured `vaultId`.
-When MCP is unavailable, keep `batch` in the Workstream journal and queue only a required classified persistence action once. Never let insights die in the conversation.
-Use `/knowz save "insight"` as an explicit-save candidate; it still passes through the classifier.
-Vault entries are retrieved via semantic search — write detailed, self-contained content. See the Content Detail Principle in `knowzcode/knowzcode_loop.md`.
+- Stop at each gate for approval. If the user asks for autonomous mode ("approve all", "hands off"), show each gate and continue. Still stop for high or critical security findings, blocking compliance violations, blockers, and any change to an approved `VERIFY:` criterion.
+- Never drop, weaken, or replace a `VERIFY:` criterion without the user's recorded decision.
+- Tests come first for all feature work.
+- Never write to `knowzcode/knowzcode_log.md` or `knowzcode/knowzcode_tracker.md`. They are frozen archives.
+- Keep the number of specs under 20. Merge specs when their domains overlap by more than half.
 
-### Vault Targeting (MCP Writes)
-**Always pass `vaultId`** when calling `create_knowledge` or `update_knowledge`.
-Vault IDs and routing rules: `knowz-vaults.md`
+## Fixes
 
-## MCP Server Configuration (Gemini CLI)
-Connect via Knowz Claude plugin OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`).
-Connect only via Knowz Claude plugin OAuth / marketplace. Do not scrape project config files.
-To verify presence-only: `gemini mcp list` or `/mcp` in session.
+1. Write a test that fails because of the bug, or say why that is impractical.
+2. Make the smallest change that fixes it.
+3. Run the affected tests.
+4. Write one `microfix` journal entry.
+5. Commit with a `fix:` prefix.
 
-## Micro-Fix (for small changes)
-Single file, <50 lines, no ripple effects:
-1. Implement fix → 2. Run tests → 3. Log MicroFix → 4. Commit with `fix:`
+## Knowz Vault
+
+Knowz holds the team's earlier decisions and known problems. It is optional.
+
+- **Look things up** before planning, when the goal touches an area with earlier decisions. Check the results against the code.
+- **Save once**, at the end of the run, following the capture rules in `knowzcode/knowzcode_loop.md`. Write complete entries with names, paths, and reasons.
+- **Show the target vault and title at the last gate.** Approval of the gate covers the save. Skip it if the user says "no capture".
+- **Amend** an existing entry on the same subject instead of creating a second one.
+- **Pass `vaultId`** on every write. `knowz-vaults.md` in the project root says which vault to use.
+- If a save fails, add the entry once to `knowz-pending.md` and tell the user.
+
+To connect, the user runs this in a terminal:
+
+```bash
+gemini mcp add --transport http --scope user knowz https://mcp.knowz.io/mcp
+```
+
+Check the connection with `/mcp`. If it asks for a sign-in, run `/mcp auth knowz`. New users create an account at https://app.knowz.io/register.

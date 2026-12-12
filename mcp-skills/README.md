@@ -13,7 +13,7 @@ Shipping **tool-usage playbooks** directly over the MCP connection gives every S
 | Responsibility | MCP-Served Skills (`mcp-skills/`) | Local Plugin (`knowz/` & `plugins/knowz/`) |
 |---|---|---|
 | Tool-usage playbooks (search, Q&A, compiled pages, dedup + self-contained capture, `amend_knowledge_async` polling, verify-first safety) | **Primary** (host-agnostic, bare tool names, ships with the MCP server) | Fallback for clients without SEP-2640 support |
-| Onboarding & bootstrap (`/knowz register`, `/knowz setup`, MCP error diagnostics) | — (chicken-and-egg before connection) | **Primary** |
+| Onboarding & bootstrap (`/knowz setup`, MCP error diagnostics) | — (chicken-and-egg before connection) | **Primary** |
 | Local/offline workflows (`knowz-cli`, `knowz-vaults.md`, `knowz-pending.md` + `/knowz flush`, hooks) | Defers when present | **Primary** |
 | Custom subagents (`knowz:reader`, `knowz:writer`, `knowz:knowledge-worker`) & KnowzCode interop | — (SEP-2640 serves skill resources, not host subagent manifests) | **Primary** |
 | Passive auto-triggering (`knowz-auto`) | — (remote skills are trust-gated by hosts) | **Primary** |

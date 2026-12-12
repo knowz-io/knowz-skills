@@ -9,6 +9,7 @@ Use this structure when generating the project-root `knowz-vaults.md`:
 
 ### {Vault Name}
 - **ID**: {vault-id-from-server}
+- **Connection**: {cli | cli:<profile> | connector: <name> | server: <name>}
 - **Description**: {what this vault contains}
 - **When to query**:
   - {plain-language query rule}
@@ -28,3 +29,5 @@ Vault entries are point-in-time notes and may be stale, superseded, or wrong. Tr
 - Prefer current evidence when it conflicts with a vault entry, and surface the conflict.
 - Weigh an entry's age when it affects a decision.
 ```
+
+**Connection** says which signed-in account holds the vault. It matters only when more than one Knowz connection is present. `cli` is the active CLI profile; use `cli:<profile>` when `knowz profile list` shows more than one, because the active profile can change. Every `knowz` command for that vault then takes `--profile <profile>`. If the recorded connection is not available, use another one that can see the same vault ID.

@@ -12,7 +12,7 @@ Capture before Phase 3 only when waiting would lose or mislead:
 - a HIGH/CRITICAL security finding;
 - a correction or deprecation of a vault entry that is actively wrong.
 
-Each capture follows the same rule: search for an existing item on the subject, amend it when one exists, create only for a new subject, and if the write fails through both available routes (CLI and MCP) queue the item exactly once in project-root `knowz-pending.md`. When vaults are disabled (`--no-mcp`), make no vault or pending-queue write and say so in the completion report.
+Each capture follows the same rule: search for an existing item on the subject, amend it when one exists, create only for a new subject, use the amend fallback in `../SKILL.md` Phase 3 item 4 when the CLI amend route is missing, and if the write still fails queue the item exactly once in project-root `knowz-pending.md`. Gate #3 lists the planned capture, and `no capture` skips it. When vaults are disabled (`--no-mcp`), make no vault or pending-queue write and say so in the completion report.
 
 `knowzcode/context_efficiency_runtime.mjs vault-delta` remains available as a dedup aid when several agents returned overlapping capture candidates: classify the consolidated set once at Phase 3. It is not called per gate, and never for a run with a single writer.
 
