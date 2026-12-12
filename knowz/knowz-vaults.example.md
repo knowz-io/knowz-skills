@@ -1,6 +1,6 @@
 # Knowz Vaults
 
-Connected vaults for this project.
+Connected vaults for this project. `/knowz setup` writes this file; edit the rules freely. **Connection** says which signed-in account holds the vault (`cli`, `cli:<profile>`, `connector: <name>`, or `server: <name>`) and only matters when you have more than one.
 
 ---
 
@@ -8,6 +8,7 @@ Connected vaults for this project.
 
 ### Engineering Knowledge
 - **ID**: <vault-id-from-server>
+- **Connection**: cli
 - **Description**: Architecture decisions, code patterns, conventions, and technical learnings.
 - **When to query**:
   - Before making architecture or design decisions

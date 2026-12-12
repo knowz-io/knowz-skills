@@ -1,402 +1,183 @@
-# KnowzCode Workflow Reference
+# Workflow Reference
 
-> **Note**: This document describes the KnowzCode orchestration workflow. The orchestration logic is embedded directly in commands (`/knowzcode:work`, `/knowzcode:explore`) rather than implemented as a spawnable agent. This file serves as **reference documentation** for the workflow phases and patterns.
+How `/knowzcode:work` runs: tiers, phases, gates, autonomous mode, flags, and delegation. For a first run, read [Getting started](./knowzcode_getting_started.md).
 
----
+This page describes Claude Code. Codex and Gemini follow the same phases and gates but run an agent for each phase.
 
-## Orchestration Model
+## Tiers
 
-### Why Commands ARE the Orchestrator
+| Tier | Conditions | Gates | Independent review |
+|------|-----------|-------|--------------------|
+| Fix | One source file plus its test. Under 50 lines. No effect on other components. No new dependencies. A test suite you can run | None | No |
+| Light | Up to 3 files. One NodeID. Under 200 lines. No architecture change. Nothing security-sensitive, such as auth, payments, or personal data. No external API work | One, combined | No |
+| Full | Anything else | Three | Yes |
 
-Claude Code filters out agents that have the `Task` tool to prevent recursive agent spawning. Since effective orchestration requires spawning phase agents, the orchestration logic must live in the **main conversation context** (via commands) rather than in a spawnable agent.
+Fix is its own command, `/knowzcode:fix`. Between Light and Full, KnowzCode picks and tells you. Override it with `--tier light` or `--tier full`, or say "use full".
 
-**Architecture:**
-```
-Main Conversation (Command)    <- Persistent context, acts as orchestrator
-├── Load context ONCE
-├── SPAWN analyst               -> Impact analysis in isolated context
-├── Receive results, update state
-├── SPAWN architect              -> Spec drafting in isolated context
-├── Receive results, update state
-└── ... continue through phases
-```
+Light still writes a spec, a journal entry, and tests first. In Light, the agent checks its own work. Use `--tier full` when you want someone else to check it.
 
-**Key Benefits:**
-- Context loaded once, maintained throughout
-- Phase agents work in focused, isolated contexts
-- No redundant context loading between phases
-- Quality gates enforced by persistent orchestrator
+## Phases
 
----
+These are the phases of the Full tier.
 
-## Parallel Execution Philosophy
+| Phase | What happens | Ends with |
+|-------|--------------|-----------|
+| 1A. Impact analysis | Reads the code the goal touches, its callers, its tests, and anything that mirrors it. Looks up earlier decisions in the vault when they matter. Proposes a Change Set | Gate 1 |
+| 1B. Specification | Writes or updates specs in `knowzcode/specs/` | Gate 2, then a commit that holds only the specs |
+| 2A. Build | For each `VERIFY:` criterion, writes a failing test, then the code. Then runs the full suite, lint, type check, and build. Nothing is committed yet | Working tree ready for review |
+| 2B. Review | A fresh reviewer compares the code with the specs. Confirmed gaps are fixed, starting with a test that reproduces each one | Gate 3 |
+| 3. Finish | Updates specs to what was built. Writes one journal entry. Updates the architecture document when NodeIDs changed. Saves one vault entry. Commits the files by explicit path | Final commit |
 
-### MANDATORY DEFAULT: Spawn Agents in Parallel
+The specs-only commit matters. It is the baseline for the test-first check.
 
-**PARALLEL is the DEFAULT. SEQUENTIAL is the EXCEPTION.**
+### The test-first check
 
-When spawning multiple agents or performing multiple independent operations, you MUST default to parallel execution. Sequential execution is ONLY permitted when there is an explicit data dependency between operations.
+The reviewer runs the new tests against the code from before the build. Each criterion gets one result:
 
-**Core Rules:**
+- `VERIFIED`: the test fails on the old code and passes on the new code.
+- `FAILED`: no test for this new behavior fails on the old code. This counts as a gap.
+- `UNVERIFIED (reason)`: the check could not run. It is reported with the reason, and never as a pass.
 
-1. **ALWAYS parallelize** when operations have no data dependencies
-2. **NEVER serialize** independent agent spawns "for safety" or "simplicity"
-3. **Question every sequential call** - if it could be parallel, make it parallel
-4. **Issue ALL Task tool calls in a SINGLE response** when spawning multiple agents
+A test that passes on the old code because it protects existing behavior is listed as a regression guard. It is not a failure.
 
-### When to Parallelize (ALWAYS unless dependency exists)
+The reviewer runs again only when the risk calls for it: a high or critical gap, a `FAILED` result, or a fix that changed much more than the reported lines.
 
-| Scenario | Execution | Rationale |
-|----------|-----------|-----------|
-| Phase 1A discovery agents | **PARALLEL** | All read-only analysis, no conflicts |
-| Multiple NodeIDs need spec drafting | **PARALLEL** | Each spec is independent |
-| Multiple audit types | **PARALLEL** | Audits are read-only, no conflicts |
-| Reading multiple context files | **PARALLEL** | File reads are independent |
-| Post-implementation verification checks | **PARALLEL** | Independent read-only checks |
-
-### When Sequential is REQUIRED (Dependency-Gated Only)
-
-Sequential execution is permitted ONLY when:
-
-1. **Output of A is input to B**: The result from agent A is required input for agent B
-2. **User approval gate**: User must approve before next phase begins
-3. **State mutation dependency**: Agent B reads state that agent A writes
-
-**Examples of REQUIRED Sequential:**
-- Phase 1A -> Phase 1B (specs need approved Change Set)
-- Phase 1B -> Phase 2A (implementation needs approved specs)
-- Phase 2A -> Phase 2B (audit needs completed implementation)
-
-### Parallel Spawning Patterns
-
-#### Pattern 1: Phase 1A - Parallel Discovery
-
-When starting impact analysis, spawn discovery agents simultaneously:
-
-```
-# CORRECT - Parallel (DEFAULT behavior)
-In a SINGLE response, issue multiple Task tool calls:
-  Task #1: SPAWN analyst (impact analysis)
-  Task #2: SPAWN reviewer (security assessment, if relevant)
-Wait for ALL results
-Merge findings into unified Change Set proposal
-```
-
-#### Pattern 2: Phase 1B - Multi-NodeID Specification
-
-When drafting specs for a Change Set with multiple NodeIDs:
-
-```
-# CORRECT - Batch parallel
-In a SINGLE response, issue multiple Task tool calls:
-  Task #1: SPAWN architect for NodeID_A
-  Task #2: SPAWN architect for NodeID_B
-  Task #3: SPAWN architect for NodeID_C
-Wait for ALL results
-Present all specs for batch approval
-```
-
-#### Pattern 3: Phase 2B - Parallel Audit
-
-After implementation, run comprehensive verification:
-
-```
-# CORRECT - Parallel verification
-In a SINGLE response:
-  Task #1: SPAWN reviewer (`VERIFY:` criteria + security + integration check)
-Wait for results
-Present consolidated audit gate
-```
-
-#### Pattern 4: Comprehensive Audit Command
-
-When running `/knowzcode:audit` without arguments:
-
-```
-# CORRECT - Spawn reviewer with comprehensive scope
-SPAWN reviewer (spec quality + architecture + security + integration)
-Wait for results
-Present unified audit report
-```
-
-### Error Handling in Parallel Execution
-
-If one parallel agent fails while others succeed:
-1. Continue with results from successful agents
-2. Report partial failure to user
-3. Offer to re-spawn ONLY the failed agent
-4. Do NOT restart all parallel agents
-
----
-
-## The Complete Workflow Loop
-
-```
-START LOOP (for WorkstreamID)
-  |-- Phase 1A - Impact Analysis (loop §3.1)
-  |    |-- Delegate to analyst
-  |    |-- PAUSE for user approval
-  |    |-- If rejected: restart Phase 1A
-  |    \-- On approval: open the Workstream session file
-  |-- Phase 1B - Specification (loop §3.2)
-  |    |-- Delegate to architect
-  |    |-- PAUSE for user approval
-  |    |-- If rejected: return to Phase 1B
-  |    \-- Optional: Run spec verification checkpoint for large Change Sets
-  |-- Pre-Implementation Commit (baseline new tests must fail against)
-  |-- Phase 2A - Implementation, TDD (loop §3.3)
-  |    |-- Delegate to builder
-  |    |-- Build, test, verify (scoped verification loop)
-  |    |-- If FAILS: fix and re-verify
-  |    |-- Repeat until tests pass
-  |    \-- Report "implementation complete"
-  |-- Phase 2B - Completeness Audit (loop §3.4)
-  |    |-- Delegate to reviewer (READ-ONLY audit)
-  |    |-- Calculate completion percentage
-  |    |-- PAUSE for user decision:
-  |    |    |-- If <100%: return to Phase 2A
-  |    |    |-- If acceptable: proceed to Phase 3
-  |    |    \-- Or modify specs/cancel (a changed VERIFY line needs a recorded user decision)
-  |    \-- Quality gate enforced
-  |-- Phase 3 - Atomic Finalization (loop §3.5, Steps 7-12)
-  |    |-- Delegate to closer
-  |    |-- Finalize specs to "as-built", recording any VERIFY delta
-  |    |-- Update architecture
-  |    |-- Write ARC-completion journal shard
-  |    |-- Schedule tech debt
-  |    \-- Final commit
-  \-- COMPLETE: Report and await next goal
-```
-
----
-
-## Phase Agent Delegation Patterns
-
-The labeled blocks below are conceptual prompt-body shorthand. Every actual call supplies the exact installation-mode `subagent_type`, a short `description`, and the entire shown block as `prompt`.
-
-### Phase 1A - Impact Analysis
-```
-Agent(subagent_type="analyst"):
-  Perform Loop 1A impact analysis.
-
-  Context:
-  - WorkstreamID: {wgid}
-  - Primary Goal: {goal}
-  - Phase: 1A - Change Set Identification
-
-  Instructions:
-  1. Load knowzcode_loop.md Section 3.1 requirements
-  2. Identify complete Change Set (primary + all dependencies)
-  3. Mark [NEEDS_SPEC] dependencies
-  4. Create workstream file with KnowzCode: prefixed discovery tasks
-  5. Present Change Set for approval
-
-  Return: Change Set proposal with NodeIDs and risk assessment
-```
-
-**PAUSE POINT**: Wait for user approval. If rejected, repeat Phase 1A with feedback.
-
-### Phase 1B - Specification
-```
-Agent(subagent_type="architect"):
-  Draft specifications for all Change Set nodes.
-
-  Context:
-  - WorkstreamID: {wgid}
-  - Phase: 1B - Specification
-  - Change Set: {list of NodeIDs}
-
-  Instructions:
-  1. Load knowzcode_loop.md Section 3.2 template
-  2. For EACH NodeID in Change Set, draft spec with:
-     - All required sections
-     - `VERIFY:` criteria (minimum 2)
-     - Technical debt notes (mirror in workstream with KnowzCode: prefix)
-  3. Present specs for approval
-
-  Return: Complete spec set ready for review
-```
-
-**PAUSE POINT**: Wait for user approval. If rejected, revise specs with feedback.
-
-### Phase 2A - Implementation (With Inner Verification Loop)
-```
-Agent(subagent_type="builder"):
-  Implement the Change Set using strict TDD.
-
-  Context:
-  - WorkstreamID: {wgid}
-  - Phase: 2A - Implementation with verification cycle
-  - Approved Specs: All NodeIDs have approved specs
-
-  Instructions:
-  1. Load knowzcode_loop.md Steps 5-6A
-  2. Implement ALL nodes in Change Set
-  3. INNER LOOP: After implementation, verify:
-     - Build passes
-     - Tests pass
-     - Static analysis clean
-     - Assigned `VERIFY:` criteria met, with RED evidence for each new test
-  4. If ANY verification fails:
-     - Fix the issue
-     - RESTART verification from beginning
-     - Repeat until all checks pass
-  5. Report "implementation complete" when verification cycle succeeds
-
-  CRITICAL: Do NOT claim complete until the Phase 2A verification loop succeeds
-  Return: Implementation status and verification results
-```
-
-### Phase 2B - Completeness Audit (READ-ONLY)
-```
-Agent(subagent_type="reviewer"):
-  Perform independent completeness audit (READ-ONLY).
-
-  Context:
-  - WorkstreamID: {wgid}
-  - Phase: 2B - Implementation Audit
-  - Status: Implementation claimed complete from Phase 2A
-
-  Instructions:
-  1. Load knowzcode_loop.md Section 3.4 requirements
-  2. READ-ONLY audit: Compare implementation vs specifications
-  3. For EACH NodeID in Change Set:
-     - Check if specified functionality exists
-     - Identify gaps, orphan code, deviations
-  4. Calculate objective completion percentage
-  5. Assess risk of proceeding
-
-  Return: Audit report with completion %, gaps, and recommendation
-```
-
-**PAUSE POINT**: Present audit results and wait for user decision.
-
-### Phase 3 - Atomic Finalization
-```
-Agent(subagent_type="closer"):
-  Execute atomic finalization for verified Workstream.
-
-  Context:
-  - WorkstreamID: {wgid}
-  - Phase: 3 - Finalization (Steps 7-11)
-  - Status: Implementation verified and approved
-
-  Instructions:
-  1. Load knowzcode_loop.md Section 3.5 (Steps 7-12)
-  2. Execute atomic finalization loop:
-     Step 7: Finalize EACH spec to "as-built" state; record changed/dropped VERIFY lines
-     Step 8: Check and update architecture
-     Step 9: Write the ARC-completion journal shard
-     Step 10: Schedule tech debt (tracker stays frozen)
-     Step 11: Create final commit
-  3. Report completion with any REFACTOR_ tasks created
-
-  Return: Finalization complete, Workstream closed
-```
-
----
-
-## Critical Rules
-
-### 1. State Persistence
-- ALWAYS read `knowzcode/workgroups/{WorkstreamID}.md` at workflow start
-- Track current phase in workstream file
-- Record approval decisions
-- Count iteration attempts
-
-### 2. Quality Verification Cycles
-- **Phase 2A Inner Loop**: Repeat implement -> verify until tests pass
-- **Phase 2B Gate**: If audit fails, return to Phase 2A with gap report
-- **Never skip verification**: Quality gates are mandatory
-
-### 3. User Approval Gates
-**MUST PAUSE and wait for explicit approval at:**
-- After Phase 1A (Change Set approval)
-- After Phase 1B (Spec approval)
-- After Phase 2B (Completeness audit decision)
-- Any critical unresolvable issue
-
-### 4. KnowzCode: Prefix Enforcement
-**EVERY todo in workstream file MUST start with `KnowzCode:`**
-- Format: `- KnowzCode: Task description`
-- Verify this in each sub-agent delegation
-- Check when reading workstream file
-
-### 5. File Update Protocol
-At EVERY phase transition:
-1. Update `knowzcode/workgroups/{WorkstreamID}.md` (phase progress, todos)
-2. At completion, create one immutable shard at
-   `knowzcode/journal/YYYY-MM/{WorkstreamID}/YYYYMMDDTHHMMSSZ-<type>-<shortid>.md`
-
-Never prepend `knowzcode/knowzcode_log.md` and never write status rows to
-`knowzcode/knowzcode_tracker.md` — both are frozen archives. Status is derived
-from the journal tree, not recorded in a shared table.
-
-Use Read -> Edit -> Verify for the Workstream file. Journal shards are plain
-creates: never edit an existing shard, and record corrections as a new shard
-referencing the earlier filename.
-
----
-
-## Summary
-
-The KnowzCode workflow is orchestrated by **commands** (not a spawnable agent) that:
-- Load context once at start
-- SPAWN phase agents for heavy isolated work
-- Receive results and update state
-- Enforce quality gates with user approval
-- Maintain persistent context throughout
-
-**Agent Roster:**
-| Agent | Phase | Role |
-|-------|-------|------|
-| `analyst` | 1A | Impact analysis, Change Set proposals |
-| `architect` | 1B | Specification drafting, design review |
-| `builder` | 2A | TDD implementation, verification loops |
-| `reviewer` | 2B | Quality audit, security review |
-| `closer` | 3 | Finalization, learning capture |
-| `knowledge-liaison` | 0 | Context & vault coordination |
-| `security-officer` | 1–3 (opt-in) | Threat model, OWASP scan, gate-blocking on CRITICAL/HIGH |
-| `enterprise-enforcer` | 0–3 (auto when compliance enabled) | Guideline-to-ARC mapping, gate-blocking on blocking-tier violations |
-| `frontend-designer` | 0–3 (auto on UI surface) | Design questioning, ASCII mockups, design VERIFY, E2E UI audit |
-| `test-advisor` | 1–3 (opt-in) | TDD enforcement (new tests fail at the pre-implementation commit), test quality, enterprise ARC coverage (persists through Gate #3) |
-| `project-advisor` | 1 (opt-in) | Backlog curation, idea capture |
-| `smoke-tester` | 2B (opt-in) | Runtime smoke testing |
-| `relay-runner` | 2A (Claude-host relay) | Launches/monitors the resolved headless target leg; Codex-hosted Claude legs use the Codex coordinator's in-turn exec session |
-| `microfix-specialist` | utility | Quick targeted fixes |
-| `knowledge-migrator` | utility | Knowledge import/migration |
-| `update-coordinator` | utility | Coordinated updates |
-
----
-
-## Default Orchestration: Lean, With Subagents on Demand
-
-On Claude Code the default run is lean: the lead (your main session) does the impact analysis, writes the specs, builds test-first, and finalizes in its own context, and dispatches one fresh independent reviewer that verifies the result against the specs and re-runs the new tests at the pre-implementation commit. Every quality gate is presented to you by the lead. No experimental feature is needed.
-
-When work is delegated (`--parallel`, `--sequential`, `--subagent`, `--workflow`, the `advisor` or `classic` profile, or a Change Set with large disjoint subsystems) it runs on ordinary Claude Code subagents:
-
-- The lead dispatches the delegated phase's agent, receives one bounded result, and presents every quality gate to you.
-- Independent builders in a ready wave are dispatched together and own disjoint files. A fresh reviewer audits the result.
-- Agents never message each other. An agent addresses a peer by returning a handoff item, which the lead delivers in that peer's next dispatch.
-- An agent needed again (a gap fix, a re-audit, an advisor's next stage) is resumed with its history instead of being restarted.
-- Dependencies and status are kept in the Workstream file.
-
-**Optional workflow fan-out:** pass `--workflow` (or ask for a workflow) and each ready build wave runs through the packaged `/knowzcode:build-review` workflow, which builds and audits scopes concurrently. A workflow cannot pause for input, so gates and decisions stay with the lead.
-
-## Agent Teams (Optional, Experimental)
-
-When Agent Teams is enabled on this host (via Claude Code's own docs/UI), KnowzCode may use **teammate spawning** when multiple workers genuinely need peer messages or shared task state. Independent work normally uses local execution, a compatible resumed worker, a real conversation fork when eligible, or a fresh context capsule. Teams are not the Tier 2+ default.
-
-- A **team lead** that coordinates workflow and delegates to specialized teammates
-- **Shared task lists** with dependencies between phases
-- **Mailbox messaging** for inter-agent coordination (e.g., reviewer sending gap details directly to builder)
-
-The same phases, quality gates, and approval points apply regardless of execution mode. Team availability changes coordination mechanics, not workflow quality. Teammates do not inherit the lead conversation and each adds a separate model context, so the smallest viable team is used.
-
-Current Claude Code forms the team when the first teammate is spawned and manages cleanup automatically. KnowzCode does not call removed `TeamCreate` or `TeamDelete` APIs. Referenced teammate definitions apply their body/tools/model automatically.
-
-**Enabling Agent Teams:**
-- Prefer Claude Code's own enablement path — see https://code.claude.com/docs/en/agent-teams
-- KnowzCode does not write host settings for you
-
-For full details on team conventions and communication patterns, see `knowzcode/claude_code_execution.md`.
+## Gates
+
+| Gate | You approve |
+|------|-------------|
+| 1. Change Set | The NodeIDs, affected files, and risk |
+| 2. Specifications | The specs and their `VERIFY:` criteria |
+| 3. Audit results | The proven criteria, test-first result, security status, gaps, and planned vault entry |
+
+When the Change Set has one NodeID, gates 1 and 2 may arrive in one message.
+
+Gate 3 shows the target vault and the title of the planned entry. Approving the gate approves the save. Reply "no capture" to skip it. If `knowz-vaults.md` is missing, KnowzCode uses your only vault, or proposes the one whose name and description fit best. When an autonomous run finds several vaults and no clear fit, it queues the entry in `knowz-pending.md` instead of guessing. Either way it suggests `/knowz setup` once.
+
+A `VERIFY:` criterion is never dropped, weakened, or swapped to get past a gate without your recorded decision. The record has the old and the new wording.
+
+## Autonomous mode
+
+Pass `--autonomous` or `--auto`, or say it in plain words in the request or the message before it. Examples: "approve all", "hands off", "don't stop to ask", "I trust your judgement".
+
+Each gate is still shown and then approved for you. All the work still happens, including the independent review in the Full tier. The planned vault entry is shown and then saved, or queued when [the right vault is not clear](#gates).
+
+### What still stops an autonomous run
+
+- A high or critical security finding, or a selected security review that has not reported
+- A blocking compliance violation, or a required compliance sign-off that is not met
+- Less than half of the criteria proven, or criteria that no finished work covers
+- Any criterion that would be dropped, weakened, or swapped
+- A `FAILED` test-first result that the fixes did not clear
+- A disagreement with the reviewer about a high or critical gap, a criterion, or the test-first result
+- A blocker that needs a decision
+- More than three failures in one phase, more than three rounds of gap fixes, or three failed smoke tests
+- An architecture mismatch that is not simple to resolve
+- Open UI design questions, when the frontend designer is active
+- A relay agent that is not signed in
+
+## Flags
+
+Flags override the settings in `knowzcode/knowzcode_orchestration.md` for one run.
+
+### Everyday
+
+| Flag | Effect |
+|------|--------|
+| `--tier light`, `--tier full` | Choose the tier |
+| `--autonomous`, `--auto` | Approve gates automatically |
+| `--thorough` | Run both plan critics before gate 2 and the review lenses that match the diff, up to the limit of 4 |
+| `--smoke-test` | Start the app and test the change during review |
+| `--no-mcp` | Make no vault calls, through MCP or the CLI |
+
+### Models
+
+| Flag | Effect |
+|------|--------|
+| `--profile=frontier`, `standard`, `advisor`, or `classic` | Choose the [execution profile](./execution-profiles.md) |
+| `--fable-plan` | Plan and write specs on Fable. `frontier` only |
+| `--fable-execution` | Build on Fable. `frontier` only |
+
+### Review depth
+
+| Flag | Effect |
+|------|--------|
+| `--lenses=<list>` | Run these review lenses: `loose-ends`, `errors`, `types`, `migrations`, `instructions`, `comments`, `simplify` |
+| `--no-lenses` | Run no lenses. The reviewer still runs |
+| `--max-lenses=N` | Limit the number of lenses, 1 to 7. The default is 4 |
+| `--spec-critics`, `--spec-critics=<list>` | Run the critics `plan-validator` and `simplicity-critic` before gate 2 |
+| `--no-spec-critics` | Skip the critics |
+| `--specialists`, `--specialists=<list>` | Add specialists: `security`, `test`, `project` |
+| `--no-specialists` | Skip specialists, even if the settings list some |
+| `--frontend-designer`, `--no-frontend-designer` | Force the UI designer on or off. By default it runs only when the approved change alters visible UI |
+| `--frontend-designer-blocking` | Let high-severity design concerns stop gate 3 |
+| `--enterprise-enforcer`, `--no-enterprise-enforcer` | Force the [compliance](./enterprise-compliance.md) agent on or off |
+
+Separate lists with commas and no spaces, for example `--lenses=errors,types`.
+
+### Delegation
+
+| Flag | Effect |
+|------|--------|
+| `--parallel` | Build independent parts at the same time |
+| `--sequential` | Delegate one part at a time |
+| `--subagent` | Delegate each phase to a named agent |
+| `--workflow` | Run each build wave through the packaged `/knowzcode:build-review` workflow |
+| `--max-builders=N` | Limit parallel builders, 1 to 3 |
+| `--broad-builders` | Raise that limit to 5, for small independent parts |
+| `--builder-node-limit=N` | Limit NodeIDs per parallel builder, 1 or 2 |
+| `--no-scanners` | Skip the codebase scan agents |
+| `--no-parallel-specs` | Use one agent for all specs |
+
+### Relay
+
+`--relay=`, `--relay-model=`, `--relay-effort=`, and `--relay-max-fix-rounds=` are described in [Cross-agent relay](./cross-agent-relay.md).
+
+### Other commands
+
+| Command | Flags |
+|---------|-------|
+| `/knowzcode:explore` | `--thorough`, `--spec-critics`, `--no-spec-critics`, `--fable-plan`, `--profile=`, `--no-mcp` |
+| `/knowzcode:fix` | `--isolate` runs the fix in a separate agent. Also `--profile=` and `--fable-execution` |
+| `/knowzcode:audit` | `--agents` uses reviewer agents. `--persist` saves the report as one journal entry. Also `--lenses=`, `--no-lenses`, `--no-specialists`, `--profile=`, `--no-mcp` |
+
+An audit is read-only. By default it reads and searches files in your session, runs no tests or agents, and writes nothing.
+
+## When work is delegated
+
+In the default run your session does the planning and building. KnowzCode hands phases to other agents when:
+
+- you ask for it, in words or with a delegation flag
+- the profile is `advisor` or `classic`
+- you pass `--fable-plan` or `--fable-execution`
+- a [relay](./cross-agent-relay.md) is active
+- the change has two or more large parts with no shared files or interfaces
+- the rest of the work will not fit in the session's context
+
+Your session still presents every gate and makes every commit. Parallel builders own separate files. Agents do not message each other: they return results to your session, which passes on what the next agent needs.
+
+### Agent Teams
+
+Agent Teams is an experimental Claude Code feature that lets agents message each other. KnowzCode uses it only when you ask for it and at least two agents need to talk while they work. It is never needed for parallel work. Each teammate uses its own context, so it costs more.
+
+Turn it on in Claude Code, not in KnowzCode. See the [Claude Code documentation](https://code.claude.com/docs/en/agent-teams).
+
+## Using the prompts without a plugin
+
+Setup copies the phase prompts to `knowzcode/prompts/`. Any AI tool that can read your files can follow them. Run them in this order, and stop for your approval after 1A, 1B, and 2B:
+
+1. `[LOOP_1A]__Propose_Change_Set.md`
+2. `[LOOP_1B]__Draft_Specs.md`
+3. `Spec_Verification_Checkpoint.md`, for a Change Set of 10 or more NodeIDs
+4. `[LOOP_2A]__Implement_Change_Set.md`
+5. `[LOOP_2B]__Verify_Implementation.md`
+6. `[LOOP_3]__Finalize_And_Commit.md`
+
+The folder also has single-purpose prompts:
+
+| Prompt | Use it for |
+|--------|------------|
+| `Execute_Micro_Fix.md` | A fix under 50 lines in one file |
+| `Investigate_Codebase.md` | Research before a change |
+| `Refactor_Node.md` | Paying down debt listed in a spec |
+| `Migrate_Knowledge.md` | Turning existing documents into specs |

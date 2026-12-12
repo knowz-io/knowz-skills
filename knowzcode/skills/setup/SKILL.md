@@ -20,7 +20,7 @@ If the file exists, use its values:
 If the file is absent or a field is missing, use the defaults:
 - brand: `Knowz`
 
-White-label applies to brand naming only. Vault connect via Knowz Claude plugin OAuth / marketplace only (`claude plugin install knowz` then `/knowz setup`). Do not generate MCP config into settings.json from enterprise endpoints.
+White-label applies to brand naming only. Do not generate MCP configuration from enterprise endpoints; step 11 covers the Knowz connection.
 
 ## What KnowzCode Provides
 
@@ -35,7 +35,7 @@ KnowzCode is a structured development methodology that provides:
 - Project is **already initialized** (knowzcode/ directory exists with content) — inform user, offer merge/overwrite
 - User is asking **about KnowzCode features**, not requesting setup → answer directly
 - User wants to **start a feature** → use `/knowzcode:work` (which checks initialization itself)
-- User wants to **connect MCP** → connect through Claude OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`)
+- User wants to **connect Knowz** → use `/knowz setup`; if the Knowz plugin is missing, `/plugin install knowz@knowz-skills` first
 
 ## Steps to Execute
 
@@ -223,7 +223,7 @@ When Codex is selected, generate `AGENTS.md`. **If the KnowzCode Codex plugin is
 
 ```
 1. Create .agents/skills/ directory
-2. Generate 16 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
+2. Generate 14 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
    Each generated SKILL.md uses Codex-compatible `name` and `description` frontmatter.
    - .agents/skills/knowzcode-work/SKILL.md
    - .agents/skills/knowzcode-work/references/relay-execution.md
@@ -237,8 +237,6 @@ When Codex is selected, generate `AGENTS.md`. **If the KnowzCode Codex plugin is
    - .agents/skills/knowzcode-continue/SKILL.md
    - .agents/skills/knowzcode-setup/SKILL.md
    - .agents/skills/knowzcode-status/SKILL.md
-   - .agents/skills/knowzcode-connect-mcp/SKILL.md
-   - .agents/skills/knowzcode-register/SKILL.md
    - .agents/skills/knowzcode-telemetry/SKILL.md
    - .agents/skills/knowzcode-telemetry-setup/SKILL.md
    - .agents/skills/knowzcode-start-work/SKILL.md
@@ -247,17 +245,9 @@ When Codex is selected, generate `AGENTS.md`. **If the KnowzCode Codex plugin is
 
 **Codex success message:** See [references/success-messages.md](references/success-messages.md#codex-success-message).
 
-**Step 8c-gemini-mcp: Offer MCP configuration for Gemini CLI**
+**Step 8c-gemini-mcp: Knowz for Gemini CLI**
 
-After generating GEMINI.md + commands + skills + subagents, offer cloud/MCP connection through Claude OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`).
-
-Ask:
-```
-"Would you like to connect Knowz cloud features for Gemini CLI?"
-```
-
-- If **"Yes, use OAuth / marketplace"**: Connect only via Knowz Claude plugin OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`). Do not scrape project config files. Verify with `list_vaults` when available.
-- If **"No"**: Skip; mention `/knowz setup` (OAuth / marketplace) for later.
+Do not write MCP settings. Step 11 covers the connection, and the Gemini CLI line is in "Connecting Knowz" in `knowzcode/platform_adapters.md`.
 
 **Step 8c-gemini: Generate Gemini TOML commands, skills, and subagents**
 
@@ -267,7 +257,7 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
 
 ```
 1. Create .gemini/commands/knowzcode/ directory
-2. Generate 13 TOML files from platform_adapters.md "Native Commands" section:
+2. Generate 11 TOML files from platform_adapters.md "Native Commands" section:
    - .gemini/commands/knowzcode/work.toml
    - .gemini/commands/knowzcode/explore.toml
    - .gemini/commands/knowzcode/fix.toml
@@ -277,12 +267,10 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/commands/knowzcode/regroup.toml
    - .gemini/commands/knowzcode/continue.toml
    - .gemini/commands/knowzcode/setup.toml
-   - .gemini/commands/knowzcode/connect-mcp.toml
-   - .gemini/commands/knowzcode/register.toml
    - .gemini/commands/knowzcode/telemetry.toml
    - .gemini/commands/knowzcode/telemetry-setup.toml
 3. Create .gemini/skills/ directory
-4. Generate 13 skill files from platform_adapters.md "Gemini Skill Files" section:
+4. Generate 11 skill files from platform_adapters.md "Gemini Skill Files" section:
    - .gemini/skills/knowzcode-work/SKILL.md
    - .gemini/skills/knowzcode-explore/SKILL.md
    - .gemini/skills/knowzcode-fix/SKILL.md
@@ -292,8 +280,6 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/skills/knowzcode-continue/SKILL.md
    - .gemini/skills/knowzcode-setup/SKILL.md
    - .gemini/skills/knowzcode-status/SKILL.md
-   - .gemini/skills/knowzcode-connect-mcp/SKILL.md
-   - .gemini/skills/knowzcode-register/SKILL.md
    - .gemini/skills/knowzcode-telemetry/SKILL.md
    - .gemini/skills/knowzcode-telemetry-setup/SKILL.md
 5. Replace "vX.Y.Z" with current KnowzCode version
@@ -347,8 +333,7 @@ When Copilot is selected, generate the full prompt file suite in addition to the
    - .github/prompts/knowzcode-explore.prompt.md
    - .github/prompts/knowzcode-continue.prompt.md
 5. Replace "vX.Y.Z" in generated files with the current KnowzCode version
-6. Do not generate `.vscode/mcp.json`. Vault connect via Knowz Claude plugin OAuth / marketplace only
-   (ask user: "Would you like to connect Knowz via Claude OAuth / marketplace?")
+6. Do not generate `.vscode/mcp.json`. The user adds Knowz in their own editor; step 11 shows how
 ```
 
 **Skip Agent Teams enablement for Copilot** — Copilot uses single-agent sequential execution.
@@ -391,12 +376,22 @@ This works correctly — no action needed. Enable via Claude Code's own docs/UI.
 - Compliance is **disabled by default** (`compliance_enabled: false`) — nothing runs until the user opts in.
 - Point the user at `${CLAUDE_PLUGIN_ROOT}/docs/enterprise-compliance.md` (`../../docs/enterprise-compliance.md` from this skill's directory) for the full guide.
 
-### 11. Optional: Configure MCP
+### 11. Connect team knowledge (Knowz)
 
-Inform user about enhanced features:
-```
-Optional: For knowledge vault features, connect through Claude OAuth / marketplace: `claude plugin install knowz` then `/knowz setup`
-```
+Optional, and last, so that setup is complete even when the user skips it. A connected vault lets `/knowzcode:work` start from what the team already decided and save what it learns. KnowzCode works without it.
+
+1. **Check whether Knowz already works.** Stop at the first that lists vaults:
+   - The CLI: `command -v knowz`, then `knowz vault list --json`. Exit code `3` means installed but not signed in, and `4` that the server cannot be reached.
+   - A `list_vaults` tool under any server name. If none is loaded, search the deferred tools once with `ToolSearch` (`knowz list_vaults`).
+2. **Connected, and `knowz-vaults.md` exists in the project root:** report its vaults. Change nothing.
+3. **Connected, and `knowz-vaults.md` is missing:** offer to create it. With the Knowz plugin installed, follow `/knowz setup` from its vault-selection step. Without the plugin, pick at most five vaults whose name or description fits this repository and write one section for each with **ID**, **Connection**, **Description**, **When to query**, and **When to save**, then a **Default vault**. Show the finished file once and write it only on a yes. It holds no credentials, so suggest committing it.
+4. **Not connected:** show the one step that fits and continue to step 12 without waiting:
+   - CLI installed but signed out: `knowz login`.
+   - CLI exit code `4`: Knowz cannot be reached right now. Nothing needs installing; run setup again later to create `knowz-vaults.md`.
+   - Otherwise: `/plugin install knowz@knowz-skills`, then `/knowz setup`.
+   - No account yet: https://app.knowz.io/register.
+
+Never ask for a password or an API key in chat, and never write a key into a project file. In a non-interactive or autonomous init, only report the connection and whether `knowz-vaults.md` exists. Do not write the file or add a connection.
 
 ### 12. Report success
 
@@ -423,6 +418,8 @@ Agent Teams: [Requested — enable it in Claude Code's own settings (setup write
 
 Cross-agent relay: [Enabled portably (`relay: other`, {host} → {target}) | Target ready but not enabled | Target unavailable — {remediation} | Native-only on this platform]
 
+Knowz: [Connected via {knowz CLI | connector or server name} — knowz-vaults.md {created | already present | not created} | Not connected — {the step from step 11}]
+
 Next steps:
   1. Review knowzcode/knowzcode_project.md and add project details
   2. Start your first feature: /knowzcode:work "your feature description"
@@ -442,7 +439,7 @@ Next steps:
 
 - `/knowzcode:work` — Start first feature after initialization
 - `/knowzcode:explore` — Research the codebase after initialization
-- `/knowz setup` — Connect MCP and vaults via Claude OAuth / marketplace
+- `/knowz setup` — Connect Knowz and choose this project's vaults
 - `/knowzcode:status` — Verify setup
 
 ## Error Handling

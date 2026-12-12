@@ -1883,6 +1883,173 @@ if (existsSync(codexSkillRoot)) {
   }
 }
 
+// --- Knowz setup contract: one command connects any supported way, and the skill
+// never walks a user into a step the server or the host cannot complete. ---
+const knowzSkillFile = join(ROOT, 'knowz', 'skills', 'knowz', 'SKILL.md');
+const knowzSetupSurfaces = [
+  ...listMarkdownFiles(join(ROOT, 'knowz', 'skills')),
+  ...listMarkdownFiles(join(ROOT, 'plugins', 'knowz', 'skills')),
+  ...listMarkdownFiles(join(ROOT, 'knowz', 'agents')),
+  join(ROOT, 'knowz', 'README.md'),
+  join(ROOT, 'README.md'),
+];
+for (const file of knowzSetupSurfaces) {
+  expectFileNotContains(
+    file,
+    /users\/register|returnPersonalApiKey|personalApiKey/,
+    `Accounts are created on the sign-up page; the registration API needs consent that chat cannot collect: ${file}`
+  );
+  expectFileNotContains(
+    file,
+    /Create a password|collect name, email, and password|and password one (?:field )?at a time/i,
+    `Knowz surfaces must never ask for a password in chat: ${file}`
+  );
+  expectFileNotContains(
+    file,
+    /X-Project-Path/,
+    `The server does not use X-Project-Path; sending it only leaks a local path: ${file}`
+  );
+  expectFileNotContains(
+    file,
+    /opens? a browser for login|browser will open (?:for login )?on (?:the )?first/i,
+    `Sign-in does not start on the first tool call; point to /mcp or "claude mcp login": ${file}`
+  );
+  expectFileNotContains(file, /first available vault/i, `Writes must never go to an arbitrary vault: ${file}`);
+}
+expectFileContainsAll(
+  knowzSkillFile,
+  [
+    ['sign-up page', /https:\/\/app\.knowz\.io\/register/],
+    ['CLI connection check', /knowz whoami/],
+    ['CLI vault discovery for setup', /knowz vault list --json/],
+    ['connector prefix example', /mcp__claude_ai_/],
+    ['sign-in command', /claude mcp login knowz/],
+    ['recorded connection per vault', /\*\*Connection\*\*/],
+    ['ambiguous-connection write guard', /never write[^.\n]*until/i],
+    ['save queues on failure', /Action: `save`[\s\S]*?knowz-pending\.md[\s\S]*?## Action: `amend`/],
+    ['help route', /`help`/],
+    ['CLI profile on every command', /`cli:<profile>`, add `--profile <profile>`/],
+    ['queue when nothing is connected', /None works:\*\* for `save` and `amend`, queue/],
+    ['look before a retry', /### Before any retry/],
+  ],
+  'Knowz skill setup and routing contract'
+);
+{
+  // A signed-in CLI must not win over the "which account?" question for a write.
+  const text = readFileSync(knowzSkillFile, 'utf8');
+  const order = text.slice(text.indexOf('Choose in this order:'), text.indexOf('### Operations'));
+  expect(
+    !/^\d+\. The CLI, when/m.test(order),
+    'Knowz skill must resolve several unrecorded connections before it prefers the CLI for writes'
+  );
+}
+
+// `update` replaces the whole body and `amend --wait` exits 0 on failure, so every
+// surface that documents either one carries the matching check.
+for (const file of [
+  knowzSkillFile,
+  join(ROOT, 'knowz', 'skills', 'knowz-cli', 'SKILL.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-cli', 'SKILL.md'),
+  join(ROOT, 'knowz', 'agents', 'writer.md'),
+  join(ROOT, 'knowzcode', 'skills', 'work', 'SKILL.md'),
+  join(ROOT, 'knowzcode', 'skills', 'explore', 'SKILL.md'),
+]) {
+  expectFileContainsAll(
+    file,
+    [
+      ['amend status check', /"status": "completed"/],
+      ['re-read before a full update', /Read the item again/i],
+    ],
+    `CLI amend safety: ${file}`
+  );
+}
+
+// Codex setup accepts a CLI-only connection, so every Codex skill has to work with one.
+for (const skill of ['amend', 'ask', 'auto', 'browse', 'flush', 'save', 'search', 'status']) {
+  const file = join(ROOT, 'plugins', 'knowz', 'skills', `knowz-${skill}`, 'SKILL.md');
+  expectFileContainsAll(
+    file,
+    [['connection section', /^## Connection$/m], ['CLI operations', /→ `knowz /]],
+    `Codex Knowz skill must support the CLI: ${skill}`
+  );
+  expectFileNotContains(file, /MCP not connected/, `Codex Knowz skill must not require MCP: ${file}`);
+}
+expectFileContainsAll(
+  join(ROOT, 'plugins', 'knowzcode', 'skills', 'work', 'SKILL.md'),
+  [['capture shown at the gate', /no capture/], ['CLI route', /`knowz` CLI/]],
+  'Codex KnowzCode work vault consent and routing'
+);
+for (const file of [
+  join(ROOT, 'knowz', 'knowz-vaults.example.md'),
+  join(ROOT, 'knowz', 'skills', 'knowz', 'references', 'vault-routing-template.md'),
+]) {
+  expectFileContainsAll(file, [['Connection field', /^- \*\*Connection\*\*:/m]], 'Vault routing template');
+}
+expectFileNotContains(
+  join(ROOT, 'knowz', 'skills', 'knowz', 'CLAUDE.md'),
+  /verify `mcp__knowz__list_vaults` is available|If Phase 1 fails/,
+  'knowz skill rules must accept the CLI and any MCP prefix, not only a server named knowz'
+);
+for (const file of [join(ROOT, 'README.md'), join(ROOT, 'knowz', 'README.md')]) {
+  expectFileContainsAll(file, [['setup as the first Knowz command', /\/knowz setup/]], 'README quick start');
+  expectFileNotContains(file, /\/knowz register/, `README must send users to /knowz setup, which covers every connection: ${file}`);
+}
+
+// KnowzCode and Knowz agree on how a vault is reached.
+for (const agentName of ['writer.md', 'knowledge-worker.md']) {
+  const text = readFileSync(join(ROOT, 'knowz', 'agents', agentName), 'utf8');
+  expect(
+    text.indexOf('**The `knowz` CLI') !== -1 && text.indexOf('**The `knowz` CLI') < text.indexOf('**Knowz MCP tools'),
+    `Knowz agents must try the CLI first, like the skills that dispatch them: ${agentName}`
+  );
+}
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'skills', 'status', 'SKILL.md'),
+  [
+    ['CLI check', /command -v knowz/],
+    ['any MCP prefix', /any (?:server )?prefix/],
+  ],
+  'KnowzCode status must detect every Knowz connection'
+);
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'skills', 'setup', 'SKILL.md'),
+  [
+    ['Knowz reachability check', /command -v knowz/],
+    ['vault routing as a setup step', /knowz-vaults\.md/],
+    ['marketplace-qualified install', /\/plugin install knowz@knowz-skills/],
+  ],
+  'KnowzCode setup must connect team knowledge'
+);
+for (const file of listMarkdownFiles(join(ROOT, 'knowzcode', 'skills'))) {
+  expectFileNotContains(file, /claude plugin install knowz(?!@|code)/, `Install the marketplace-qualified knowz plugin: ${file}`);
+}
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'skills', 'work', 'SKILL.md'),
+  [
+    ['capture shown at the gate', /no capture/],
+    ['missing routing file rule', /`knowz-vaults\.md` is missing/],
+  ],
+  'KnowzCode work vault consent and routing'
+);
+
+// The CLI releases often. A skill that demands one exact version tells every
+// up-to-date user to change their install before it will help them.
+for (const cliSkill of [
+  join(ROOT, 'knowz', 'skills', 'knowz-cli', 'SKILL.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-cli', 'SKILL.md'),
+]) {
+  const text = readFileSync(cliSkill, 'utf8');
+  expect(
+    !/require CLI `\d|only after the version matches|confirm `knowz --version` matches|If the version differs/.test(text),
+    `knowz-cli skill must not require one exact CLI version: ${cliSkill}`
+  );
+  expect(/newer CLI is fine/.test(text), `knowz-cli skill must accept newer CLI versions: ${cliSkill}`);
+  expect(
+    /API route was not found[\s\S]{0,900}knowledge update <id>/.test(text),
+    `knowz-cli skill must give the fallback for an unavailable cloud amend route: ${cliSkill}`
+  );
+}
+
 const knowzCodexSkillRoot = join(ROOT, 'plugins', 'knowz', 'skills');
 if (existsSync(knowzCodexSkillRoot)) {
   for (const entry of readdirSync(knowzCodexSkillRoot, { withFileTypes: true })) {

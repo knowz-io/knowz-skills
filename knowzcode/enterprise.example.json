@@ -1,4 +1,4 @@
 {
-  "_comment": "Enterprise configuration - rename to enterprise.json to activate. All fields optional. White-label brand only; vault connect via Knowz Claude plugin OAuth / marketplace.",
+  "_comment": "Enterprise configuration - rename to enterprise.json to activate. All fields optional. White-label brand only; connect vaults with /knowz setup from the Knowz plugin.",
   "brand": "Your Company Name"
 }

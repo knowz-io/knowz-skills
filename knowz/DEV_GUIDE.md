@@ -1,6 +1,6 @@
 # knowz - Plugin Development Guide
 
-This is a Claude Code plugin that provides frictionless interaction with the Knowz MCP server.
+This is a Claude Code plugin that provides frictionless interaction with Knowz over the `knowz` CLI, a claude.ai connector, or the Knowz MCP server.
 
 ## Structure
 
@@ -13,9 +13,8 @@ knowz/
 |  |  |- CLAUDE.md                     # Operational constraints and agent dispatch rules
 |  |  `- references/
 |  |     |- mcp-setup.md               # MCP 2024-11-05..2026-07-28 & extension details
-|  |     |- registration.md            # Registration API details
-|  |     |- register-flow.md           # Registration prompt copy and validation
-|  |     |- setup-flow.md              # Vault discovery and knowz-vaults.md generation
+|  |     |- pending-queue.md           # knowz-pending.md block format and flush rules
+|  |     |- setup-flow.md              # Vault selection and knowz-vaults.md generation
 |  |     `- vault-routing-template.md  # Template for knowz-vaults.md (with Trust & Freshness)
 |  |- knowz-auto/SKILL.md              # Trigger: auto-activates on vault-relevant conversations
 |  `- knowz-cli/SKILL.md               # GENERATED — see "Regenerating knowz-cli" below; do not hand-edit
@@ -35,25 +34,25 @@ Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) l
 
 ## How It Works
 
-1. The `/knowz` skill is the primary interface - handles ask, save, amend, search, browse, setup, status, register, and flush.
+1. The `/knowz` skill is the primary interface - handles setup, ask, save, amend, search, browse, status, flush, and help.
 2. The `knowz-auto` trigger skill auto-activates when users ask vault-relevant questions or share insights.
 3. The `knowledge-worker` agent handles complex user-dispatched multi-step research tasks.
 3b. The `writer` agent is a generic vault write executor dispatched by other plugins (for example, KnowzCode at quality gates).
 3c. The `reader` agent is a generic vault query agent dispatched by other plugins for vault research.
 4. All operations read `knowz-vaults.md` (in the user's project root) for vault routing rules.
-5. `/knowz status` provides diagnostics - MCP health, vault validation, configuration state.
-6. `/knowz setup` configures MCP server connection and creates the vault config file.
-7. `/knowz register` creates a new account and auto-configures everything.
+5. `/knowz status` reports the connection, vault routing, queue, and the one most useful next step.
+6. `/knowz setup` reuses an existing connection or helps add one, then creates the vault config file.
+7. Accounts are created at https://app.knowz.io/register. The plugin never collects a password or an API key in chat.
 8. `/knowz flush` processes the pending captures queue (`knowz-pending.md`).
 9. Without a vault file, everything still works - just without vault-scoped routing.
 
 ## Key Files
 
 - **`knowz-vaults.md`** (in the user's project, not this repo) - The vault configuration file that drives routing. Created via `/knowz setup`. See `knowz-vaults.example.md` for the format.
-- **`knowz-pending.md`** (in the user's project, not this repo) - Queue of knowledge items waiting to be synced. Created automatically when MCP writes fail. See `knowz-pending.example.md` for the format.
+- **`knowz-pending.md`** (in the user's project, not this repo) - Queue of knowledge items waiting to be synced. Created automatically when a write fails. See `knowz-pending.example.md` for the format.
 - **`skills/knowz/SKILL.md`** - The core skill. All explicit `/knowz` commands route through here.
 - **`platform_adapters.md`** - Codex/Gemini generated skill templates.
-- **`skills/knowz/references/registration.md`** - Registration API endpoints, error codes, response format.
+- **`skills/knowz/references/pending-queue.md`** - Queue block format and the rules `/knowz flush` follows.
 - **`skills/knowz/references/mcp-setup.md`** - MCP server configuration: `claude mcp add` format, OAuth vs API key, scope options.
 - **`skills/knowz-auto/SKILL.md`** - The trigger skill. Lightweight - reads the vault file, matches rules, does a quick search, or offers to save.
 - **`skills/knowz-cli/SKILL.md`** - GENERATED. Routes knowledge work through the `knowz` CLI instead of MCP. See "Regenerating knowz-cli" below.
@@ -66,19 +65,20 @@ Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) l
 When the knowz plugin is used alongside the KnowzCode plugin (`knowzcode`):
 
 - **Vault agent dispatch:** KnowzCode dispatches `knowz:writer` at quality gates and `knowz:reader` at Stage 0 for vault operations. These agents live in the knowz plugin.
-- **No plugin dependency for setup:** KnowzCode agents check for MCP tools directly - they do not require the knowz plugin. The knowz plugin is recommended for MCP setup but not required.
+- **No plugin dependency for setup:** KnowzCode checks for the `knowz` CLI and Knowz MCP tools directly. The knowz plugin is recommended for setup but not required.
 - **Workflow continuity boundary:** KnowzCode owns local handoffs and resume state (`/knowzcode:regroup`, `/knowzcode:continue`). Knowz should only receive durable learnings extracted from that work.
 
 ## Conventions
 
-- Skills reference MCP tools using the connected server's prefix (`mcp__knowz__*` by default, or the user's configured Knowz server alias when multiple Knowz connections exist).
+- The CLI, a claude.ai connector, and an MCP server are equal. Skills name operations without a prefix and resolve the connection once; never assume the server is called `knowz`.
+- Never write through a second connection unless it shows the same vault ID. Two connections can be two accounts.
 - Server-served MCP playbooks in `../mcp-skills/` stay host-agnostic (bare tool names, `knowz-vault-*` names) so they never collide with this local plugin.
 - The vault file format uses plain English routing rules ("when to query", "when to save") - no phase/workstream references.
 - Content templates are per-vault, not per-category.
 - The plugin works in zero-config mode (no vault file) with reduced functionality.
 - Never auto-save knowledge - always ask the user first.
 - Error messages should include actionable next steps.
-- When MCP writes fail, queue captures to `knowz-pending.md` instead of losing them.
+- When a write fails, queue captures to `knowz-pending.md` instead of losing them.
 - Prefer `amend_knowledge_async` + `get_amend_request_status` (with a GUID `amendRequestId`) for partial or targeted edits (delta only; fall back to deprecated `amend_knowledge` only on older servers). Reserve `update_knowledge` for full replacements or metadata moves.
 
 ## Modifying Skills

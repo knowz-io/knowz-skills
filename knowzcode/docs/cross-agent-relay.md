@@ -1,51 +1,79 @@
 # Cross-Agent Relay
 
-> **Experimental.** Supported hosts are Claude Code and OpenAI Codex.
+> **Experimental.** Works from Claude Code and OpenAI Codex.
 
-Let the current host plan, specify, review, and finalize while the **other coding agent implements**. From Claude Code the default external target is the OpenAI Codex CLI; from Codex the default external target is the Claude Code CLI. The target completes Phase 2A headlessly, the host reviews the checkpoint diff at Gate #3, the target resumes for bounded fix rounds, and the host takes over any remaining fixes after the configured cap.
+The agent you are using plans, writes the specs, reviews, and commits. The **other coding agent writes the code**. From Claude Code the other agent is the Codex CLI. From Codex it is the Claude Code CLI.
 
-## Enable it
+The other agent runs without a window and does the build phase. Your agent reviews the result at gate 3 and sends back any gaps. After the allowed number of fix rounds, two by default, your agent fixes what is left.
 
-Flags, natural language, or portable project configuration:
+## Before you start
 
-```bash
-/knowzcode:relay Add rate limiting to the API      # targets the other agent
-/knowzcode:work --relay=other <goal>               # portable explicit selection
-/knowzcode:work --relay=claude <goal>              # literal Claude target
-/knowzcode:work --relay=codex <goal>               # literal Codex target
-/knowzcode:work have Claude implement the approved plan
-# or set `relay: other` in knowzcode/knowzcode_orchestration.md
+Install and sign in to the other agent's CLI:
+
+- **Codex:** install [Codex](https://developers.openai.com/codex), then run `codex login`.
+- **Claude Code:** install [Claude Code](https://code.claude.com/docs/en/setup), then run `claude auth login`.
+
+`/knowzcode:status` shows whether it is ready.
+
+## Start a relay
+
+Hand the work to the other agent:
+
+```text
+/knowzcode:relay Add rate limiting to the API
 ```
 
-## Target resolution
+Or add it to a normal run:
 
-Deterministic precedence: explicit `--relay=` flag → unambiguous natural language → project `relay:` configuration → `/knowzcode:relay` defaults to `other`. Ordinary `/knowzcode:work` remains native when none of those enable relay. `auto` and `other` select the opposite supported host; an explicitly named same-host target is an error and is never silently reversed.
+```text
+/knowzcode:work --relay=other Add rate limiting to the API
+```
 
-## Requirements
+Plain words work too, such as "have Codex implement the approved plan".
 
-The selected target CLI must be installed and authenticated:
+To use it for every full run in a project, set `relay: other` in `knowzcode/knowzcode_orchestration.md`.
 
-- **Codex target** — install [Codex](https://developers.openai.com/codex) and run `codex login`.
-- **Claude target** — install [Claude Code](https://code.claude.com/docs/en/setup) and run `claude auth login`.
+| `--relay=` value | Meaning |
+|------------------|---------|
+| `other` or `auto` | The agent you are not using. Works in both directions, so it is the best choice for a shared project |
+| `claude` or `codex` | That agent by name. Naming the agent you are already using is an error |
+| `none` | No relay for this run |
 
-Missing automatic/configured targets visibly fall back to native Phase 2A; explicitly named unavailable targets and authentication failures stop with remediation.
+A flag wins over plain words, and plain words win over the project setting. Without any of them, `/knowzcode:work` does not use a relay.
 
-## Tuning
+## When the other agent is not available
 
-Per-invocation `--relay-model=`, `--relay-effort=`, and `--relay-max-fix-rounds=N` overrides, plus provider-specific config (`relay_codex_*`, `relay_claude_*`) and shared `relay_transport`, `relay_max_fix_rounds`, and `relay_timeout_minutes` in `knowzcode/knowzcode_orchestration.md`. Relay legs default to a 90-minute decision horizon: the runner checks in before it and offers `continue-live`, `interrupt-and-resume`, or `stop` instead of killing a healthy frontier-model leg on the clock.
+- You named it, in a flag or in words: the run stops and tells you how to install it.
+- It came from `auto`, `other`, or the project setting: the run says so and builds without the relay.
+- It is installed but not signed in: the run always stops and tells you how to sign in. This includes autonomous runs.
 
-## Transports
+## Settings
 
-Codex targets use the synchronous `codex mcp-server` transport when registered, otherwise `codex exec`. Claude targets use `claude -p` with streaming JSONL and explicit `--resume`; `claude mcp serve` is not an agent-delegation transport. Both exec adapters poll inside the active orchestrator turn — never a background wake-up — and persist the provider session ID as soon as it appears.
+| Flag | Effect |
+|------|--------|
+| `--relay-model=` | Model for the other agent |
+| `--relay-effort=` | Reasoning effort for the other agent |
+| `--relay-max-fix-rounds=N` | Fix rounds before your agent takes over, 1 to 3 |
 
-## Safety model
+`knowzcode/knowzcode_orchestration.md` has matching settings for each agent (`relay_codex_*` and `relay_claude_*`), and shared ones: `relay_transport`, `relay_max_fix_rounds`, and `relay_timeout_minutes`.
 
-Relay runs on a dedicated `kc-relay/{wgid}` branch, never the default branch, with a clean C0 baseline. The target never commits; the host checkpoints each completed leg. Codex uses `workspace-write` with approvals disabled. Claude uses `dontAsk`, a bounded implementation tool set, strict Bash sandboxing, strict MCP configuration, and never defaults to bypassing permissions. Schema-2 state records host, target, role state, and session ID in `knowzcode/workgroups/{wgid}-relay/state.md`; `/knowzcode:continue` also reads legacy v0.20 Codex state.
+The time limit defaults to 90 minutes. A healthy run is not killed when it gets there. Your agent checks in first and offers to keep going, interrupt and resume, or stop.
 
-## Constraints
+## Safety
 
-Tier 3 (Full) workflows only; incompatible with `--profile advisor`; supported hosts are Claude Code and Codex. Gemini remains native-only because "other" is ambiguous there.
+- The work happens on its own branch, `kc-relay/{id}`, and never on the default branch. It starts from a clean commit.
+- The other agent never commits. Your agent commits each finished round.
+- Codex runs in its `workspace-write` sandbox with approval prompts turned off.
+- Claude runs in `dontAsk` mode with a limited set of tools, a strict Bash sandbox, and a strict MCP configuration. KnowzCode never asks it to bypass permissions.
 
-## Full protocol
+## Limits
 
-The complete execution reference — state machine, adapters, failure matrix, resume rules — lives at [`skills/work/references/relay-execution.md`](../skills/work/references/relay-execution.md).
+- Full tier only. A Light run skips the relay and says so.
+- It does not work with the `advisor` profile.
+- Gemini and the other platforms do not support it.
+
+## Resuming
+
+Relay state is saved in `knowzcode/workgroups/{id}-relay/state.md`. Say "continue" to resume. Runs started with the older v0.20 format still resume.
+
+The full protocol, with transports and failure handling, is in [relay-execution.md](../skills/work/references/relay-execution.md).

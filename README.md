@@ -47,9 +47,11 @@ One knowledge base. Every AI tool in your workflow.
 /plugin install knowzcode@knowz-skills   # structured development
 
 # 3. Get going
-/knowz register                          # create account + configure MCP
-/knowzcode:setup                         # initialize in your project
+/knowz setup                             # connect Knowz and choose this project's vaults
+/knowzcode:setup                         # initialize KnowzCode in your project
 ```
+
+New to Knowz? Create an account at https://app.knowz.io/register first. `/knowz setup` uses a connection you already have, whether that is the `knowz` CLI, a claude.ai connector, or an MCP server. If there is none, it helps you add one.
 
 KnowzCode also installs natively on other hosts:
 

@@ -47,11 +47,11 @@ knowz_cmd --version
 If it is not installed, use **Node >=22** and install it globally from npm:
 
 ```bash
-npm i -g @knowzai/cli@0.5.0
+npm i -g @knowzai/cli@0.5.14
 ```
 
 That is the whole command — run it on its own. Do not append an alternative to it: npm treats
-every extra word as another package name, so `npm i -g @knowzai/cli@0.5.0 or cd cli` silently installs
+every extra word as another package name, so `npm i -g @knowzai/cli@0.5.14 or cd cli` silently installs
 the unrelated registry packages `or`, `cd`, and `cli` (the last drags in the deprecated
 `glob@7`/`inflight` chain).
 
@@ -110,8 +110,25 @@ Exit codes are meaningful — branch on them rather than scraping text:
 | `find_entities` | `knowz_cmd entities find <type> [--query q] --json` |
 | `list_topics` | `knowz_cmd topics list --json` |
 | `get_statistics` | `knowz_cmd stats --json` |
-| (live chat) | `knowz_cmd chat "<message>" [--vault v] [--mode Balanced\|Standard\|Creative] --json` |
+| (live chat) | `knowz_cmd chat "<message>" [--vault v] [--mode <mode>] --json` |
 | knowledge status | `knowz_cmd knowledge status <id> --json` |
+
+### Amending
+
+`knowz knowledge amend <id> "<instruction>" --wait --json` exits `0` even when the amendment failed.
+It worked only when the JSON says `"status": "completed"`, or is the amended item itself on older
+servers. After a timeout, read the item before you try again: the change may already be there.
+
+Some Knowz servers, including the hosted one at the time of writing, do not offer the route this
+command calls, and it fails with "API route was not found". It is not a problem with the user's CLI
+version. Make the same edit another way:
+
+1. If Knowz MCP tools reach the same vault, use `amend_knowledge_async` there.
+2. Otherwise edit the item yourself. `update` replaces the whole body, so protect other people's changes:
+   - Run `knowz knowledge get <id> --content --json` and keep its `content` as the base. Write it to a
+     temporary file and apply only the requested change.
+   - Read the item again. If its `content` is no longer the base, start over from the new content.
+   - Send it at once with `knowz knowledge update <id> --file <path> --json`, then read the item to confirm.
 
 ## Local-first (no cloud, no MCP) — the CLI's superpower
 
@@ -166,8 +183,8 @@ Exit codes are meaningful — branch on them rather than scraping text:
 
 ## Full command inventory
 
-CLI release: `0.5.0`. Manifest SHA-256: `9f5063969235f7b26ba0af15f85e4cd38dee2d02967e0c24797f4d9a2e657e45`.
-Before using this inventory, run `knowz_cmd --version` and require CLI `0.5.0`. If it is missing or differs, install `npm i -g @knowzai/cli@0.5.0`, resolve the binary again, and verify the version. Use this inventory only after the version matches.
+CLI release: `0.5.14`. Manifest SHA-256: `ea17ffdc8af4b3c4809991606af5e4e9e79a8e67960f90917d982790346eb527`.
+This inventory was generated from that release. A newer CLI is fine. With an older one, or when a command or flag is rejected, trust `knowz_cmd <command> --help` over this list and tell the user they can update with `npm i -g @knowzai/cli`.
 Run `knowz <command> --help` for the flags not listed here.
 
 ### Top-level
@@ -176,27 +193,36 @@ Run `knowz <command> --help` for the flags not listed here.
 |---|---|---|
 | `knowz activate [credential]` | Link a portable Knowz installation to a mothership account. | `--hereforever` `--brand` `--mothership-url` `--name` `--config-dir` `--paste` `--scope` `--store` _(+3 more)_ |
 | `knowz ask <question>` | Ask a question and get an AI-synthesized answer with sources. | `--hereforever` `--brand` `--research` `--shared` |
-| `knowz backup [path]` | Create a private backup of the selected selfhosted or portable runtime. | `--hereforever` `--brand` `--edition` `--out` `--encrypt` `--name` `--config-dir` |
-| `knowz chat [message]` | Live chat with your knowledge (SSE streaming, with sources). | `--hereforever` `--brand` `--mode` `--persona` `--temperature` `--conversation` `--research` `--no-fallback` |
+| `knowz backup [path]` | Create a passphrase-encrypted backup of the selected selfhosted or portable runtime. | `--hereforever` `--brand` `--edition` `--out` `--encrypt` `--name` `--config-dir` |
+| `knowz chat [message]` | Live chat with your knowledge (SSE streaming, with sources). | `--hereforever` `--brand` `--mode` `--spoken` `--persona` `--temperature` `--conversation` `--research` _(+2 more)_ |
 | `knowz completion [shell]` | Output a shell completion script. Install with: eval "$(knowz completion bash)" (or zsh) in your shell rc. | `--hereforever` `--brand` |
 | `knowz doctor [path]` | Check local Knowz CLI setup by indexing a generated or supplied repository, searching it, and reading graph stats. | `--hereforever` `--brand` `--db` `--keep-sample` `--query` |
 | `knowz down` | Stop the selected Knowz runtime while preserving data and credentials. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` |
-| `knowz export` | Export knowledge data to a portable package (Full ZIP with file bytes, or Light JSON). | `--hereforever` `--brand` `--out` `--mode` `--items` `--scope` `--async` `--job` _(+1 more)_ |
-| `knowz import <file>` | Import a portable export package (JSON or ZIP) into this instance. | `--hereforever` `--brand` `--strategy` `--target-vault` `--validate-only` `--yes` |
+| `knowz export` | Export knowledge data to a portable package (Full ZIP with file bytes, or Light JSON). | `--hereforever` `--brand` `--out` `--mode` `--archive-password-file` `--allow-partial` `--items` `--search` _(+5 more)_ |
+| `knowz import <file>` | Import a portable export package (JSON or ZIP) into this instance. | `--hereforever` `--brand` `--archive` `--archive-password-file` `--source-fingerprint` `--allow-partial` `--idempotency-key` `--strategy` _(+3 more)_ |
 | `knowz login` | Authenticate: browser SSO, paste an API key, register a new tenant, or use a self-hosted key. Verifies before storing. | `--hereforever` `--brand` `--sso` `--oauth` `--no-open` `--register` `--self-hosted` `--username` _(+12 more)_ |
 | `knowz logout` | Remove stored credentials for the active profile (or all profiles) and clear its tenant binding. | `--hereforever` `--brand` `--all` |
 | `knowz menu` | Interactive menu — browse and run every knowz operation (this is what `knowz` with no command opens). | `--hereforever` `--brand` `--frontend` |
 | `knowz recall` | Recall relevant agent memory (local-first, vault-scoped). SessionStart hook target with --inject. | `--hereforever` `--brand` `--inject` `--local-only` `--deep` `--quiet` `--query` `--limit` _(+4 more)_ |
 | `knowz restore <archive>` | Restore a selfhosted or portable backup after validating edition, integrity and target identity. | `--hereforever` `--brand` `--edition` `--replace-installation` `--clone` `--name` `--config-dir` `--yes` |
-| `knowz search <query>` | Hybrid (keyword + semantic) search across knowledge. | `--hereforever` `--brand` `--limit` `--include-children` |
+| `knowz search <query>` | Hybrid (keyword + semantic) search across cloud knowledge, or offline over your local decrypted store with --local. | `--hereforever` `--brand` `--limit` `--include-children` `--local` `--mode` `--db` |
 | `knowz setup` | Open local browser setup for Knowz; public selfhosted is the default edition. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` `--api-port` `--web-port` _(+5 more)_ |
 | `knowz stats` | Show aggregate knowledge statistics for the tenant. | `--hereforever` `--brand` |
 | `knowz status` | Show CLI status: active profile, resolved API URL, config path, and version. Works offline. | `--hereforever` `--brand` |
-| `knowz transfer` | Move knowledge between two Knowz instances via their portability APIs (export → validate → import). | `--hereforever` `--brand` `--from` `--to` `--items` `--mode` `--strategy` `--target-vault` _(+3 more)_ |
+| `knowz transfer` | Copy knowledge between two Knowz instances via their portability APIs (export → validate → import). | `--hereforever` `--brand` `--from` `--to` `--items` `--search` `--max-items` `--mode` _(+12 more)_ |
 | `knowz tui` | Interactive browser: list/search/open knowledge, vaults, entities, stats, chat, and edit settings in one REPL. | `--hereforever` `--brand` `--frontend` |
-| `knowz up` | Start Knowz with browser setup and a local profile; public selfhosted is the default edition. | `--hereforever` `--brand` `--name` `--config-dir` `--version` `--provider` `--storage` `--api-port` _(+40 more)_ |
-| `knowz web` | Launch the local web dashboard (store stats, semantic search, code graph, sync/CMEK status). | `--hereforever` `--brand` `--port` `--open` `--db` |
+| `knowz up` | Start Knowz with browser setup and a local profile. Asks which edition to run (full Knowz platform or free self-hosted) unless --edition is given. | `--hereforever` `--brand` `--name` `--config-dir` `--version` `--provider` `--storage` `--api-port` _(+49 more)_ |
+| `knowz voice` | Talk with Knowz by voice or text through kvoice, the Python voice front end (macOS and Linux). Install it with `knowz voice setup` (again after a CLI upgrade when a notice asks); kvoice options go after `--`. | `--hereforever` `--brand` |
+| `knowz web` | Launch the local web dashboard (store stats, semantic search, decrypted media gallery, code graph, sync/CMEK status). | `--hereforever` `--brand` `--port` `--open` `--db` |
 | `knowz whoami` | Verify the active credentials against the server and print identity. | `--hereforever` `--brand` |
+
+### `archive`
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz archive extract <file>` | Recover one ordinary archive file offline, streaming verified bytes without replacing existing output. | `--hereforever` `--brand` `--file-id` `--out` `--archive-password-file` `--source-fingerprint` |
+| `knowz archive inspect <file>` | Verify archive integrity and inspect its public inventory entirely offline. | `--hereforever` `--brand` `--archive-password-file` `--source-fingerprint` |
+| `knowz archive verify <file>` | Decrypt every encrypted archive payload with original local keys, entirely offline. | `--hereforever` `--brand` `--key` `--legacy-candidate` `--key-password-file` `--derivation-password-file` `--archive-password-file` `--source-fingerprint` |
 
 ### `auth` — Authentication status
 
@@ -216,9 +242,11 @@ Run `knowz <command> --help` for the flags not listed here.
 
 | Command | What it does | Key flags |
 |---|---|---|
-| `knowz cmek decrypt` | Decrypt a CMEK envelope (from --file or stdin) back to plaintext (local only). | `--hereforever` `--brand` `--file` `--passphrase` |
+| `knowz cmek bridge` | Explicit LOCAL Model-3 → X25519 conversion with exact recovery verification; preserves the original envelope and descriptor. | `--hereforever` `--brand` `--file` `--descriptor` `--source-keyfile` `--source-passphrase-file` `--target-identity` `--target-reference` _(+3 more)_ |
+| `knowz cmek decrypt` | Decrypt a CMEK envelope (from --file or stdin) back to plaintext (local only). | `--hereforever` `--brand` `--file` `--out` `--passphrase` `--passphrase-file` `--descriptor` `--keyfile` |
 | `knowz cmek encrypt [text]` | Encrypt text/file into a CMEK envelope (local only; prints the envelope). | `--hereforever` `--brand` `--file` `--passphrase` |
 | `knowz cmek init` | Enable Model-3 CMEK for the active profile (passphrase-derived key, or a key file). | `--hereforever` `--brand` `--keyfile` |
+| `knowz cmek recovery-descriptor` | Save original Model-3 algorithm/KDF details for local recovery; excludes private keys and key paths. | `--hereforever` `--brand` `--out` |
 | `knowz cmek status` | Show Model-3 CMEK status for the active profile. | `--hereforever` `--brand` |
 
 ### `config` — View and edit CLI settings
@@ -280,6 +308,7 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz local init` | Initialize the local store (SQLite + sqlite-vec, or Postgres + pgvector). | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--dim` |
 | `knowz local list` | List items in the local store (offline; no cloud). | `--hereforever` `--brand` `--type` `--state` `--db` |
 | `knowz local reset` | Delete the local SQLite store for the active profile. | `--hereforever` `--brand` `--db` `--yes` |
+| `knowz local search <query>` | Search your local SQLite store offline (hybrid FTS5 full-text + sqlite-vec semantic search across pulled encrypted vaults and indexed code). | `--hereforever` `--brand` `--limit` `--mode` `--driver` `--db` `--dsn` |
 | `knowz local show <id>` | Show a local store item by id (offline). | `--hereforever` `--brand` `--content` `--db` |
 
 ### `mcp` — Serve bounded repository context over local-only stdio MCP
@@ -288,12 +317,31 @@ Run `knowz <command> --help` for the flags not listed here.
 |---|---|---|
 | `knowz mcp serve` | Serve the bound working-tree index over local-only stdio MCP. Never performs network I/O. | `--path` `--max-chars` |
 
+### `node`
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz node agent` | Poll and execute this enrolled node’s managed instance operations. | `--hereforever` `--brand` `--config-dir` `--once` |
+| `knowz node enroll` | Enroll this node with an explicit temporary SuperAdmin token; stores only the new node identity. | `--hereforever` `--brand` `--name` `--config-dir` |
+| `knowz node rotate-heartbeat-key` | Generate a new Ed25519 heartbeat key for this enrolled node and register it with the control plane. | `--hereforever` `--brand` `--config-dir` |
+
+### `pages` — List, read, search, compile, pin and mute compiled knowledge pages
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz pages compile <pageId>` | Queue a compile of a knowledge page (spends AI budget). | `--hereforever` `--brand` `--wait` |
+| `knowz pages find <query>` | Search compiled knowledge pages; matching blocks are grouped by page. | `--hereforever` `--brand` |
+| `knowz pages get <pageId>` | Show a compiled knowledge page (markdown by default). | `--hereforever` `--brand` `--format` `--citations` |
+| `knowz pages list` | List the compiled knowledge pages (and suggestions) in a vault. | `--hereforever` `--brand` `--state` `--all` `--cursor` |
+| `knowz pages mute <pageId>` | Mute a knowledge page so it is not compiled or suggested (--off to unmute; never unpins). | `--hereforever` `--brand` `--off` |
+| `knowz pages pin <pageId>` | Pin a knowledge page so it stays active (--off to unpin; never unmutes). | `--hereforever` `--brand` `--off` |
+
 ### `peer`
 
 | Command | What it does | Key flags |
 |---|---|---|
 | `knowz peer accept-fingerprint <peerRef>` | Accept a federation peer's NEW identity fingerprint (interactive-only; Owner). | `--hereforever` `--brand` `--email` |
-| `knowz peer add <slug>` | Register a federation peer instance (requires a ukz_ personal API key for the remote). | `--hereforever` `--brand` `--url` `--name` `--key` `--email` |
+| `knowz peer add <slug>` | Register a federation peer using a destination ukz_ user key or kz_ tenant key (tenant-admin/service access; higher blast radius). | `--hereforever` `--brand` `--url` `--name` `--key` `--email` |
 | `knowz peer cancel <peerRef> <runId>` | Cancel an in-flight sync run. | `--hereforever` `--brand` `--email` |
 | `knowz peer link <peerRef>` | Link a local vault to a remote vault on a federation peer. | `--hereforever` `--brand` `--local-vault` `--remote-vault` `--direction` `--email` |
 | `knowz peer links <peerRef>` | List the vault links configured for a federation peer. | `--hereforever` `--brand` `--email` |
@@ -316,6 +364,18 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz pg status` | Show the local Postgres cluster status for this profile. | `--hereforever` `--brand` `--port` |
 | `knowz pg up` | Provision a local Postgres + pgvector cluster (auto download/install/configure) and point this profile at it. | `--hereforever` `--brand` `--port` `--run-as` |
 
+### `pipeline` — List and run Sequences on knowledge items
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz pipeline cancel <runId>` | Cancel a queued or running Sequence. | `--hereforever` `--brand` |
+| `knowz pipeline get <ref>` | Show a Sequence and its action configurations by slug or id. | `--hereforever` `--brand` |
+| `knowz pipeline list` | List Sequences available in the selected profile. | `--hereforever` `--brand` `--page` `--page-size` |
+| `knowz pipeline output <runId>` | Read the final JSON output of a Sequence run. | `--hereforever` `--brand` |
+| `knowz pipeline run <slug>` | Run a Sequence on one knowledge item (Owner/Admin only). CMEK profiles are unsupported. | `--hereforever` `--brand` `--knowledge` `--param` `--dry-run` `--wait` `--callback-url` `--idempotency-key` |
+| `knowz pipeline runs` | List Sequence runs, optionally filtered by Sequence and source knowledge. | `--hereforever` `--brand` `--pipeline` `--knowledge` `--page` `--page-size` |
+| `knowz pipeline status <runId>` | Show a Sequence run and its per-action status, tokens and confidence. | `--hereforever` `--brand` |
+
 ### `platform` — Legacy commands for explicit contracted portable runtimes
 
 | Command | What it does | Key flags |
@@ -327,7 +387,7 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz platform reset` | Stop the portable platform and permanently delete its volumes and runtime configuration (alias of `platform destroy`). | `--hereforever` `--brand` `--name` `--config-dir` `--yes` `--purge-profile` |
 | `knowz platform setup` | Open the one-shot loopback setup console for a local portable Knowz platform. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` `--api-port` `--web-port` _(+5 more)_ |
 | `knowz platform status` | Show actual container health and installed version for either Knowz edition. | `--hereforever` `--brand` `--name` `--config-dir` |
-| `knowz platform up` | Install and start the complete portable Knowz platform with Docker Compose. | `--hereforever` `--brand` `--name` `--config-dir` `--version` `--provider` `--storage` `--api-port` _(+25 more)_ |
+| `knowz platform up` | Install and start the complete portable Knowz platform with Docker Compose. | `--hereforever` `--brand` `--name` `--config-dir` `--version` `--provider` `--storage` `--api-port` _(+34 more)_ |
 | `knowz platform upgrade` | Pull and apply a new pinned platform version while preserving data and secrets. | `--hereforever` `--brand` `--name` `--config-dir` `--version` |
 
 ### `profile` — Manage connection profiles (dev/prod/self-hosted/custom)
@@ -355,22 +415,31 @@ Run `knowz <command> --help` for the flags not listed here.
 
 | Command | What it does | Key flags |
 |---|---|---|
+| `knowz runtime configure` | Open the local operator GUI to configure an existing Knowz runtime and restart with its installed images. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--console-port` `--open` `--reembed` |
 | `knowz runtime destroy` | Permanently destroy only the selected runtime and its owned data volumes. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--yes` `--purge-profile` |
 | `knowz runtime doctor` | Check the selected runtime engine, service health, versions and provider configuration. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` |
 | `knowz runtime logs` | Show redacted logs from the selected Knowz runtime. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--tail` |
 | `knowz runtime status` | Show actual container health and installed version for either Knowz edition. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` |
 | `knowz runtime upgrade` | Upgrade an existing runtime to an explicit compatible version, preserving its data. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` |
 
+### `speech` — Transcribe speech through the Knowz live speech relay
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz speech transcribe [input]` | Transcribe raw 16 kHz mono 16-bit PCM on stdin through the live speech relay. | `--hereforever` `--brand` `--pcm` |
+
 ### `sync` — Sync the local store with the cloud — pull, push, resolve conflicts, recover
 
 | Command | What it does | Key flags |
 |---|---|---|
 | `knowz sync conflicts` | List items in conflict (local + remote both changed). Resolve with `sync resolve`. | `--hereforever` `--brand` `--db` `--dsn` |
-| `knowz sync pull` | Pull knowledge from the cloud into the local store. | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` |
-| `knowz sync push` | Push local new/dirty knowledge to the cloud. | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` |
+| `knowz sync peer register` | Register complete encrypted archive sync over a saved server connection, using authenticated first-use trust. | `--hereforever` `--brand` `--link` `--source-url` `--expected-revision` |
+| `knowz sync peer run` | Manually copy a complete vault archive through a registered saved peer, preserving original encrypted files and history. | `--hereforever` `--brand` `--link` `--direction` |
+| `knowz sync pull` | Pull knowledge from the cloud into the local store. End-to-end encrypted vaults automatically decrypt locally using OS Keychain vault keys while keeping the remote platform 100% encrypted. | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` `--full` `--media` _(+2 more)_ |
+| `knowz sync push` | Push local new/dirty knowledge to the cloud. End-to-end encrypted vaults automatically encrypt locally before upload so plaintext never leaves this machine. | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` |
 | `knowz sync recover` | Recovery: re-pull authoritative cloud state to repair the local store; reports conflicts + orphans. | `--hereforever` `--brand` `--passphrase` `--db` `--dsn` |
 | `knowz sync resolve <id>` | Resolve a sync conflict by keeping the remote copy or the local copy. | `--hereforever` `--brand` `--keep-remote` `--keep-local` `--passphrase` `--db` `--dsn` |
-| `knowz sync run` | Full sync: pull then push. | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` |
+| `knowz sync run` | Full sync: pull then push (automatically decrypts on pull and encrypts on push for keychain-backed encrypted vaults). | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--passphrase` |
 | `knowz sync status` | Show local↔cloud sync state (new/dirty/synced/conflict counts). | `--hereforever` `--brand` `--driver` `--db` `--dsn` |
 
 ### `topics` — Browse topics/categories
@@ -383,9 +452,23 @@ Run `knowz <command> --help` for the flags not listed here.
 
 | Command | What it does | Key flags |
 |---|---|---|
-| `knowz vault contents <ref>` | List the knowledge items in a vault. | `--hereforever` `--brand` `--page` `--page-size` |
+| `knowz vault contents <ref>` | List the knowledge items in a vault. Platform lists all items unless you supply a paging flag. | `--hereforever` `--brand` `--page` `--page-size` |
 | `knowz vault create <name>` | Create a vault. | `--hereforever` `--brand` `--description` `--parent-id` `--vault-type` |
 | `knowz vault get <ref>` | Get a vault by id or name. | `--hereforever` `--brand` |
 | `knowz vault list` | List vaults for the active tenant. | `--hereforever` `--brand` |
+
+### `vault-key` — Store and manage end-to-end encrypted vault private keys in your OS Keychain for local decrypted sync & search
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz vault-key import <vaultId>` | Import an end-to-end encrypted vault private key (.knowzkey or 12/24-word recovery phrase) into your OS Keychain for local decrypted sync & search. | `--hereforever` `--brand` `--keyfile` `--mnemonic` `--mnemonic-stdin` `--passphrase` `--derivation-passphrase` `--offline` |
+| `knowz vault-key list` | List encrypted vault keys stored in your OS Keychain / encrypted store (metadata and fingerprint preview only; never outputs private keys). | `--hereforever` `--brand` |
+| `knowz vault-key remove <vaultId>` | Remove stored vault private key(s) from your OS Keychain / encrypted store for a vault. | `--hereforever` `--brand` `--fingerprint` `--yes` |
+
+### `voice` — Voice and text conversation with Knowz through kvoice
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz voice setup` | Install the kvoice that ships with this CLI into a private Python environment (macOS and Linux; Python 3.9 or newer). Its dependencies come from the Python package index configured on this machine. | `--hereforever` `--brand` `--python` |
 
 <!-- END GENERATED COMMANDS -->

@@ -22,7 +22,7 @@ This skill activates automatically when Claude detects the user's message matche
 ## Prerequisites (ALL must be true)
 
 1. `knowz-vaults.md` exists in the project root
-2. Knowz is reachable: the `knowz` CLI is installed, or the Knowz MCP tools are available under any prefix (a local server named `knowz` exposes `mcp__knowz__<tool>`; the claude.ai connector exposes `mcp__claude_ai_knowz_<workspace>__<tool>`; a custom alias uses its own name). If no Knowz tool is loaded, search the deferred tools once with ToolSearch (`knowz search_knowledge`) before concluding it is unavailable. Tool names below are written `mcp__knowz__<tool>` for readability; use the prefix this session exposes.
+2. Knowz is reachable over the connection recorded for the vault, or otherwise over the signed-in `knowz` CLI or the Knowz MCP tools under any prefix (`mcp__knowz__<tool>`, `mcp__claude_ai_<connector name>__<tool>`, or a custom alias). If no Knowz tool is loaded, search the deferred tools once with ToolSearch (`knowz search_knowledge`) before concluding it is unavailable. Tool names below are written `mcp__knowz__<tool>` for readability; use the connection this session has.
 3. This is NOT during an explicit `/knowz` command execution
 4. The user's message is NOT a clear code-related instruction (e.g., "fix this bug", "add a test")
 
@@ -92,7 +92,7 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
    This looks like it could be worth saving to {Vault Name}. Want me to capture it?
    ```
 4. If the user agrees, use the `/knowz` skill's save flow.
-5. If MCP write fails, queue to `knowz-pending.md` using the canonical pending-capture format and report: `"Queued to knowz-pending.md - run /knowz flush when MCP is available."`
+5. If MCP write fails, queue it in `knowz-pending.md` in the format of the knowz skill's `references/pending-queue.md` and report: `"Saved locally in knowz-pending.md. Run /knowz flush when Knowz is reachable."`
 6. If the user declines, continue normally.
 
 **For amend matches - locate the item, confirm, then patch server-side:**
@@ -103,8 +103,8 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
    - `limit`: 5
 2. If one clear match -> use it. If multiple plausible matches -> show the top 3 titles + snippets and ask the user which one. If zero matches -> say so and offer `/knowz save` instead.
 3. Confirm the change with the user. Never auto-amend.
-4. If the user agrees, call `mcp__knowz__amend_knowledge_async` with `id` (resolved item ID), `instruction` (the delta only — do NOT send full prior content), and a client-generated GUID `amendRequestId`, then poll `mcp__knowz__get_amend_request_status(amendRequestId, knowledgeId)` until a terminal state (`completed` / `staleBase` / `failed` / `cancelled`). Fall back to deprecated `mcp__knowz__amend_knowledge` only if `amend_knowledge_async` is unavailable on an older server. On `staleBase` or `failed`, report the reason and never fall through to create.
-5. If MCP write fails transiently, queue the amend to `knowz-pending.md` using the canonical pending-capture format and report: `"Queued to knowz-pending.md - run /knowz flush when MCP is available."`
+4. If the user agrees, apply it as the knowz skill's `amend` action does. Over the CLI, that includes its fallback when the amend route is missing. Over MCP, call `mcp__knowz__amend_knowledge_async` with `id` (resolved item ID), `instruction` (the delta only — do NOT send full prior content), and a client-generated GUID `amendRequestId`, then poll `mcp__knowz__get_amend_request_status(amendRequestId, knowledgeId)` until a terminal state (`completed` / `staleBase` / `failed` / `cancelled`). Fall back to deprecated `mcp__knowz__amend_knowledge` only if `amend_knowledge_async` is unavailable on an older server. On `staleBase` or `failed`, report the reason and never fall through to create.
+5. If MCP write fails transiently, queue the amend in the same way.
 
 ## Key Constraints
 

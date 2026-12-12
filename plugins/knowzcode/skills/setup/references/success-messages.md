@@ -27,8 +27,6 @@ OpenAI Codex adapter generated:
   .agents/skills/knowzcode-status/SKILL.md              (/knowzcode:status — check status)
   .agents/skills/knowzcode-telemetry/SKILL.md           (/knowzcode:telemetry — investigate errors)
   .agents/skills/knowzcode-telemetry-setup/SKILL.md     (/knowzcode:telemetry-setup — configure sources)
-  .agents/skills/knowzcode-connect-mcp/SKILL.md         (Knowz setup — configure MCP)
-  .agents/skills/knowzcode-register/SKILL.md            (Knowz register — create account)
   .agents/skills/knowzcode-start-work/SKILL.md          (implementation/relay intent router)
 
 Tip: Run `codex plugin marketplace add knowz-io/knowz-skills` and
@@ -49,8 +47,6 @@ Gemini CLI adapter generated:
   .gemini/commands/knowzcode/regroup.toml               (/knowzcode:regroup — local handoff)
   .gemini/commands/knowzcode/continue.toml              (/knowzcode:continue — resume workflow)
   .gemini/commands/knowzcode/setup.toml                  (/knowzcode:setup — initialize project)
-  .gemini/commands/knowzcode/connect-mcp.toml           (Knowz setup — configure MCP)
-  .gemini/commands/knowzcode/register.toml              (Knowz register — create account)
   .gemini/commands/knowzcode/telemetry.toml             (/knowzcode:telemetry — investigate errors)
   .gemini/commands/knowzcode/telemetry-setup.toml       (/knowzcode:telemetry-setup — configure sources)
   .gemini/skills/knowzcode-work/SKILL.md                (discoverable skill)
@@ -62,13 +58,9 @@ Gemini CLI adapter generated:
   .gemini/skills/knowzcode-continue/SKILL.md            (discoverable skill)
   .gemini/skills/knowzcode-setup/SKILL.md                (discoverable skill)
   .gemini/skills/knowzcode-status/SKILL.md              (discoverable skill)
-  .gemini/skills/knowzcode-connect-mcp/SKILL.md         (discoverable skill)
-  .gemini/skills/knowzcode-register/SKILL.md            (discoverable skill)
   .gemini/skills/knowzcode-telemetry/SKILL.md           (discoverable skill)
   .gemini/skills/knowzcode-telemetry-setup/SKILL.md     (discoverable skill)
   .gemini/agents/knowzcode-*.md (29 subagents)          (experimental — if opted in)
-
-MCP: [Configured via OAuth / marketplace | Not configured — run the Knowz plugin's setup later]
 
 Tip: Run `gemini extensions install
 https://github.com/knowz-io/knowz-skills` to have the commands and skills in all projects.

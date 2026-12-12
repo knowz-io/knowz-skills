@@ -22,7 +22,7 @@ Each skill is invoked by name. Claude Code and Gemini CLI use the `/knowzcode:<n
 | `start-work` | Detect implementation intent and route to `work` |
 | `regroup-trigger` | Detect pause or hand-off intent and offer `regroup` |
 
-Vault commands (`/knowz setup`, `/knowz save`, `/knowz register`) come from the separate Knowz plugin.
+Vault commands (`/knowz setup`, `/knowz save`, `/knowz status`) come from the separate Knowz plugin.
 
 ## Agents
 

@@ -1,228 +1,223 @@
-<div align="center">
-
 # KnowzCode
 
-**Structured AI development — quality gates, tests first, and continuity across sessions.**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![npm](https://img.shields.io/npm/v/@knowzai/knowzcode?label=npm)](https://www.npmjs.com/package/@knowzai/knowzcode)
-[![Platforms](https://img.shields.io/badge/platforms-6-blue)](#platform-support)
+[![Release](https://img.shields.io/github/v/release/knowz-io/knowz-skills?label=release)](https://github.com/knowz-io/knowz-skills/releases)
 
-[Quick Start](#quick-start) · [How It Works](#how-it-works) · [Commands](#commands) · [Profiles](#execution-profiles) · [Relay](#cross-agent-relay) · [Docs](#documentation)
+KnowzCode is a development workflow for AI coding agents. The agent works out what a change touches, writes a short spec, builds test-first, and has a fresh reviewer check the result. You approve the plan, the specs, and the audit.
 
-</div>
+It reads from and writes to your [Knowz](https://knowz.io) vault, so a run can start from what your team already decided and end by saving what it learned.
 
----
+[Quick start](#quick-start) · [Knowz memory](#knowz-memory) · [How a run works](#how-a-run-works) · [Commands](#commands) · [Platforms](#platforms) · [Documentation](#documentation)
 
-AI coding assistants lack structure. Without it, they forget context between sessions, skip tests, make changes without considering impact, and declare "done" without verifying anything works.
+## Knowz memory
 
-KnowzCode brings discipline to AI-assisted development: impact analysis before design, specs before code, tests before implementation, and a quality audit before anything ships — with an approval gate at each step so you stay in control.
+Code shows what was built. It rarely shows why. A Knowz vault holds the decisions, conventions, and past gotchas that the code leaves out, and every tool and teammate connected to the vault can search it.
 
-## Quick Start
+| When | What KnowzCode does with the vault |
+|------|------------------------------------|
+| Planning | Looks up earlier decisions and known problems when the change touches an area that has them, and uses them in the spec |
+| Building | Asks one specific question when the code does not settle it |
+| Review | Gives the reviewer the decisions that apply, so it can check the code against them |
+| Finishing | Saves the decisions, conventions, and root causes worth keeping. It updates an existing entry on the same subject instead of adding a second one |
 
-```bash
-# Claude Code (recommended)
+You see the planned entry before it is saved. The last approval gate shows the target vault and the title, and approving the gate approves the save. Reply "no capture" to skip it.
+
+Vault results are treated as earlier knowledge, not as fact. The agent checks them against the current code.
+
+KnowzCode also works without Knowz. You keep the workflow and the local records, and lose the memory shared across projects and people. Pass `--no-mcp` to keep a single run away from the vault.
+
+## Quick start
+
+These steps are for Claude Code. For another tool, install it from the [platform table](#platforms) and continue at step 3.
+
+**1. Install both plugins.** Type these in Claude Code:
+
+```text
 /plugin marketplace add knowz-io/knowz-skills
 /plugin install knowzcode@knowz-skills
-
-# OpenAI Codex
-codex plugin marketplace add knowz-io/knowz-skills
-codex plugin add knowzcode@knowz-skills
-
-# GitHub Copilot CLI
-copilot plugin marketplace add knowz-io/knowz-skills
-copilot plugin install knowzcode@knowz-skills
-
-# Gemini CLI
-gemini extensions install https://github.com/knowz-io/knowz-skills --auto-update
+/plugin install knowz@knowz-skills
 ```
 
-**Cursor:** open **Customize**, choose **From GitHub Repository**, enter `knowz-io/knowz-skills`, and install **knowzcode**.
+**2. Connect Knowz.** This step is optional. New users create an account at https://app.knowz.io/register first.
 
-Then initialize the project once, from whichever host you installed. Ask the agent to "set up KnowzCode in this project", or invoke the setup skill by name: `/knowzcode:setup` in Claude Code and Gemini CLI. Codex, Copilot CLI and Cursor list plugin skills without the prefix, so the same skill appears there as `setup`.
-
-Then start working:
-
-```bash
-/knowzcode:work "Build user authentication with email and password"   # full loop
-/knowzcode:explore "how is authentication implemented?"               # research first
-/knowzcode:fix "Fix typo in login button text"                        # quick fix, skips the loop
-/knowzcode:regroup                                                     # save state before clearing context
-# ...and later, just say "continue" to pick up where you left off
+```text
+/knowz setup
 ```
 
-KnowzCode also offers a regroup automatically when you say things like "wrap up" or "step away" — it only asks; it never writes a handoff without approval.
+It finds a connection you already have: the `knowz` CLI, a claude.ai Knowz connector, or a local MCP server. If there is none, it gives you one connect step. It then writes `knowz-vaults.md`, which says what each vault is for, after you confirm.
 
-## How It Works
+**3. Set up the project.** Do this once in each repository:
+
+```text
+/knowzcode:setup
+```
+
+It detects your stack, asks a few questions, and creates a `knowzcode/` folder.
+
+**4. Build something.**
+
+```text
+/knowzcode:work "Add password reset by email"
+```
+
+The agent names the tier it picked, then stops at each gate for your answer. Reply with an approval, or say what to change. At the end you have a commit, updated specs, and a journal entry.
+
+[Getting started](./docs/knowzcode_getting_started.md) walks through a first run and explains what each gate asks.
+
+## How a run works
 
 ```mermaid
 flowchart LR
-    Goal([Goal]) --> Analyze --> g1{"✓"}
-    g1 --> Design --> g2{"✓"}
-    g2 --> Build["Build & Test"] --> Audit --> g3{"✓"}
-    g3 --> Ship([Ship])
-    Audit -. gaps found .-> Build
+    Goal([Goal]) --> Plan[Impact analysis]
+    Plan --> G1{Gate 1}
+    G1 --> Spec[Specs]
+    Spec --> G2{Gate 2}
+    G2 --> Build[Test-first build]
+    Build --> Review[Independent review]
+    Review -. gaps .-> Build
+    Review --> G3{Gate 3}
+    G3 --> Finish[Commit and capture]
 ```
 
-Each diamond is an **approval gate** — you decide whether to proceed.
+KnowzCode picks a tier from the size and risk of the change:
 
-| Step | What Happens |
-|------|-------------|
-| **Analyze** | Scans your codebase for impact — what files change, what could break, what patterns to follow |
-| **Design** | Drafts specifications with requirements and test criteria. You review before any code is written |
-| **Build & Test** | Tests first, then code. Verification loops catch regressions |
-| **Audit** | Quality review covering code quality, security, test coverage, and adherence to your standards |
-| **Ship** | Commits, updates documentation, and captures learnings |
+| Tier | Used for | What you get |
+|------|----------|--------------|
+| Fix | One source file, under 50 lines, no effect on other components | A failing test first, then the fix and one commit. No gates |
+| Light | Up to 3 files and one capability, with no security, architecture, or external API work | One combined approval, test-first build, self-check |
+| Full | Everything else | Three approval gates and an independent review |
 
-KnowzCode automatically classifies tasks by complexity, so small work skips the ceremony:
+On Claude Code the default run is lean. Your main session plans, builds, and finishes the work. One subagent, the reviewer, starts fresh and has not seen the builder's reasoning. It re-runs the new tests against the code from before the change to confirm that they fail there.
 
-| Tier | When | What Happens |
-|------|------|-------------|
-| **Quick Fix** | Single file, small bug | Skips the loop. Fix, verify, done |
-| **Light** | 3 files or fewer | Streamlined two-step path |
-| **Full** | Complex features | Complete loop with all gates |
+[Workflow reference](./docs/workflow-reference.md) covers every phase, gate, and flag.
 
-## When to Use It
+### When to use something lighter
 
-KnowzCode adds overhead. Your agent's native mode is fine for single-file changes, small refactors, and anything you can verify at a glance. Reach for KnowzCode when:
-
-- Outcomes aren't meeting expectations — the agent keeps missing edge cases or delivering incomplete work
-- Multi-component changes — features that touch API + database + UI + tests
-- Architecture and security matter
-- You need documentation that stays current
-- Long-running work spans sessions
-
-The overhead pays for itself when the cost of getting it wrong exceeds the cost of being thorough.
+KnowzCode adds steps. For a change you can check at a glance, use `/knowzcode:fix` or no workflow at all. Use `/knowzcode:work` when a change crosses several parts of the system, touches security or data, or has to be understood by someone else later.
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `/knowzcode:work <goal>` | Start a feature workflow |
-| `/knowzcode:explore <topic>` | Research before implementing |
-| `/knowzcode:fix <target>` | Quick targeted fix |
-| `/knowzcode:relay <goal>` | Cross-agent relay: the host plans/reviews while the other agent implements |
-| `/knowzcode:regroup [next step]` | Save a local handoff for clearing context |
-| `/knowzcode:audit [type]` | Run quality audits (`spec`, `architecture`, `security`, `integration`, `compliance`) |
-| `/knowzcode:setup` | Initialize in your project |
-| `/knowzcode:status` | Check project status |
-| `/knowzcode:telemetry` | Investigate production errors |
-| `/knowzcode:telemetry-setup` | Configure telemetry sources (Sentry, App Insights) |
+| Command | What it does |
+|---------|--------------|
+| `/knowzcode:work <goal>` | Runs the workflow from plan to commit |
+| `/knowzcode:explore <topic>` | Answers a question about the code, or writes an implementation plan |
+| `/knowzcode:fix <target> <summary>` | Makes a small fix in one file |
+| `/knowzcode:audit [type]` | Runs a read-only audit: `spec`, `architecture`, `security`, `integration`, or `compliance`. With no type, runs them all |
+| `/knowzcode:regroup [next step]` | Saves a handoff file so you can clear the context and resume later |
+| `/knowzcode:relay <goal>` | Plans and reviews here while another coding agent implements |
+| `/knowzcode:status` | Reports project setup, work in flight, and connections |
+| `/knowzcode:setup` | Sets up KnowzCode in a project |
+| `/knowzcode:telemetry` | Investigates production errors |
+| `/knowzcode:telemetry-setup` | Configures Sentry or Application Insights for the command above |
 
-Two additional trigger skills run on intent rather than invocation: `start-work` (detects "implement the plan") and `regroup-trigger` (detects pause/wrap-up intent and offers a regroup).
+Three more skills respond to plain words:
 
-## Execution Profiles
+- Say "continue" to resume work in flight.
+- Say "go ahead" or "implement the plan" after a plan to start building it.
+- Say "wrap up" or "step away" and KnowzCode offers to save a handoff. It only asks.
 
-On Claude Code the default run is lean: your main session plans, builds test-first, and finalizes in one context, and one fresh independent reviewer verifies the result against the specs. Four profiles choose the models. You're asked once during setup and never re-asked.
+Examples:
 
-| Profile | One-liner |
-|---------|-----------|
-| `frontier` (default) | Opus on the lean workflow. Fable is opt-in: `--fable-plan` for planning and specs, `--fable-execution` for the build; falls back to Opus if Fable is unavailable |
-| `standard` | All agents on their defaults (mostly Opus), with the Fable opt-ins ignored |
-| `advisor` | Sonnet builders consulting Opus mid-generation. ~12% cheaper where that quality is acceptable |
-| `classic` | Deterministic single-threaded subagent execution |
-
-```bash
-/knowzcode:work "build X" --profile=standard    # per-run override
-/knowzcode:work "build X" --thorough            # add every diff-matched review lens and the spec critics
-/knowzcode:work "build X" --fable-plan          # plan and spec on Fable, build on Opus
+```text
+/knowzcode:explore "how is authentication implemented?"
+/knowzcode:fix src/auth/login.ts "Fix null reference in password validation"
+/knowzcode:audit security
 ```
 
-Full details — agent-by-agent model routing, fallback behavior, conflicts, rollback: **[docs/execution-profiles.md](./docs/execution-profiles.md)**.
+`/knowzcode:fix` does not use the vault unless you ask it to.
 
-## Context-Efficient Orchestration
+## Options you will use most
 
-KnowzCode routes each non-trivial unit through the cheapest safe context path:
-keep it local, resume a compatible worker, use real provider inheritance when
-eligible, send a fresh bounded context capsule, or form a genuine coordinated
-team only when peers need shared task state or messaging.
+| Option | Effect |
+|--------|--------|
+| `--tier light` or `--tier full` | Overrides the tier KnowzCode picked |
+| `--autonomous` | Approves the gates for you, and still stops for serious problems |
+| `--thorough` | Adds plan critics before the build and extra reviewers after it |
+| `--smoke-test` | Starts the app and tries the change. No smoke test runs without it or your request |
+| `--parallel` | Builds large independent parts at the same time |
+| `--no-mcp` | Makes no vault calls in this run |
+| `--profile=<name>` | Picks the models. See [profiles](#models-and-cost) |
 
-The same contract works across Claude and Codex while preserving native
-differences. Claude conversation forks are distinct from skill `context: fork`;
-Codex uses semantic capability detection and never simulates Agent Teams. The
-first independent reviewer always starts fresh from approved specs and diff
-evidence.
+The [full flag table](./docs/workflow-reference.md#flags) lists the rest.
 
-Rollout begins in observe/shadow mode. Telemetry keeps logical context, billed
-usage/cache counters, and accepted outcomes separate—cached input can cost less
-while still occupying context. Promotion requires paired cost, latency,
-quality, rework, and security evidence, so KnowzCode does not promise blanket
-token removal.
+**Autonomous mode** also turns on when you say so in plain words, such as "approve all", "hands off", or "use your best judgement". Specs, tests, and the independent review still happen. The planned vault entry is shown and then saved. KnowzCode still stops for high-severity security findings, compliance blocks, incomplete criteria, and [a few other cases](./docs/workflow-reference.md#what-still-stops-an-autonomous-run).
 
-Full contract: **[knowzcode/context_efficiency.md](./knowzcode/context_efficiency.md)**.
+## Models and cost
 
-## Cross-Agent Relay
+| Profile | Use it for |
+|---------|------------|
+| `frontier` (default) | The lean workflow on Opus. `--fable-plan` and `--fable-execution` move planning or building to Fable |
+| `standard` | The same workflow, with the Fable options ignored |
+| `advisor` | Lower cost. Sonnet agents build and consult Opus |
+| `classic` | Plain delegation to named agents |
 
-> Experimental
+Your own session runs on the model you picked in Claude Code. A profile sets the models for the agents KnowzCode starts. Setup asks for a profile once. [Execution profiles](./docs/execution-profiles.md) explains each one.
 
-The host keeps planning, review, gates, and finalization — the **other coding agent implements**. From Claude Code that's Codex; from Codex that's Claude Code. The target works headlessly on a dedicated branch, never commits, and gets bounded review-fix rounds before the host takes over anything left.
+We compared two versions on two small benchmark repositories, using Opus at high effort with `--autonomous --no-mcp`. Both versions passed every hidden test.
 
-```bash
-/knowzcode:relay Add rate limiting to the API   # delegate to the other agent
-/knowzcode:work --relay=other <goal>            # or from a normal workflow
-/knowzcode:work have Claude implement the approved plan
-```
+| Benchmark | v0.27.0 | v0.26.1 |
+|-----------|---------|---------|
+| relay-gw | $3.94, 14.5 minutes, 2 subagents | $18.48, 42.6 minutes, 23 subagents |
+| mini-ledger | $2.96, 9.2 minutes, 1 subagent | $12.66, 33 minutes, 16 subagents |
 
-Setup, tuning, transports, and the safety model: **[docs/cross-agent-relay.md](./docs/cross-agent-relay.md)**.
+These are single measurements, not a promise. Cost depends on the size of your repository, the change, and the model. Source: [v0.27.0 release notes](https://github.com/knowz-io/knowz-skills/releases/tag/knowzcode/v0.27.0).
 
-## Enterprise Compliance & Custom Guidelines
+## More features
 
-> Beta
+**Cross-agent relay (experimental).** The agent you are using plans, reviews, and commits. A different coding agent writes the code. From Claude Code the other agent is Codex, and from Codex it is Claude Code. See [Cross-agent relay](./docs/cross-agent-relay.md).
 
-Wire your organization's own guidelines — security rules, API conventions, code-quality patterns, accessibility standards — into the workflow, enforced at the same quality gates you already approve. Author guidelines as markdown, register them in a manifest, and a persistent `enterprise-enforcer` blocks the audit gate on violations of anything you mark *blocking*. Opt-in and off by default.
+**Enterprise compliance (beta).** Write your organization's rules in markdown and mark them blocking or advisory. Blocking violations stop the gate. This is off by default. See [Enterprise compliance](./docs/enterprise-compliance.md).
 
-Full guide: **[docs/enterprise-compliance.md](./docs/enterprise-compliance.md)**.
+## Platforms
 
-## Platform Support
+Run these in a terminal, except where the table says otherwise.
 
-| Platform | Install | Status |
-|----------|---------|--------|
-| Claude Code | `/plugin install knowzcode@knowz-skills` | Full |
-| OpenAI Codex | `codex plugin add knowzcode@knowz-skills` | Full |
-| Gemini CLI | `gemini extensions install https://github.com/knowz-io/knowz-skills` | Full |
-| GitHub Copilot CLI | `copilot plugin install knowzcode@knowz-skills` | Skills only |
-| GitHub Copilot (VS Code) | `/knowzcode:setup` from any host above → Copilot adapter | Experimental |
-| Cursor | Customize → From GitHub Repository → `knowz-io/knowz-skills` | Experimental |
-| Windsurf | `/knowzcode:setup` from any host above → Windsurf adapter | Experimental |
+| Platform | Install | Support |
+|----------|---------|---------|
+| Claude Code | See [Quick start](#quick-start) | Full |
+| OpenAI Codex | `codex plugin marketplace add knowz-io/knowz-skills`, then `codex plugin add knowzcode@knowz-skills` | Full |
+| Gemini CLI | `gemini extensions install https://github.com/knowz-io/knowz-skills --auto-update` | Full, without relay |
+| GitHub Copilot CLI | `copilot plugin marketplace add knowz-io/knowz-skills`, then `copilot plugin install knowzcode@knowz-skills` | Skills only |
+| Google Antigravity | From a clone of this repository: `agy plugin install ./antigravity/knowzcode` | Skills only. Marketplace listing pending |
+| Cursor | In Cursor: **Customize**, **From GitHub Repository**, `knowz-io/knowz-skills` | Experimental |
+| GitHub Copilot in VS Code | Run `/knowzcode:setup` from a platform above and pick the Copilot adapter | Experimental |
+| Windsurf | Run `/knowzcode:setup` from a platform above and pick the Windsurf adapter | Experimental |
 
-## Connected to Knowz
+Command names differ slightly:
 
-KnowzCode optionally connects to [Knowz](https://knowz.io) for persistent knowledge across projects: past decisions become searchable during planning ("Why did we choose JWT over sessions?" gets a real answer), and durable learnings are captured automatically as you ship. Works fully without Knowz — the connection adds memory, not dependency.
+- Claude Code and Gemini CLI use the names in this README, such as `/knowzcode:setup`.
+- Codex, Copilot CLI, and Cursor list the skills without the prefix, such as `setup`.
+- Antigravity uses a hyphen, such as `/knowzcode-setup`.
+
+You can also ask in plain words: "set up KnowzCode in this project".
+
+The lean run is specific to Claude Code. Codex and Gemini still use an agent for each phase, so a run there costs more. To reduce it, set `review_lenses: off` and `spec_critics: off` in `knowzcode/knowzcode_orchestration.md`.
 
 ## Documentation
 
-| Guide | What it covers |
-|-------|----------------|
-| [Getting started](./docs/knowzcode_getting_started.md) | Complete walkthrough from install to first shipped feature |
-| [Visual guide](./docs/knowzcode_guide.md) | The workflow, illustrated |
-| [Understanding KnowzCode](./docs/understanding-knowzcode.md) | The node-based system underneath — concepts and rationale |
-| [Workflow reference](./docs/workflow-reference.md) | Every phase, gate, and state in detail |
-| [Subagent architecture](./docs/subagent-architecture.md) | Dedicated agent roster, diff-triggered review lenses, pre-Gate #2 critics, and cross-host parity |
-| [Prompts guide](./docs/knowzcode_prompts_guide.md) | Getting the most out of each command |
-| [Execution profiles](./docs/execution-profiles.md) | Model routing, cost/quality trade-offs, fallbacks |
-| [Cross-agent relay](./docs/cross-agent-relay.md) | Delegating implementation to the other coding agent |
-| [Enterprise compliance](./docs/enterprise-compliance.md) | Custom guidelines enforced at quality gates |
+| Guide | Read it for |
+|-------|-------------|
+| [Getting started](./docs/knowzcode_getting_started.md) | Your first run, the files it creates, resuming, upgrading |
+| [Workflow reference](./docs/workflow-reference.md) | Tiers, phases, gates, flags, delegation |
+| [Execution profiles](./docs/execution-profiles.md) | Models, review depth, fallbacks |
+| [Cross-agent relay](./docs/cross-agent-relay.md) | Letting another agent implement |
+| [Enterprise compliance](./docs/enterprise-compliance.md) | Enforcing your own rules at the gates |
+| [Subagent architecture](./docs/subagent-architecture.md) | Advanced: every agent and when it runs |
+| [Developer guide](./DEV_GUIDE.md) | Working on KnowzCode itself |
 
-## Privacy & Support
+## Privacy and support
 
-KnowzCode stores workflow state in local project files by default. It only sends data to Knowz when you have configured Knowz and choose a workflow that queries or writes vault knowledge. Telemetry workflows only connect to telemetry providers you configure.
+KnowzCode keeps its state in files in your project. It sends data to Knowz only when you have connected Knowz and a run reads from or writes to a vault. The telemetry commands contact only the providers you configure.
 
-- Privacy policy: [../PRIVACY.md](../PRIVACY.md) and https://knowz.io/privacy
-- Support: support@knowz.io · Status: https://status.knowz.io
-- Security reports: [../SECURITY.md](../SECURITY.md)
+- Privacy policy: [PRIVACY.md](../PRIVACY.md) and https://knowz.io/privacy
+- Security reports: [SECURITY.md](../SECURITY.md)
+- Support: support@knowz.io
+- Service status: https://status.knowz.io
 
 ## Acknowledgments
 
-KnowzCode builds upon ideas from the [Noderr project](https://github.com/kaithoughtarchitect/noderr) by [@kaithoughtarchitect](https://github.com/kaithoughtarchitect).
+KnowzCode builds on ideas from the [Noderr project](https://github.com/kaithoughtarchitect/noderr) by [@kaithoughtarchitect](https://github.com/kaithoughtarchitect).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
----
-
-<div align="center">
-
-[Full capabilities](https://github.com/knowz-io/knowz-platform/blob/develop/FEATURES.md#knowzcode--structured-ai-development) · [knowz.io](https://knowz.io)
-
-</div>
+MIT. See [LICENSE](LICENSE).

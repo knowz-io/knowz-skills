@@ -45,6 +45,8 @@ Inline.
 - Interfaces: {public contracts}
 - VERIFY: {criteria list}
 
+**Vault capture after the change**: {what will be saved or amended → vault | nothing durable expected | vaults off} (reply `no capture` to skip it)
+
 Approve Change Set and spec to proceed to implementation?
 ```
 
@@ -104,9 +106,11 @@ After implementation passes:
 3. **Architecture**: if the change added, renamed, or removed a NodeID, update `knowzcode/knowzcode_architecture.md` to match (see `knowzcode_loop.md` section 3.5).
 4. **Knowledge capture** (skip entirely when `MCP_AGENTS_ENABLED = false`, e.g. `--no-mcp`: make no vault or pending-queue write and say so in the report):
    - Decide what a future session would want to find: a decision and its reason, a convention established, a gotcha or root cause. If the change produced nothing of that kind, record "nothing durable to capture" in the shard and make no write.
-   - Otherwise make one direct write: search for an existing item on the subject and amend it by its exact `KnowledgeId` (`knowz knowledge amend <id> "<delta>" --wait`, or `amend_knowledge_async`); create (`knowz knowledge create ...`, or `create_knowledge`) only for a new subject. Route by `knowz-vaults.md`. Never turn an amend whose target is missing into a silent create.
+   - If the user replied `no capture` at the gate, make no vault or queue write and say so in the report.
+   - Otherwise make one direct write by the rules in `../SKILL.md` Phase 3 item 4: search for an existing item on the subject and amend it by its exact `KnowledgeId`, including its status check and the `get` and `update` fallback when the CLI reports "API route was not found"; create only for a new subject. Route by `knowz-vaults.md`. Never turn an amend whose target is missing into a silent create.
+   - If what you learned differs from the capture shown at the gate, name the difference in the report.
    - Write a returned ID back as `**KnowledgeId:**` in the Workstream file.
-   - If the write fails through one route (CLI or MCP) and the other is available, retry once through the other. If Knowz cannot be reached, queue the item exactly once in project-root `knowz-pending.md` and announce: `**Vault capture skipped — Knowz unavailable. Queued: {item}. Run /knowz flush to sync.**`
+   - If the write still fails, check whether it was applied anyway, then retry once through the other route only when it reaches the same vault ID. Otherwise queue the item exactly once in project-root `knowz-pending.md` and announce: `**Vault capture queued — {reason}. Run /knowz flush to send it.**`
 5. **Completion checklist** — check each item or report the failure to the user:
    - [ ] Workstream file `knowzcode/workgroups/{wgid}.md` exists and its `**Status**` is set to `Closed` (an `Active` status makes `/knowzcode:continue` treat the Workstream as still open)
    - [ ] ARC-completion journal shard written with required frontmatter
@@ -114,7 +118,7 @@ After implementation passes:
    - [ ] Vault capture made, queued once, or skipped with the reason stated
 
    "Light" means fewer phases, not fewer artifacts.
-6. Final commit: inspect `git status --short` and `git diff -- {explicit-approved-paths}`; stage only the approved specs, the new journal shard, an updated `knowzcode_architecture.md` if any, and approved implementation files (the Workstream file is gitignored and the tracker is a frozen archive) with `git add -- {explicit-approved-paths}`. Verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before `git commit -m "feat: {goal} (Workstream {wgid})"`. Never stage a directory wholesale.
+6. Final commit: inspect `git status --short` and `git diff -- {explicit-approved-paths}`; stage only the approved specs, the new journal shard, an updated `knowzcode_architecture.md` if any, and approved implementation files (the Workstream file is gitignored, `knowz-pending.md` is a local queue, and the tracker is a frozen archive) with `git add -- {explicit-approved-paths}`. Verify `git diff --cached --check` and the exact `git diff --cached --name-only` list before `git commit -m "feat: {goal} (Workstream {wgid})"`. Never stage a directory wholesale.
 7. Report completion.
 
 **DONE** — Lightweight workflow: one context from scan to commit. Not run: separate analysis and spec agents, the independent reviewer, scanners, and specialists.

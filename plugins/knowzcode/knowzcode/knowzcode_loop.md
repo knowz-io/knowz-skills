@@ -373,9 +373,9 @@ Autonomous mode is per-Workstream and does not carry over.
 
 ## 6. MCP Integration (Optional but Recommended)
 
-If MCP is configured, agents can leverage vault queries to enhance every phase. Vault configuration lives in `knowz-vaults.md` at the project root — created via `/knowz setup`.
+When Knowz is connected, agents can query vaults in every phase. Knowz is connected when the `knowz` CLI is signed in (`knowz whoami`) or a Knowz MCP tool is available under any server name. Vault configuration lives in `knowz-vaults.md` at the project root — created via `/knowz setup`.
 
-**Cross-platform config**: Connect through Claude OAuth / marketplace (`claude plugin install knowz` then `/knowz setup`) to enable MCP authentication on any platform.
+**Connecting**: see "Connecting Knowz" in `knowzcode/platform_adapters.md` for the one step each host needs.
 
 **Before using MCP, read `knowz-vaults.md` (project root) to discover vault IDs, descriptions, and routing rules.** Use each vault's description and "When to query"/"When to save" rules to confirm the query is appropriate for that vault. If a single vault is configured, use it for everything. If no vault file exists, fall back to `list_vaults()`. Never hardcode vault names — always resolve from config.
 

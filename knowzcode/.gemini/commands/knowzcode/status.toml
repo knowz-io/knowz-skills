@@ -1,6 +1,5 @@
 # .gemini/commands/knowzcode/status.toml
-description = "Check KnowzCode MCP connection and vault status"
+description = "Check KnowzCode project health and the Knowz connection"
 prompt = """Read .gemini/skills/knowzcode-status/SKILL.md for full instructions.
-Check MCP connection: read .gemini/settings.json for mcpServers.knowz entry, run gemini mcp list.
-Report vault config from knowz-vaults.md, test connectivity via list_vaults.
+Check Knowz through the `knowz` CLI (`knowz vault list --json`) or a `list_vaults` tool under any server name, and read knowz-vaults.md (project root) for routing.
 Show active Workstreams derived from knowzcode/journal/*/* (folders with no arc-completion or workgroup-abandoned shard)."""
