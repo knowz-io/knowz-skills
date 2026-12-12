@@ -247,7 +247,7 @@ An independent, READ-ONLY audit verifying what percentage of specifications were
 - Compare implementation against specifications for all assigned NodeIDs or microtask acceptance criteria
 - Calculate objective completion percentage
 - Report gaps, orphan code, and risk assessment
-- **Smoke testing** (Tier 3: recommended, Tier 2: opt-in): boot the application and verify runtime behavior against specs
+- **Smoke testing** (Tier 3: recommended, Tier 2: opt-in): boot the application and verify runtime behavior against specs. On Claude Code it is opt-in in both tiers: it runs on `--smoke-test` or an explicit request.
 - Do NOT modify any code during this phase
 
 **Outcomes** (user decides):
@@ -284,7 +284,7 @@ Create one new file at `knowzcode/journal/YYYY-MM/<WorkstreamID>/YYYYMMDDTHHMMSS
 wgid: [WorkstreamID]
 type: arc-completion
 timestamp: [ISO-8601 UTC, e.g. 2026-09-12T19:00:00Z]
-agent: closer
+agent: [role that finalized — lead or closer]
 nodeids: [list all]
 knowz_sync: pending
 summary: [one-line outcome]
@@ -293,6 +293,7 @@ summary: [one-line outcome]
 Successfully implemented and verified the Change Set for [goal].
 
 - **Verification Summary:** [key checks]
+- **TDD Baseline:** [VERIFIED | UNVERIFIED (reason) — from the independent review; "self-reported RED evidence" when no independent reviewer ran]
 - **Architectural Learnings:** [discoveries]
 - **Unforeseen Ripple Effects:** [affected nodes outside this Workstream, or None]
 - **Specification Finalization:** All specs updated to "as-built" state.
@@ -394,7 +395,9 @@ Vault routing is driven by `knowz-vaults.md` — each vault entry has "When to q
 
 ### Knowz Vault Agents (Multi-Agent Platforms)
 
-On platforms with multi-agent orchestration (e.g., Claude Code subagents), **`knowz:reader`** has read-only access to MCP vaults, and **`knowz:writer`** has full read/write access to MCP vaults. Both have read/write access to local knowzcode files:
+> **Claude Code:** the lead reaches Knowz directly (the `knowz` CLI, or the Knowz MCP tools under whatever prefix the session exposes) and makes one capture at Phase 3, searching first and amending an existing item rather than creating a duplicate. It does not classify each gate or dispatch a writer per gate; `knowz:reader` / `knowz:writer` are optional helpers for a large batch. The classification-first flow below describes hosts that route vault writes through writer agents.
+
+On platforms that route vault access through agents, **`knowz:reader`** has read-only access to MCP vaults, and **`knowz:writer`** has full read/write access to MCP vaults. Both have read/write access to local knowzcode files:
 
 - **`knowz:reader`** is dispatched only for a bounded Stage 0 gap — queries vaults for business context, conventions, and past decisions, then returns one bounded result to the lead. The lead routes findings to analyst and architect directly; in Team mode it uses one targeted `SendMessage` per recipient because no broadcast primitive exists.
 - **`knowz:writer`** is dispatched only after `vault-delta` returns `amend`, `update`, or `flush`. It receives the explicit mutation plan, content-bound parent identity/key, one distinct deterministic child key per logical mutation, exact `KnowledgeId` values for amend/update, phase, Workstream ID, and consolidated content; normal `skip`/`batch` gates create no writer.
@@ -422,6 +425,8 @@ All phases work without MCP. MCP enhances analysis depth and organizational lear
 ---
 
 ## 7. Learning Capture (Optional)
+
+> **Claude Code:** the signals and content rules in this section say what is worth capturing. The lead collects candidates as it works and makes one capture at Phase 3, searching first and amending rather than duplicating; it does not run `vault-delta` or dispatch a writer at each gate. A run started with `--no-mcp` makes no vault calls.
 
 > **Content Detail Principle:** Vault entries live in a vector search index — they are chunked and retrieved via semantic search. Unlike local files (specs, workstreams, journal shards) which are read directly and benefit from being scannable, vault entries must be **self-contained, detailed, and keyword-rich** because they are discovered by meaning, not by file path.
 >
@@ -574,6 +579,8 @@ after reporting the exact confirmed queue keys — all other phases work normall
 ## 8. Multi-Agent Execution (Platform-Specific)
 
 Phases can be executed by a single AI sequentially or by specialized agents coordinated by a lead. Quality gates and phase sequence remain the same regardless of execution model.
+
+> **Claude Code:** by default the lead plans, implements, and finalizes in its own session, and one fresh independent reviewer audits the result at Phase 2B. The agent mapping and execution rules below apply when phases are delegated.
 
 ### Agent-to-Phase Mapping
 

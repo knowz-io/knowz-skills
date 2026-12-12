@@ -7,15 +7,17 @@
 ## Builder Configuration
 
 ```yaml
-# Maximum concurrent builders in parallel delegation (default: 2, range: 1-3)
-# Lower values reduce duplicated context loading and partial-completion churn.
-# Higher values should be reserved for truly independent, disjoint microtasks.
-# If the dependency map produces fewer ready microtasks, fewer builders spawn regardless.
+# Maximum concurrent builders when implementation is delegated in parallel
+# (default: 2, range: 1-3). On Claude Code the default run has no builder agent:
+# the lead implements inline and one fresh reviewer verifies. This cap applies
+# only when --parallel (or a Change Set with large disjoint subsystems) splits
+# the build across agents.
 max_builders: 2
 
-# Maximum NodeIDs assigned to one builder dispatch by default (default: 1, range: 1-2).
-# Keep this at 1 for dependency-heavy or multi-layer work. Raise only when the
-# NodeIDs are tiny, share the same owned files, and fit in one bounded TDD pass.
+# Maximum NodeIDs per builder dispatch on hosts that split work per NodeID
+# (Codex, Gemini; default: 1, range: 1-2). Claude Code assigns a builder one
+# cohesive scope (the whole Change Set, or one disjoint partition) and does not
+# use this value to split work.
 builder_node_limit: 1
 ```
 
@@ -35,12 +37,17 @@ default_specialists: []
 # default_specialists: [security-officer, test-advisor]
 # default_specialists: [security-officer, test-advisor, project-advisor]
 
-# Diff-triggered review lenses in Phase 2B and authorized audits (default: auto)
-# auto: inspect git diff --name-status and changed hunks, activating only
-#       matching lenses (lens-migrations, lens-errors, lens-loose-ends,
-#       lens-types, lens-instructions, test-advisor, lens-comments), capped by
-#       max_review_lenses. lens-simplify is opt-in only (--lenses=simplify).
-# off:  disable diff-triggered lenses (reviewer still runs)
+# Review lenses in Phase 2B and authorized audits (default: auto)
+# auto: risk-triggered on Claude Code. The independent reviewer covers the
+#       ground; the only lens dispatched automatically is lens-migrations, when
+#       the diff touches database schema, SQL, ORM models, migrations, or
+#       row-level security. (Codex and Gemini still treat auto as "every lens
+#       the diff matches".)
+# all:  every lens the diff matches (lens-migrations, lens-errors,
+#       lens-loose-ends, lens-types, lens-instructions, test-advisor,
+#       lens-comments), capped by max_review_lenses. Same as --thorough.
+#       lens-simplify is opt-in only (--lenses=simplify).
+# off:  no lenses (the reviewer still runs)
 # [list]: explicit subset, e.g. [lens-loose-ends, lens-errors, lens-types]
 review_lenses: auto
 
@@ -48,8 +55,11 @@ review_lenses: auto
 max_review_lenses: 4
 
 # Pre-Gate #2 spec/plan critics in Tier 3 and /knowzcode:explore Planning mode (default: auto)
-# auto: run plan-validator (codebase feasibility) and simplicity-critic
-#       (necessity/proportion) before Gate #2 in Tier 3 and on saved explore plans.
+# auto: risk-triggered on Claude Code. plan-validator (codebase feasibility)
+#       and simplicity-critic (necessity/proportion) run when the Change Set
+#       has three or more NodeIDs, or under the advisor profile. (Codex and
+#       Gemini still run them on every Tier 3 spec under auto.)
+# all:  run both on every Tier 3 spec and saved explore plan. Same as --thorough.
 # off:  skip pre-Gate #2 critics
 # [list]: explicit subset, e.g. [plan-validator] or [plan-validator, simplicity-critic]
 spec_critics: auto
@@ -60,8 +70,10 @@ spec_critics: auto
 ## MCP Agent Configuration
 
 ```yaml
-# Enable MCP vault agents (knowz:reader dispatch, knowz:writer dispatches) when vaults are configured (default: true)
-# Set to false to skip vault operations even when vaults exist — reduces agent count.
+# Enable Knowz vault lookups and capture when vaults are configured (default: true).
+# The lead queries and writes Knowz directly (knowz CLI, or the Knowz MCP tools);
+# knowz:reader / knowz:writer agents are optional helpers for large batches.
+# Set to false to skip all vault operations even when vaults exist.
 mcp_agents_enabled: true
 ```
 
@@ -75,23 +87,22 @@ mcp_agents_enabled: true
 # missing, the first /knowzcode:work asks and persists the answer here.
 # No workflow run re-asks — edit this line (or pass --profile) to change.
 #
-# frontier: (default) Frontier-grade planning. Planning, analysis, specification,
-#          critique, and review (analyst, architect, reviewer, security-officer,
-#          test-advisor, project-advisor, enterprise-enforcer, plan-validator,
-#          simplicity-critic, and all lens-* review lenses) run on Fable
-#          and produce an exhaustive per-change spec; execution (builder,
-#          closer, smoke-tester, frontend-designer, microfix-specialist,
-#          knowledge-migrator, update-coordinator) runs on Opus.
-#          knowledge-liaison, code-explorer, spec-validator-fixer, and
-#          handoff-builder stay on Sonnet. Any orchestration mode. Fable is
-#          the most expensive model; the run falls back to Opus automatically if
-#          Fable is unavailable (no error).
+# frontier: (default) Lean execution on Opus. The lead plans, builds, and
+#          finalizes in its own context and one fresh independent reviewer
+#          verifies. Every agent runs on its own model assignment (mostly
+#          Opus); nothing is routed to Fable unless you ask:
+#            fable_plan: true / --fable-plan       planning agents (analyst,
+#              architect, plan-validator, simplicity-critic) run on Fable
+#            execute_on_fable: true / --fable-execution   execution agents too
+#          The reviewer and review lenses are never routed to Fable by the
+#          profile. Fable is the most expensive model; a Fable-routed agent
+#          falls back to Opus automatically if Fable is unavailable (no error).
 #          REQUIRES (for Fable): direct Anthropic API or Claude Platform on AWS.
 #
 # standard: All agents use their frontmatter model assignments (mostly Opus).
 #          (`teams` is accepted as a deprecated alias.)
-#          Works on any Claude Code version, any API provider. No Fable or
-#          advisor dependency — set this to opt OUT of frontier's Fable cost.
+#          Works on any Claude Code version, any API provider. Ignores the
+#          Fable opt-ins below.
 #
 # advisor: Cost-optimized using Claude Code's advisor tool.
 #          Builder, reviewer, closer, smoke-tester, and microfix-specialist
@@ -106,10 +117,17 @@ mcp_agents_enabled: true
 #          single-threaded execution.
 profile: frontier
 
+# Opt-in Fable planning for the `frontier` profile (default: false).
+# When true, the planning agents (analyst, architect, plan-validator,
+# simplicity-critic) run on Fable and write a deeper spec for the Opus
+# builder. Planning is delegated to those agents when this is on. No effect
+# unless profile is `frontier`. Per-invocation flag: --fable-plan.
+fable_plan: false
+
 # High-value escape hatch for the `frontier` profile (default: false).
 # When true, the execution agents (builder, closer, smoke-tester,
 # frontend-designer, microfix-specialist, knowledge-migrator,
-# update-coordinator) ALSO run on Fable — for the rare job where the
+# update-coordinator) run on Fable — for the rare job where the
 # implementation itself needs frontier-level reasoning. No effect unless
 # profile is `frontier`. Per-invocation flag: --fable-execution.
 execute_on_fable: false
@@ -117,7 +135,7 @@ execute_on_fable: false
 
 See `references/profile-models.md` in the work skill of the installed KnowzCode plugin for the full profile → agent-model mapping.
 
-> **Codex note:** profile-based per-agent model routing (frontier's Fable/Opus split, advisor's Sonnet routing, and `execute_on_fable`) is a **Claude Code** capability. The Codex skills run their native coordinator/subagent flow and do not switch models per agent, so on Codex `profile:` and `execute_on_fable:` are informational only — kept for cross-platform config parity — and do not change behavior. (Claude Code honors them in full.)
+> **Codex note:** profile-based per-agent model routing (frontier's opt-in Fable routing through `fable_plan` and `execute_on_fable`, and advisor's Sonnet routing) is a **Claude Code** capability. The Codex skills run their native coordinator/subagent flow and do not switch models per agent, so on Codex `profile:`, `fable_plan:`, and `execute_on_fable:` are informational only — kept for cross-platform config parity — and do not change behavior. (Claude Code honors them in full.)
 
 ---
 
@@ -127,9 +145,12 @@ See `references/profile-models.md` in the work skill of the installed KnowzCode 
 context_efficiency:
   enabled: true
   # off|observe|shadow|canary|on. Defaults off. When enabled is true, adapters
-  # always call context_efficiency_runtime.mjs for routing, capsule, lineage,
-  # privacy, and result-policy safety checks. Rollout controls only whether an
-  # adaptive recommendation is applied and whether redacted telemetry is recorded.
+  # call context_efficiency_runtime.mjs for routing, capsule, lineage, privacy,
+  # and result-policy safety checks on delegated work. Rollout controls only
+  # whether an adaptive recommendation is applied and whether redacted telemetry
+  # is recorded. Claude Code does not call the runtime for a run with a single
+  # writer (the default lean run); it applies when two or more builders write
+  # concurrently.
   rollout: off
   # When explicitly selected through that runtime, observe records actual
   # decisions and shadow also records the recommendation without applying it.
@@ -263,11 +284,12 @@ The enterprise-enforcer agent (v0.16.0+) auto-activates when `knowzcode/enterpri
 | max_builders | `max_builders:` | `--max-builders=N` |
 | builder_node_limit | `builder_node_limit:` | `--builder-node-limit=N` |
 | default_specialists | `default_specialists:` | `--specialists`, `--no-specialists` |
-| review_lenses | `review_lenses:` | `--lenses=<csv>`, `--no-lenses` |
+| review_lenses | `review_lenses:` | `--lenses=<csv>`, `--no-lenses`, `--thorough` |
 | max_review_lenses | `max_review_lenses:` | `--max-lenses=N` |
-| spec_critics | `spec_critics:` | `--spec-critics[=csv]`, `--no-spec-critics` |
+| spec_critics | `spec_critics:` | `--spec-critics[=csv]`, `--no-spec-critics`, `--thorough` |
 | mcp_agents_enabled | `mcp_agents_enabled:` | `--no-mcp` |
 | profile | `profile:` | `--profile={advisor\|standard\|classic\|frontier}` |
+| fable_plan | `fable_plan:` | `--fable-plan` |
 | execute_on_fable | `execute_on_fable:` | `--fable-execution` |
 | context_efficiency | `context_efficiency:` block | provider/runtime capability and rollout policy |
 | relay | `relay:` | `--relay=none\|auto\|other\|claude\|codex` or unambiguous natural language |

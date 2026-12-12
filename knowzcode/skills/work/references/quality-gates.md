@@ -1,27 +1,26 @@
 # Quality Gates — Work Skill
 
-Gate templates, autonomous mode handling, gap loop mechanics, and progress capture instructions.
+Full gate templates, autonomous mode handling, gap loop mechanics, and capture policy. The Lean flow in `../SKILL.md` carries compact versions of the three gates; load this file when specialists, officers, review lenses, a smoke test, or parallel builders are part of the run.
 
-## Context-Efficient Progress Capture Policy
+## Vault Capture Policy
 
-Before each gate, phase, or final vault capture, the coordinator MUST invoke the shipped no-write classifier:
+Knowledge is captured once, at Phase 3, by the lead, directly (the `knowz` CLI or the active Knowz MCP tools; see `../SKILL.md` Step 3.6 and Phase 3). Gates do not write to the vault and do not need a classification call: keep notable decisions, findings, and corrections in the Workstream file as the phases go, and consolidate them into the final capture.
 
-`node knowzcode/context_efficiency_runtime.mjs vault-delta`
+Capture before Phase 3 only when waiting would lose or mislead:
 
-Send `{input:{delta,previous_deltas?,previous_hashes?,explicit_save?,interruption_sensitive?,severity?}}` on stdin. Apply its result as follows:
+- the user asked for it explicitly (a `Log:` request);
+- a HIGH/CRITICAL security finding;
+- a correction or deprecation of a vault entry that is actively wrong.
 
-- `skip`: do not write or queue the duplicate/empty delta.
-- `amend` or `update`: route one targeted mutation for the existing semantic or supersession identity.
-- `batch`: retain the delta in one coordinator-owned phase journal; do not make an MCP call or append a pending-capture entry yet.
-- `flush`: consolidate the journal and ask the knowledge-liaison for one self-contained `WriterRequest`; the lead dispatches exactly one writer and owns its task state. The request enumerates every logical mutation and binds each to a distinct stable child idempotency key derived from the content-bound parent classification key. If the writer cannot be dispatched at all, the liaison queues each exact mutation once in project-root `knowz-pending.md` with its mutation key. Once dispatch begins, the writer alone owns failure queuing. Announce the degradation and exact keys.
+Each capture follows the same rule: search for an existing item on the subject, amend it when one exists, create only for a new subject, and if the write fails through both available routes (CLI and MCP) queue the item exactly once in project-root `knowz-pending.md`. When vaults are disabled (`--no-mcp`), make no vault or pending-queue write and say so in the completion report.
 
-Finalization sets `explicit_save: true` and flushes any remaining batch. HIGH/CRITICAL, correction, deprecation, interruption-sensitive, and explicit-save deltas flush early. This policy replaces unconditional per-gate writes while preserving the durability requirements below.
+`knowzcode/context_efficiency_runtime.mjs vault-delta` remains available as a dedup aid when several agents returned overlapping capture candidates: classify the consolidated set once at Phase 3. It is not called per gate, and never for a run with a single writer.
 
 ## Contents
 
 - [Quality Gate #1: Change Set](#quality-gate-1-change-set)
 - [Quality Gate #2: Specifications](#quality-gate-2-specifications)
-- [Phase 2A Output + Progress Capture](#phase-2a-output--progress-capture)
+- [Phase 2A Output](#phase-2a-output)
 - [Quality Gate #3: Audit Results](#quality-gate-3-audit-results)
 - [Gap Loop](#gap-loop)
 - [Phase 3 Output](#phase-3-output)
@@ -39,7 +38,7 @@ Present the Change Set for user approval:
 **Proposed Change Set** ({N} nodes):
 {NodeIDs with descriptions}
 
-**Dependency Map** (parallel execution; Team mode not required):
+**Dependency Map** (only when builders will run in parallel):
 {NodeID parallelism groups}
 
 **Risk Assessment**: {Low/Medium/High}
@@ -57,11 +56,7 @@ Approve this Change Set to proceed to specification?
 ```
 
 **Autonomous Mode**: If `AUTONOMOUS_MODE = true`, present gate info for transparency, log `[AUTO-APPROVED] Gate #1`, and proceed immediately.
-If `AUTONOMOUS_MODE = false`: If rejected — re-run analyst with user feedback. If approved — record the approved NodeIDs in the Workstream file, proceed.
-
-### Lead Responsibility: Progress Capture (Gate #1) — MUST
-
-Classify the Phase 1A delta with the Context-Efficient Progress Capture Policy. Batch normal change-set context; flush only when the classifier requires it. Do not silently discard a required flush.
+If `AUTONOMOUS_MODE = false`: If rejected — revise the Change Set with the user's feedback (re-run the analyst when Phase 1A was delegated). If approved — record the approved NodeIDs in the Workstream file, proceed.
 
 ---
 
@@ -107,19 +102,11 @@ git commit -m "KnowzCode: Specs approved for {WorkstreamID}"
 
 Resolve `{approved-spec-paths}` to an explicit, reviewed list before running these commands. Abort if the staged name list contains anything outside the approved specs and newly created journal shards. `knowzcode/workgroups/` is gitignored local session state and is never staged; `knowzcode_tracker.md` is a frozen archive and has no changes to stage. Never stage the `knowzcode/` directory wholesale.
 
-### Lead Responsibility: Progress Capture (Gate #2) — MUST
-
-Classify the Phase 1B spec delta with the Context-Efficient Progress Capture Policy. Include approved boundaries, contracts, diagrams, design decisions, and enterprise provenance in the coordinator-owned batch; flush only when required.
-
 ---
 
-## Phase 2A Output + Progress Capture
+## Phase 2A Output
 
-When complete, present implementation summary including files changed, tests written, and test results.
-
-### Lead Responsibility: Progress Capture (Phase 2A) — MUST
-
-Classify the implementation delta with the Context-Efficient Progress Capture Policy. Batch normal file/test/results context and flush risk, corrections, interruptions, or explicit saves.
+When implementation completes, record files changed, tests written, RED evidence, and test results in the Workstream file. They feed the reviewer packet and the Phase 3 capture.
 
 ---
 
@@ -132,11 +119,12 @@ Present audit results:
 
 **ARC Completion**: {X}%
 **Criteria Coverage**: {covered VERIFY count}/{total VERIFY count} | Scope definition gaps: {count}
+**TDD Baseline**: {VERIFIED | FAILED — criteria with no failing test at baseline | UNVERIFIED (reason)}
 **Security Posture**: {status}
 **Gaps Found**: {count}
 **Smoke Test**: {PASS / FAIL / SKIPPED — reason}
 
-### Diff-Triggered Review Lenses          [only when review_lenses active]
+### Review Lenses                         [only when a lens ran]
 **Triggered Lenses**: {list of lenses run + skipped reasons}
 **Adjudication Summary**: {accepted findings routed to gap loop / rejected false positives / clean lenses}
 
@@ -171,21 +159,30 @@ How would you like to proceed?
 - **Safety check**: If `FRONTEND_DESIGNER_BLOCKING_CONFIG = true` AND any `[DESIGN-CONCERN-BLOCK]` tag is present (frontend-designer officer mode) → **PAUSE** autonomous mode for this gate. Announce: `> **Autonomous Mode Paused** — blocking design concern requires manual review.`
 - **Safety check**: If ARC completion < 50% → **PAUSE** autonomous mode for this gate. Announce: `> **Autonomous Mode Paused** — ARC completion below 50% requires manual review.`
 - **Safety check**: If criteria coverage is incomplete or any scope-definition gaps remain → **PAUSE** autonomous mode for this gate. Announce: `> **Autonomous Mode Paused** — assigned acceptance criteria coverage is incomplete.`
+- **Safety check**: If closing the gate would drop, weaken, or substitute a `VERIFY:` criterion → **PAUSE** autonomous mode for this gate. Present the old and proposed wording and record the user's decision in the Workstream file. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
+- **Test-first baseline**: `FAILED` (a criterion for new or changed behaviour has no test that fails at the pre-implementation commit) is a gap and enters the gap loop; a labelled regression guard that passes there is not a failure; the reviewer re-checks the baseline after the fix. If it is still `FAILED` after the gap loop → **PAUSE** autonomous mode for this gate. `UNVERIFIED` does not pause the run, but it is reported at the gate and in the completion summary with its reason, never as a pass.
+- **Safety check**: If the lead disputes a reviewer gap that is HIGH/CRITICAL, or that concerns a `VERIFY:` criterion or the test-first baseline → **PAUSE** autonomous mode for this gate and present the reviewer's finding beside the lead's evidence. Lower-severity disputes are listed in the gate summary with evidence.
 - If safety checks pass and gaps found → log `[AUTO-APPROVED] Gate #3 — proceeding to gap loop`, auto-proceed to gap loop.
 - If safety checks pass and no gaps → log `[AUTO-APPROVED] Gate #3`, auto-proceed to Phase 3.
 
-- **Safety check**: If closing the gate would drop, weaken, or substitute a `VERIFY:` criterion → **PAUSE** autonomous mode for this gate. Present the old and proposed wording and record the user's decision in the Workstream file. A VERIFY criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
-
-If `AUTONOMOUS_MODE = false`: User decides — proceed / fix gaps / modify specs / cancel. A "modify specs" decision that changes a `VERIFY:` line is recorded in the Workstream file with the old and new wording so the closer can carry it into the ARC-completion shard.
+If `AUTONOMOUS_MODE = false`: User decides — proceed / fix gaps / modify specs / cancel. A "modify specs" decision that changes a `VERIFY:` line is recorded in the Workstream file with the old and new wording so finalization carries it into the ARC-completion shard.
 
 ---
 
 ## Gap Loop
 
-### Per-scope, resume-first:
+### Lean mode (the lead built it)
+
+1. Read the reviewer's gap report against the code and confirm each gap is real. A gap you believe is wrong is reported at Gate #3 with evidence, not silently dropped.
+2. For each confirmed gap, write a regression test that reproduces it and watch it fail; then fix it, and fix the same defect wherever else it appears.
+3. Re-run the full suite and the consolidated verification.
+4. Re-audit for risk, not routine: when a gap was HIGH or CRITICAL, the baseline was `FAILED`, or a fix rewrote behaviour well beyond the reported lines. One re-audit is the norm. Resume the same reviewer with the bounded fix delta; if it cannot be resumed, dispatch one fresh reviewer with a **delta re-audit** packet (the earlier gap list and the fix diff) so it does not repeat the full audit. A further round needs an open HIGH or CRITICAL finding. For Medium and lower gaps, the regression tests and the consolidated verification are the proof. A finding that asks for behaviour the specs never covered is built now only if HIGH or CRITICAL; otherwise it goes to `Debt & Gaps`.
+5. **3-iteration cap**: more than 3 gap-fix rounds pauses autonomous mode: `> **Autonomous Mode Paused** — Scope {N} failed 3 gap-fix iterations. Manual review required.`
+
+### Delegated mode (per scope, resume-first)
 
 1. Lead reads each reviewer's structured gap report from its bounded result.
-2. The lead resumes the scope's builder by agent ID with only the gap delta: file path, `VERIFY:` criterion, expected vs actual, checkpoint, and artifact path.
+2. The lead resumes the scope's builder by agent ID with only the gap delta: file path, `VERIFY:` criterion or checklist item, expected vs actual, checkpoint, and artifact path. The builder adds a failing regression test for each gap before fixing it.
 3. The builder fixes the bounded gaps, re-runs the affected tests, and returns its bounded result.
 4. The lead resumes the same independent reviewer with only the fix delta and waits for the bounded re-audit result.
 5. Update the Workstream ledger after each round. (In the optional coordinated-team mode the same steps are also rendered as tasks — see the appendix in [parallel-orchestration.md](parallel-orchestration.md).)
@@ -216,15 +213,11 @@ Smoke gap loop runs parallel with per-scope reviewer gap loops. Gate #3 waits fo
 
 Resume the compatible builder with the failing VERIFY IDs, concise evidence, artifact path, checkpoint, and next action. Then resume the same independent reviewer for re-audit of that bounded delta. Start a replacement only when role/scope/spec/checkpoint/model/effort/tools/permissions/sensitivity or transcript availability invalidates lineage; record the reason and use a fresh capsule. Repeat until Gate #3 is clean or the iteration cap pauses the workflow.
 
-### Lead Responsibility: Progress Capture (Phase 2B) — MUST
-
-Classify the audit/fix delta with the Context-Efficient Progress Capture Policy. Prefer amend/update for a previously recorded finding and batch ordinary clean-review evidence until final consolidation.
-
 ---
 
 ## Compliance Sign-Off (Phase 3 Entry)
 
-Applies only when enterprise compliance is enabled AND `COMPLIANCE_CONFIG.require_signoff_for_finalization: true` (manifest default: `false`). Checked by the lead at the transition from Gate #3 to Phase 3, before dispatching the closer. Evaluate in order:
+Applies only when enterprise compliance is enabled AND `COMPLIANCE_CONFIG.require_signoff_for_finalization: true` (manifest default: `false`). Checked by the lead at the transition from Gate #3 to Phase 3, before finalization starts. Evaluate in order:
 
 1. **Nothing to enforce → PROCEED.** If there were no active enforcement sources this Workstream (the enterprise-enforcer was legitimately SKIPPED for "no active non-empty guidelines" and no `enterprise.md`/vault source applied), the sign-off is vacuously satisfied — record "no active guidelines; sign-off N/A" and proceed to Phase 3. Do NOT block.
 2. **Unresolved blocking violation → BLOCK.** Otherwise, if any blocking-tier compliance finding (`[COMPLIANCE-BLOCK]` / `[COMPLIANCE-BLOCK-SPEC]`) is still unresolved, **block finalization** and route back to the gap loop. Announce: `> **Finalization blocked** — require_signoff_for_finalization is true and {N} blocking compliance violation(s) are unresolved.`
@@ -237,9 +230,11 @@ This gate is a safety exception: cases 2–3 pause even when `AUTONOMOUS_MODE = 
 
 ## Phase 3 Output
 
-### Vault Write — MUST (before reporting completion)
+### Vault Capture (before reporting completion)
 
-Invoke `vault-delta` with `explicit_save: true`, consolidate all retained deltas, and flush once. With a knowledge liaison, send it one Phase 3 capture containing the consolidated batch, stable identities, content-bound parent idempotency key, and relevant KnowledgeIds; it returns one self-contained `WriterRequest` with an explicit operation and distinct stable child key for every logical mutation, and does not dispatch a child. A classified amend/update missing its exact `KnowledgeId` fails with `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY` and is never converted to create. The lead dispatches exactly one writer from that request and owns its task state. Without a liaison, the lead dispatches one writer directly with the same packet. Only if the writer could not be dispatched at all may the lead ask the liaison to queue the exact mutations once in project-root `knowz-pending.md`. Once a writer starts, require its `QUEUED_IDEMPOTENCY_KEY` confirmations for any failures and do not queue again. Announce: `**Vault capture skipped — MCP unavailable at Phase 3. Consolidated batch queue status: {confirmed mutation keys | confirmation required}. Run /knowz flush when confirmed.**` Do not silently skip a required final flush.
+When vaults are enabled, make the Phase 3 capture described in the Vault Capture Policy above and in `../SKILL.md` Phase 3: one direct pass by the lead covering decisions, conventions, gotchas, as-built contracts, corrections to stale vault entries, and enterprise guideline provenance when compliance is active. Amend existing items by their exact `KnowledgeId`; an amend or update without a known `KnowledgeId` is not converted into a create — search for the item first, and create only when the subject is new. For a large batch the lead may hand the consolidated list to one `knowz:writer`; once a writer starts, it alone queues its failures and returns `QUEUED_IDEMPOTENCY_KEY` confirmations, and nothing is queued twice.
+
+If Knowz cannot be reached, queue each item once in project-root `knowz-pending.md` and announce: `**Vault capture skipped — Knowz unavailable at Phase 3. Queued: {items}. Run /knowz flush to sync.**` A required capture is never skipped silently.
 
 ### Vault Write Checklist (Tier 3)
 
@@ -247,8 +242,9 @@ Before reporting "Workflow Complete", verify:
 - [ ] Workstream file created and updated to "Closed" in `knowzcode/workgroups/`
 - [ ] ARC-completion journal shard written at `knowzcode/journal/YYYY-MM/{WorkstreamID}/` with required frontmatter (`wgid`, `type`, `timestamp`, `agent`, `nodeids`, `knowz_sync`, `summary`)
 - [ ] No writes made to `knowzcode_log.md` or `knowzcode_tracker.md` (both frozen archives)
-- [ ] MCP progress capture attempted (or every failed logical mutation confirmed exactly once in `knowz-pending.md` with its distinct idempotency key and announced to the user)
+- [ ] Vault capture made (or each failed item queued exactly once in `knowz-pending.md` and announced to the user; or skipped with the reason stated when vaults are disabled)
 - [ ] Specs updated to As-Built / FINAL status
+- [ ] TDD baseline result recorded in the shard (`VERIFIED`, or `UNVERIFIED` with its reason)
 - [ ] Changed, dropped, or added `VERIFY:` lines recorded in the ARC-completion shard with old and new wording and the user decision
 - [ ] As-built specs, components, diagrams, integration contracts, corrections/deprecations, and enterprise guideline provenance captured or explicitly skipped with reason
 - [ ] Smoke test approach captured (if smoke testing ran): launch method, endpoints tested, test method, project-specific quirks
@@ -260,10 +256,12 @@ Update workstream to "Closed" and report:
 
 **WorkstreamID**: {wgid}
 **Primary Goal**: {$ARGUMENTS}
-**Status**: VERIFIED and CLOSED
+**Status**: CLOSED
+**TDD Baseline**: {VERIFIED | FAILED — accepted by user decision | UNVERIFIED (reason)}
 
 - NodeIDs completed: {list}
 - Specs finalized: {count}
 - Tech debt scheduled: {count REFACTOR_ tasks}
+- TDD baseline: {VERIFIED | UNVERIFIED (reason)}
 - Vault captures: {completed / skipped — reason}
 ```

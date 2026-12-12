@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "knowzcode",
   "displayName": "KnowzCode",
-  "version": "0.26.1",
+  "version": "0.27.0",
   "description": "Structured AI development with TDD, specs, and quality gates. Plan, build, and audit features in phases, with you approving each gate.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [

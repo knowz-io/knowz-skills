@@ -43,7 +43,7 @@ Defaults:
 
 A named Agent subagent receives its agent definition and task prompt, not the complete lead conversation. Claude automatically loads the referenced definition as the agent's system instructions. Do not ask it to reread its own definition or this entire guide.
 
-**Always invoke included subagents by explicit type:** whenever a KnowzCode role has a shipped definition in `agents/` (`analyst`, `architect`, `builder`, `reviewer`, `smoke-tester`, `closer`, `code-explorer`, `plan-validator`, `simplicity-critic`, `spec-validator-fixer`, `handoff-builder`, `lens-loose-ends`, `lens-errors`, `lens-types`, `lens-migrations`, `lens-instructions`, `lens-comments`, `lens-simplify`, `security-officer`, `test-advisor`, `project-advisor`, `frontend-designer`, `enterprise-enforcer`, `knowledge-liaison`, `microfix-specialist`, `knowledge-migrator`, `update-coordinator`), dispatch it with `Agent(subagent_type="knowzcode:<role>", ...)` — never substitute `general-purpose` for a shipped role, and never let `local` routing swallow independent review, diff-triggered review lenses, or pre-Gate #2 critics.
+**Always invoke included subagents by explicit type:** whenever a KnowzCode role has a shipped definition in `agents/` (`analyst`, `architect`, `builder`, `reviewer`, `smoke-tester`, `closer`, `code-explorer`, `plan-validator`, `simplicity-critic`, `spec-validator-fixer`, `handoff-builder`, `lens-loose-ends`, `lens-errors`, `lens-types`, `lens-migrations`, `lens-instructions`, `lens-comments`, `lens-simplify`, `security-officer`, `test-advisor`, `project-advisor`, `frontend-designer`, `enterprise-enforcer`, `knowledge-liaison`, `microfix-specialist`, `knowledge-migrator`, `update-coordinator`), dispatch it with `Agent(subagent_type="knowzcode:<role>", ...)` whenever that role is delegated — never substitute `general-purpose` for a shipped role. Which roles a run delegates is the skill's decision; the one dispatch no run handles locally is the Phase 2B independent review, and a requested review lens or pre-Gate #2 critic is likewise dispatched rather than performed by the lead.
 
 Every named packet states `Coordination Mode: named-agent`. Named agents do not own shared task state and do not call `TaskCreate`, `TaskUpdate`, `TaskList`, `TaskGet`, `SendMessage`, DM, mailbox, broadcast, or peer-message operations. They return one bounded result, checkpoint, or unresolved question to the lead, and the lead routes all dependencies and peer inputs. A role definition's later Team-oriented prose is conditional on `Coordination Mode: coordinated-team`, never an implicit capability grant.
 
@@ -91,9 +91,9 @@ Retain a warm worker through a likely same-phase fix/re-audit continuation. Rele
 
 ---
 
-## Default: Subagent Delegation
+## Default: Lean Execution, Delegation on Demand
 
-Every KnowzCode workflow runs on ordinary subagents unless the user explicitly opts into Agent Teams. This path needs no experimental feature.
+By default the lead plans, builds, and finalizes in its own context and dispatches one fresh independent reviewer. The lead has already read the code it is changing, so handing a phase to a new agent costs a re-read of the same files and loses the reasoning that led there. Delegation is used when it buys something: independent scopes that can run in parallel, a long run whose context needs to stay clear, a profile that executes on a different model, or a specialist the user asked for. When work is delegated it runs on ordinary subagents, as described below, unless the user explicitly opts into Agent Teams. Neither path needs an experimental feature.
 
 - **Dispatch**: the lead calls `Agent` once per worker. Independent workers in a ready wave are dispatched together and report back as each finishes.
 - **Handoffs**: a worker cannot reach a peer. It returns `Handoff → <recipient>: <payload>` items in its result and the lead delivers them in the recipient's next dispatch or resume.
@@ -154,9 +154,9 @@ Effective access is the intersection of the lead/session permission policy, Clau
 
 ### Independent parallel delegation
 
-Use named agents for independent scopes. Stage 0 starts with deterministic local indexing and one analyst. Add an architect only when architecture ambiguity or an approved Change Set warrants it. Add scanners and security, test, project, design, or enterprise specialists only when a distinct evidence need exists. Do not launch a fixed large roster merely because parallelism is available.
+Use named agents for independent scopes. Stage 0 starts with deterministic local indexing; the lead does the impact analysis itself or dispatches one analyst. Add an architect only when architecture ambiguity or an approved Change Set warrants it. Add scanners and security, test, project, design, or enterprise specialists only when a distinct evidence need exists. Do not launch a fixed large roster merely because parallelism is available.
 
-At Stage 2, partition by dependency wave and explicit file ownership. Pair a fresh independent reviewer with each material builder scope. Resume each builder and its reviewer for compatible fix/re-audit deltas; replace one only after a recorded lineage invalidation.
+At Stage 2, partition by dependency wave and explicit file ownership. One fresh independent reviewer verifies the whole Workstream; pair a reviewer with each builder scope only when the partitions are too large for one reviewer to cover well. Resume each builder and its reviewer for compatible fix/re-audit deltas; replace one only after a recorded lineage invalidation.
 
 ### Coordinated team
 

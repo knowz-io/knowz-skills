@@ -946,6 +946,9 @@ export function verificationPlan(input = {}) {
 }
 
 function semanticDelta(delta) {
+  // A caller may pass the delta as plain text; treat it as the content field
+  // so an explicit save is never classified as empty.
+  if (typeof delta === 'string') delta = { content: delta };
   const normalizeText = (value) => (value ?? '')
     .normalize('NFKC')
     .toLocaleLowerCase('en-US')

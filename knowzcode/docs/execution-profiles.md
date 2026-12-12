@@ -1,29 +1,39 @@
 # Execution Profiles
 
-KnowzCode on Claude Code supports four explicit model profiles. **`frontier` is the existing default** (Fable plans/specs/reviews, Opus builds). Context-affinity routing is configured separately under `context_efficiency`, so topology/cache experiments never silently change a user's model profile.
+KnowzCode on Claude Code supports four explicit model profiles. **`frontier` is the default**: Opus on a lean workflow, with Fable available on request. Context-affinity routing is configured separately under `context_efficiency`, so topology/cache experiments never silently change a user's model profile.
 
-The choice is yours and asked exactly once: `/knowzcode:setup` asks during setup, and if no `profile:` is configured, the first `/knowzcode:work` asks and saves your answer to `knowzcode/knowzcode_orchestration.md` — no run ever re-asks. Set `profile: standard` (or `--profile=teams`) any time to opt out of frontier's Fable cost.
+The choice is yours and asked exactly once: `/knowzcode:setup` asks during setup, and if no `profile:` is configured, the first `/knowzcode:work` asks and saves your answer to `knowzcode/knowzcode_orchestration.md` — no run ever re-asks.
 
 | Profile | When to Use | Mode | Requires |
 |---------|-------------|------|----------|
-| `frontier` (default) | Fable plans/specs/reviews every change; Opus executes. The most capable planning, at higher cost; auto-falls back to Opus if Fable is unavailable. | Parallel / Sequential / Subagent (your choice) | Direct Anthropic API (or Claude Platform on AWS) for Fable |
-| `standard` | Opt OUT of frontier's Fable cost — all agents use their frontmatter defaults (mostly Opus). No external dependencies. | Parallel / Sequential / Subagent (your choice) | Any Claude Code version, any provider |
-| `advisor` | Cost-sensitive work where Sonnet + advisor-tool is acceptable quality. ~12% cheaper on coding tasks (per Anthropic benchmarks). | Adaptive / Sequential / Coordinated (your choice) | Claude Code v2.1.100+, direct Anthropic API |
-| `classic` | You want deterministic execution without conversation inheritance or teammate coordination. | Local / Resume / Fresh named agents | — |
+| `frontier` (default) | The lean workflow on Opus: your main session plans, builds test-first, and finalizes; one fresh independent reviewer verifies. Fable is opt-in per run or per project. | Lean; delegation on request | Any provider. Direct Anthropic API (or Claude Platform on AWS) only for the Fable opt-ins |
+| `standard` | Same lean workflow with the Fable opt-ins ignored — every agent uses its frontmatter default (mostly Opus). | Lean; delegation on request | Any Claude Code version, any provider |
+| `advisor` | Cost-sensitive work where Sonnet + advisor-tool is acceptable quality. ~12% cheaper on coding tasks (per Anthropic benchmarks). | Delegated (execution runs on Sonnet agents) | Claude Code v2.1.100+, direct Anthropic API |
+| `classic` | You want deterministic execution without conversation inheritance or teammate coordination. | Delegated: local / resume / fresh named agents | — |
 
 ## How the `frontier` profile works
 
-`frontier` routes the reasoning-heavy phases to Fable and the build to Opus:
+By default `frontier` routes nothing to Fable. Every agent runs on its own model assignment, and the default run uses only one agent besides your main session: the fresh independent reviewer at Phase 2B.
 
-| Agent | `frontier` |
-|-------|-----------|
-| analyst, architect, plan-validator, simplicity-critic, reviewer, security-officer, test-advisor, project-advisor, enterprise-enforcer, lens-loose-ends, lens-errors, lens-types, lens-migrations, lens-instructions, lens-comments, lens-simplify | **fable** |
-| builder, closer, smoke-tester, frontend-designer, microfix-specialist, knowledge-migrator, update-coordinator | opus |
-| knowledge-liaison, code-explorer, spec-validator-fixer, handoff-builder | sonnet |
+Why the default changed: a measured comparison across 18 live sessions found that routing review and critique agents to Fable, and dispatching an agent per phase, multiplied cost and wall time without improving hidden-test results. One context that has read the code plans and builds better than a chain of agents that each re-read it; the independent reviewer is the part of the old flow that caught real defects, and it stays.
 
-The idea: Fable produces an *exhaustive, per-change specification* (every change enumerated, each with a dedicated VERIFY criterion), then Opus — itself state-of-the-art at agentic execution — implements against it. You get frontier judgment on both ends (Fable writes the spec at Gate #2 and audits the build as reviewer at Gate #3) without paying Fable's premium on the highest-token phase, building. `/knowzcode:explore` also runs its research agents on Fable under this profile.
+Fable is opt-in where it pays:
 
-For the rare job where the implementation itself needs frontier reasoning, add `--fable-execution` (or set `execute_on_fable: true`) to run the execution agents on Fable too.
+| Opt-in | Flag | Config | Agents routed to Fable |
+|--------|------|--------|------------------------|
+| Fable planning | `--fable-plan` | `fable_plan: true` | analyst, architect, plan-validator, simplicity-critic |
+| Fable execution | `--fable-execution` | `execute_on_fable: true` | builder, closer, smoke-tester, frontend-designer, microfix-specialist, knowledge-migrator, update-coordinator |
+
+The reviewer and the `lens-*` review lenses are never routed to Fable by a profile. With `--fable-plan`, planning and specification are delegated to the analyst and architect on Fable, which write a deeper spec for the Opus build. Use it for an ambiguous or architecture-heavy change.
+
+## Review depth is separate from the profile
+
+| Setting | Default (`auto`) on Claude Code | Full set |
+|---------|--------------------------------|----------|
+| `review_lenses` | Risk-triggered: only `lens-migrations`, when the diff touches database schema, SQL, ORM models, migrations, or row-level security. The reviewer covers the rest. | `review_lenses: all`, `--thorough`, or `--lenses=<csv>` |
+| `spec_critics` | Risk-triggered: plan-validator and simplicity-critic run when the Change Set has three or more NodeIDs, or under `advisor`. | `spec_critics: all`, `--thorough`, or `--spec-critics` |
+
+Existing projects keep `review_lenses: auto` and `spec_critics: auto` in their copied config; the plugin now reads `auto` as risk-triggered, so no config edit is needed. Set `all` to get every diff-matched lens and the critics on every Tier 3 run.
 
 ## How the `advisor` profile works
 
@@ -44,6 +54,7 @@ In `knowzcode/knowzcode_orchestration.md`:
 
 ```yaml
 profile: frontier    # default; or: standard, advisor, classic
+fable_plan: false    # true = plan and spec on Fable (frontier only)
 ```
 
 The portable efficiency objective is independent:
@@ -62,7 +73,8 @@ Or override per-invocation:
 
 ```bash
 /knowzcode:work "build X" --profile=advisor
-/knowzcode:work "build critical auth flow" --profile=frontier
+/knowzcode:work "redesign the auth flow" --fable-plan
+/knowzcode:work "build critical auth flow" --thorough
 /knowzcode:audit --profile=standard
 ```
 
@@ -70,7 +82,7 @@ Or override per-invocation:
 
 When `profile: advisor` is set but the advisor tool is unavailable on this host (for example experimental betas disabled, or the host is routed through Bedrock/Vertex/custom endpoints rather than the direct Anthropic API), `/work` and `/audit` automatically fall back to `standard` with a clear message. Your workflow proceeds — you just don't get the cost savings.
 
-Similarly, `profile: frontier` requires Fable, which runs on the direct Anthropic API (or Claude Platform on AWS) and needs 30-day data retention. If Fable is unavailable on this host (for example Bedrock/Vertex/Foundry routing), the planning/review agents fall back to Opus with a clear message and the run proceeds as an all-Opus flow.
+Similarly, the Fable opt-ins (`--fable-plan`, `--fable-execution`) need Fable, which runs on the direct Anthropic API (or Claude Platform on AWS) and needs 30-day data retention. If Fable is unavailable on this host (for example Bedrock/Vertex/Foundry routing), the agents that would have used it fall back to Opus with a clear message and the run proceeds as an all-Opus flow. Without an opt-in, `frontier` has no Fable dependency.
 
 ## Conflicts
 
@@ -78,4 +90,4 @@ Profiles select model/tool policy, not coordination topology. `--profile=advisor
 
 ## Roll back
 
-Delete the `profile:` line from `knowzcode/knowzcode_orchestration.md` (or omit `--profile` on the CLI) to use the default (`frontier`). To restore the pre-0.19 all-Opus behavior, set `profile: standard`. No migration needed.
+Delete the `profile:` line from `knowzcode/knowzcode_orchestration.md` (or omit `--profile` on the CLI) to use the default (`frontier`). To get the earlier Fable-heavy behaviour for a run, combine `--fable-plan` with `--thorough`. No migration needed.

@@ -92,11 +92,24 @@ Before every action, regardless of intent:
 
 ## Step 1: MCP Connectivity Check
 
-Before any MCP operation, verify the Knowz MCP tools are available:
+Resolve how Knowz is reachable before the first vault operation. The tool names in this skill are written `mcp__knowz__<tool>` for readability; the real prefix depends on the connection, so match the active one:
 
-1. Check that `mcp__knowz__list_vaults` exists in your available tools
+- a local server named `knowz` → `mcp__knowz__<tool>`
+- the claude.ai connector → `mcp__claude_ai_knowz_<workspace>__<tool>`
+- a custom alias → that alias's prefix
 
-2. **If NOT available** → run `CLAUDECODE= claude mcp get knowz` to distinguish:
+If Knowz tools are listed as deferred, load their schemas with `ToolSearch` first. When the `knowz` CLI is installed, the `knowz-cli` skill covers `ask`, `save`, `search`, and `browse` without MCP.
+
+1. **Knowz tools are available under some prefix, and `knowz-vaults.md` exists** → skip any preflight and make the action's own call. A working call is the connectivity proof; route to the error handling in step 3 only if that call fails.
+
+2. **Knowz tools are available but there is no `knowz-vaults.md`** → call `list_vaults()` once. Its result is needed anyway to resolve vaults in zero-config mode.
+
+3. **A Knowz call fails:**
+   - **401/unauthorized or OAuth error** → report authentication failure. For OAuth: advise restart so browser login fires on next call, or switch to API key via `/knowz setup <api-key>`. For API key: advise getting a new key at `https://app.knowz.io/settings/api-keys` and reconfiguring.
+   - **Protocol error** (JSON-RPC `-32022` unsupported protocol version, `-32020` header mismatch, or `-32601` on `initialize`/`ping`) → read "Protocol Compatibility" and "Protocol Version Errors" in [references/mcp-setup.md](references/mcp-setup.md) and give the matching fix. The server speaks MCP `2024-11-05` through `2026-07-28`, so these point to an outdated client or a proxy that strips MCP headers.
+   - **Other error** → report the error message with troubleshooting: check network connectivity, run `claude mcp list`, consider switching to API key for more resilient connections.
+
+4. **No Knowz tools under any prefix and no `knowz` CLI** → run `CLAUDECODE= claude mcp get knowz` to distinguish:
 
    **a) Configured but not active** (command succeeds — MCP entry exists):
    Report that the MCP server is configured but not yet active due to platform startup limitations. Tell the user to close and reopen Claude Code, then run `/knowz status`.
@@ -105,12 +118,6 @@ Before any MCP operation, verify the Knowz MCP tools are available:
    **b) Not configured** (command fails — no MCP entry found):
    Report that the MCP server is not connected. Offer `/knowz register` (create account) or `/knowz setup` (configure existing key), and show the manual `claude mcp add` command for `https://mcp.knowz.io/mcp`.
    STOP here — do not attempt any MCP operations.
-
-3. **If available:** Call `mcp__knowz__list_vaults()` as a connectivity smoke test
-   - If it succeeds → MCP is connected, proceed to the action
-   - If it fails with **401/unauthorized or OAuth error** → report authentication failure. For OAuth: advise restart so browser login fires on next call, or switch to API key via `/knowz setup <api-key>`. For API key: advise getting a new key at `https://app.knowz.io/settings/api-keys` and reconfiguring.
-   - If it fails with a **protocol error** (JSON-RPC `-32022` unsupported protocol version, `-32020` header mismatch, or `-32601` on `initialize`/`ping`) → read "Protocol Compatibility" and "Protocol Version Errors" in [references/mcp-setup.md](references/mcp-setup.md) and give the matching fix. The server speaks MCP `2024-11-05` through `2026-07-28`, so these point to an outdated client or a proxy that strips MCP headers.
-   - If it fails with **other error** → report the error message with troubleshooting: check network connectivity, run `claude mcp list`, consider switching to API key for more resilient connections.
 
 ---
 
@@ -186,7 +193,7 @@ Configure MCP server connection (if needed) and generate/update the `knowz-vault
 
 #### Step S1: Check MCP Status
 
-Check if `mcp__knowz__list_vaults` exists in available tools.
+Check whether a Knowz `list_vaults` tool is available under any prefix (see Step 1: local `mcp__knowz__`, the claude.ai connector, or a custom alias; search deferred tools with ToolSearch if none is loaded).
 
 **If MCP IS available** → skip to Step S4 (vault file creation).
 
@@ -227,7 +234,7 @@ Check MCP connection health and vault configuration.
 ### Steps
 
 1. **Check MCP tool availability:**
-   - If `mcp__knowz__list_vaults` is NOT in available tools → report "MCP not connected" with setup instructions.
+   - If no Knowz `list_vaults` tool is available under any prefix (see Step 1) and the `knowz` CLI is not installed → report "MCP not connected" with setup instructions. If only the CLI is available, report the status from `knowz vault list --json`.
    - If available → proceed
 
 2. **Test MCP connectivity:**

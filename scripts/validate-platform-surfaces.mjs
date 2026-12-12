@@ -1141,13 +1141,265 @@ expectFileContainsAll(
   ],
   'Strict audit vault-classification boundary'
 );
+// Explore saves directly (one lead-owned write). The safety properties that the
+// former classifier call protected are pinned on the direct path instead:
+// search before create, amend an existing item, and queue a failed write once
+// with enough identity to replay it.
 expectFileContainsAll(
   join(ROOT, 'knowzcode', 'skills', 'explore', 'SKILL.md'),
   [
-    ['explore invokes vault-delta before persistence', /node\s+knowzcode\/context_efficiency_runtime\.mjs\s+vault-delta[\s\S]*explicit_save/i],
-    ['explore sends exact classified action', /exact classified action[\s\S]*stable identity/i],
+    ['explore deduplicates before creating', /substantially similar item exists[\s\S]*amend[\s\S]*Otherwise create/i],
+    ['explore queues a failed write exactly once with replay identity', /knowz-pending\.md`? exactly once[\s\S]*intended operation[\s\S]*KnowledgeId/i],
   ],
-  'Explore vault-classification boundary'
+  'Explore direct vault-save boundary'
+);
+
+// --- Lean execution contract (Claude plugin) ---
+// The default run is one lead context plus one fresh independent reviewer. These
+// pins keep the invariants that the lean path must never lose, and keep the
+// scaffolding that was removed from coming back as a default.
+const leanWorkSkill = join(ROOT, 'knowzcode', 'skills', 'work', 'SKILL.md');
+expectFileContainsAll(
+  leanWorkSkill,
+  [
+    ['lean mode announcement', /\*\*Execution Mode: Lean\*\*/],
+    ['one fresh reviewer dispatch', /Agent\(subagent_type=["']knowzcode:reviewer["']/],
+    ['test-first baseline is reported, never assumed', /`UNVERIFIED`, never treated as a pass/],
+    ['Tier 2 does not claim an independent baseline check', /Tier 2[^\r\n]*(?:no independent reviewer|self-reported)/i],
+    ['VERIFY immutability', /never dropped, weakened, or substituted[\s\S]{0,200}recorded user decision/i],
+    ['explicit scoped staging', /git add -- [\s\S]{0,400}(?:never|not)[^\r\n]*git add -A/i],
+    ['smoke testing is opt-in', /Smoke testing[^\r\n]*opt-in[^\r\n]*--smoke-test/i],
+    ['no-mcp also covers the standards pull', /## Step 3\.5[\s\S]{0,400}MCP_AGENTS_ENABLED/],
+    ['frontend designer is not a default dispatch', /Frontend Designer[\s\S]{0,600}(?:UI-specific|user-visible)/i],
+    ['Gate #3 safety pauses survive autonomous mode', /Autonomous mode pauses here for:[^\r\n]*\[SECURITY-BLOCK\][^\r\n]*\[COMPLIANCE-BLOCK\][^\r\n]*incomplete criteria coverage[^\r\n]*`VERIFY:` criterion/],
+    ['frozen archives stay frozen', /knowzcode_log\.md[\s\S]{0,200}knowzcode_tracker\.md|knowzcode_tracker\.md[\s\S]{0,200}knowzcode_log\.md/],
+    ['idempotent pending queue', /knowz-pending\.md/],
+    ['direct vault access by CLI or MCP', /VAULT_ACCESS/],
+    ['opt-in thoroughness flag', /--thorough/],
+    ['opt-in Fable planning flag', /--fable-plan/],
+    ['opt-in parallel flag', /--parallel/],
+    ['runtime is not called for a single writer', /context_efficiency_runtime\.mjs[\s\S]{0,200}(?:Do not call it|not called)[\s\S]{0,120}single writer/i],
+  ],
+  'Lean work skill contract'
+);
+expectFileNotContains(
+  leanWorkSkill,
+  /unless declined, dispatch `knowzcode:smoke-tester`/i,
+  'Lean work skill must not dispatch the smoke-tester by default'
+);
+for (const file of [
+  leanWorkSkill,
+  join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'quality-gates.md'),
+]) {
+  expectFileNotContains(
+    file,
+    /\*\*Status\*\*: VERIFIED and CLOSED/,
+    `Completion report must not print VERIFIED when the test-first baseline may be UNVERIFIED: ${file}`
+  );
+}
+for (const file of [
+  leanWorkSkill,
+  join(ROOT, 'knowzcode', 'skills', 'work', 'CLAUDE.md'),
+  join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'light-workflow.md'),
+  join(ROOT, 'knowzcode', 'skills', 'fix', 'SKILL.md'),
+  join(ROOT, 'knowzcode', 'skills', 'explore', 'SKILL.md'),
+]) {
+  expectFileNotContains(
+    file,
+    /\bnode\s+[^\r\n`]*context_efficiency_runtime\.mjs/i,
+    `Lean Claude path must not instruct a context-runtime invocation: ${file}`
+  );
+}
+expectFileContainsAll(
+  join(claudeAgentRoot, 'reviewer.md'),
+  [
+    ['baseline probe in a disposable worktree', /git worktree add --detach/],
+    ['three-state baseline result', /VERIFIED[\s\S]*FAILED[\s\S]*UNVERIFIED \(reason\)/],
+    ['unverified is never a pass', /Unverified is a reported state, never a/i],
+    ['a broken harness is not a failing test', /UNVERIFIED \(harness\)/],
+    ['harness is proven with an existing test', /existing test[\s\S]{0,200}(?:passes|pass) in the worktree/i],
+    ['stale vault entries are reported', /Stale vault entr/i],
+  ],
+  'Independent reviewer contract'
+);
+expectFileContains(
+  join(claudeAgentRoot, 'test-advisor.md'),
+  /harness[\s\S]{0,300}Unverified/i,
+  'Test advisor baseline probe must treat a broken harness as unverified, not as a failing test'
+);
+expectFileNotContains(
+  join(claudeAgentRoot, 'closer.md'),
+  /MCP_HEALTH_REQUIRED/,
+  'Closer must not bounce to the lead for an MCP health handshake the lead no longer sends'
+);
+expectFileContains(
+  join(claudeAgentRoot, 'closer.md'),
+  /VAULT_ACCESS/,
+  'Closer must accept the lead-supplied VAULT_ACCESS state'
+);
+expectFileContains(
+  join(ROOT, 'knowzcode', 'skills', 'explore', 'references', 'research-dispatch.md'),
+  /Handoff → lead: "?VaultQuery/,
+  'Explore researchers without Knowz tools must return a VaultQuery handoff'
+);
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'profile-models.md'),
+  [
+    ['reviewer is never routed to Fable by a profile', /reviewer[^\r\n]*Never routed to Fable/i],
+    ['Fable planning is opt-in', /fable_plan/],
+  ],
+  'Frontier profile calibration'
+);
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'skills', 'fix', 'SKILL.md'),
+  [
+    ['fix is inline by default', /inline, with no subagent/i],
+    ['isolated fix is opt-in', /--isolate/],
+  ],
+  'Inline micro-fix contract'
+);
+// A literal mcp__knowz__* allowlist hides Knowz from sessions that expose it under
+// another prefix (the claude.ai connector, a custom alias). The Knowz agents
+// therefore inherit tools and deny by name instead.
+for (const agentName of ['reader.md', 'writer.md', 'knowledge-worker.md']) {
+  const agentFile = join(ROOT, 'knowz', 'agents', agentName);
+  const frontmatter = readFileSync(agentFile, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  expect(Boolean(frontmatter), `Knowz agent must have frontmatter: ${agentFile}`);
+  if (frontmatter) {
+    expect(
+      !/^tools:/m.test(frontmatter[1]),
+      `Knowz agent must not pin a tools allowlist (it hides connector-prefixed Knowz tools): ${agentFile}`
+    );
+    expect(
+      /^disallowedTools:/m.test(frontmatter[1]),
+      `Knowz agent must restrict by disallowedTools instead of an allowlist: ${agentFile}`
+    );
+    for (const denied of ['Agent', 'WebFetch', 'WebSearch', 'NotebookEdit']) {
+      expect(
+        new RegExp(`^disallowedTools:[^\\r\\n]*\\b${denied}\\b`, 'm').test(frontmatter[1]),
+        `Knowz agent processes untrusted vault content and must deny ${denied}: ${agentFile}`
+      );
+    }
+    expect(
+      !/^(?!disallowedTools:).*mcp__knowz__/m.test(frontmatter[1]),
+      `Knowz agent frontmatter may name the mcp__knowz__ prefix only to deny tools: ${agentFile}`
+    );
+  }
+}
+// The reader is described as read-only, so the tools that would let retrieved
+// vault content change anything are denied by name where a name exists: the
+// shell, and the write operations of the default Knowz server name. Write tools
+// under another prefix cannot be named ahead of time and stay instruction-only.
+{
+  const readerFile = join(ROOT, 'knowz', 'agents', 'reader.md');
+  const readerText = readFileSync(readerFile, 'utf8');
+  const readerFrontmatter = readerText.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  for (const denied of [
+    'Bash',
+    'mcp__knowz__create_knowledge',
+    'mcp__knowz__update_knowledge',
+    'mcp__knowz__amend_knowledge',
+    'mcp__knowz__amend_knowledge_async',
+  ]) {
+    expect(
+      new RegExp(`^disallowedTools:[^\\r\\n]*\\b${denied}\\b`, 'm').test(readerFrontmatter),
+      `Knowz reader is read-only and must deny ${denied}: ${readerFile}`
+    );
+  }
+  expect(
+    /no shell/i.test(readerText) && !/Bash for the `knowz` CLI/.test(readerText),
+    `Knowz reader text must not tell a shell-less agent to use the CLI: ${readerFile}`
+  );
+}
+// Findings from the pre-release review of the lean contract.
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'agents', 'reviewer.md'),
+  [
+    ['boundary invariants are probed by running code', /### 5\. Security and boundary invariants[\s\S]{0,1200}Probe by running/],
+    ['a clean report lists its probes', /### Probes Run/],
+    ['every touched invariant group is probed or declared unprobed', /one executed probe for each group[\s\S]{0,400}Not Verified[\s\S]{0,200}CONCERNS/],
+    ['delta re-audit stays scoped to the fix', /delta re-audit[\s\S]{0,500}(?:not|do not) repeat the full/i],
+  ],
+  'Reviewer evidence and re-audit scope'
+);
+expectFileContains(
+  join(ROOT, 'knowzcode', 'agents', 'reviewer.md'),
+  /\*\*FAILED\*\*[^\r\n]*criterion[^\r\n]*\r?\n[^\r\n]*regression guard/i,
+  'Reviewer baseline verdict is per criterion and does not fail a labelled regression guard'
+);
+expectFileContains(
+  join(ROOT, 'knowzcode', 'agents', 'reviewer.md'),
+  /focus[^\r\n]*never[^\r\n]*(?:limit|narrow)/i,
+  'Reviewer must treat a focus hint as an addition, never a limit on its checklist'
+);
+expectFileContainsAll(
+  leanWorkSkill,
+  [
+    ['unresolved FAILED baseline pauses autonomous mode', /Autonomous mode pauses here for:[^\r\n]*`FAILED`[^\r\n]*baseline/],
+    ['disputed blocking gap pauses autonomous mode', /Autonomous mode pauses here for:[^\r\n]*disput/i],
+    ['completion report can say FAILED', /## Workflow Complete[\s\S]{0,300}\*\*TDD Baseline\*\*: \{VERIFIED \| FAILED/],
+    ['Fable execution delegates the build', /## Step 2: Select Execution Mode[\s\S]{0,2500}`--fable-execution`[^\r\n]*delegat/i],
+    ['Tier 2 size limit counts every file', /^- ≤3 files touched/m],
+    ['re-audit is bounded and delta-scoped', /One re-audit is the norm[\s\S]{0,900}delta re-audit[\s\S]{0,600}open HIGH or CRITICAL/],
+    ['reviewer runs in the foreground', /run_in_background: false[\s\S]{0,300}knowzcode:reviewer/],
+    ['lead does not steer the reviewer', /Packet \(state facts[^\r\n]*(?:no|not)[^\r\n]*focus/i],
+  ],
+  'Lean work skill review fixes'
+);
+{
+  const qualityGatesFile = join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'quality-gates.md');
+  const qualityGates = readFileSync(qualityGatesFile, 'utf8');
+  const verifyPause = qualityGates.indexOf('If closing the gate would drop, weaken, or substitute a `VERIFY:` criterion');
+  const autoApprove = qualityGates.indexOf('[AUTO-APPROVED] Gate #3 — proceeding to gap loop');
+  expect(
+    verifyPause >= 0 && autoApprove >= 0 && verifyPause < autoApprove,
+    `Gate #3 VERIFY safety pause must be stated before the auto-approve rules: ${qualityGatesFile}`
+  );
+  expectFileContainsAll(
+    qualityGatesFile,
+    [
+      ['completion report can say FAILED', /## Workflow Complete[\s\S]{0,300}\*\*TDD Baseline\*\*: \{VERIFIED \| FAILED/],
+      ['unresolved FAILED baseline pauses autonomous mode', /`FAILED`[^\r\n]*(?:still|unresolved)[^\r\n]*PAUSE/i],
+    ],
+    'Quality gates review fixes'
+  );
+}
+{
+  const delegatedGuide = join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'parallel-orchestration.md');
+  expectFileContains(
+    delegatedGuide,
+    /`knowzcode:smoke-tester`[^\r\n]*only when[^\r\n]*--smoke-test/,
+    'Delegated runs must dispatch the smoke-tester only on request'
+  );
+  expectFileNotContains(
+    delegatedGuide,
+    /AND the smoke test is complete/,
+    'Delegated Gate #3 must not wait on a smoke test that was never requested'
+  );
+}
+expectFileNotContains(
+  join(ROOT, 'knowzcode', 'skills', 'work', 'references', 'spawn-prompts.md'),
+  /\{VAULTS_CONFIGURED\}/,
+  'Spawn prompts must not use a variable the work skill no longer sets'
+);
+expectFileContains(
+  join(ROOT, 'knowzcode', 'skills', 'work', 'CLAUDE.md'),
+  /smoke test[^\r\n]*only[^\r\n]*--smoke-test/i,
+  'work/CLAUDE.md must describe the smoke test as opt-in'
+);
+expectFileContains(
+  join(ROOT, 'knowzcode', 'skills', 'explore', 'SKILL.md'),
+  /### Vault Write Continuation[\s\S]{0,500}--no-mcp/,
+  'Explore vault-write continuation must honor --no-mcp'
+);
+expectFileContainsAll(
+  join(ROOT, 'knowzcode', 'knowzcode', 'knowzcode_loop.md'),
+  [
+    ['Claude Code smoke test is opt-in', /### 3\.4[\s\S]{0,1500}Claude Code[^\r\n]*`--smoke-test`/],
+    ['Claude Code learning capture note', /## 7\. Learning Capture[\s\S]{0,900}> \*\*Claude Code:\*\*/],
+    ['Claude Code lean execution note', /## 8\. Multi-Agent Execution[\s\S]{0,900}> \*\*Claude Code:\*\*[^\r\n]*lead[^\r\n]*implements/i],
+  ],
+  'Shared loop Claude Code carve-outs'
 );
 for (const agentName of ['closer.md', 'knowledge-liaison.md']) {
   expectFileContainsAll(

@@ -22,7 +22,7 @@ This skill activates automatically when Claude detects the user's message matche
 ## Prerequisites (ALL must be true)
 
 1. `knowz-vaults.md` exists in the project root
-2. MCP tools (`mcp__knowz__*`) are available
+2. Knowz is reachable: the `knowz` CLI is installed, or the Knowz MCP tools are available under any prefix (a local server named `knowz` exposes `mcp__knowz__<tool>`; the claude.ai connector exposes `mcp__claude_ai_knowz_<workspace>__<tool>`; a custom alias uses its own name). If no Knowz tool is loaded, search the deferred tools once with ToolSearch (`knowz search_knowledge`) before concluding it is unavailable. Tool names below are written `mcp__knowz__<tool>` for readability; use the prefix this session exposes.
 3. This is NOT during an explicit `/knowz` command execution
 4. The user's message is NOT a clear code-related instruction (e.g., "fix this bug", "add a test")
 
@@ -76,7 +76,7 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
 
 **For query matches - perform a read-only vault lookup, include findings in response:**
 
-1. Call `mcp__knowz__search_knowledge` with:
+1. Call `mcp__knowz__search_knowledge` (or run `knowz search "<query>" --json` when using the CLI) with:
    - `query`: extract the core question from the user's message
    - `vaultId`: the matched vault ID
    - `limit`: 5

@@ -637,6 +637,31 @@ test('telemetry normalization keeps namespaces separate, nulls unknown billing, 
   );
 });
 
+test('a non-empty string vault delta is classified as content instead of skipped as empty', () => {
+  assert.deepEqual(
+    evaluateVaultDelta({ delta: 'Decision: retry webhooks with exponential backoff, cap 5', explicit_save: true }),
+    { action: 'flush', reason: 'EXPLICIT_SAVE' }
+  );
+  assert.deepEqual(
+    evaluateVaultDelta({ delta: 'Decision: retry webhooks with exponential backoff, cap 5' }),
+    { action: 'batch', reason: 'NORMAL_DELTA' }
+  );
+  assert.deepEqual(
+    evaluateVaultDelta({
+      delta: 'Retry webhooks with exponential backoff',
+      previous_deltas: ['retry webhooks   with exponential backoff!'],
+      explicit_save: true,
+    }),
+    { action: 'skip', reason: 'SEMANTIC_DUPLICATE' }
+  );
+  for (const blank of ['', '   ', null, undefined]) {
+    assert.deepEqual(
+      evaluateVaultDelta({ delta: blank, explicit_save: true }),
+      { action: 'skip', reason: 'EMPTY_DELTA' }
+    );
+  }
+});
+
 test('verification tiers retain the mandatory consolidated Gate 3 boundary', () => {
   for (const entry of fixture('verification-cases.json').cases) {
     assert.deepEqual(verificationPlan(entry.input), entry.expected, entry.id);

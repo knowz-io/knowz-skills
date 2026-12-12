@@ -369,12 +369,14 @@ The KnowzCode workflow is orchestrated by **commands** (not a spawnable agent) t
 
 ---
 
-## Default Orchestration: Subagents
+## Default Orchestration: Lean, With Subagents on Demand
 
-KnowzCode runs on ordinary Claude Code subagents by default; no experimental feature is needed.
+On Claude Code the default run is lean: the lead (your main session) does the impact analysis, writes the specs, builds test-first, and finalizes in its own context, and dispatches one fresh independent reviewer that verifies the result against the specs and re-runs the new tests at the pre-implementation commit. Every quality gate is presented to you by the lead. No experimental feature is needed.
 
-- The lead (your main session) dispatches each phase's agent, receives one bounded result, and presents every quality gate to you.
-- Independent builders in a ready wave are dispatched together and own disjoint files. Each scope is audited by a fresh reviewer.
+When work is delegated (`--parallel`, `--sequential`, `--subagent`, `--workflow`, the `advisor` or `classic` profile, or a Change Set with large disjoint subsystems) it runs on ordinary Claude Code subagents:
+
+- The lead dispatches the delegated phase's agent, receives one bounded result, and presents every quality gate to you.
+- Independent builders in a ready wave are dispatched together and own disjoint files. A fresh reviewer audits the result.
 - Agents never message each other. An agent addresses a peer by returning a handoff item, which the lead delivers in that peer's next dispatch.
 - An agent needed again (a gap fix, a re-audit, an advisor's next stage) is resumed with its history instead of being restarted.
 - Dependencies and status are kept in the Workstream file.

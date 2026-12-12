@@ -29,7 +29,7 @@ Dispatch pattern:
 | Agent | Dispatch condition |
 |-------|--------------------|
 | `knowledge-worker` | User requests comprehensive multi-vault research, cross-vault synthesis, or batch capture of multiple insights — too complex for inline execution |
-| `reader` | Another plugin (e.g. KnowzCode) needs vault research within its own pipeline; pass a self-contained query prompt |
+| `reader` | Another plugin (e.g. KnowzCode) needs vault research within its own pipeline; pass a self-contained query prompt. Read-only: it reaches Knowz through MCP tools under any server prefix and has no shell, so `knowz` CLI lookups stay with the caller |
 | `writer` | Another plugin (e.g. KnowzCode at quality gates) needs to write to vaults within its own pipeline; pass a self-contained write prompt |
 
 For single-query or single-save operations, execute inline — do not dispatch an agent for simple tasks.
