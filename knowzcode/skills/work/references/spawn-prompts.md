@@ -2,21 +2,23 @@
 
 > **Paths:** paths that start with `../` or name a sibling reference file (for example `profile-models.md`) are relative to this file's own directory. Paths that start with `knowzcode/`, and bare framework file names such as `knowzcode_loop.md` or `knowzcode_orchestration.md`, refer to the project's `knowzcode/` directory.
 
-These are the task packets the lead (the main session) sends to its subagents. Claude automatically loads a referenced agent definition; never ask a named agent to reread its own definition. Include only the assigned scope and the fields needed below.
+These are the task packets the lead (the main session) sends to its subagents. In the default Lean mode only the Phase 2B reviewer packet is used (it is also inlined in `../SKILL.md`); the rest apply when a phase is delegated (see `parallel-orchestration.md`) or a specialist, officer, critic, or lens is active. Claude automatically loads a referenced agent definition, so a packet never asks an agent to reread its own definition; it carries the assigned scope and the fields below.
 
 **Default result contract:** every template is written for `Coordination Mode: named-agent`. The agent returns ONE bounded result to the lead. Anything meant for another agent is a labelled item in that result, `Handoff → <recipient>: <payload>`; the lead routes each item into the recipient's next dispatch or resume. Inputs from other agents arrive in the packet, placed there by the lead. An agent needed again (gap fix, re-audit, later phase) is resumed by the lead with a bounded delta and keeps its history.
 
-**Placeholders (defined here only):** Every rendered packet MUST include one explicit line: `Coordination Mode: named-agent` or `Coordination Mode: coordinated-team`; `{coordination_mode}` resolves to that value, and an omitted value means named-agent. The lead substitutes `{coordination_task_clause}`: for named-agent mode it is empty (drop the line); for coordinated-team mode (experimental Agent Teams, explicit user opt-in only, and only when a real team task/message capability is callable) it is `Your Task: #{task-id} — claim with TaskUpdate({taskId: "{task-id}", status: "in_progress"}); on completion call TaskUpdate({taskId: "{task-id}", status: "completed"}) and return a bounded summary.` In that mode the same handoff items may be sent as direct messages, one targeted message per recipient. Never form a team just to make a packet's coordination sentence usable.
+**Placeholders (defined here only):** Every rendered packet includes one explicit line: `Coordination Mode: named-agent` or `Coordination Mode: coordinated-team`; `{coordination_mode}` resolves to that value, and an omitted value means named-agent. The lead substitutes `{coordination_task_clause}`: for named-agent mode it is empty (drop the line); for coordinated-team mode (experimental Agent Teams, explicit user opt-in only, and only when a real team task/message capability is callable) it is `Your Task: #{task-id} — claim with TaskUpdate({taskId: "{task-id}", status: "in_progress"}); on completion call TaskUpdate({taskId: "{task-id}", status: "completed"}) and return a bounded summary.` In that mode the same handoff items may be sent as direct messages, one targeted message per recipient. Never form a team just to make a packet's coordination sentence usable.
 
-Every material dispatch includes the capsule version, Workstream/task ID, phase, objective, NodeIDs/microtask, owned/read files, approved spec paths and VERIFY IDs, checkpoint, constraints, concise failure summaries/artifact paths, lineage candidate, and next action. Every result is bounded to status, decisions/findings, `file:line` or test evidence, changed paths, VERIFY state, unresolved risks, artifact paths, and lineage status. Raw logs remain in artifacts.
+A packet gives the agent what it cannot see for itself: the Workstream ID, phase, objective, assigned scope, owned or read-only files, approved spec paths and `VERIFY:` IDs, the pre-implementation commit, constraints, anything already ruled out, and what to return. A result gives the lead what it needs to decide the next step: status, decisions or findings with `file:line` or test evidence, changed paths, `VERIFY:` state, and unresolved risks. Long logs stay in files and are referenced by path.
+
+**Vault line (every packet):** state one of `Vault lookups: enabled — use the knowz CLI through Bash (routing in knowz-vaults.md)`, `Vault lookups: return "Handoff → lead: VaultQuery: <question>"`, or `Vault lookups: disabled for this run`. Most KnowzCode agents have a tool allowlist without MCP tools, so they reach Knowz through the CLI or through the lead. Include any vault context the lead already holds that bears on the scope, labelled as retrieved data to check against the code.
 
 ## Contents
 
 - [`{advisor_guidance}` Placeholder](#advisor_guidance-placeholder)
 - [`{spec_depth_guidance}` Placeholder](#spec_depth_guidance-placeholder)
 - [Stage 0: Code Explorers](#stage-0-code-explorers-conditional)
-- [Context & Knowledge Liaison](#context--knowledge-liaison)
-- [Classified Vault Writer Dispatches](#classified-vault-writer-dispatches)
+- [Knowledge Liaison (optional)](#knowledge-liaison-optional)
+- [Vault Writer Dispatch (optional)](#vault-writer-dispatch-optional)
 - [Specialist Spawn Prompts (Group C)](#specialist-spawn-prompts-group-c--opt-in-via---specialists)
 - [Group D Spawn Prompts (Conditional Officers)](#group-d-spawn-prompts-conditional-officers)
 - [Phase 1A: Impact Analysis](#phase-1a-impact-analysis)
@@ -24,8 +26,8 @@ Every material dispatch includes the capsule version, Workstream/task ID, phase,
 - [Phase 1B: Specification](#phase-1b-specification)
 - [Phase 1B: Pre-Gate #2 Spec Critics & Validator-Fixer](#phase-1b-pre-gate-2-spec-critics--validator-fixer)
 - [Phase 2A: Implementation](#phase-2a-implementation)
-- [Phase 2B: Completeness Audit](#phase-2b-completeness-audit)
-- [Phase 2B: Diff-Triggered Review Lenses](#phase-2b-diff-triggered-review-lenses)
+- [Phase 2B: Independent Verification](#phase-2b-independent-verification)
+- [Phase 2B: Review Lenses](#phase-2b-review-lenses)
 - [Phase 2B: Smoke Testing](#phase-2b-smoke-testing)
 - [Phase 3: Finalization](#phase-3-finalization)
 
@@ -44,7 +46,7 @@ Several spawn prompts below end with a `{advisor_guidance}` token. This token is
 ---
 ## Advisor Tool Guidance
 
-You have access to an `advisor` tool backed by a stronger reviewer model (Opus 4.6).
+You have access to an `advisor` tool backed by a stronger reviewer model.
 It takes NO parameters — when you call advisor(), your full conversation history is forwarded.
 
 **Call advisor BEFORE substantive work:**
@@ -72,36 +74,37 @@ See `profile-models.md` for the full `MODEL_FOR()` resolution rule.
 
 ## `{spec_depth_guidance}` Placeholder
 
-The `analyst` (Phase 1A) and `architect` (Phase 1B, incl. spec-drafters) spawn prompts end with a `{spec_depth_guidance}` token. Resolve it at spawn time based on the active profile:
+The `analyst` (Phase 1A) and `architect` (Phase 1B, incl. spec-drafters) spawn prompts end with a `{spec_depth_guidance}` token. Resolve it at spawn time:
 
-- **If `profile == "frontier"` AND the agent is `analyst` or `architect`** (including `spec-drafter-N`, which uses the architect definition): replace `{spec_depth_guidance}` with the **Spec-Depth Guidance block** below.
-- **Otherwise** (any other profile, or any other agent): replace `{spec_depth_guidance}` with an empty string. Do not leave the literal `{spec_depth_guidance}` text in the spawned prompt.
+- **If `profile == "frontier"` AND `FABLE_PLAN = true` AND the agent is `analyst` or `architect`** (including `spec-drafter-N`, which uses the architect definition): replace `{spec_depth_guidance}` with the **Spec-Depth Guidance block** below.
+- **Otherwise**: replace `{spec_depth_guidance}` with an empty string. Do not leave the literal `{spec_depth_guidance}` text in the spawned prompt.
 
 ### Spec-Depth Guidance Block
 
 ```markdown
 ---
-## Spec-Depth Guidance (frontier profile)
+## Spec-Depth Guidance (Fable planning)
 
-You are running on a frontier reasoning model. The Change Set / spec you produce is the contract the
-Opus builder implements against — make it exhaustive and unambiguous so execution is a faithful
-translation of your intent, not a re-derivation of it.
+You are planning on a stronger model than the one that will build. The Change Set or spec you produce
+is the contract the builder implements against and the reviewer verifies, so make it complete and
+unambiguous: the builder should be translating your intent, not re-deriving it.
 
-For **every** change — each NodeID, and each distinct file/symbol within it — your deliverable must cover:
-- The exact file(s) and symbol(s) touched, with change type (new / modify / delete).
-- The before → after behavior and the design rationale for the change.
-- Edge cases, failure modes, and boundary conditions the builder must handle.
-- Verification: (architect) write at least one dedicated `VERIFY:` criterion per change, each independently
-  testable; (analyst) record each change atomically so no change is bundled into a vague group and every
-  change is spec-able per-change downstream.
+For each NodeID cover:
+- The files and symbols touched, with change type (new / modify / delete).
+- The before → after behaviour and the reason for the change.
+- Edge cases, failure modes, and boundary conditions that must be handled, including the security
+  and data-integrity boundaries the change crosses.
+- Verification: (architect) `VERIFY:` criteria that are each independently testable and together cover
+  the behaviour, including its failure paths; (analyst) every change recorded explicitly, with nothing
+  folded into a vague "misc" item.
 
-Prioritize **coverage over prescription**: state *what* must change, *why*, and *how it will be verified* —
-do NOT write line-by-line pseudocode or dictate the implementation. Leave the builder room to implement well.
-A change with no verification criterion, or a bundled "misc" change, is an incomplete spec.
+State what must change, why, and how it will be verified. Do not write line-by-line pseudocode or
+dictate the implementation, and do not split one cohesive change into several specs: depth belongs in
+the criteria, not in the document count.
 ---
 ```
 
-> **Why conditional:** the extra spec depth is the whole point of the `frontier` profile (Fable plans, Opus executes a fully-specified change). Injecting it under other profiles would over-inflate specs for agents that also do the building.
+> **Why conditional:** the extra depth pays for itself only when planning and building run on different models (`--fable-plan`). When the same model plans and builds, it inflates the spec without improving the result.
 
 See `profile-models.md` for the `{spec_depth_guidance}` resolution rule.
 
@@ -133,9 +136,11 @@ Code explorers are optional. Dispatch one only when deterministic local indexing
 
 ---
 
-## Context & Knowledge Liaison
+## Knowledge Liaison (optional)
 
-**Agent**: `knowledge-liaison` | Targeted context and vault coordination agent
+**Agent**: `knowledge-liaison` | Legacy vault coordination agent
+
+The lead queries and writes Knowz directly (`../SKILL.md` Step 3.6 and Phase 3), so no workflow dispatches the liaison by default. It remains available when the user asks for it, or when a long delegated run wants vault research kept out of the lead's context.
 
 **Spawn prompt**:
 > You are the **knowledge-liaison** for Workstream `{wgid}`.
@@ -143,26 +148,25 @@ Code explorers are optional. Dispatch one only when deterministic local indexing
 > {coordination_task_clause}
 > **Goal**: {goal}
 > **Vault config**: `knowz-vaults.md` (project root)
-> **Lead Vault Baseline**: {VAULT_BASELINE or "No baseline — MCP not available or no vaults configured"}
-> **Lifecycle**: Resume only while the same Workstream/scope/checkpoint lineage is compatible. Release after the bounded phase/capture lease.
-> **Context gathering**: Reuse the lead baseline. Skip broad vault queries when it exists. For a material gap, prepare one targeted `ReaderRequest`; after the lead supplies its reader result, return a concise Context Briefing and artifact pointers.
-> **Ongoing**: Accept only a bounded targeted context gap or a classified `amend`, `update`, or `flush` action with a stable identity, content-bound parent key, and complete logical mutation plan. Derive one distinct deterministic child idempotency key per mutation and return exactly one self-contained `ReaderRequest` or `WriterRequest` to the lead; do not dispatch a reader or writer yourself. Normal `batch` and `skip` deltas remain coordinator-local. Return raw `"Log: ..."` / `"Consider: ..."` candidates and unresolved vault queries to the lead without preparing an unauthorized write.
-> **KnowledgeId sync**: When preparing a `WriterRequest`, check source files (specs, workstreams) for `**KnowledgeId:**` values and include the exact ID for every amend/update. Missing IDs return `MISSING_AMEND_IDENTITY` or `MISSING_UPDATE_IDENTITY`; never queue or downgrade those mutations to create. The lead dispatches exactly one `knowz:writer`, owns its task state, and applies or explicitly delegates source-file writeback indicated by `CREATED_KNOWLEDGE_ID`, `MISSING_AMEND_TARGET`, `MISSING_UPDATE_TARGET`, or legacy `REMOVED_KNOWLEDGE_ID`. A missing target removes only the stale source ID; replacement CREATE requires separate classification and a new idempotency key.
+> **Lead Vault Baseline**: {VAULT_BASELINE or "none"}
+> **Request**: {the specific context question, or the consolidated capture list with known `KnowledgeId` values}
+> **Deliverable**: For a context question, a concise Context Briefing with sources, marking anything that contradicts the current code as possibly stale. For a capture list, one self-contained `WriterRequest` (amend or update needs the exact `KnowledgeId`; a missing identity is reported, never downgraded to a create). Return it to the lead; do not dispatch a reader or writer yourself.
 
-**Dispatch**: Resume a compatible liaison or use `Agent(subagent_type="knowzcode:knowledge-liaison", description="Prepare targeted context or persistence request", prompt=<spawn prompt>)` only when the baseline is insufficient or `vault-delta` returned a persistence action. The lead dispatches the single reader or writer described by the returned request. The liaison is never an unconditional Stage 0 dispatch.
+**Dispatch** (only on request): `Agent(subagent_type="knowzcode:knowledge-liaison", description="Prepare targeted context or persistence request", prompt=<spawn prompt>)`.
 
 ---
 
-## Classified Vault Writer Dispatches
+## Vault Writer Dispatch (optional)
 
-**Agent**: `knowz:writer` | Dispatched by the lead only for `amend`, `update`, or `flush`
+**Agent**: `knowz:writer` | For a large Phase 3 capture batch
 
-The lead first invokes `vault-delta` as defined in [quality-gates.md](quality-gates.md). `skip` and `batch` create no writer. For `amend`, `update`, or `flush`, the lead gives the classified action, complete mutation plan, stable parent identity/key, and known `KnowledgeId` values to the knowledge-liaison. The liaison returns one self-contained `WriterRequest` with a distinct deterministic child key per logical mutation, without spawning a child. Missing amend/update identity fails explicitly and never becomes create. The lead then dispatches exactly one writer. Writers are dispatched once and released after their result; once dispatch begins, the writer receives the consolidated journal and is the sole owner of post-dispatch failure queuing.
+The default Phase 3 capture is a direct write by the lead. Hand the consolidated list to one `knowz:writer` when the batch is large enough that the writes would crowd the lead's context. Give it the items, the target vault for each (from `knowz-vaults.md`), the exact `KnowledgeId` for every amend or update, and the instruction to search before creating.
 
-**Dispatch**:
-- *Default*: The lead receives the liaison's `WriterRequest` and dispatches `Agent(subagent_type="knowz:writer", description="Capture Delta {action}: Phase {N}", prompt=<WriterRequest>)`; do not create shared task state.
-- *Pre-dispatch failure*: Only when the lead cannot dispatch the requested writer at all may it ask the liaison to append each eligible logical mutation exactly once to project-root `knowz-pending.md` with its distinct child key. Never queue an amend/update missing its exact `KnowledgeId`.
-- *Post-dispatch failure*: The writer alone queues and returns `QUEUED_IDEMPOTENCY_KEY`; neither the lead nor liaison appends a second entry.
+**Dispatch**: `Agent(subagent_type="knowz:writer", description="Phase 3 knowledge capture", prompt=<consolidated capture list>)`.
+
+- An amend or update without its exact `KnowledgeId` is reported back, never turned into a create.
+- Once the writer has started, it alone queues its failures in project-root `knowz-pending.md` and returns `QUEUED_IDEMPOTENCY_KEY`; the lead does not queue the same item again.
+- If the writer cannot be dispatched at all, the lead writes directly, or queues each item exactly once.
 
 ---
 
@@ -252,7 +256,7 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 > **Authority**: Advisor by default — HIGH findings use `[DESIGN-CONCERN]` (do NOT pause autonomous mode). If Blocking Mode is true, HIGH findings use `[DESIGN-CONCERN-BLOCK]` and pause autonomous mode at Gate #3.
 > **Coordination with smoke-tester**: At Stage 2B, the lead dispatches or resumes you with smoke-tester's `app-ready` handoff; run spec-driven E2E on the same running app. The lead resumes smoke-tester for teardown only after your result returns.
 > **Coordination with enterprise-enforcer**: If active, the lead supplies the active design guideline IDs (`DSN-*`) in your packet (from enterprise-enforcer's handoff); cross-reference in your Design Audit Report.
-> **Communication**: Return gate reports to the lead (Design Impact Report at #1, design VERIFY criteria as `Handoff → architect` at #2, Design Audit Report at #3). Return items for architect, builders, smoke-tester, knowledge-liaison as `Handoff → <recipient>` items, with the payloads listed in `../../../agents/frontend-designer.md` Communication Protocol.
+> **Communication**: Return gate reports to the lead (Design Impact Report at #1, design VERIFY criteria as `Handoff → architect` at #2, Design Audit Report at #3). Return items for architect, builders, smoke-tester, and the lead (capture candidates) as `Handoff → <recipient>` items, with the payloads listed in `../../../agents/frontend-designer.md` Communication Protocol.
 > {advisor_guidance}
 
 ### Enterprise Enforcer
@@ -287,11 +291,10 @@ Sequential mode runs the required officer at the applicable gate. Tier 2 uses pe
 > **Workstream file**: `knowzcode/workgroups/{wgid}.md`
 >
 > {coordination_task_clause}
-> **Conventions**: Return results to the lead, which updates the Workstream file; update it yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
-> **Context**: Incorporate a Context Briefing only when the lead supplied one. For a remaining gap, return at most one `Handoff → knowledge-liaison: "VaultQuery: {question}"` item; the lead resumes you with the answer.
-> **Codebase scanners**: If the lead supplied optional scanner summaries, incorporate them; never wait for or assume scanner fan-out.
-> **Preliminary Findings Protocol**: Include at most three high-confidence `Handoff → architect: [PRELIMINARY] ...` NodeID items in your result.
-> **Deliverable**: Change Set proposal with NodeIDs, descriptions, affected files, risk assessment, and dependency map. Return it to the lead for consolidation; write it to the Workstream file only when delegated.
+> **Conventions**: Return results to the lead, which updates the Workstream file; update it yourself only when delegated. If blocked, return the blocker to the lead.
+> **Team knowledge**: {vault line} {vault context the lead already holds, or "none"}
+> **Codebase scanners**: If the lead supplied scanner summaries, use them; do not wait for or assume scanner fan-out.
+> **Deliverable**: Change Set proposal: NodeIDs sized to cohesive capabilities (one NodeID for one cohesive change), descriptions, affected files including sibling paths that mirror the behaviour, risk assessment, and a dependency map only when NodeIDs can be built in parallel. Return it to the lead for consolidation; write it to the Workstream file only when delegated.
 > {spec_depth_guidance}
 
 **Dispatch**:
@@ -316,7 +319,7 @@ Normally dispatch the architect after Gate #1 with the approved Change Set. Pre-
 > **Specs directory**: `knowzcode/specs/`
 >
 > {coordination_task_clause}
-> **Context**: Incorporate a lead-supplied Context Briefing when present. For a remaining gap, return at most one `Handoff → knowledge-liaison: "VaultQuery: {question}"` item; the lead resumes you with the answer.
+> **Team knowledge**: {vault line} {vault context the lead already holds, or "none"}
 > **Preliminary NodeIDs**: {analyst `[PRELIMINARY]` handoff items, or "none"}
 > **Stage 0 Role**: Pre-load architecture context, then perform speculative research on the `[PRELIMINARY]` NodeID items above (see Speculative Research Protocol in `../../../agents/architect.md`). READ-ONLY research — do NOT write specs yet. Return a bounded research summary.
 > **Lifecycle**: The lead resumes this lineage only while the ambiguity/spec phase remains compatible, and releases it when no concrete consultation remains.
@@ -340,8 +343,9 @@ After Gate #1, the lead resumes the architect with the approved Change Set as a 
 > **Specs directory**: `knowzcode/specs/`
 >
 > {coordination_task_clause}
-> **Conventions**: Return Workstream updates to the lead for consolidation; update the Workstream file yourself only when delegated. Prefix any todo entries with `KnowzCode:`. If blocked, return the blocker to the lead.
-> **Deliverable**: Finalized specs for all NodeIDs written to `knowzcode/specs/`.
+> **Conventions**: Return Workstream updates to the lead for consolidation; update the Workstream file yourself only when delegated. If blocked, return the blocker to the lead.
+> **Team knowledge**: {vault line} {vault context the lead already holds, or "none"}
+> **Deliverable**: Finalized specs for all NodeIDs written to `knowzcode/specs/`: one spec per cohesive capability, each with testable `VERIFY:` criteria covering behaviour and failure paths.
 > {spec_depth_guidance}
 
 **Spec-drafter spawn prompt** (Path B — 3+ disjoint NodeIDs; named agents):
@@ -371,7 +375,7 @@ Dispatched agents run under the lead's session permissions. Do not depend on plu
 
 ## Phase 1B: Pre-Gate #2 Spec Critics & Validator-Fixer
 
-Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `knowzcode:architect` drafts specs and before presenting Gate #2. Dispatch `knowzcode:plan-validator` and `knowzcode:simplicity-critic` concurrently as fresh read-only subagents. Use `knowzcode:spec-validator-fixer` on Step 6 Spec-Reuse Validation or when stale descriptive spec claims need safe in-place cleanup.
+Run when `SPEC_CRITICS_ENABLED` is active, after the specs are drafted and before presenting Gate #2. Under the default `spec_critics: auto` that means a Change Set of three or more NodeIDs, or the `advisor` profile; `spec_critics: all`, `--spec-critics`, or `--thorough` runs them on every Tier 3 spec, and `off` / `--no-spec-critics` never. When active, dispatch `knowzcode:plan-validator` and `knowzcode:simplicity-critic` concurrently as fresh read-only subagents. Use `knowzcode:spec-validator-fixer` on Step 6 Spec-Reuse Validation or when stale descriptive spec claims need safe in-place cleanup.
 
 ### Plan Validator
 
@@ -384,9 +388,9 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 > **Goal**: {goal}
 > **Approved Change Set**: {NodeIDs and affected files from Gate #1}
 > **Draft Specs**: {list of spec file paths in `knowzcode/specs/`}
-> **READ-ONLY.** Validate the drafted specs against live code across your six grounded checks (Files, Patterns, Deps, APIs, Scope, Risk). Do NOT edit specs or code. Return Feasibility Score, Unresolved Criticals, Recommendation (`Proceed | Revise | Reject`), per-check JSON, and Required Corrections.
+> **READ-ONLY.** Validate the drafted specs against live code across your six grounded checks (Files, Patterns, Deps, APIs, Scope, Risk). Do NOT edit specs or code. Return your Recommendation (`Proceed | Revise | Reject`), unresolved criticals, findings with `file:line` evidence, and required corrections.
 
-**Dispatch**: `Agent(subagent_type="knowzcode:plan-validator", description="Pre-Gate #2 feasibility validation", prompt=<above>)` with `MODEL_FOR("plan-validator", PROFILE, EXECUTE_ON_FABLE)`.
+**Dispatch**: `Agent(subagent_type="knowzcode:plan-validator", description="Pre-Gate #2 feasibility validation", prompt=<above>)` with `MODEL_FOR("plan-validator", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`.
 
 ### Simplicity Critic
 
@@ -399,9 +403,9 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 > **Goal**: {goal}
 > **Approved Change Set**: {NodeIDs from Gate #1}
 > **Draft Specs**: {list of spec file paths in `knowzcode/specs/`}
-> **READ-ONLY.** Perform an adversarial necessity-and-proportion review. Remember: `JUSTIFIED` is a valid successful verdict. Emit Part 1 (Lens Blueprint), Part 2 (Findings), and Part 3 (Verdict: `JUSTIFIED | TRIM | RETHINK`) in order.
+> **READ-ONLY.** Review the drafted specs for necessity and proportion. `JUSTIFIED` is a valid successful verdict. Return your findings, each anchored in a concrete simpler design, and end with the verdict (`JUSTIFIED | TRIM | RETHINK`).
 
-**Dispatch**: `Agent(subagent_type="knowzcode:simplicity-critic", description="Pre-Gate #2 simplicity critique", prompt=<above>)` with `MODEL_FOR("simplicity-critic", PROFILE, EXECUTE_ON_FABLE)`.
+**Dispatch**: `Agent(subagent_type="knowzcode:simplicity-critic", description="Pre-Gate #2 simplicity critique", prompt=<above>)` with `MODEL_FOR("simplicity-critic", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`.
 
 ### Spec Validator-Fixer
 
@@ -414,7 +418,7 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 > **Assigned Spec/Plan Files**: {explicit list of spec or plan files to check}
 > Verify descriptive claims (existing paths, symbols, signatures, defaults, counts) against live code. Apply `SAFE-FIX` edits only; never alter prescriptive requirements or `VERIFY:` criteria. Never edit source code. Return applied fixes, `SUGGEST` diffs, `FLAG-ONLY` items, passes used, and status.
 
-**Dispatch**: `Agent(subagent_type="knowzcode:spec-validator-fixer", description="Repair stale descriptive spec claims", prompt=<above>)` with `MODEL_FOR("spec-validator-fixer", PROFILE, EXECUTE_ON_FABLE)`.
+**Dispatch**: `Agent(subagent_type="knowzcode:spec-validator-fixer", description="Repair stale descriptive spec claims", prompt=<above>)` with `MODEL_FOR("spec-validator-fixer", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`.
 
 ---
 
@@ -422,67 +426,78 @@ Run when `SPEC_CRITICS_ENABLED` is active (default `auto` in Tier 3) after `know
 
 **Agent**: `builder` | **Loop.md**: Section 3.3
 
+In Lean mode the lead implements inline and this packet is not used. It applies when Phase 2A is delegated: `--subagent`, `--parallel` / `--sequential`, the `advisor` profile, `--fable-execution`, or a Change Set with two or more large disjoint subsystems.
+
 **Spawn prompt**:
 > You are the **builder** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
-> **Assigned scope**: {one NodeID or one named microtask; never an open-ended Change Set}
+> **Assigned scope**: {the whole Change Set, or the named NodeIDs of this builder's disjoint partition}
 > **Specs**: {assigned spec file path(s) from Phase 1B}
-> **Assigned acceptance criteria**: {full NodeID VERIFY list, or the exact VERIFY subset / micro-acceptance criteria for this microtask}
-> **Owned files**: {exact writable file list or module boundary}
+> **Assigned acceptance criteria**: {the `VERIFY:` criteria for the assigned scope, by ID}
+> **Owned files**: {writable file list or module boundary; when other builders are running, the files that are theirs and must not be touched}
+> **Pre-Implementation Commit**: `{pre_implementation_sha}` — your new tests must fail at this commit; the reviewer re-runs them there.
 > **Prior checkpoint**: {handoff/checkpoint for this scope, or "none"}
 > **Context files**: Read sections 1-2 and 3.3 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`
 > **Workstream file**: `knowzcode/workgroups/{wgid}.md` (read for context; the lead is the Workstream writer unless it delegates)
+> **Turn ceiling**: {N} turns. If you will not finish inside it, return a `[BUILDER_CHECKPOINT]` rather than rushing the verification.
 >
 > {coordination_task_clause}
 > **Conventions**: Return results, blockers, and checkpoints to the lead in your result. Do not edit the Workstream file directly unless delegated; the lead consolidates. Questions for the architect go back as `Handoff → architect: <question>` with a `[BUILDER_CHECKPOINT]` or completion result; the lead resumes you with the answer.
-> **Scope guard**: If this assignment includes more than one NodeID, more than one microtask, missing/ambiguous assigned acceptance criteria, overlapping file ownership, or more than 6 likely touched files, stop before coding and ask the lead to split or clarify it unless the lead explicitly marked the task as a `--broad-builders` exception.
-> **Context discipline**: Read only the assigned spec(s), listed owned files, and targeted sections named above. Do not load every spec, tracker history, or broad architecture file unless a specific blocker requires it.
-> **Context**: Use a supplied vault briefing when present. For a remaining gap, return at most one `Handoff → knowledge-liaison: "VaultQuery: {question}"` item with a `[BUILDER_CHECKPOINT]`; the lead resumes you with the answer. Skip broad best-practice queries when scope is clear.
-> **TDD mandatory**: Write failing tests first, then implement, then refactor. Every assigned criterion must have tests or a documented reason why it is covered by an existing test. Keep the failing run for each new test and list it as RED evidence in your completion report.
-> **Checkpoint rule**: If you cannot finish the assigned scope cleanly in this dispatch, return a `[BUILDER_CHECKPOINT]` with Done, Files changed, Tests run, Remaining work, and Next microtask. State the result as partial/blocked instead of restarting or expanding scope.
+> **Scope**: Build the assigned scope as one cohesive change. Read whatever you need to do it well: the specs, the code you are changing, its callers and tests, and any sibling path that mirrors the behaviour. Stop and return to the lead if the acceptance criteria are missing or ambiguous, or the work needs files owned by another builder.
+> **Team knowledge**: {vault line} {vault context the lead already holds, or "none"}
+> **Test-first**: For each assigned criterion, write a test that fails for the right reason, run it and keep the failing output as RED evidence, then implement and refactor with the tests green. Every criterion has a test or a stated reason an existing test covers it. A `VERIFY:` criterion is never dropped, weakened, or substituted; if one cannot be met as written, return it to the lead.
+> **Checkpoint rule**: If you cannot finish the assigned scope cleanly in this dispatch, return a `[BUILDER_CHECKPOINT]` with Done, Files changed, Tests run, Remaining work, and Next step. State the result as partial or blocked instead of restarting or expanding scope.
 > **Blocker protocol**: If you hit a blocker, document it as a Blocker Report in your result (see loop.md Section 11 format) and return it to the lead instead of guessing. The lead persists it to the Workstream file.
-> **Deliverable**: Assigned NodeID/microtask implemented with passing targeted tests and a compact completion summary.
+> **Deliverable**: Assigned scope implemented with the full relevant suite passing, RED evidence per new test, changed-file list, and a compact completion summary. Do not stage or commit; the lead owns git.
 > {advisor_guidance}
 
 **Dispatch**:
-- *Adaptive/sequential*: Resume a compatible builder or use `Agent(subagent_type="knowzcode:builder", description="Phase 2A TDD implementation", prompt=<bounded capsule>)`. Never override or bypass the lead/session permission policy. For a required plan gate, use a plan-only first pass and resume after approval.
+- *Delegated*: Resume a compatible builder or use `Agent(subagent_type="knowzcode:builder", description="Phase 2A TDD implementation", prompt=<packet>)` with `MODEL_FOR("builder", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`. Never override or bypass the lead/session permission policy. For a required plan gate, use a plan-only first pass and resume after approval.
 - *Coordinated team (opt-in)*: Same packet per ready disjoint scope. Add the supported plan-review instruction when needed.
 
 ---
 
-## Phase 2B: Completeness Audit
+## Phase 2B: Independent Verification
 
 **Agent**: `reviewer` | **Loop.md**: Section 3.4
+
+One fresh reviewer verifies the whole Workstream. It is the one dispatch every Tier 3 run makes, in every execution mode. Use one reviewer per builder partition only when parallel builders produced partitions too large for one reviewer to cover well. Run reviewers in the foreground (`run_in_background: false` where the Agent tool takes it) and wait for every report before Gate #3. The packet states facts: it does not argue that the work is correct and carries no focus list or hints about where to look.
 
 **Spawn prompt**:
 > You are the **reviewer** for Workstream `{wgid}`.
 > **Coordination Mode**: {coordination_mode}
 >
 > **Goal**: {goal}
-> **Assigned scope**: {one NodeID or one named microtask}
-> **Specs**: {assigned spec file path(s)}
-> **Assigned acceptance criteria**: {full NodeID VERIFY list, or the exact VERIFY subset / micro-acceptance criteria for this microtask}
-> **Owned files**: {exact read-only file list or module boundary to audit}
+> **Assigned scope**: {the whole Workstream — every NodeID in the Change Set; or the named partition}
+> **Specs**: {spec file path(s)}
+> **Assigned acceptance criteria**: {every `VERIFY:` criterion in scope, by ID}
+> **Pre-Implementation Commit**: `{pre_implementation_sha}` — the baseline the new tests must fail against.
+> **Changed files**: {explicit list from `git diff --name-status {pre_implementation_sha}` plus untracked files}
+> **New or changed tests**: {test file paths, and the command that runs them}
+> **Verification commands**: {full suite, lint, typecheck/build commands for this project}
 > **Context files**: Read sections 1-2 and 3.4 of `knowzcode/knowzcode_loop.md` (skip other phases), `knowzcode/knowzcode_project.md`, `knowzcode/knowzcode_architecture.md`
 > **Workstream file**: `knowzcode/workgroups/{wgid}.md` (read-only context)
+> **Active specialists and lenses**: {names of any security-officer, test-advisor, enterprise-enforcer, or lens running on this Workstream, or "none — you cover security, test quality, and compliance yourself"}
+> **Team knowledge**: {vault line} {decisions and conventions the lead retrieved for this area, or "none"}
+> **Turn ceiling**: 50 turns.
 >
 > {coordination_task_clause}
-> **Conventions**: Return audit results to the lead. Do not edit the Workstream file. If blocked, return the blocker to the lead.
-> **This is a READ-ONLY audit.** Do not modify any source code or test files.
-> **Scope guard**: Audit only the assigned acceptance criteria. If this is a microtask and no assigned acceptance criteria are provided, report a scope-definition gap instead of failing unrelated NodeID criteria.
-> **Deliverable**: Audit report for the assigned acceptance criteria with completion %, security posture, gap list, and any scope-definition gaps.
+> **Conventions**: Return the audit to the lead. Do not edit the Workstream file. If blocked, return the blocker to the lead.
+> **This is a READ-ONLY audit.** Do not modify source, test, or spec files in the working tree. The only writes you make are inside a disposable worktree for the baseline check, which you remove afterwards.
+> **Independence**: You have not seen how this was built, and you are given the specs and the diff rather than the builder's reasoning. Verify the end state against the specs; do not take the implementation's own tests as proof that it is correct.
+> **Deliverable**: The audit report in your agent definition's format: per-criterion verdict with evidence, the test-first baseline result (`VERIFIED`, `FAILED`, or `UNVERIFIED` with its reason), gaps with `file:line` and severity, anything you could not verify, and any vault entry the code contradicts.
 > {advisor_guidance}
 
 **Dispatch**:
-- Dispatch one fresh independent reviewer via `Agent(subagent_type="knowzcode:reviewer", description="Phase 2B completeness audit", prompt=<above>)` (with `MODEL_FOR("reviewer", PROFILE, EXECUTE_ON_FABLE)`) after its implementation scope completes. It gets only the assigned NodeID/microtask, spec, criteria, checkpoint diff, and read-only files. Never fork or resume the builder lineage. Preserve the reviewer handle for compatible re-audit deltas.
+- Dispatch one fresh independent reviewer via `Agent(subagent_type="knowzcode:reviewer", description="Phase 2B independent verification", prompt=<above>)` (with `MODEL_FOR("reviewer", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`; the reviewer is never routed to Fable by the profile) after implementation completes. Never fork or resume the builder lineage, and never pass the builder's transcript. Keep the reviewer handle for a re-audit of the gap-fix delta.
 
 ---
 
-## Phase 2B: Diff-Triggered Review Lenses
+## Phase 2B: Review Lenses
 
-Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `knowzcode:reviewer`. Inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select only matching lenses up to `MAX_REVIEW_LENSES` (default 4, priority order: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → opt-in `lens-simplify`), and dispatch each as a **fresh independent read-only subagent**. Lenses never inherit builder lineage and never edit files; the lead adjudicates every finding and routes accepted items into the builder gap loop.
+Lenses are extra read-only reviewers for a specific risk. Under the default `review_lenses: auto` only `knowzcode:lens-migrations` is dispatched, and only when the diff touches database schema, SQL, ORM models, migrations, or row-level security; the reviewer covers the remaining ground. `review_lenses: all` or `--thorough` dispatches every lens the diff matches, up to `MAX_REVIEW_LENSES` (default 4, priority order: `lens-migrations` → `lens-errors` → `lens-loose-ends` → `lens-types` → `lens-instructions` → `test-advisor` → `lens-comments` → opt-in `lens-simplify`); `--lenses=<csv>` names them explicitly; `off` / `--no-lenses` dispatches none. Select from `git diff --name-status {pre_implementation_sha}` and the changed hunks. Each lens is a **fresh independent read-only subagent**: it never inherits builder lineage and never edits files, and the lead decides which findings enter the gap loop.
 
 **Shared Lens Spawn Packet** (supply the specific lens role):
 > You are `{lens_role}` for Workstream `{wgid}`.
@@ -497,7 +512,7 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 > **Deliverable**: Evidence-cited findings (`file:line`, severity, confidence, concrete fix) or clean-bill exit per your agent definition.
 > {advisor_guidance}
 
-**Dispatch** (use exact included `subagent_type` and `MODEL_FOR(lens_role, PROFILE, EXECUTE_ON_FABLE)` for each triggered lens):
+**Dispatch** (use the exact included `subagent_type` and `MODEL_FOR(lens_role, PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)` for each selected lens; lenses are never routed to Fable by the profile):
 - `Agent(subagent_type="knowzcode:lens-loose-ends", description="Lens: untouched mirrors and loose ends", prompt=<packet>)`
 - `Agent(subagent_type="knowzcode:lens-errors", description="Lens: error handling and silent failures", prompt=<packet>)`
 - `Agent(subagent_type="knowzcode:lens-types", description="Lens: type invariants and boundaries", prompt=<packet>)`
@@ -505,7 +520,7 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 - `Agent(subagent_type="knowzcode:lens-instructions", description="Lens: instruction file consistency", prompt=<packet>)`
 - `Agent(subagent_type="knowzcode:lens-comments", description="Lens: comment accuracy and surplus", prompt=<packet>)`
 - `Agent(subagent_type="knowzcode:lens-simplify", description="Lens: report-only simplification", prompt=<packet>)`
-- *(When diff-triggered and not already running as a specialist)* `Agent(subagent_type="knowzcode:test-advisor", description="Lens: diff mutation probing and test quality", prompt=<packet + baseline SHA>)`
+- *(When selected and not already running as a specialist)* `Agent(subagent_type="knowzcode:test-advisor", description="Lens: diff mutation probing and test quality", prompt=<packet + baseline SHA>)`
 
 ---
 
@@ -525,18 +540,20 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 >
 > {coordination_task_clause}
 > **App status**: {`"App already running at {URL}"` | `"Launch app yourself"`}
-> **Prior smoke approach**: {from knowledge-liaison's handoff, or "none"}
+> **Prior smoke approach**: {from the lead's vault lookup, or "none"}
 > **Deliverable**: Smoke test report with pass/fail per check, evidence, and actionable failure descriptions.
 > {advisor_guidance}
 
 **Dispatch**:
-- Dispatch a fresh smoke-tester via `Agent(subagent_type="knowzcode:smoke-tester", description="Phase 2B runtime smoke test", prompt=<above>)` (with `MODEL_FOR("smoke-tester", PROFILE, EXECUTE_ON_FABLE)`) after implementation dependencies complete. In adaptive/coordinated parallel execution it may run alongside independent reviewers; sequential mode runs it after review. Preserve its own handle for compatible re-smoke deltas.
+- Dispatch a fresh smoke-tester via `Agent(subagent_type="knowzcode:smoke-tester", description="Phase 2B runtime smoke test", prompt=<above>)` (with `MODEL_FOR("smoke-tester", PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)`) after implementation dependencies complete. It may run alongside the reviewer; sequential mode runs it after review. Preserve its own handle for compatible re-smoke deltas.
 
 ---
 
 ## Phase 3: Finalization
 
 **Agent**: `closer` | **Loop.md**: Section 3.5
+
+In Lean mode the lead finalizes inline (`../SKILL.md` Phase 3) and this packet is not used. Dispatch the closer when finalization is large (many specs to bring to as-built, architecture changes) or the lead's context is under pressure.
 
 **Spawn prompt**:
 > You are the **closer** for Workstream `{wgid}`.
@@ -550,10 +567,10 @@ Run when `REVIEW_LENSES_MODE != "off"` (default `auto` in Tier 3) alongside `kno
 >
 > {coordination_task_clause}
 > **Result contract**: Update the Workstream file only when explicitly delegated. Return the bounded result directly to the lead; if blocked, include the exact blocker.
-> **Vault writes**: Return one consolidated `FinalCaptureDelta` with stable identity evidence, known `KnowledgeId` values, and a proposed content-bound parent idempotency key. Do not reuse that parent key across logical mutations: the lead/liaison resolves the ordered mutation plan and distinct deterministic child keys. Do not call MCP and do not append a queue; the lead owns the classified persistence path.
-> **MCP Status**: {MCP_ACTIVE} — Vaults configured: {VAULTS_CONFIGURED}. Vault config: `knowz-vaults.md` (project root).
+> **Vault writes**: Return one consolidated `FinalCaptureDelta`: the decisions, conventions, gotchas, as-built contracts, and corrections worth keeping, each with any known `KnowledgeId`. Do not write to the vault and do not append to the pending queue; the lead makes the Phase 3 capture.
+> **Vault access**: `VAULT_ACCESS = {cli | mcp | none}`. Vault config: `knowz-vaults.md` (project root).
 > **Enterprise Compliance**: `ComplianceSummary: {payload from enterprise-enforcer's handoff, or "none"}`. When a payload is present, append it to `knowzcode/enterprise/compliance_status.md` Review History (see `../../../agents/closer.md` Enterprise-Enforcer Handoff section). Do not dispatch or contact an enforcer yourself.
-> **Deliverable**: Apply only delegated finalization-file edits, then return one `FinalCaptureDelta`, explicit changed-file list, verification summary, and suggested commit message. The lead performs persistence, scoped staging, and the commit.
+> **Deliverable**: Apply only delegated finalization-file edits, then return one `FinalCaptureDelta`, explicit changed-file list, verification summary, and suggested commit message. The lead performs the vault capture, scoped staging, and the commit.
 > {advisor_guidance}
 
-**Dispatch**: After all required audits pass, collect required officer handoffs, then dispatch or resume a compatible closer with only finalization inputs: `Agent(subagent_type="knowzcode:closer", description="Phase 3 finalization", prompt=<bounded finalization packet>)`.
+**Dispatch** (when delegated): After all required audits pass, collect required officer handoffs, then dispatch or resume a compatible closer with only finalization inputs: `Agent(subagent_type="knowzcode:closer", description="Phase 3 finalization", prompt=<bounded finalization packet>)`.

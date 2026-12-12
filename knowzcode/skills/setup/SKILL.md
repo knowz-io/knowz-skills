@@ -131,8 +131,8 @@ If the user declines Gate C entirely, leave the file on disk and: set the `Last 
 **6a. Execution profile (ask once — one question).** This is the project's cost/quality choice, asked exactly once here and persisted; no workflow run will ask again. Use AskUserQuestion: In a non-interactive or autonomous init, do not ask: keep the shipped `profile: frontier` and log `[AUTO-DEFAULT] profile: frontier — set profile: in knowzcode_orchestration.md to change`.
 
 > **Execution profile for this project?**
-> - **Frontier (Recommended)** — Fable plans, specs, and reviews every change; Opus executes. The most capable planning, at premium cost. Falls back to Opus automatically if Fable is unavailable.
-> - **Standard** — all agents on their default models (mostly Opus). Standard cost, no Fable dependency.
+> - **Frontier (Recommended)** — lean execution on Opus: the lead plans and builds in one context and one fresh independent reviewer verifies. Fable is opt-in per run (`--fable-plan` for planning, `--fable-execution` for execution) or per project (`fable_plan: true`), and falls back to Opus automatically if unavailable.
+> - **Standard** — all agents on their default models (mostly Opus), with the Fable opt-ins ignored.
 
 Write the answer as the `profile:` value in the generated `knowzcode_orchestration.md` (Step 6c). (On non-Claude-Code platforms the setting is informational-only — see the Codex note in the template — but persist it anyway for cross-platform parity.)
 

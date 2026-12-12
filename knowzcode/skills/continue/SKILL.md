@@ -168,7 +168,7 @@ If the Workstream file contains a `## Current Stage` section (instead of `Curren
 - Restore any `knowzcode.agent-lineage/v1` records and validate role, scope, spec, checkpoint, model/effort, tools, permissions, sensitivity, lease, and transcript availability before dispatch.
 - Resume a compatible named agent by its recorded handle with a bounded delta. Record an invalidation reason and use the durable capsule when any field is incompatible or the transcript is unavailable.
 - Resume only agents appropriate for the current stage:
-  - **Stage 0/1**: analyst and architect only when their remaining scopes require them; knowledge-liaison only for a material stale context gap.
+  - **Stage 0/1**: analyst and architect only when their remaining scopes require them. For a stale context gap, query Knowz directly as `/knowzcode:work` Step 3.6 describes.
   - **Stage 2**: builders for ready unfinished scopes; a reviewer only after its implementation checkpoint, always independent from builder lineage.
   - **Stage 3**: closer only.
 - Builder and reviewer handles persist through compatible gap loops; do not respawn per iteration.
@@ -192,11 +192,11 @@ If the Workstream file contains `Current Phase:` (standard format):
 | 2B | Audit + finalization |
 | 3 | Finalization only |
 
-**Set up execution mode** — use the same `local -> resume -> inherited -> fresh capsule -> coordinated team` router as `/knowzcode:work`. Sequential continuation normally resumes compatible named agents one phase at a time. A skill with `context: fork` is not conversation inheritance.
+**Set up execution mode** — continue in the mode the Workstream file records (`**Execution Mode**`), unless the user asks for another. For `Lean`, or when no mode is recorded and no agent lineage exists, do the remaining phases yourself as `/knowzcode:work` Lean Flow describes: plan and build inline, dispatch one fresh `knowzcode:reviewer` at Phase 2B (never a resumed builder lineage), and finalize inline. For a delegated Workstream, use the same `local -> resume -> inherited -> fresh capsule -> coordinated team` router as `/knowzcode:work` and resume compatible named agents one phase at a time. A skill with `context: fork` is not conversation inheritance.
 
 Reconstruct a coordinated team only when the remaining work still has at least two active peers that require a shared task graph or direct messaging and Agent Teams is configured/callable. Before the first teammate spawn, require that the user requested teammates/Team mode for this continuation or obtain current-run confirmation; a prior Team and environment configuration are not approval for a new session. The first teammate spawn forms a new session-derived team; prior in-process teammates and their team identity are not resumable. If teammate spawning is unavailable, record `CAPABILITY_FALLBACK` and use named agents without reducing TDD, quality gates, capture, security, or compliance. Request graceful teammate shutdown when done; runtime cleanup is automatic.
 
-Follow the same phase delegation patterns (spawn prompts, quality gates, gap loop) as `/knowzcode:work`.
+Follow the same gates, test-first rule, gap loop, and (when delegated) spawn packets as `/knowzcode:work`. The test-first baseline is the Pre-Implementation Commit recorded in the Workstream file.
 
 ### Step 4: Present Status
 

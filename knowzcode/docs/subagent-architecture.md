@@ -1,6 +1,8 @@
 # KnowzCode Subagent Architecture & Cross-Host Parity
 
-KnowzCode uses **subagent-first orchestration** built around dedicated, narrow-scope included subagents rather than experimental Agent Teams or generic untyped subagent prompts.
+KnowzCode ships dedicated, narrow-scope subagents rather than relying on experimental Agent Teams or generic untyped subagent prompts.
+
+> **Default on Claude Code: lean.** The lead plans, builds test-first, and finalizes in its own context and dispatches exactly one fresh independent `reviewer`. Every other role on this page is available and runs when a flag asks for it (`--thorough`, `--specialists`, `--lenses`, `--spec-critics`, `--parallel`, `--subagent`, `--fable-plan`), when the profile delegates execution (`advisor`, `classic`), or when the change carries the specific risk the role covers. The roster and selection rules below describe what runs when a role is active; on Codex and Gemini they remain the default flow.
 
 The lead (main session) owns all user communication, quality gates, Workstream state, dependency waves, adjudication of review findings, and commits. Included subagents execute bounded, well-defined roles and return structured results.
 
@@ -8,7 +10,7 @@ The lead (main session) owns all user communication, quality gates, Workstream s
 
 ## Core Design Principles
 
-1. **Always invoke included subagents by type.** On Claude Code, every dispatch for a shipped role MUST pass `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader` / `knowz:writer` for vault I/O). Never silently downgrade a shipped role to `general-purpose`.
+1. **Invoke included subagents by type.** On Claude Code, every dispatch for a shipped role passes `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader` / `knowz:writer` for vault I/O). Never silently downgrade a shipped role to `general-purpose`.
 2. **Narrow critics beat overloaded generalists.** Phase 2B keeps `reviewer` focused on ARC/`VERIFY:` contract compliance and integration health, while diff-triggered fresh lenses (`lens-*`) inspect specific failure classes in isolation.
 3. **Conditional triggering over all-or-nothing flags.** Rather than leaving specialists off until a user remembers `--specialists`, the lead inspects `git diff --name-status` and changed hunks to activate only the 2–4 lenses that match what actually changed (capped by `max_review_lenses`).
 4. **Critique plans before writing code.** Before Gate #2 (and in `/knowzcode:explore` Planning mode), `plan-validator` checks feasibility against live code while `simplicity-critic` checks necessity and proportion. `spec-validator-fixer` repairs provably false descriptive claims without altering prescriptive requirements.
@@ -75,7 +77,7 @@ Fresh, read-only, findings-only subagents dispatched alongside `reviewer` in Pha
 | `project-advisor` | Opt-in (`--specialists=project`) | Backlog curation, `REFACTOR_` proposals, tech debt ideas |
 | `frontend-designer` | Auto on UI surfaces (`frontend_designer: auto`) | Design Questions Bundle, UI spec `VERIFY:` criteria, live browser E2E audit |
 | `enterprise-enforcer` | Auto when `compliance_manifest.md` has `compliance_enabled: true` | Guideline mapping, ARC coverage, `[COMPLIANCE-BLOCK]` gate authority |
-| `knowledge-liaison` | On demand when vault baseline has a material gap or classified capture | Targeted `ReaderRequest` / `WriterRequest` preparation (never spawns children itself) |
+| `knowledge-liaison` | Optional legacy role, on request only. On Claude Code the lead queries and writes Knowz directly (CLI or MCP) | Targeted `ReaderRequest` / `WriterRequest` preparation (never spawns children itself) |
 | `microfix-specialist` | `/knowzcode:fix` | Scope-gated single-file fixes (<50 lines, no ripple) |
 | `relay-runner` | Optional coordinated-team relay only (Claude Code only) | Monitors one external-agent relay leg with filtered progress and time checkpoints |
 | `knowledge-migrator` | Manual utility | Imports external docs/wikis into specs and vault candidates |
@@ -85,9 +87,9 @@ Fresh, read-only, findings-only subagents dispatched alongside `reviewer` in Pha
 
 ## Diff-Triggered Lens Selection (Phase 2B & Audit)
 
-When `review_lenses: auto` (default in `knowzcode/knowzcode_orchestration.md`), the lead runs `git diff --name-status {baseline_sha}` (plus untracked files) after implementation completes and activates lenses deterministically:
+On Claude Code, `review_lenses: auto` (the default in `knowzcode/knowzcode_orchestration.md`) is risk-triggered: the reviewer runs, and `lens-migrations` is added when the diff touches database schema, SQL, ORM models, migrations, or row-level security. With `review_lenses: all` or `--thorough` (and under `auto` on Codex and Gemini), the lead runs `git diff --name-status {baseline_sha}` (plus untracked files) after implementation completes and activates every matching lens:
 
-1. **`reviewer` always runs** per scope (owns ARC/`VERIFY:` compliance and integration health).
+1. **`reviewer` always runs** (owns the `VERIFY:` contract, the test-first baseline check, and integration health; one reviewer for the whole Workstream unless parallel builders produced partitions too large for one).
 2. **`lens-loose-ends`** — runs whenever production code, tests, config, or docs are modified or new functions are added.
 3. **`lens-migrations`** — runs whenever the diff touches migrations, `*.sql`, schema/ORM/query-builder files, or RLS/access-policy files.
 4. **`lens-errors`** — runs whenever the diff adds/modifies `try`/`catch`, `except`, `recover`, error returns, fallback defaults, retries, or `.catch(`.

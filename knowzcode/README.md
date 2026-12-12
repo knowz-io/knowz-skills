@@ -113,17 +113,19 @@ Two additional trigger skills run on intent rather than invocation: `start-work`
 
 ## Execution Profiles
 
-On Claude Code, four profiles trade cost, quality, and parallelism. You're asked once during setup and never re-asked.
+On Claude Code the default run is lean: your main session plans, builds test-first, and finalizes in one context, and one fresh independent reviewer verifies the result against the specs. Four profiles choose the models. You're asked once during setup and never re-asked.
 
 | Profile | One-liner |
 |---------|-----------|
-| `frontier` (default) | Fable plans, specs, and reviews; Opus builds. The most capable planning, auto-falls back to Opus if Fable is unavailable |
-| `standard` | All agents on their defaults (mostly Opus). No external dependencies — the opt-out from frontier's Fable cost |
+| `frontier` (default) | Opus on the lean workflow. Fable is opt-in: `--fable-plan` for planning and specs, `--fable-execution` for the build; falls back to Opus if Fable is unavailable |
+| `standard` | All agents on their defaults (mostly Opus), with the Fable opt-ins ignored |
 | `advisor` | Sonnet builders consulting Opus mid-generation. ~12% cheaper where that quality is acceptable |
 | `classic` | Deterministic single-threaded subagent execution |
 
 ```bash
 /knowzcode:work "build X" --profile=standard    # per-run override
+/knowzcode:work "build X" --thorough            # add every diff-matched review lens and the spec critics
+/knowzcode:work "build X" --fable-plan          # plan and spec on Fable, build on Opus
 ```
 
 Full details — agent-by-agent model routing, fallback behavior, conflicts, rollback: **[docs/execution-profiles.md](./docs/execution-profiles.md)**.

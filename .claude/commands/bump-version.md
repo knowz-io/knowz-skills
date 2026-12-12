@@ -60,9 +60,13 @@ For each plugin being bumped, update all files that contain the version. Use the
 - `{source}/README.md` — `version-OLD-blue` → `version-NEW-blue`
 - `{source}/skills/*.json` — `"version": "OLD"` → `"version": "NEW"` (glob and edit each)
 - `{source}/.knowzcode-version` — replace entire contents with NEW
+- `plugins/{plugin}/.codex-plugin/plugin.json` — `"version": "OLD"` → `"version": "NEW"`
+- `plugins/knowzcode/knowzcode/.knowzcode-version` — replace entire contents with NEW (for `knowzcode`)
 - `{source}/CHANGELOG.md` — see Step 5 below
 
-**Important**: the Gemini extension manifest is built by `scripts/build-gemini-extension.mjs`, which reads its version from `knowzcode/package.json`, and the Cursor manifest carries no version. Neither needs a manual update.
+**Antigravity & Gemini extension manifests**:
+- For `knowzcode`: run `node scripts/build-antigravity-knowzcode.mjs` (reads `knowzcode/package.json` version and regenerates `antigravity/knowzcode/`) and verify with `node scripts/build-antigravity-knowzcode.mjs --check`. The Gemini CLI extension manifest is built by `scripts/build-gemini-extension.mjs` from `knowzcode/package.json` on `knowzcode/v*` tag push.
+- For `knowz`: `antigravity/knowz/plugin.json` carries its own Marketplace SemVer (independent of `@knowzai/mcp` `0.x`); bump it whenever files under `antigravity/knowz/` change. The Cursor manifest carries no version.
 
 ### 5. Update CHANGELOG.md (if it exists for the plugin)
 

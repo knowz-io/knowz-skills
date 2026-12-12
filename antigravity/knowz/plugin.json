@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "knowz",
+  "displayName": "Knowz",
+  "version": "1.0.0",
+  "description": "Search, ask, and save to your Knowz knowledge vaults from Antigravity. The knowledge stays, whichever model you use. Sign in once with your browser.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "List my Knowz vaults and confirm the connection works",
+    "Search my Knowz vaults for prior decisions about authentication",
+    "Save this decision to the right Knowz vault, and show me the entry first"
+  ],
+  "author": {
+    "name": "Knowz",
+    "url": "https://knowz.io"
+  },
+  "homepage": "https://knowz.io",
+  "repository": "https://github.com/knowz-io/knowz-skills",
+  "license": "MIT",
+  "keywords": ["knowledge", "knowledge-management", "mcp", "vaults", "search", "memory", "context", "notes"]
+}

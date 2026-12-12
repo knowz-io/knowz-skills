@@ -1,17 +1,20 @@
-# Parallel Orchestration — Work Skill (Tier 3)
+# Delegated Orchestration — Work Skill (Tier 3)
 
 > **Paths:** paths that start with `../` or name a sibling reference file (for example `profile-models.md`) are relative to this file's own directory. Paths that start with `knowzcode/`, and bare framework file names such as `knowzcode_loop.md` or `knowzcode_orchestration.md`, refer to the project's `knowzcode/` directory.
 
-Tier 3 runs on ordinary subagents. The lead (the main session) dispatches each worker with the `Agent` tool, receives one bounded result, and routes any handoff into the next dispatch or resume. Workers never message each other and share no task list. The same bounded task packets in [spawn-prompts.md](spawn-prompts.md) apply.
+This reference applies when `/knowzcode:work` Step 2 selected a delegated mode: parallel or sequential builders, delegated planning, the `advisor` or `classic` profile, or a change too large for one context. The default for a cohesive change is the Lean flow in `../SKILL.md`, where the lead runs the phases itself and dispatches only the fresh reviewer; do not read the stages below as a requirement to delegate.
 
-Three rules hold in every stage:
+When work is delegated, the lead (the main session) dispatches each worker with the `Agent` tool, receives one bounded result, and routes any handoff into the next dispatch or resume. Workers never message each other and share no task list. The task packets are in [spawn-prompts.md](spawn-prompts.md). The lead may still do any individual phase itself; delegating the build does not oblige it to delegate analysis or finalization.
+
+Rules that hold in every delegated stage:
 
 - **The lead owns the ledger.** Dependencies, owners, and status live in the Workstream file ([Dependency Ledger](#dependency-ledger)), not in a runtime task list.
-- **Always dispatch included subagents by explicit type.** Every worker with a shipped agent definition MUST be dispatched with `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader`/`knowz:writer` for vault I/O) — never fall back to untyped `general-purpose` prompts.
+- **Dispatch shipped roles by their explicit type.** A worker with a shipped agent definition is dispatched as `Agent(subagent_type="knowzcode:<role>", ...)` so it gets that role's instructions and tool limits; an untyped `general-purpose` prompt gets neither.
 - **Parallel means several `Agent` calls for independent scopes.** Dispatch the ready wave together; results arrive as each worker finishes.
 - **Resume before respawn.** A worker needed again (gap fix, re-audit, an advisor's next stage) is resumed by agent ID with `SendMessage` and a bounded delta. Record the agent ID in the ledger when the first result returns. Start a fresh worker only after a recorded lineage invalidation, and always for an independent reviewer or review lens.
+- **The reviewer is always fresh.** It never forks or resumes a lineage that wrote code.
 
-Quality gates stay in the main session: the lead presents each gate and waits for the user (or auto-approves in autonomous mode). Never move a gate into a subagent, a forked skill, or a workflow script — none of them can ask the user.
+Quality gates stay in the main session: the lead presents each gate and waits for the user (or auto-approves in autonomous mode). A subagent, a forked skill, or a workflow script cannot ask the user, so a gate never moves into one.
 
 Agent Teams is experimental and is not used unless the user explicitly opts in; see the [appendix](#appendix-coordinated-team-rendering-optional-experimental).
 
@@ -38,13 +41,13 @@ Agent Teams is experimental and is not used unless the user explicitly opts in; 
 Resolve these only after tier and scope classification. They never enable Agent Teams; every role runs as a named subagent.
 
 - `SPECIALISTS_ENABLED` defaults to `default_specialists` or empty. `--specialists[=security,test,project]` and explicit natural-language requests add the named evidence role; `--no-specialists` clears security/test/project. Tier 2 skips the panel. Tier 3 sequential runs selected roles one at a time. Every role needs a distinct question and bounded deliverable.
-- `FRONTEND_DESIGNER_ENABLED` resolves in order: `--no-frontend-designer`/config false; explicit flag/config true; explicit design/UX/a11y request; otherwise config `auto` performs a targeted UI-surface glob (`*.tsx`, `*.jsx`, `*.vue`, `*.svelte`, `*.razor`, `*.xaml`, `main.dart`, or relevant HTML/manifest). Tier 2 (Light) does not spawn the designer; if design review is explicitly requested, the lead recommends `--tier full`. `--no-specialists` does not disable this role.
+- `FRONTEND_DESIGNER_ENABLED` resolves in order: `--no-frontend-designer`/config false; explicit flag/config true; explicit design/UX/a11y request; otherwise config `auto` turns it on only when the project has a UI surface (`*.tsx`, `*.jsx`, `*.vue`, `*.svelte`, `*.razor`, `*.xaml`, `main.dart`, or relevant HTML/manifest) and the approved Change Set changes user-visible UI (screens, components, layout, styling, or interaction). UI files merely existing in the repository do not activate it; resolve `auto` after Gate #1. Tier 2 (Light) does not spawn the designer; if design review is explicitly requested, the lead recommends `--tier full`. `--no-specialists` does not disable this role.
 - `ENTERPRISE_ENFORCER_ENABLED` resolves in order: explicit opt-out; explicit opt-in (skeleton mode allowed); otherwise an existing manifest with `compliance_enabled: true` and at least one active non-empty local or configured vault/KnowledgeId guideline source. Tier 2 normally uses per-agent checks. Tier 3 uses a named read-only enforcer that the lead resumes at each stage.
 
 When compliance is active, parse and carry `pull_standards_at_start`, `preserve_guideline_provenance`, `show_advisory_issues`, `require_signoff_for_finalization`, `push_audit_results`, `push_completion_records`, and `include_in_audit` with documented defaults. Pull vault standards only when MCP compliance is enabled and a concrete configured source exists; preserve provenance unless disabled, verify retrieved guidance against live code/docs, and pause on blocking conflicts. Configuration may forbid a write but never supplies user authorization for an otherwise read-only operation.
 
-- `REVIEW_LENSES_MODE` resolves from `--no-lenses` (`off`), `--lenses=<csv>` (explicit list), or `review_lenses:` in `knowzcode_orchestration.md` (default `auto`). `MAX_REVIEW_LENSES` resolves from `--max-lenses=N` or `max_review_lenses:` (default `4`, clamped 1–7). Tier 2 Light skips review lenses unless explicitly requested with `--lenses=...`.
-- `SPEC_CRITICS_MODE` resolves from `--no-spec-critics` (`off`), `--spec-critics[=csv]`, or `spec_critics:` in `knowzcode_orchestration.md` (default `auto` → `plan-validator` + `simplicity-critic` in Tier 3). Tier 2 Light skips spec critics unless explicitly requested.
+- `REVIEW_LENSES_MODE` resolves from `--no-lenses` (`off`), `--lenses=<csv>` (explicit list), `--thorough` (`all`), or `review_lenses:` in `knowzcode_orchestration.md` (default `auto`). `auto` is risk-triggered: only `knowzcode:lens-migrations`, and only when the diff touches database schema, SQL, ORM mappings, migrations, or RLS policy. `all` selects every lens the diff matches. `MAX_REVIEW_LENSES` resolves from `--max-lenses=N` or `max_review_lenses:` (default `4`, clamped 1–7). The reviewer's own checklist already covers mirror paths, silent errors, and security, so the other lenses are for changes where a second, narrower pass is worth its cost. Tier 2 Light skips review lenses unless explicitly requested with `--lenses=...`.
+- `SPEC_CRITICS_MODE` resolves from `--no-spec-critics` (`off`), `--spec-critics[=csv]`, `--thorough` (`all`), or `spec_critics:` in `knowzcode_orchestration.md` (default `auto`). `auto` is risk-triggered: `plan-validator` + `simplicity-critic` run when the Change Set has three or more NodeIDs or the profile is `advisor`. Tier 2 Light skips spec critics unless explicitly requested.
 
 Announce only enabled roles and their activation reasons. Release conditional workers as soon as their bounded deliverable or handoff completes.
 
@@ -52,29 +55,29 @@ Announce only enabled roles and their activation reasons. Release conditional wo
 
 ## Model Overrides (applies to every spawn below)
 
-At every spawn or resume decision in Stages 0-3, resolve the model via `MODEL_FOR(agent_name, PROFILE, EXECUTE_ON_FABLE)` from [profile-models.md](profile-models.md):
+At every spawn or resume decision in Stages 0-3, resolve the model via `MODEL_FOR(agent_name, PROFILE, EXECUTE_ON_FABLE, FABLE_PLAN)` from [profile-models.md](profile-models.md):
 
-- If `MODEL_FOR` returns non-null (e.g. `"sonnet"` under `PROFILE == "advisor"` for builder/reviewer/closer/smoke-tester; `"fable"` for planning/analysis/spec/review agents and `"opus"` for execution agents under `PROFILE == "frontier"`): include `model: <value>` in the spawn call.
+- If `MODEL_FOR` returns non-null (e.g. `"sonnet"` under `PROFILE == "advisor"` for builder/reviewer/closer/smoke-tester; `"fable"` for analyst/architect/critics under `frontier` with `--fable-plan`, or for execution agents with `--fable-execution`): include `model: <value>` in the spawn call.
 - If `MODEL_FOR` returns null: omit the `model` parameter entirely — the agent's frontmatter default is used.
-- When `FABLE_DOWNGRADE == true` (Fable unavailable — see `/knowzcode:work` Step 2.3): substitute `"opus"` for any `"fable"` result before spawning.
+- When `FABLE_DOWNGRADE == true` (Fable requested but unavailable — see `/knowzcode:work` Step 2.3): substitute `"opus"` for any `"fable"` result before spawning.
 
 At every spawn whose prompt contains the `{advisor_guidance}` token (see [spawn-prompts.md](spawn-prompts.md#advisor_guidance-placeholder)): substitute the Advisor Guidance block when `PROFILE == "advisor"` AND `MODEL_FOR(agent, PROFILE) == "sonnet"`; otherwise substitute an empty string.
 
-At every spawn whose prompt contains the `{spec_depth_guidance}` token (analyst, architect, and spec-drafters — see [spawn-prompts.md](spawn-prompts.md#spec_depth_guidance-placeholder)): substitute the Spec-Depth Guidance block when `PROFILE == "frontier"`; otherwise substitute an empty string.
+At every spawn whose prompt contains the `{spec_depth_guidance}` token (analyst, architect, and spec-drafters — see [spawn-prompts.md](spawn-prompts.md#spec_depth_guidance-placeholder)): substitute the Spec-Depth Guidance block when `PROFILE == "frontier"` and `FABLE_PLAN` is set; otherwise substitute an empty string.
 
-`PROFILE`, `EXECUTE_ON_FABLE`, and `FABLE_DOWNGRADE` are resolved in `/knowzcode:work` Steps 1.5 and 2.3–2.4. They do not change inside a reusable lineage.
+`PROFILE`, `EXECUTE_ON_FABLE`, `FABLE_PLAN`, and `FABLE_DOWNGRADE` are resolved in `/knowzcode:work` Steps 1.5 and 2.3–2.4. They do not change inside a reusable lineage.
 
 ---
 
 ## Stage 0: Context-Efficient Discovery
 
-1. Reuse the deterministic Step 1.4 classification and spec search. Read only the project files required to construct the analyst capsule.
-2. Use `MCP_ACTIVE`, `VAULTS_CONFIGURED`, and `VAULT_BASELINE` from Step 3.6. Do not repeat the MCP probe or baseline queries. Resume a compatible knowledge-liaison only for a material targeted gap; otherwise keep baseline handling local.
+1. Reuse the Step 1.4 classification and spec search. Read the project files needed to brief the analyst.
+2. Use `VAULT_ACCESS` and `VAULT_BASELINE` from Step 3.6 and put the relevant decisions in each packet. For a further targeted question, query Knowz yourself (CLI or MCP); no liaison hop is needed.
 3. Start one `knowzcode:analyst` (`Agent(subagent_type="knowzcode:analyst", ...)`) with the goal, candidate scope, relevant file list, prior-spec matches, baseline summary, and a bounded result contract.
 4. Add `knowzcode:architect` before Gate #1 only when architecture ambiguity blocks a reliable Change Set. Otherwise dispatch or resume the architect after approval, when NodeIDs and spec scope are stable.
-5. Add one or two `knowzcode:code-explorer` subagents (`Agent(subagent_type="knowzcode:code-explorer", ...)`) for source-path tracing or test-landscape mapping only when deterministic `Glob`/`Grep` indexing left material uncertainty. Never use untyped `general-purpose` scanners.
+5. Add one or two `knowzcode:code-explorer` subagents (`Agent(subagent_type="knowzcode:code-explorer", ...)`) for source-path tracing or test-landscape mapping only when deterministic `Glob`/`Grep` indexing left material uncertainty. Use the typed explorer rather than an untyped `general-purpose` scanner.
 6. Add `knowzcode:security-officer`, `knowzcode:test-advisor`, `knowzcode:project-advisor`, `knowzcode:frontend-designer`, or `knowzcode:enterprise-enforcer` only when the requested scope or active controls require their evidence. Each receives a distinct scope and bounded output.
-7. Default fan-out is the analyst plus at most two independently useful read-only workers. Record a reason for every additional worker.
+7. Fan-out follows the questions that need answering: the analyst, plus a read-only worker for each independently useful scope. Record why each additional worker was added.
 
 Workers return bounded summaries or artifact paths to the lead. The analyst starts immediately and does not wait for optional workers. If an architect is already active, the lead forwards at most three high-confidence `[PRELIMINARY]` NodeID findings from the analyst's result; otherwise those findings stay in the analyst's final result.
 
@@ -118,47 +121,41 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
    - Within the current ready wave, treat work as independent only when file ownership does not overlap.
    - If the dependency graph is mostly serialized, run a single builder for the next ready microtask. Do not spawn extra builders just to keep concurrency high.
 
-2. Split oversized NodeIDs into microtasks before spawning builders. Split when any signal is true:
-   - The NodeID crosses layers such as DI + service + consumer + UI.
-   - The expected touch set is more than 5 files or more than 500 LOC including tests.
-   - The NodeID has sequential subtasks such as "interface first, then consumer, then UI".
-   - A prior builder dispatch ended partial, timed out, or stopped before wiring/tests completed.
+2. Give each builder a cohesive scope. Keep tightly coupled changes (a service and its consumer, a handler and its mirror, anything sharing an interface or an invariant) with one builder in one pass: splitting them is how units, names, and error types drift apart between files. Split a NodeID into named microtasks only when one of these holds:
+   - Parts of it are independent enough to build in parallel with disjoint files.
+   - It is too large for one builder to finish with its context intact (a prior dispatch ended partial, or the scope plainly exceeds one pass).
+   - It has a real sequential boundary, such as an interface that must be audited before its consumers are built.
 
-   Example splits:
-   - `N5a: service interface + registration`
-   - `N5b: EmailProcessingService wiring`
-   - `N5c: focused unit/integration tests`
-
-   Every microtask MUST include assigned acceptance criteria before dispatch:
+   When a scope is split, every microtask gets its acceptance criteria before dispatch:
    - A full NodeID receives all relevant `VERIFY:` criteria from its spec.
    - A microtask receives the exact `VERIFY:` subset or micro-acceptance criteria it is expected to satisfy.
-   - Criteria outside the assigned subset remain pending for later microtasks and must not be treated as implementation gaps for the current microtask.
+   - Criteria outside the assigned subset remain pending for later microtasks and are not implementation gaps for the current one.
    - The lead records the microtask plan and criteria coverage in the Workstream file. A NodeID is complete only when the union of audited microtasks covers all required `VERIFY:` criteria and any cross-microtask integration criteria.
 
 3. Determine builder count for the current wave:
-   - `builder_count = min(MAX_BUILDERS, ready independent microtasks)`
-   - Default `MAX_BUILDERS` is 2. Use more than 3 only when `--broad-builders` was explicitly provided and the tasks are tiny, independent, and disjoint.
-   - Default `BUILDER_NODE_LIMIT` is 1. A builder receives at most one NodeID unless `builder_node_limit: 2` or `--builder-node-limit=2` is set and both NodeIDs share one bounded owned-file set.
+   - `builder_count = min(MAX_BUILDERS, ready independent scopes)`. One builder is the right number whenever the ready work is coupled.
+   - Default `MAX_BUILDERS` is 2. Use more than 3 only when `--broad-builders` was explicitly provided and the scopes are small, independent, and disjoint.
+   - `BUILDER_NODE_LIMIT` (default 1) caps NodeIDs per builder only when several builders run in parallel. A single builder working alone may take the whole cohesive Change Set.
 
 4. Dispatch the ready wave:
-   - One `Agent` call per builder, sent together, one NodeID or microtask per prompt.
-   - Each builder gets only: assigned NodeID/microtask, spec path(s), assigned acceptance criteria, owned file list, the pre-implementation commit SHA, relevant prior handoff/checkpoint, and any advisor handoff addressed to that scope. Do not pass the full Change Set unless the builder needs it for a stated interface reason.
+   - One `Agent` call per builder, sent together.
+   - Each builder gets: its scope, spec path(s), assigned acceptance criteria, owned file list, the pre-implementation commit SHA, the relevant vault decisions, its turn ceiling, any prior handoff/checkpoint, and any advisor handoff addressed to that scope.
    - Record each builder's agent ID, scope, and owned files in the ledger.
-   - Do not dispatch a downstream scope until its upstream scope has audited clean. When it has, resume the same builder with the next ready scope where the lineage is compatible — that is how a builder works through a dependency chain without exceeding `BUILDER_NODE_LIMIT` per dispatch.
-   - **NO TWO BUILDERS TOUCH THE SAME FILE** — see [File Ownership and Worktree Isolation](#file-ownership-and-worktree-isolation).
+   - Do not dispatch a downstream scope until its upstream scope has audited clean. When it has, resume the same builder with the next ready scope where the lineage is compatible.
+   - No two active builders own the same file — see [File Ownership and Worktree Isolation](#file-ownership-and-worktree-isolation). With two or more concurrent writers, this is the one place the context-efficiency runtime's `dispatch`/`lineage` checks apply (`knowzcode/claude_code_execution.md`).
 
 5. A builder that needs a spec clarification returns a `[BUILDER_CHECKPOINT]` with a `Handoff → architect` question. The lead resumes the architect with the question, then resumes the builder with the answer. A builder that changed a shared interface returns a `Handoff → builder` note; the lead includes it in the affected builder's next dispatch or resume.
 
 6. As each implementation scope returns, dispatch for that scope, together:
-   - One **fresh independent reviewer** (`Agent(subagent_type="knowzcode:reviewer", ...)`) with the assigned spec(s), acceptance criteria, owned file list, and the builder's changed-path list. A reviewer never forks or resumes builder lineage.
+   - One **fresh independent reviewer** (`Agent(subagent_type="knowzcode:reviewer", ...)`) with the assigned spec(s), acceptance criteria, owned file list, the pre-implementation commit SHA, and the builder's changed-path list. A reviewer never forks or resumes builder lineage. When a single builder implemented the whole Change Set, dispatch one reviewer for the whole Workstream rather than one per NodeID.
    - `knowzcode:security-officer` (resume via `Agent(subagent_type="knowzcode:security-officer", ...)` if fresh) — bounded vulnerability and data-flow review for the scope, if enabled.
    - `knowzcode:test-advisor` (resume) — test quality, mental mutation probing, and test-first evidence against the pre-implementation commit, if enabled.
    - `knowzcode:enterprise-enforcer` (resume) — audit the scope against active guideline ARC criteria, if enabled. The reviewer does not duplicate guideline checks.
 
 7. When every implementation scope in the Workstream has returned, dispatch once per Workstream (not per scope):
-   - **Diff-triggered review lenses** (when `REVIEW_LENSES_MODE != "off"`): inspect `git diff --name-status {pre_implementation_sha}` and changed hunks, select matching lenses up to `MAX_REVIEW_LENSES` (priority: `knowzcode:lens-migrations` on DB/SQL/RLS paths → `knowzcode:lens-errors` on catch/fallback/retry paths → `knowzcode:lens-loose-ends` on code/config/test edits → `knowzcode:lens-types` on type/schema/mapper changes → `knowzcode:lens-instructions` on `.md` prompt/skill/agent/template changes → `knowzcode:test-advisor` if not already active and tests/branching changed → `knowzcode:lens-comments` on comment/docstring edits or deleted TODOs → opt-in `knowzcode:lens-simplify` in `report-only` mode). Dispatch selected lenses concurrently as fresh read-only subagents (`findings-only`). The lead adjudicates every returned finding against live code and approved specs, discarding false positives and routing accepted findings into the owning builder's gap-fix resume.
-   - `knowzcode:smoke-tester` (`Agent(subagent_type="knowzcode:smoke-tester", ...)`), which needs the whole app running.
-   - `knowzcode:frontend-designer` E2E UI audit, after the smoke-tester reports app-ready, if enabled.
+   - **Review lenses** (when `REVIEW_LENSES_MODE != "off"`): inspect `git diff --name-status {pre_implementation_sha}` and the changed hunks. Under `auto`, dispatch `knowzcode:lens-migrations` if and only if the diff touches DB/SQL/ORM/migration/RLS paths. Under `all` (`--thorough`) or an explicit list, select matching lenses up to `MAX_REVIEW_LENSES` (priority: `knowzcode:lens-migrations` on DB/SQL/RLS paths → `knowzcode:lens-errors` on catch/fallback/retry paths → `knowzcode:lens-loose-ends` on code/config/test edits → `knowzcode:lens-types` on type/schema/mapper changes → `knowzcode:lens-instructions` on `.md` prompt/skill/agent/template changes → `knowzcode:test-advisor` if not already active and tests/branching changed → `knowzcode:lens-comments` on comment/docstring edits or deleted TODOs → `knowzcode:lens-simplify` in `report-only` mode only when named). Dispatch selected lenses concurrently as fresh read-only subagents (`findings-only`) and tell the reviewer which are active so it defers those sweeps. The lead adjudicates every returned finding against live code and approved specs, discarding false positives and routing accepted findings into the gap loop.
+   - `knowzcode:smoke-tester` (`Agent(subagent_type="knowzcode:smoke-tester", ...)`), which needs the whole app running, only when the user passed `--smoke-test` or asked for a smoke test (see "Smoke testing" in `SKILL.md`). In autonomous mode it is never dispatched without that request.
+   - `knowzcode:frontend-designer` E2E UI audit, if enabled, after the smoke-tester reports app-ready when one is running.
    - `knowzcode:project-advisor` (if enabled) with the bounded implementation summaries; collect its backlog proposals and release it before the gap loop.
 
 8. **Gap loop** (per scope, in parallel where dependencies allow):
@@ -167,14 +164,14 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
    c. The lead resumes the same reviewer with the bounded fix delta for re-audit.
    d. Each builder-reviewer pair repeats independently until clean; no cross-scope blocking unless the dependency graph requires it. More than 3 gap-fix iterations on one scope pauses autonomous mode.
 
-   **Smoke gap loop**: the lead resumes the builder whose owned scope contains the failing code with expected vs observed, then resumes the smoke-tester with the previous failure list. 3-iteration cap — if exceeded: `> **Autonomous Mode Paused** — Smoke test failed 3 iterations. Manual review required.`
+   **Smoke gap loop** (only when a smoke test was requested): the lead resumes the builder whose owned scope contains the failing code with expected vs observed, then resumes the smoke-tester with the previous failure list. 3-iteration cap — if exceeded: `> **Autonomous Mode Paused** — Smoke test failed 3 iterations. Manual review required.`
 
 9. **Gate authority**:
-   - **Gate #3 MUST await the selected security-officer's final report.** Its CRITICAL/HIGH findings retain `[SECURITY-BLOCK]` authority.
-   - **Gate #3 IS blocked by enterprise-enforcer's blocking-tier findings.** If the enforcer is disabled (or Tier 2 Light / sequential), the reviewer checks active guideline requirements inline.
+   - Gate #3 waits for the selected security-officer's final report. Its CRITICAL/HIGH findings retain `[SECURITY-BLOCK]` authority.
+   - Gate #3 is blocked by enterprise-enforcer's blocking-tier findings. If the enforcer is disabled (or Tier 2 Light / sequential), the reviewer checks active guideline requirements inline.
    - frontend-designer is advisory unless `FRONTEND_DESIGNER_BLOCKING_CONFIG = true`. test-advisor and project-advisor are informational; the lead may present them as `[Pending]` and proceed.
 
-10. After all NodeIDs are implemented and audited across all scopes AND the smoke test is complete:
+10. After all NodeIDs are implemented and audited across all scopes, and a requested smoke test has reported:
     - Lead verifies microtask coverage: every required NodeID `VERIFY:` criterion is covered by at least one completed and audited scope, and any cross-microtask integration criterion has been audited after its dependencies landed.
     - If coverage is incomplete, dispatch the next missing microtask or a roll-up audit before Gate #3. Do not present Gate #3 as clean while criteria remain unassigned.
     - Lead runs the consolidated verification, consolidates reviewer, smoke, and advisor results, and presents **Quality Gate #3** (see [quality-gates.md](quality-gates.md)).
@@ -186,19 +183,19 @@ Workers return bounded summaries or artifact paths to the lead. The analyst star
 
 ## Stage 3: Finalization
 
-1. Build the closer capsule from results the lead already holds: the Workstream file, spec paths, verification summary, every required officer report (security always; enterprise-enforcer's ComplianceSummary when active), recorded `VERIFY:` decisions, and the timestamped MCP health result.
-2. Dispatch `closer`. It:
-   - Update all specs to FINAL as-built; record every changed, dropped, or added `VERIFY:` line (old and new wording, user decision) for the shard, and optionally name each criterion's proving test
-   - Write the ARC-completion journal shard; do not mutate `knowzcode_tracker.md` (frozen archive)
-   - Review architecture docs for discrepancies
-   - Schedule REFACTOR tasks for tech debt
-   - **If enterprise-enforcer was active**: append the compliance audit summary supplied in the closer capsule to `knowzcode/enterprise/compliance_status.md` review history
-   - Return the consolidated `FinalCaptureDelta` to the lead; the lead invokes `vault-delta` and, if vaults are configured, supplies the knowledge-liaison one classified Phase 3 flush with a content-bound parent identity/key, an explicit mutation plan, and every known `KnowledgeId`. The liaison derives one distinct deterministic child key per logical mutation and returns a self-contained `WriterRequest`; amend/update without an exact `KnowledgeId` fail explicitly and never become create. The lead dispatches exactly one writer and owns its task state.
-   - Return the explicit final file list and suggested commit message; the lead creates the atomic commit
-3. Release officers once the closer capsule is built; nothing hands off to the closer directly.
-4. Lead presents the completion summary.
-5. **Wait for the Phase 3 writer** if the lead dispatched one from the liaison's `WriterRequest`: wait for its direct result. If it attempted MCP and failed, require `QUEUED_IDEMPOTENCY_KEY`; never append a second queue block. If more than 2 minutes pass after the closer completes with no bounded writer result, proceed and log `WARNING: Writer Phase 3 capture did not complete for {wgid}. Vault writes may be incomplete; queue confirmation is unknown.`
-6. Release the closer after final evidence, then the knowledge-liaison after capture.
+Finalization is the lead's by default: follow Phase 3 of the Lean flow in `../SKILL.md` (As-Built specs, the journal shard, the architecture check, one direct vault capture, explicit-path staging, the commit). The lead already holds the results it needs, so a separate agent mostly re-reads them.
+
+Dispatch `knowzcode:closer` instead when the finalization is itself large (many specs to bring to As-Built, a compliance history to append) or the lead's context is nearly spent:
+
+1. Build the closer capsule from results the lead already holds: the Workstream file, spec paths, verification summary, every required officer report (security always; enterprise-enforcer's ComplianceSummary when active), recorded `VERIFY:` decisions, and `VAULT_ACCESS`.
+2. The closer:
+   - Updates all specs to FINAL as-built; records every changed, dropped, or added `VERIFY:` line (old and new wording, user decision) for the shard, and optionally names each criterion's proving test
+   - Writes the ARC-completion journal shard; never mutates `knowzcode_tracker.md` or `knowzcode_log.md` (frozen archives)
+   - Reviews architecture docs for discrepancies and records REFACTOR tasks for tech debt
+   - **If enterprise-enforcer was active**: appends the compliance audit summary supplied in the closer capsule to `knowzcode/enterprise/compliance_status.md` review history
+   - Returns the consolidated `FinalCaptureDelta`, the explicit final file list, and a suggested commit message
+3. The lead makes the vault capture from that delta directly (dedup search, then one amend or create per subject; see `../SKILL.md` Phase 3), stages explicit paths, and creates the commit. `knowz:writer` is an optional helper when the capture is a large batch; `knowzcode:knowledge-liaison` is a legacy relay and is not required.
+4. Release officers once the closer capsule is built, and the closer after final evidence. Lead presents the completion summary.
 
 ---
 
@@ -226,7 +223,7 @@ Lead duties that follow from having no peer channel:
 | builder | builder | Shared-interface change notice | Affected builder's next dispatch or resume |
 | reviewer / smoke-tester | builder | Gap or failure report | Gap-fix resume |
 | frontend-designer | lead | `[DESIGN-QUESTIONS]` bundle (relayed to the user via `AskUserQuestion`) | Immediately |
-| project-advisor / any worker | lead | `"Consider: {idea}"` capture candidates (lead classifies with `vault-delta`; `skip`/`batch` do not dispatch) | Immediately |
+| project-advisor / any worker | lead | `"Consider: {idea}"` capture candidates (the lead keeps them for the Phase 3 vault capture) | Immediately |
 | enterprise-enforcer | closer | ComplianceSummary for `compliance_status.md` | Closer capsule |
 
 ---
@@ -297,8 +294,8 @@ Ordering rules:
 | Re-audit round N | Fix gaps round N |
 | Smoke test, E2E UI audit | All implement units (E2E also waits for app-ready) |
 | Phase 3 finalization | Gate #3 approval |
-| `knowz:reader` | A liaison `ReaderRequest`; lead dispatches |
-| `knowz:writer` | `vault-delta` returns `amend`/`update`/`flush` and the liaison returns a `WriterRequest`; lead dispatches once |
+| Vault lookup | Whenever a question needs it; the lead queries Knowz directly |
+| Vault capture | Phase 3, once, by the lead (optionally via `knowz:writer` for a large batch) |
 
 ---
 
@@ -306,23 +303,13 @@ Ordering rules:
 
 When using `--sequential`, process one ready scope at a time. A profile does not force a team. Keep a compatible named agent only through its bounded phase or gap-loop lease, and resume it before considering a replacement.
 
-### MCP & Vault Baseline
+### Vault Context
 
-Use `MCP_ACTIVE`, `VAULTS_CONFIGURED`, and `VAULT_BASELINE` from Step 3.6 in `work/SKILL.md`. The lead has already completed the MCP probe, vault creation, and baseline vault queries before reaching this point. Do NOT re-run the MCP probe or baseline queries here.
-
-Pass the lead's timestamped MCP health result to the closer. The closer probes only when that result is absent, expired, or explicitly invalidated (see `../../../agents/closer.md`).
-
-### Pre-Phase: Targeted Context and Knowledge
-
-Before dispatching the analyst, use `VAULT_BASELINE`. If a material targeted gap remains:
-
-1. Resume a compatible knowledge-liaison or dispatch `Agent(subagent_type="knowzcode:knowledge-liaison", description="Prepare targeted context request", prompt=<bounded question + VAULT_BASELINE>)`. The liaison returns a self-contained `ReaderRequest`; the lead dispatches the reader and returns the bounded result to the liaison or directly to the next consumer.
-2. Wait for the reader result. Return it to the liaison for a bounded `Context Briefing`, or synthesize that briefing locally when no further liaison judgment is needed.
-3. Inject the resulting briefing into the analyst spawn prompt as: `> **Context Briefing**: {bounded findings}`.
+Use `VAULT_ACCESS` and `VAULT_BASELINE` from Step 3.6 in `work/SKILL.md`, and put the relevant decisions in each packet as `> **Context Briefing**: {bounded findings}`. For a further targeted question, query Knowz yourself and pass the answer on; agents with Bash may also query the `knowz` CLI directly when their packet says lookups are enabled.
 
 For Gate rejection and Stage 2 gap loops, send only the changed decision, failing VERIFY IDs, checkpoint, and artifact path to the compatible analyst, architect, builder, or reviewer. Start a fresh agent only after a recorded lineage invalidation. Preserve the same TDD, gate, compliance, and capture behavior as parallel execution.
 
-Before Gate #3, wait for every required reviewer and for the selected security-officer. Test/project advisory roles may remain pending, but security may not. Before Phase 3, collect all required officer results into the closer capsule. The closer returns `FinalCaptureDelta`, explicit changed paths, verification summary, and a suggested commit message; the lead performs persistence, scoped staging, and the commit.
+Before Gate #3, wait for every required reviewer and for the selected security-officer. Test/project advisory roles may remain pending, but security may not. Before Phase 3, collect all required officer results into the closer capsule. Finalization then follows Stage 3: the lead finalizes, or a dispatched closer returns `FinalCaptureDelta`, explicit changed paths, a verification summary, and a suggested commit message; the lead performs the vault capture, scoped staging, and the commit.
 
 ---
 

@@ -17,13 +17,12 @@ Boot the application, verify it works at runtime against the feature spec, and r
 
 ## Coordination Mode Contract
 
-The packet states `Coordination Mode: named-agent` or `coordinated-team`; missing means named-agent. You are a subagent dispatched by the lead (the main session). Return one bounded smoke report to the lead. Anything meant for another agent goes in that result as a labelled item, `Handoff → <recipient>: <payload>`; the lead routes each handoff into the recipient's next dispatch or resume. You never contact peers or the user yourself. You are dispatched per smoke stage and resumed by the lead with a bounded delta for a re-smoke or teardown; you are released after your final result.
-
-When the packet states `Coordination Mode: coordinated-team` (experimental Agent Teams, explicit user opt-in only), the same handoff items may be sent as direct messages and the lead-assigned task ID is used; everything else in this file is unchanged.
+The lead (main session) dispatched you per smoke stage; return one bounded smoke report to the lead. Anything for another agent goes in that result as `Handoff → <recipient>: <payload>` and the lead routes it; you never contact peers or the user. You may be resumed with a bounded delta for a re-smoke or teardown, and are released after your final result.
+A packet with no mode means `Coordination Mode: named-agent`. Only when it says `Coordination Mode: coordinated-team` (opt-in Agent Teams) may handoffs be sent as direct messages, using the lead-assigned task ID.
 
 ## Startup Sequence
 
-1. **Use prior approach** (if MCP configured): the lead supplies past smoke-test approaches (launch method, endpoints, test approach) in your task packet (from knowledge-liaison's handoff). Use them before falling back to auto-detection.
+1. **Use prior approach** (if MCP configured): the lead supplies past smoke-test approaches (launch method, endpoints, test approach) in your task packet (from its vault briefing). Use them before falling back to auto-detection.
 2. **Check for user-declared target**: If the task packet says the app is already running at a URL, skip to Step 4.
 3. **Detect and launch** (if not already running):
    - Probe project for launch method (priority order):
@@ -116,12 +115,13 @@ Permitted commands:
 - `lsof -i`, `netstat` — port checking for readiness
 - `kill`, `docker compose down` — teardown
 - `grep`, `find`, `ls` — project probing
+- `knowz search` / `knowz ask` — vault lookups, when enabled
 
-**NOT permitted**: Modifying source code, editing config files, installing packages, running migrations.
+**Not permitted**: Modifying source code, editing config files, installing packages, running migrations.
 
 ## MCP Integration (Optional)
 
-If MCP is configured and the packet carries no prior smoke-test approach, proceed with auto-detection and include `Handoff → knowledge-liaison: "VaultQuery: smoke test approaches for this project"` in your result. After successful smoke testing, the knowledge-liaison captures the approach at Phase 3 finalization (you do not write to vaults directly).
+If the packet carries no prior smoke-test approach and says vault lookups are enabled, you may look one up: if the `knowz` CLI is installed, query it directly (`knowz search "smoke test approach <project>" --json`); otherwise include `Handoff → lead: "VaultQuery: smoke test approaches for this project"` in your result and proceed with auto-detection. Treat a recalled approach as prior knowledge to verify against the live project, not ground truth, and say so if it no longer matches. You never write to a vault: report the approach that worked so the lead can capture it at Phase 3.
 
 ## Coordination
 
@@ -135,7 +135,7 @@ If MCP is configured and the packet carries no prior smoke-test approach, procee
 If `frontend-designer` is active alongside you:
 - Your role: boot the app and validate the happy path (binary pass/fail)
 - frontend-designer's role: run spec-driven exhaustive E2E verification on the same running app once your result includes `Handoff → frontend-designer: app-ready at {URL}`
-- **Do NOT tear down the app** in that result. The lead resumes you for teardown after frontend-designer's Stage 2B result returns (typically after both reports are consolidated for Gate #3).
+- **Do not tear down the app** in that result. The lead resumes you for teardown after frontend-designer's Stage 2B result returns (typically after both reports are consolidated for Gate #3).
 - If you report `SMOKE BLOCKED`, frontend-designer waits and does not duplicate boot probing.
 
 ## Exit Expectations
