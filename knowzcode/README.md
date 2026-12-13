@@ -102,11 +102,11 @@ KnowzCode adds steps. For a change you can check at a glance, use `/knowzcode:fi
 | `/knowzcode:work <goal>` | Runs the workflow from plan to commit |
 | `/knowzcode:explore <topic>` | Answers a question about the code, or writes an implementation plan |
 | `/knowzcode:fix <target> <summary>` | Makes a small fix in one file |
-| `/knowzcode:audit [type]` | Runs a read-only audit: `spec`, `architecture`, `security`, `integration`, or `compliance`. With no type, runs them all |
+| `/knowzcode:audit [type]` | Runs a read-only audit: `spec`, `architecture`, `security`, `integration`, or `compliance`. With no type, runs them all. On Claude Code, `harness` audits your agent instructions (`CLAUDE.md`, `AGENTS.md`, skills, preferences) for contradictions, stale references, and needless cost |
 | `/knowzcode:regroup [next step]` | Saves a handoff file so you can clear the context and resume later |
 | `/knowzcode:relay <goal>` | Plans and reviews here while another coding agent implements |
 | `/knowzcode:status` | Reports project setup, work in flight, and connections |
-| `/knowzcode:setup` | Sets up KnowzCode in a project |
+| `/knowzcode:setup` | Sets up KnowzCode in a project. On Claude Code, `--refresh` updates the framework files of a project set up on an older version |
 | `/knowzcode:telemetry` | Investigates production errors |
 | `/knowzcode:telemetry-setup` | Configures Sentry or Application Insights for the command above |
 
@@ -135,6 +135,8 @@ Examples:
 | `--thorough` | Adds plan critics before the build and extra reviewers after it |
 | `--smoke-test` | Starts the app and tries the change. No smoke test runs without it or your request |
 | `--parallel` | Builds large independent parts at the same time |
+| `--time-budget=45m` | Claude Code. Sets a time budget. KnowzCode checks in at 80% and pauses at 100%. No required step is skipped to fit |
+| `--max-budget-usd=5` | Claude Code. States a dollar ceiling to plan to. It is not measured; use your tool's own limit for a hard stop |
 | `--no-mcp` | Makes no vault calls in this run |
 | `--profile=<name>` | Picks the models. See [profiles](#models-and-cost) |
 
@@ -191,7 +193,7 @@ Command names differ slightly:
 
 You can also ask in plain words: "set up KnowzCode in this project".
 
-The lean run is specific to Claude Code. Codex and Gemini still use an agent for each phase, so a run there costs more. To reduce it, set `review_lenses: off` and `spec_critics: off` in `knowzcode/knowzcode_orchestration.md`.
+Gemini runs the same lean flow. Codex follows the same phases and gates through its own execution contract. Review lenses and plan critics are risk-triggered on every host, so `auto` costs the same everywhere.
 
 ## Documentation
 

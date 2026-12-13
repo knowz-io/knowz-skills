@@ -28,18 +28,21 @@ Generate WorkstreamID: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`
 Create `knowzcode/workgroups/{WorkstreamID}.md`
 
 ### Step 3: Phase 1A — Impact Analysis
-1. When discovery spans unfamiliar modules, dispatch `knowzcode-code-explorer` (budgeted skeleton-first reads) before proposing scope; when reusing existing specs, dispatch `knowzcode-spec-validator-fixer` to safely verify and repair stale descriptive paths without altering `VERIFY:` criteria.
-2. Identify affected components via `knowzcode-analyst`
-3. Create NodeIDs for new capabilities (PascalCase)
-4. Check `knowzcode/specs/` for existing domain overlap
-5. Propose Change Set with NodeIDs, affected files, risk assessment
+
+Do the analysis, specification, implementation, and finalization yourself in this session. One context that has read the code, written the spec, and built against it produces more consistent work than the same change split across agents. Delegate to a `knowzcode-*` agent when it buys something: independent subsystems that can be built in parallel, a specialist's distinct evidence, or a change too large for one context. The one dispatch every Full workflow makes is the fresh reviewer in Phase 2B. If subagents are not enabled here, do the review yourself as a separate read-only pass from the specs and the diff, and say at Gate #3 that the review was not independent.
+
+1. When discovery spans unfamiliar modules, you may dispatch `knowzcode-code-explorer` (budgeted skeleton-first reads) before proposing scope; when reusing existing specs, `knowzcode-spec-validator-fixer` can verify and repair stale descriptive paths without altering `VERIFY:` criteria.
+2. Identify the affected components.
+3. Create NodeIDs for new capabilities (PascalCase).
+4. Check `knowzcode/specs/` for existing domain overlap.
+5. Propose a Change Set with NodeIDs, affected files, and a risk assessment.
 
 **STOP** — Present Change Set for user approval before continuing.
 
 After approval, continue through:
-- **Phase 1B (Specification):** Draft specs via `knowzcode-architect`. On Full workflows (unless `spec_critics: off`), run `knowzcode-plan-validator` (6-check codebase feasibility) and `knowzcode-simplicity-critic` (necessity/proportion) before Gate #2. STOP for approval and commit specs.
-- **Phase 2A (TDD Implementation):** Implement ready NodeID/microtask waves via `knowzcode-builder` with strict Red-Green-Refactor.
-- **Phase 2B (Audit + Diff-Triggered Review Lenses):** Run fresh independent `knowzcode-reviewer` plus matching diff-triggered review lenses (capped at `max_review_lenses`, default 4: `knowzcode-lens-migrations`, `knowzcode-lens-errors`, `knowzcode-lens-loose-ends`, `knowzcode-lens-types`, `knowzcode-lens-instructions`, `knowzcode-test-advisor`, `knowzcode-lens-comments`, opt-in `knowzcode-lens-simplify` report-only) and `knowzcode-smoke-tester`. Adjudicate findings and route accepted items to `knowzcode-builder`. STOP at Gate #3.
-- **Phase 3 (Finalization):** Finalize specs, immutable ARC-completion journal shard, and architecture via `knowzcode-closer`.
+- **Phase 1B (Specification):** Draft the specs. `spec_critics` in `knowzcode/knowzcode_orchestration.md` decides whether critics run before Gate #2: `auto` (default) runs `knowzcode-plan-validator` (6-check codebase feasibility) and `knowzcode-simplicity-critic` (necessity/proportion) when the Change Set has three or more NodeIDs; `all`, or `--thorough` in the request, runs them on every Full workflow; `off` skips them; a list names a subset. STOP for approval and commit specs.
+- **Phase 2A (TDD Implementation):** Implement with strict Red-Green-Refactor: for each `VERIFY:` criterion, a test that fails first, then the code. Dispatch `knowzcode-builder` only for independent, disjoint subsystems.
+- **Phase 2B (Independent Review):** Dispatch one fresh `knowzcode-reviewer` that has not seen your reasoning: give it the specs, the pre-implementation commit, and the changed paths. `review_lenses` decides what joins it: under `auto` (default) the reviewer covers the ground, and `knowzcode-lens-migrations` is dispatched only when the diff touches database schema, SQL, ORM mappings, migrations, or row-level-security policy; `all`, or `--thorough`, dispatches every lens the diff matches (capped at `max_review_lenses`, default 4: `knowzcode-lens-migrations`, `knowzcode-lens-errors`, `knowzcode-lens-loose-ends`, `knowzcode-lens-types`, `knowzcode-lens-instructions`, `knowzcode-test-advisor`, `knowzcode-lens-comments`); `off` dispatches none; a list names a subset; `knowzcode-lens-simplify` is opt-in and report-only. `knowzcode-smoke-tester` runs only when the user asks for a smoke test. Check each finding against the code, fix the real ones with a regression test first, and STOP at Gate #3.
+- **Phase 3 (Finalization):** Finalize the specs as built, write one immutable ARC-completion journal shard, and update the architecture document if NodeIDs changed. Use `knowzcode-closer` only when the finalization itself is large.
 
 **Audit loop cap**: Phase 2B may return failures back to Phase 2A. Cap audit → fix iterations at 3. If failures persist after the 3rd attempt, stop and surface residual issues to the user with a recommended downscope or spec revision; do not loop indefinitely.

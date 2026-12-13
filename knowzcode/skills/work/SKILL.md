@@ -36,7 +36,7 @@ These phrases indicate `/knowzcode:work` intent:
 
 The workflow has a fixed shape and leaves the engineering to you.
 
-**What is fixed**, in every execution mode and in autonomous mode:
+**What is fixed**, in every execution mode, in autonomous mode, and under any run budget:
 
 - **Specs with `VERIFY:` criteria before code.** A `VERIFY:` criterion is never dropped, weakened, or substituted to pass without a recorded user decision giving the old and new wording.
 - **Test-first implementation.** New tests are written before the code they prove and must fail at the pre-implementation commit. In Tier 3 the reviewer checks this objectively by re-running the new tests at that commit; an unverifiable baseline is reported as `UNVERIFIED`, never treated as a pass. Tier 2 has no independent reviewer, so its test-first evidence is the RED output you keep, recorded in the shard as self-reported.
@@ -60,7 +60,7 @@ If missing: tell the user to run `/knowzcode:setup` first and stop.
 
 ## Step 1: Generate Workstream ID
 
-**Format**: `kc-{type}-{slug}-YYYYMMDD-HHMMSS` (timestamp in UTC)
+**Format**: `kc-{type}-{slug}-YYYYMMDD-HHMMSS`, the time from `date -u +%Y%m%d-%H%M%S` (never a placeholder)
 
 - `{type}`: feat, fix, refactor, or issue
 - `{slug}`: 2-4 word kebab-case from goal (remove common words: build, add, create, implement, the, a, with, for)
@@ -195,6 +195,15 @@ Apply the referenced explicit opt-out/opt-in/active-source rule. Load the manife
 
 The conditional enterprise contract covers local `enterprise.md`, `guideline_knowledge_ids`, `guideline_vault_sources`, and `compliance_vault_id`; preserve source/KnowledgeId provenance with created/updated metadata. Carry and enforce `include_in_audit`, `require_signoff_for_finalization`, `show_advisory_issues`, `pull_standards_at_start`, `push_audit_results`, `push_completion_records`, and `preserve_guideline_provenance` as detailed in the reference.
 
+## Step 2.7: Run Budget (optional)
+
+Set a budget only when the user gave one: `--time-budget=<duration>` (`45m`), `--max-budget-usd=<n>`, or the same limit in their own words. With none, skip this step. With one, record the start (`date -u +%s`), read [references/run-budget.md](references/run-budget.md) now, and announce `**Run Budget**: {time} / declared ceiling ${n}`.
+
+A budget decides how much optional depth the run buys and when it stops to ask. It never removes or shortens a fixed step (the list under How This Workflow Runs): each still happens at its normal depth. When they will not fit, do them in order as far as the budget reaches and pause there. A build that skips or squeezes them to finish inside the budget is not a cheaper run of this workflow; it is a different job.
+
+- **Time** is measured against the clock: checkpoint at 80%, pause at 100%. To pause, stop at the next safe point, leave unreviewed work uncommitted, keep `**Status**: Active`, add `**Paused**: budget (…)`, and report `[BUDGET-PAUSE]` with what remains and `Say "continue" to resume`.
+- **Dollars** are declared, not metered: this session cannot read its own spend. A dollar ceiling is never a reason to skip or cut short a fixed step, and the report gives no dollar figure of its own. If the fixed steps look too large for the ceiling, say so at the first gate and continue.
+
 ## Step 3: Load Current-Phase Context
 
 Read what the current phase needs: the relevant sections of `knowzcode/knowzcode_loop.md` (2.1 for the journal contract, 3.2 for the spec format, 3.3 for TDD, 3.5 for finalization), the approved specs, recent journal shards for this area, and the parts of `knowzcode_project.md` / `knowzcode_architecture.md` the change touches. Load a reference file from `references/` when the path you chose needs it; the Lean path below needs none of them for an ordinary run.
@@ -243,6 +252,7 @@ Create `knowzcode/workgroups/{WorkstreamID}.md`:
 **Execution Mode**: Lean | Delegated | Coordinated Team
 **Autonomous Mode**: Active/Inactive
 **Pre-Implementation Commit**: (recorded at Gate #2)
+**Run Budget**: (only when Step 2.7 set one)
 **KnowledgeId:**
 
 ## Change Set
@@ -423,6 +433,7 @@ Packet (state facts; do not argue that the work is correct, and add no focus lis
 > **Vault**: {relevant decisions from `VAULT_BASELINE`, or "lookups enabled via knowz CLI", or "disabled"}
 > **Active specialists/lenses for this scope**: {list, or "none — run your full checklist"}
 > **Turn ceiling**: 50
+> **Run budget**: {time left and declared ceiling, or "none"}
 > Read-only audit. Return your report in the format in your definition.
 
 Also dispatch, at the same time, only what Step 2.4 and Step 2.6 activated: `knowzcode:lens-migrations` on a database/SQL/RLS diff, other lenses under `--thorough` or `--lenses`, selected specialists, the smoke-tester.
@@ -488,6 +499,7 @@ Report:
 - Specs finalized: {count}
 - Reviewer gaps: {found} found, {fixed} fixed
 - Vault captures: {title → vault (ID) | queued: run `/knowz flush` | skipped — reason}
+- Budget: {only when Step 2.7 set one — used, declared, skipped for budget}
 ```
 
 ---
@@ -512,7 +524,7 @@ The reference is authoritative for live preflight and the `kc-relay/{wgid}` bran
 
 ## Reference Loading
 
-**Spawn Prompts**: before a dispatch other than the Lean reviewer packet above, read only that role's section of [references/spawn-prompts.md](references/spawn-prompts.md).
+**Spawn Prompts**: before a dispatch other than the Lean reviewer packet above, read the header rules and that role's section of [references/spawn-prompts.md](references/spawn-prompts.md).
 
 **Quality Gates**: the gate, gap-loop, and compliance sign-off details for runs with specialists, officers, lenses, or parallel builders are in [references/quality-gates.md](references/quality-gates.md).
 
@@ -578,6 +590,8 @@ These flags override corresponding config defaults in `knowzcode/knowzcode_orche
 | `--relay-effort=` | Reasoning-effort override for the resolved relay target |
 | `--relay-max-fix-rounds=N` | Target fix rounds before the host takes over (default 2, range 1-3) |
 | `--autonomous` / `--auto` | Autonomous mode — gates auto-approved |
+| `--time-budget=<duration>` | Wall-clock budget for the run (Step 2.7) |
+| `--max-budget-usd=<n>` | Declared dollar ceiling, not metered here (Step 2.7) |
 | `--tier {light\|full}` | Override complexity tier |
 | `--smoke-test` | Dispatch `knowzcode:smoke-tester` at Phase 2B (Tier 2 or Tier 3). Without it, no smoke test runs in autonomous mode |
 | `--frontend-designer` | Force-enable frontend-designer even without UI detection |

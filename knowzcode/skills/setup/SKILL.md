@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Initialize KnowzCode framework in the current project. Use when asked to set up, install, or bootstrap KnowzCode in a new or existing project."
+description: "Initialize KnowzCode framework in the current project, or refresh the framework files of a project set up on an older version (`--refresh`). Use when asked to set up, install, bootstrap, update, or refresh KnowzCode in a project."
 user-invocable: true
 ---
 
@@ -32,7 +32,7 @@ KnowzCode is a structured development methodology that provides:
 
 ## When NOT to Trigger
 
-- Project is **already initialized** (knowzcode/ directory exists with content) — inform user, offer merge/overwrite
+- Project is **already initialized** (knowzcode/ directory exists with content) — inform user, offer refresh/merge/overwrite
 - User is asking **about KnowzCode features**, not requesting setup → answer directly
 - User wants to **start a feature** → use `/knowzcode:work` (which checks initialization itself)
 - User wants to **connect Knowz** → use `/knowz setup`; if the Knowz plugin is missing, `/plugin install knowz@knowz-skills` first
@@ -44,8 +44,10 @@ KnowzCode is a structured development methodology that provides:
 ### 1. Check if already initialized
 
 - Look for existing `knowzcode/` directory
+- **`--refresh`, or a request to update or refresh KnowzCode in an initialized project:** follow [references/refresh.md](references/refresh.md) and stop there. It replaces the copied framework files with the installed plugin's versions after backing them up, and never touches specs, the journal, Workstreams, handoffs, or the project's configuration. Without `knowzcode/`, say there is nothing to refresh and continue with a normal setup.
 - If exists and has content, ask user:
   - **Abort** (preserve existing)
+  - **Refresh** (update the framework files to this plugin version; project work and configuration untouched — the `--refresh` path above)
   - **Merge** (add missing files only)
   - **Overwrite** (reset to templates)
 
@@ -80,7 +82,7 @@ knowzcode/
 
 The plugin ships the complete framework in its own `knowzcode/` directory: `${CLAUDE_PLUGIN_ROOT}/knowzcode/` (`../../knowzcode/` from this skill's directory). That directory is the source of truth. Copy its contents into the project's `knowzcode/` with a recursive file copy (for example `cp -R`). Never retype or regenerate file contents that can be copied.
 
-- Honor the step 1 choice: **Merge** copies only files the project lacks; **Overwrite** replaces framework files but never `specs/`, `journal/`, `workgroups/`, or `handoffs/` content the project already has.
+- Honor the step 1 choice: **Merge** copies only files the project lacks, and never `.knowzcode-version`, which would mark framework files it left old as current; **Overwrite** replaces framework files but never `specs/`, `journal/`, `workgroups/`, or `handoffs/` content the project already has.
 - Do not copy `enterprise/` (step 10 scaffolds it on opt-in), `.npmignore`, or `gitignore.template`. The shipped `.gitignore` is copied like any other file.
 - The copy must include the support files the workflows read at run time: `context_efficiency.md`, `context_efficiency_runtime.mjs`, `contracts/`, `relay_execution.md`, and the `*_execution.md` guides.
 - Then create the two files the framework directory does not ship, from [references/templates.md](references/templates.md): `journal/README.md` and `environment_context.md`. Create empty `workgroups/` and `journal/` directories if missing.

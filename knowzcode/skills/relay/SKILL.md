@@ -80,4 +80,4 @@ If there is no goal in `$ARGUMENTS` and no obvious prior context (recent plan, `
 
 - `/knowzcode:work` — owns the provider-neutral relay workflow.
 - `/knowzcode:continue` — resumes schema-2 and legacy schema-1 relay state.
-- `/knowzcode:status` — reports host, configured selector, resolved target, and target health.
+- `/knowzcode:status` — once relay is configured, reports host, configured selector, resolved target, and target health; before that, one line saying whether a target CLI is installed.

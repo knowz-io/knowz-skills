@@ -1,6 +1,6 @@
 ---
 name: audit
-description: "Run read-only quality audits on the existing codebase — spec completeness, architecture health, OWASP security scanning, integration consistency, and enterprise compliance. Use when the user wants to AUDIT or SCAN existing code (including compliance reviews), not build new features."
+description: "Run read-only quality audits on the existing codebase — spec completeness, architecture health, OWASP security scanning, integration consistency, and enterprise compliance — or audit the project's agent instructions (`harness`: CLAUDE.md, AGENTS.md, skills, preferences) for contradictions, stale references, and needless cost. Use when the user wants to AUDIT or SCAN existing code or instructions (including compliance reviews), not build new features."
 user-invocable: true
 allowed-tools: Read, Glob, Grep
 # Note: Also uses MCP tools (search_knowledge, ask_question) when MCP is configured
@@ -12,7 +12,7 @@ argument-hint: "[audit_type]"
 Run specialized audit workflows.
 
 **Usage**: `/knowzcode:audit [audit_type]`
-**Example**: `/knowzcode:audit spec` or `/knowzcode:audit security`
+**Example**: `/knowzcode:audit spec`, `/knowzcode:audit security`, or `/knowzcode:audit harness`
 
 **Audit Type**: $ARGUMENTS
 
@@ -41,7 +41,8 @@ These phrases indicate `/knowzcode:audit` intent:
 | **security** | OWASP vulnerability scanning |
 | **integration** | Cross-component consistency |
 | **compliance** | Enterprise guideline compliance (if configured, experimental) |
-| *(no argument)* | Full audit of all types (sequential by default) |
+| **harness** | The project's agent instructions: contradictions, stale references, emphasis and scaffolding written for weaker models, redundant checks (only when named) |
+| *(no argument)* | Full audit of the code-facing types above, without `harness` (sequential by default) |
 
 ---
 
@@ -61,6 +62,7 @@ Classify the requested audit before loading context, then read the minimum relev
 - `architecture`: architecture plus the implicated modules; specs/journal shards only for claimed boundaries.
 - `security` or `integration`: affected code/config/tests and applicable specs; load architecture only for a concrete data-flow or boundary question.
 - `compliance`: manifest and active non-empty guideline sources; load project/spec/code slices named by those controls.
+- `harness`: read [references/harness-audit.md](references/harness-audit.md) and follow it in place of Steps 1.1 to 4.5. Announce `**Execution Mode: Strict Local Audit**` first. It reads the project's instruction files (`CLAUDE.md`, `AGENTS.md`, project skills and agents, `knowzcode/user_preferences.md`, `knowzcode/knowzcode_orchestration.md`), stays within `Read`, `Glob`, and `Grep`, makes no vault call, dispatches no agent, and has its own report format. For `harness`, `--persist` saves that report as one journal shard exactly as Step 5 describes; without it nothing is written.
 - full audit: build a deterministic file inventory first, then load each slice only when it is evaluated.
 
 Read `knowzcode_orchestration.md` with targeted key searches only when profile, specialist, Team eligibility, or MCP TTL affects the selected route. Do not preload every framework document.

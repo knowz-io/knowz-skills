@@ -56,7 +56,7 @@ Review depth is separate from the profile. These settings are in the same file.
 | `review_lenses` | Adds the migrations lens when the diff touches a database schema, SQL, ORM models, migrations, or row-level security. The reviewer covers the rest | `all`, `--thorough`, or `--lenses=<list>` |
 | `spec_critics` | Runs both plan critics when the Change Set has three or more NodeIDs, or under `advisor` | `all`, `--thorough`, or `--spec-critics` |
 
-Both settings also accept `off`. An older settings file that says `auto` gets this behavior without an edit. On Codex and Gemini, `auto` still means every matching lens and the critics on every full run.
+Both settings also accept `off`. An older settings file that says `auto` gets this behavior without an edit. `auto` means the same on Claude Code, Codex, and Gemini.
 
 ## Cost
 

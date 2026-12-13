@@ -22,6 +22,10 @@ jobs:
           node-version: 22
       - name: Verify MCP skills manifest freshness
         run: node scripts/build-mcp-skills-manifest.mjs --check
+      - name: Verify Codex mirrors and generated adapters
+        run: node scripts/sync-codex-relay-surfaces.mjs --check
+      - name: Verify Antigravity plugin build
+        run: node scripts/build-antigravity-knowzcode.mjs --check
       - name: Validate platform surfaces
         run: node scripts/validate-platform-surfaces.mjs
       - name: Run contract tests

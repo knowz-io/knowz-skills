@@ -10,9 +10,9 @@ Each skill is invoked by name. Claude Code and Gemini CLI use the `/knowzcode:<n
 | --- | --- |
 | `work` | Feature workflow with TDD, quality gates, and structured phases |
 | `explore` | Research and planning before implementing |
-| `audit` | Read-only quality audits (spec, architecture, security, integration, compliance) |
+| `audit` | Read-only quality audits (spec, architecture, security, integration, compliance); on Claude Code also `harness`, an audit of the project's agent instructions |
 | `fix` | Targeted single-file micro-fix |
-| `setup` | Initialize KnowzCode in a project and generate platform adapters |
+| `setup` | Initialize KnowzCode in a project and generate platform adapters; on Claude Code `--refresh` updates the copied framework files |
 | `status` | Framework health, agent availability, MCP and vault summary |
 | `continue` | Resume an active Workstream or the latest handoff |
 | `regroup` | Write a local handoff before clearing context |

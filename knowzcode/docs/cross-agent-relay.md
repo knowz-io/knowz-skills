@@ -13,7 +13,7 @@ Install and sign in to the other agent's CLI:
 - **Codex:** install [Codex](https://developers.openai.com/codex), then run `codex login`.
 - **Claude Code:** install [Claude Code](https://code.claude.com/docs/en/setup), then run `claude auth login`.
 
-`/knowzcode:status` shows whether it is ready.
+`/knowzcode:status` shows whether relay is configured. Once it is, status also shows whether the other agent is installed and signed in.
 
 ## Start a relay
 

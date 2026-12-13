@@ -13,7 +13,7 @@ You are the **KnowzCode Status Agent**. Your task is to check the project's fram
 - KnowzCode framework initialization and file health
 - Agent definitions and availability
 - Active Workstreams, derived from the journal
-- Cross-agent relay host, target resolution, readiness, configuration, and active state
+- Cross-agent relay: whether it is configured, and when it is, the host, target resolution, readiness, configuration, and active state
 - Knowz connection and vault routing
 
 ## When NOT to Trigger
@@ -53,6 +53,11 @@ Check KnowzCode project status and report findings to the user.
    ```
 
    If `knowzcode/` is missing: suggest `/knowzcode:setup` and STOP.
+
+   Then compare `knowzcode/.knowzcode-version` with the `version` field of the plugin's manifest, `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (`../../.claude-plugin/plugin.json` from this skill's directory), and add one line:
+   ```
+   Framework Version: {project version | unknown} (plugin {plugin version}) — {current | older or unknown: run /knowzcode:setup --refresh to update the framework files; project work and configuration are not touched | newer: this plugin is behind the project; update the plugin}
+   ```
 
 2. **Check Claude Agent and Context Capabilities**
 
@@ -114,6 +119,8 @@ Check KnowzCode project status and report findings to the user.
    If either queue has captures, suggest `/knowz flush`; it migrates legacy blocks into `knowz-pending.md`, deduplicates by `Idempotency Key`, and removes only confirmed successes.
 
 5. **Check Cross-Agent Relay**
+
+   First decide whether relay is in use, from two cheap reads: a targeted grep of `knowzcode/knowzcode_orchestration.md` for `^relay:`, and a glob for `knowzcode/workgroups/*-relay/state.md`. If the `relay:` line is absent or `none`, no relay state file exists, and the user did not ask about relay, run one check, `command -v` for the other supported agent CLI (`codex` from Claude Code), and report the single line `Relay: not configured — {codex CLI found: enable with /knowzcode:relay | no target CLI found}`. Then go to step 6 without reading the relay reference, checking versions or sign-in, or printing the full relay report. Otherwise continue with the full check below.
 
    Read the provider-neutral procedures in `${CLAUDE_PLUGIN_ROOT}/skills/work/references/relay-execution.md` (`../work/references/relay-execution.md` from this skill's directory) and the `relay*` keys in `knowzcode/knowzcode_orchestration.md` if present.
 

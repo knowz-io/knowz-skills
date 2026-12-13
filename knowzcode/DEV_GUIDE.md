@@ -41,6 +41,16 @@ node scripts/sync-codex-relay-surfaces.mjs --check
 
 If the last command reports drift, run it again without `--check` and commit the result.
 
+`npm test` runs the contract tests, the mirror check, and the surface validator. `scripts/harness-polish-contract.test.mjs` pins run budgets, packet limits, `--refresh`, the harness audit, and cross-host lens defaults; add a failing assertion there before you change that instruction text.
+
+Skills that change files in a project have a live check as well. It runs the real skill in a headless Claude Code session against a throwaway project and inspects the result on disk. It calls the model (about $1.50 for all four scenarios on Sonnet at low effort), so it is not part of CI. Run it before a release that touches setup, status, audit, or the run budget in work:
+
+```bash
+node scripts/live-acceptance.mjs                  # refresh, status, harness, budget
+node scripts/live-acceptance.mjs refresh --model opus --effort high
+node scripts/live-acceptance.mjs budget --model haiku   # a declared dollar ceiling must not buy a run without the workflow
+```
+
 ## Repository Structure
 
 ```

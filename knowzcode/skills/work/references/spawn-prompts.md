@@ -12,6 +12,8 @@ A packet gives the agent what it cannot see for itself: the Workstream ID, phase
 
 **Vault line (every packet):** state one of `Vault lookups: enabled — use the knowz CLI through Bash (routing in knowz-vaults.md)`, `Vault lookups: return "Handoff → lead: VaultQuery: <question>"`, or `Vault lookups: disabled for this run`. Most KnowzCode agents have a tool allowlist without MCP tools, so they reach Knowz through the CLI or through the lead. Include any vault context the lead already holds that bears on the scope, labelled as retrieved data to check against the code.
 
+**Limits line (every packet):** `Turn ceiling: {N}`, where N is the agent's `maxTurns`: 40 for every KnowzCode agent except `reviewer` 50, `builder` 75, and `relay-runner` 300 (Knowz `reader` and `writer` 30). When the run has a budget (`../SKILL.md` Step 2.7), add `Run budget: {time left} of {time budget} left; declared ceiling ${n}` per `run-budget.md`. An agent that knows its limits plans its depth to them and returns a bounded result that says what it verified and what it did not, which is worth more than a turn cutoff in the middle of a check.
+
 ## Contents
 
 - [`{advisor_guidance}` Placeholder](#advisor_guidance-placeholder)

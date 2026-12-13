@@ -85,6 +85,7 @@ Read `knowzcode/workgroups/{WorkstreamID}.md` to determine:
 - Primary goal
 - Change Set
 - Outstanding todos
+- **Run Budget**: If the Workstream file has a `**Run Budget**` line (and, after a budget pause, a `**Paused**: budget` line), read `${CLAUDE_PLUGIN_ROOT}/skills/work/references/run-budget.md` (`../work/references/run-budget.md` from this skill's directory). Take a new budget from the user's words if they gave one and restart the clock; otherwise ask whether the recorded budget still applies. Remove the `**Paused**` line when work resumes.
 - **Autonomous Mode**: If the Workstream file contains `**Autonomous Mode**: Active`, restore `AUTONOMOUS_MODE = true` and announce: `> **Autonomous Mode: RESTORED** — continuing with auto-approved gates.`
 - **Orchestration Config**: Search only keys needed by the remaining phase. Restore builder caps for unfinished implementation, MCP/TTL only for a pending context/capture action, specialists only when an outstanding task names them, and `context_efficiency` caps/lease/result settings when lineage is present. Read `relay*` values only when the Workstream has a `## Relay` section. Defaults apply when a needed key is absent. Relay state records the already-resolved host and target; configuration must not re-resolve or change them during continuation.
 

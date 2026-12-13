@@ -38,11 +38,10 @@ default_specialists: []
 # default_specialists: [security-officer, test-advisor, project-advisor]
 
 # Review lenses in Phase 2B and authorized audits (default: auto)
-# auto: risk-triggered on Claude Code. The independent reviewer covers the
+# auto: risk-triggered, on every host. The independent reviewer covers the
 #       ground; the only lens dispatched automatically is lens-migrations, when
 #       the diff touches database schema, SQL, ORM models, migrations, or
-#       row-level security. (Codex and Gemini still treat auto as "every lens
-#       the diff matches".)
+#       row-level security.
 # all:  every lens the diff matches (lens-migrations, lens-errors,
 #       lens-loose-ends, lens-types, lens-instructions, test-advisor,
 #       lens-comments), capped by max_review_lenses. Same as --thorough.
@@ -55,10 +54,9 @@ review_lenses: auto
 max_review_lenses: 4
 
 # Pre-Gate #2 spec/plan critics in Tier 3 and /knowzcode:explore Planning mode (default: auto)
-# auto: risk-triggered on Claude Code. plan-validator (codebase feasibility)
+# auto: risk-triggered, on every host. plan-validator (codebase feasibility)
 #       and simplicity-critic (necessity/proportion) run when the Change Set
-#       has three or more NodeIDs, or under the advisor profile. (Codex and
-#       Gemini still run them on every Tier 3 spec under auto.)
+#       has three or more NodeIDs, or under the advisor profile (Claude Code).
 # all:  run both on every Tier 3 spec and saved explore plan. Same as --thorough.
 # off:  skip pre-Gate #2 critics
 # [list]: explicit subset, e.g. [plan-validator] or [plan-validator, simplicity-critic]
