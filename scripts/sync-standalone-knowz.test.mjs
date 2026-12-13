@@ -92,6 +92,15 @@ test('merged package.json takes the plugin version and keeps the npm installer e
   });
 });
 
+test('merge keeps the publish settings that only the standalone package carries', () => {
+  const merged = mergeStandalonePackage(
+    { name: 'a', version: '2.0.0', files: ['skills/'] },
+    { name: 'a', version: '1.0.0', bin: { a: 'bin/a.mjs' }, publishConfig: { access: 'public' } }
+  );
+  assert.deepEqual(merged.publishConfig, { access: 'public' });
+  assert.equal(merged.version, '2.0.0');
+});
+
 test('merge refuses a different package', () => {
   assert.throws(() => mergeStandalonePackage({ name: 'a' }, { name: 'b' }), /different packages/);
 });

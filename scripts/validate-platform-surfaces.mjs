@@ -1986,7 +1986,7 @@ for (const file of [
   expectFileContainsAll(file, [['Connection field', /^- \*\*Connection\*\*:/m]], 'Vault routing template');
 }
 expectFileNotContains(
-  join(ROOT, 'knowz', 'skills', 'knowz', 'CLAUDE.md'),
+  join(ROOT, 'knowz', 'skills', 'knowz', 'references', 'rules.md'),
   /verify `mcp__knowz__list_vaults` is available|If Phase 1 fails/,
   'knowz skill rules must accept the CLI and any MCP prefix, not only a server named knowz'
 );

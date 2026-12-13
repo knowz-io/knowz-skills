@@ -110,6 +110,9 @@ export function mergeStandalonePackage(source, standalone) {
   }
   const merged = { ...source };
   if (standalone.bin) merged.bin = standalone.bin;
+  // The plugin folder is also a Claude directory submission, which refuses package.json
+  // fields outside its list. publishConfig is one, so it lives only in the standalone package.
+  if (standalone.publishConfig) merged.publishConfig = standalone.publishConfig;
   if (standalone.scripts) merged.scripts = { ...source.scripts, ...standalone.scripts };
   merged.files = ['bin/', ...(source.files ?? []).filter((entry) => entry !== 'bin/')];
   return merged;

@@ -10,10 +10,10 @@ knowz/
 |  `- plugin.json                      # Plugin manifest
 |- skills/
 |  |- knowz/SKILL.md                   # User-invocable: /knowz <action>
-|  |  |- CLAUDE.md                     # Operational constraints and agent dispatch rules
 |  |  `- references/
 |  |     |- mcp-setup.md               # MCP 2024-11-05..2026-07-28 & extension details
 |  |     |- pending-queue.md           # knowz-pending.md block format and flush rules
+|  |     |- rules.md                   # Rules that hold across every action, and agent dispatch
 |  |     |- setup-flow.md              # Vault selection and knowz-vaults.md generation
 |  |     `- vault-routing-template.md  # Template for knowz-vaults.md (with Trust & Freshness)
 |  |- knowz-auto/SKILL.md              # Trigger: auto-activates on vault-relevant conversations

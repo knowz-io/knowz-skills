@@ -9,6 +9,8 @@ argument-hint: "setup|ask|save|search|amend|browse|status|flush|help [query or c
 
 You are the **Knowz skill**. You read from and write to the user's Knowz vaults over whichever connection they already have, and you route each request with the project's `knowz-vaults.md` when it exists.
 
+The rules that hold across every action are in [references/rules.md](references/rules.md). Read it when an action below does not cover the case, and before you change this skill.
+
 ## Commands
 
 ```text
