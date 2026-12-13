@@ -60,11 +60,10 @@ New to Knowz? Create an account at https://app.knowz.io/register first. Then, in
 
 | Connection | How you sign in |
 |------------|-----------------|
-| MCP server | Browser sign-in with `claude mcp login knowz` |
-| claude.ai connector | In your claude.ai settings |
+| The Knowz MCP server, which this plugin declares | Run `/mcp`, choose `knowz`, and sign in through the browser |
 | Knowz CLI (`npm i -g @knowzai/cli`) | `knowz login` |
 
-All three work the same way afterwards. Setup never asks for a password or an API key in chat. It then suggests vaults for the project and writes `knowz-vaults.md` after you confirm. The file holds no credentials, so you can commit it for your team.
+A Knowz connector you already have in claude.ai keeps working too. All of them work the same way afterwards. Setup never asks for a password or an API key in chat. It then suggests vaults for the project and writes `knowz-vaults.md` after you confirm. The file holds no credentials, so you can commit it for your team.
 
 Then try it:
 
@@ -96,7 +95,13 @@ Then try it:
 
 The Knowz plugin for Claude Code is installed from the plugin marketplace (`knowz@knowz-skills`). The `@knowzai/mcp` npm package publishes these plugin and skill assets.
 
-The remote Knowz MCP server runs over Streamable HTTP at `https://mcp.knowz.io/mcp` and speaks MCP revisions `2024-11-05` through `2026-07-28` ("MCP 2.0", stateless). For offline / local-first use, the Knowz CLI (`@knowzai/cli`) also provides a local stdio MCP server via `knowz mcp serve`.
+The plugin declares one MCP server in [`.mcp.json`](./.mcp.json): the hosted Knowz server at `https://mcp.knowz.io/mcp`. It runs over Streamable HTTP, speaks MCP revisions `2024-11-05` through `2026-07-28` ("MCP 2.0", stateless), and offers no tools until you sign in to it with `/mcp`. The plugin adds no other server and never asks you to add one.
+
+Its tools read your vaults (`search_knowledge`, `ask_question`, `list_vaults`, `list_vault_contents`, `get_knowledge_item`, and related lookups) and write to them (`create_knowledge`, `update_knowledge`, `amend_knowledge_async`, `create_vault`, comments, and file attachments). The skills never write without your confirmation. [DEV_GUIDE.md](./DEV_GUIDE.md#mcp-tools-available) lists the tool groups.
+
+A Knowz connector you already have in claude.ai keeps working next to it, and you do not need to sign in to both.
+
+For offline and local-first work, use the Knowz CLI (`@knowzai/cli`).
 
 ### Skills over MCP (`io.modelcontextprotocol/skills`)
 
@@ -122,7 +127,7 @@ Works fully standalone too. No KnowzCode required.
 
 ## Privacy & Support
 
-The Knowz plugin is a local Claude Code plugin. It connects to the Knowz MCP server only after the user configures Knowz and invokes or enables vault workflows. It never writes to a vault without confirmation.
+The Knowz plugin is a local Claude Code plugin. It declares the Knowz MCP server, which answers only after the user signs in, and it reads or writes vault content only when the user invokes or enables vault workflows. It never writes to a vault without confirmation.
 
 - Privacy policy: [../PRIVACY.md](../PRIVACY.md) and https://knowz.io/privacy
 - Support contact: support@knowz.io
