@@ -41,7 +41,7 @@ Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) l
 3c. The `reader` agent is a generic vault query agent dispatched by other plugins for vault research.
 4. All operations read `knowz-vaults.md` (in the user's project root) for vault routing rules.
 5. `/knowz status` reports the connection, vault routing, queue, and the one most useful next step.
-6. `/knowz setup` reuses an existing connection or helps add one, then creates the vault config file.
+6. `/knowz setup` reuses an existing connection, or has the user sign in to the declared server or the CLI, then creates the vault config file.
 7. Accounts are created at https://app.knowz.io/register. The plugin never collects a password or an API key in chat.
 8. `/knowz flush` processes the pending captures queue (`knowz-pending.md`).
 9. Without a vault file, everything still works - just without vault-scoped routing.
@@ -53,7 +53,8 @@ Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) l
 - **`skills/knowz/SKILL.md`** - The core skill. All explicit `/knowz` commands route through here.
 - **`platform_adapters.md`** - Codex/Gemini generated skill templates.
 - **`skills/knowz/references/pending-queue.md`** - Queue block format and the rules `/knowz flush` follows.
-- **`skills/knowz/references/mcp-setup.md`** - MCP server configuration: `claude mcp add` format, OAuth vs API key, scope options.
+- **`.mcp.json`** - Declares the plugin's one MCP server, `knowz` at `https://mcp.knowz.io/mcp`, with no credentials. The Claude plugin directory reviews the tools of declared servers and refuses plugin text that adds any other server, so no file here may carry a command or an address for adding one.
+- **`skills/knowz/references/mcp-setup.md`** - Signing in to the declared server with `/mcp`, how it interacts with claude.ai connectors and servers added by earlier versions, and protocol errors.
 - **`skills/knowz-auto/SKILL.md`** - The trigger skill. Lightweight - reads the vault file, matches rules, does a quick search, or offers to save.
 - **`skills/knowz-cli/SKILL.md`** - GENERATED. Routes knowledge work through the `knowz` CLI instead of MCP. See "Regenerating knowz-cli" below.
 - **`agents/knowledge-worker.md`** - Dispatched for complex user-initiated multi-step operations.
@@ -122,7 +123,7 @@ node scripts/validate-platform-surfaces.mjs         # verify all plugin + MCP sk
 
 ## MCP Tools Available
 
-The Knowz MCP server (MCP `2024-11-05` through `2026-07-28`) exposes the following tool groups (tool prefixes reflect the connected server name, e.g. `mcp__knowz__*`):
+The Knowz MCP server (MCP `2024-11-05` through `2026-07-28`) exposes the following tool groups (the prefix reflects the connection: `mcp__plugin_knowz_knowz__*` for the server this plugin declares, `mcp__knowz__*` for a server the user added under that name):
 
 ### Core Knowledge & Search
 

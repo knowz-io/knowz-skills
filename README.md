@@ -51,7 +51,7 @@ One knowledge base. Every AI tool in your workflow.
 /knowzcode:setup                         # initialize KnowzCode in your project
 ```
 
-New to Knowz? Create an account at https://app.knowz.io/register first. `/knowz setup` uses a connection you already have, whether that is the `knowz` CLI, a claude.ai connector, or an MCP server. If there is none, it helps you add one.
+New to Knowz? Create an account at https://app.knowz.io/register first. `/knowz setup` uses a connection you already have, whether that is the `knowz` CLI, a claude.ai connector, or an MCP server. If there is none, it has you sign in: to the Knowz server that the plugin declares (run `/mcp`), or to the CLI.
 
 KnowzCode also installs natively on other hosts:
 

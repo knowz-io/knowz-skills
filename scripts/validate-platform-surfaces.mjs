@@ -1288,8 +1288,9 @@ for (const agentName of ['reader.md', 'writer.md', 'knowledge-worker.md']) {
 }
 // The reader is described as read-only, so the tools that would let retrieved
 // vault content change anything are denied by name where a name exists: the
-// shell, and the write operations of the default Knowz server name. Write tools
-// under another prefix cannot be named ahead of time and stay instruction-only.
+// shell, and the write operations under the two prefixes known ahead of time: the
+// server the plugin declares (mcp__plugin_knowz_knowz__) and a server the user added
+// as "knowz". Write tools under another prefix stay instruction-only.
 {
   const readerFile = join(ROOT, 'knowz', 'agents', 'reader.md');
   const readerText = readFileSync(readerFile, 'utf8');
@@ -1300,6 +1301,10 @@ for (const agentName of ['reader.md', 'writer.md', 'knowledge-worker.md']) {
     'mcp__knowz__update_knowledge',
     'mcp__knowz__amend_knowledge',
     'mcp__knowz__amend_knowledge_async',
+    'mcp__plugin_knowz_knowz__create_knowledge',
+    'mcp__plugin_knowz_knowz__update_knowledge',
+    'mcp__plugin_knowz_knowz__amend_knowledge',
+    'mcp__plugin_knowz_knowz__amend_knowledge_async',
   ]) {
     expect(
       new RegExp(`^disallowedTools:[^\\r\\n]*\\b${denied}\\b`, 'm').test(readerFrontmatter),
@@ -1916,6 +1921,48 @@ for (const file of knowzSetupSurfaces) {
   );
   expectFileNotContains(file, /first available vault/i, `Writes must never go to an arbitrary vault: ${file}`);
 }
+// --- Claude plugin directory policy: the plugin declares its one MCP server, and no
+// text in the plugin tells Claude or the user to add a server. A fixed https server
+// that is only named in text cannot have its tools reviewed, so the directory refuses
+// the version ("Plugin text adds a server the plugin does not declare"). ---
+{
+  const declared = readJson('knowz', '.mcp.json');
+  const servers = declared?.mcpServers ?? {};
+  expect(
+    Object.keys(servers).length === 1 && Boolean(servers.knowz),
+    'knowz/.mcp.json must declare exactly one MCP server, named knowz'
+  );
+  expect(
+    servers.knowz?.type === 'http' && servers.knowz?.url === 'https://mcp.knowz.io/mcp',
+    'knowz/.mcp.json must declare the hosted Knowz server over http at https://mcp.knowz.io/mcp'
+  );
+  expect(
+    Object.keys(servers.knowz ?? {}).every((key) => key === 'type' || key === 'url'),
+    'knowz/.mcp.json must carry no headers, environment, or credentials: the user signs in with /mcp'
+  );
+  expect(
+    (readJson('knowz', 'package.json')?.files ?? []).includes('.mcp.json'),
+    'knowz/package.json must publish .mcp.json with the plugin'
+  );
+  const pluginTextFiles = [
+    ...listMarkdownFiles(join(ROOT, 'knowz')),
+    join(ROOT, 'knowz', '.claude-plugin', 'plugin.json'),
+    join(ROOT, 'knowz', 'package.json'),
+  ];
+  for (const file of pluginTextFiles) {
+    expectFileNotContains(
+      file,
+      /\bmcp add(?:-json)?\b|\bmcp serve\b|add a custom connector/i,
+      `The Knowz plugin must not tell Claude or the user to add an MCP server; the declared one is signed in to with /mcp: ${file}`
+    );
+    expectFileNotContains(
+      file,
+      /https?:\/\/mcp\.(?!knowz\.io\/mcp\b)[a-z0-9.-]+|https?:\/\/mcp\.knowz\.io\/mcp[\w-]/i,
+      `The Knowz plugin may name only the MCP address it declares, https://mcp.knowz.io/mcp: ${file}`
+    );
+  }
+}
+
 expectFileContainsAll(
   knowzSkillFile,
   [
@@ -1923,7 +1970,8 @@ expectFileContainsAll(
     ['CLI connection check', /knowz whoami/],
     ['CLI vault discovery for setup', /knowz vault list --json/],
     ['connector prefix example', /mcp__claude_ai_/],
-    ['sign-in command', /claude mcp login knowz/],
+    ['sign-in through /mcp', /run `\/mcp`, choose `knowz`, and sign in/],
+    ['declared-server tool prefix', /mcp__plugin_knowz_knowz__search_knowledge/],
     ['recorded connection per vault', /\*\*Connection\*\*/],
     ['ambiguous-connection write guard', /never write[^.\n]*until/i],
     ['save queues on failure', /Action: `save`[\s\S]*?knowz-pending\.md[\s\S]*?## Action: `amend`/],
