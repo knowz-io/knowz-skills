@@ -38,9 +38,6 @@
     "type": "git",
     "url": "git+https://github.com/knowz-io/knowz.git"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "license": "MIT",
   "engines": {
     "node": ">=18"

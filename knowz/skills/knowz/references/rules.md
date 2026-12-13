@@ -1,6 +1,6 @@
 # knowz skill: rules that apply to every action
 
-`SKILL.md` describes what each action does. These rules hold across all of them, and for anyone editing this directory.
+[`SKILL.md`](../SKILL.md) describes what each action does. These rules hold across all of them, and for anyone editing this skill.
 
 ## Connections
 
