@@ -2,7 +2,7 @@
 
 How `/knowzcode:work` runs: tiers, phases, gates, autonomous mode, flags, and delegation. For a first run, read [Getting started](./knowzcode_getting_started.md).
 
-This page describes Claude Code. Codex and Gemini follow the same phases and gates but run an agent for each phase.
+This page describes Claude Code. Gemini runs the same lean flow, and Codex follows the same phases and gates through its own execution contract. Review lenses and plan critics have the same defaults on every host.
 
 ## Tiers
 
@@ -88,6 +88,8 @@ Flags override the settings in `knowzcode/knowzcode_orchestration.md` for one ru
 | `--autonomous`, `--auto` | Approve gates automatically |
 | `--thorough` | Run both plan critics before gate 2 and the review lenses that match the diff, up to the limit of 4 |
 | `--smoke-test` | Start the app and test the change during review |
+| `--time-budget=<duration>` | Give the run a wall-clock budget, such as `45m` or `2h`. KnowzCode checks in at 80% and pauses at 100%, leaving work you can resume by saying "continue". Claude Code only |
+| `--max-budget-usd=<n>` | State a dollar ceiling. KnowzCode plans to it and passes it to every agent, but cannot measure spending. For a hard stop, use your tool's own limit, such as `claude -p --max-budget-usd`. Claude Code only |
 | `--no-mcp` | Make no vault calls, through MCP or the CLI |
 
 ### Models
@@ -139,9 +141,11 @@ Separate lists with commas and no spaces, for example `--lenses=errors,types`.
 |---------|-------|
 | `/knowzcode:explore` | `--thorough`, `--spec-critics`, `--no-spec-critics`, `--fable-plan`, `--profile=`, `--no-mcp` |
 | `/knowzcode:fix` | `--isolate` runs the fix in a separate agent. Also `--profile=` and `--fable-execution` |
-| `/knowzcode:audit` | `--agents` uses reviewer agents. `--persist` saves the report as one journal entry. Also `--lenses=`, `--no-lenses`, `--no-specialists`, `--profile=`, `--no-mcp` |
+| `/knowzcode:audit` | `harness` (Claude Code) audits your agent instructions instead of your code. `--agents` uses reviewer agents. `--persist` saves the report as one journal entry. Also `--lenses=`, `--no-lenses`, `--no-specialists`, `--profile=`, `--no-mcp` |
 
 An audit is read-only. By default it reads and searches files in your session, runs no tests or agents, and writes nothing.
+
+A budget never removes a required step. Specs, tests written first, the independent review, any review a risk rule or a blocking role calls for, and the journal entry still happen. A run that cannot fit them pauses and says so. Extras you asked for, such as `--thorough` lenses or a smoke test, can be left out and are listed as skipped. On Claude Code, `/knowzcode:setup --refresh` updates the framework files that setup copied into your project and leaves your specs, journal, and settings alone.
 
 ## When work is delegated
 

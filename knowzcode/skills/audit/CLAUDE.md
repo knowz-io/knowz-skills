@@ -1,6 +1,6 @@
 # audit — Claude Operational Rules
 
-Strictly zero-write spec, architecture, security, integration, and compliance audit.
+Strictly zero-write spec, architecture, security, integration, and compliance audit. `harness` audits the project's agent instructions instead of its code, only when named, per `references/harness-audit.md`.
 
 Classify the requested audit and evidence slices before any vault query. Default to local sequential `Read`/`Glob`/`Grep` only: no Bash, tests, agents, Team/task state, or filesystem persistence. Runtime-write authorization and persistence authorization are separate; neither implies the other.
 

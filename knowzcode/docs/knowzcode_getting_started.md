@@ -22,6 +22,7 @@ You can skip the project and preference questions and fill in the files later. I
 If `knowzcode/` already exists, setup asks what to do:
 
 - **Abort** changes nothing.
+- **Refresh** (Claude Code) updates the framework files to the plugin's version, keeps a backup of each one it replaces, and leaves your work and settings alone. See [Upgrading](#upgrading).
 - **Merge** adds files that are missing and leaves the rest alone.
 - **Overwrite** resets the framework files to the shipped templates. That includes your project, architecture, preference, and settings files. It keeps your specs, journal, Workstream files, and handoffs. Commit first, so you can bring your edits back.
 
@@ -127,7 +128,7 @@ This writes `knowzcode/handoffs/{date}-{slug}.md` and prints a prompt to paste i
 
 Update the plugin through your tool's plugin manager. Behavior changes arrive with the plugin, and settings you left on `auto` pick up the new meaning.
 
-The files in your project's `knowzcode/` folder are not updated with it. They keep working. To add files that a newer version introduced, run `/knowzcode:setup` and choose merge. To reset the ones you already have, choose overwrite, after reading [what it replaces](#set-up-a-project).
+The files in your project's `knowzcode/` folder are not updated with it. They keep working. To bring them up to date on Claude Code, run `/knowzcode:setup --refresh`. It replaces the framework files, keeps a backup of each one it replaces, and leaves your specs, journal, Workstreams, and settings alone. `/knowzcode:status` tells you when your copy is older than the plugin. On Codex and Gemini, run `/knowzcode:setup` and choose merge to add files a newer version introduced.
 
 Two older files may still be there: `knowzcode_tracker.md` and `knowzcode_log.md`. They are read-only history from before the journal, and nothing writes to them.
 

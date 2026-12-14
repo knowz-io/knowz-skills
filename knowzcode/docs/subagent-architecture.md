@@ -8,7 +8,7 @@
 - The profile delegates the work: `advisor` or `classic`.
 - The change carries the specific risk that the role covers.
 
-On Codex and Gemini, the roster below is still the default flow.
+Gemini runs the same lean flow. Codex follows the same phases and gates through its own execution contract (`knowzcode/codex_execution.md`). Lens and critic defaults are the same on every host.
 
 The lead owns all user communication, quality gates, Workstream state, decisions on review findings, and commits. Agents do one bounded job and return a structured result.
 
@@ -18,7 +18,7 @@ The lead owns all user communication, quality gates, Workstream state, decisions
 
 1. **Invoke included subagents by type.** On Claude Code, every dispatch for a shipped role passes `Agent(subagent_type="knowzcode:<role>", ...)` (or `knowz:reader` / `knowz:writer` for vault I/O). Never silently downgrade a shipped role to `general-purpose`.
 2. **Narrow critics beat overloaded generalists.** Phase 2B keeps `reviewer` focused on ARC/`VERIFY:` contract compliance and integration health, while diff-triggered fresh lenses (`lens-*`) inspect specific failure classes in isolation.
-3. **Match review depth to risk.** On Claude Code, `auto` adds only the migrations lens, and only for database changes. With `all` or `--thorough`, the lead reads the diff and runs the lenses that match it, up to `max_review_lenses`.
+3. **Match review depth to risk.** `auto` adds only the migrations lens, and only for database changes. With `all` or `--thorough`, the lead reads the diff and runs the lenses that match it, up to `max_review_lenses`.
 4. **Critique larger plans before writing code.** When the plan critics are active, before Gate #2 or in `/knowzcode:explore` planning mode, `plan-validator` checks feasibility against live code while `simplicity-critic` checks necessity and proportion. `spec-validator-fixer` repairs provably false descriptive claims without altering prescriptive requirements.
 5. **Universal agent hygiene across every role:**
    - **Git custody:** Read-only and review agents never run mutating git (`add`, `commit`, `push`, `reset`, `checkout`, `restore`, `stash`, `branch`, `tag`, `merge`, `rebase`, `cherry-pick`, `clean`). Only the lead stages and commits.
@@ -45,7 +45,7 @@ The lead owns all user communication, quality gates, Workstream state, decisions
 
 ### 2. Diff-Triggered Review Lenses (7)
 
-Fresh, read-only agents that run alongside `reviewer` in Phase 2B and return findings only. On Claude Code, `auto` runs only `lens-migrations`. In `/knowzcode:audit` they run only when you pass `--agents` or `--lenses=<list>`.
+Fresh, read-only agents that run alongside `reviewer` in Phase 2B and return findings only. `auto` runs only `lens-migrations`. In `/knowzcode:audit` they run only when you pass `--agents` or `--lenses=<list>`.
 
 | Agent | Matches When `all` or `--thorough` Is Set | What It Checks |
 |---|---|---|
@@ -93,7 +93,7 @@ Fresh, read-only agents that run alongside `reviewer` in Phase 2B and return fin
 
 ## Lens Selection
 
-On Claude Code, `review_lenses: auto` (the default in `knowzcode/knowzcode_orchestration.md`) is risk-triggered: the reviewer runs, and `lens-migrations` is added when the diff touches database schema, SQL, ORM models, migrations, or row-level security. With `review_lenses: all` or `--thorough` (and under `auto` on Codex and Gemini), the lead runs `git diff --name-status {baseline_sha}` (plus untracked files) after implementation completes and activates every matching lens:
+`review_lenses: auto` (the default in `knowzcode/knowzcode_orchestration.md`) is risk-triggered on every host: the reviewer runs, and `lens-migrations` is added when the diff touches database schema, SQL, ORM models, migrations, or row-level security. With `review_lenses: all` or `--thorough`, the lead runs `git diff --name-status {baseline_sha}` (plus untracked files) after implementation completes and activates every matching lens:
 
 1. **`reviewer` always runs** (owns the `VERIFY:` contract, the test-first baseline check, and integration health; one reviewer for the whole Workstream unless parallel builders produced partitions too large for one).
 2. **`lens-loose-ends`**: runs whenever production code, tests, config, or docs are modified or new functions are added.

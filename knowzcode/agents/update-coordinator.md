@@ -375,7 +375,7 @@ After successful update:
 
 ## How to Invoke
 
-This agent is invoked manually by name (e.g., spawned as a teammate or via `Agent()` with `subagent_type: "knowzcode:update-coordinator"`; `Task` is the older compatibility alias). There is no dedicated slash command yet — a `/knowzcode:update` command may be added in a future release.
+This agent is invoked manually by name (e.g., spawned as a teammate or via `Agent()` with `subagent_type: "knowzcode:update-coordinator"`; `Task` is the older compatibility alias). For the common case, updating the copied framework files to the installed plugin's version, use `/knowzcode:setup --refresh`: it backs up and replaces framework files and leaves project work alone. This agent is for a project that has rewritten framework files and wants each difference merged by hand.
 
 **Provide the source path in the spawn prompt:**
 > Update KnowzCode from `/path/to/newer/knowzcode`. Use conflict strategy: preserve-custom.

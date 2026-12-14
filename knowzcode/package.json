@@ -14,9 +14,10 @@
   ],
   "scripts": {
     "context-efficiency": "node knowzcode/context_efficiency_runtime.mjs",
-    "test:contracts": "node --test ../scripts/context-efficiency-contract.test.mjs ../scripts/journal-shards-contract.test.mjs ../scripts/workstream-naming-contract.test.mjs",
+    "test:contracts": "node --test ../scripts/context-efficiency-contract.test.mjs ../scripts/journal-shards-contract.test.mjs ../scripts/workstream-naming-contract.test.mjs ../scripts/harness-polish-contract.test.mjs",
+    "test:mirrors": "node ../scripts/sync-codex-relay-surfaces.mjs --check",
     "test:surfaces": "node ../scripts/validate-platform-surfaces.mjs",
-    "test": "npm run test:contracts && npm run test:surfaces",
+    "test": "npm run test:contracts && npm run test:mirrors && npm run test:surfaces",
     "prepublishOnly": "npm test"
   },
   "keywords": [

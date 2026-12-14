@@ -22,7 +22,7 @@ Read these files for context:
 5. Review `knowzcode/knowzcode_architecture.md` for structural context
 6. Query vault knowledge for past decisions, conventions, and patterns
 7. For **Exploration**: Present findings with current state, patterns, options, and recommended approach
-8. For **Planning**: Validate the drafted plan with `knowzcode-plan-validator` (feasibility) and `knowzcode-simplicity-critic` (necessity/proportion) unless disabled, then save the structured plan to `knowzcode/planning/{slug}.md` with impact analysis, architecture proposal, and project context
+8. For **Planning**: `spec_critics` in `knowzcode/knowzcode_orchestration.md` decides whether critics check the drafted plan: `auto` (default) runs `knowzcode-plan-validator` (feasibility) and `knowzcode-simplicity-critic` (necessity/proportion) when the plan spans three or more NodeIDs or capabilities; `all`, or `--thorough` in the request, always runs them; `off` skips them; a list names a subset. Then save the structured plan to `knowzcode/planning/{slug}.md` with impact analysis, architecture proposal, and project context
 
 ## Exploration Deliverable
 

@@ -34,4 +34,5 @@ Agent Teams is optional, experimental, explicitly opt-in, and coordination-only;
 - `references/spawn-prompts.md` — task packets for delegated agents
 - `references/profile-models.md` — model selection, orthogonal to execution mode
 - `references/relay-execution.md` — strict external relay
+- `references/run-budget.md` — time budget and declared dollar ceiling (only when the user set one)
 - `knowzcode/claude_code_execution.md` — Claude capability mapping
