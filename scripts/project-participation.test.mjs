@@ -45,3 +45,20 @@ test('no default hooks are introduced', () => {
     assert.equal(existsSync(resolve(root, path)), false);
   }
 });
+
+test('reviewed CLI variants stay pinned and carry identical onboarding', async () => {
+  const { createHash } = await import('node:crypto');
+  const pins = JSON.parse(readFileSync(join(root, 'scripts/knowz-cli-skill-digests.json'), 'utf8'));
+  const setup = [];
+  for (const [platform, file] of [
+    ['claude', 'knowz/skills/knowz-cli/SKILL.md'],
+    ['codex', 'plugins/knowz/skills/knowz-cli/SKILL.md'],
+  ]) {
+    const text = readFileSync(join(root, file), 'utf8');
+    assert.equal(createHash('sha256').update(text).digest('hex'), pins[platform].plugin);
+    const section = text.match(/## Setting up coding clients in a project[\s\S]+?(?=## Step 2)/);
+    assert.ok(section && section[0].includes('repo agents verify'));
+    setup.push(section[0]);
+  }
+  assert.equal(setup[0], setup[1]);
+});

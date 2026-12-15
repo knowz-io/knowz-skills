@@ -22,6 +22,12 @@ If it is missing, do not install it yourself. Tell the user it is the npm packag
 (not the unrelated `knowz` package) and that https://github.com/knowz-io/knowz-cli/releases has
 installers. Until then use the Knowz MCP tools, under whatever prefix this session exposes.
 
+## Setting up coding clients in a project
+
+When the user asks for agent onboarding, first check `knowz repo agents --help` and `knowz repo status --json`. With CLI 0.5.17 or newer, offer `knowz repo agents` in an interactive terminal. For unattended setup confirm the intended project, profile, vault ID, clients and mode. Preview `knowz repo setup --vault ID --agents CLIENTS --participation guide --dry-run` first. Apply only authorized choices. Never enable telemetry, change client trust, or default to a personal vault.
+
+Use comma-separated claude, codex, gemini, antigravity, grok (terminal) or cursor (Grok Build desktop). Guide installs project instructions. Verify also installs native reminders where supported. Grok terminal uses explicit checks. Restart clients after reviewing settings. Use `knowz repo agents doctor`, `knowz repo agents search "topic" --json` before edits, and `knowz repo agents verify ITEM_ID --receipt KEY --contains "distinctive saved text"` after authorized updates. Pass the hook receipt to search when provided. Report unverified work. To remove managed sections preview `knowz repo agents remove --agents CLIENTS --dry-run`.
+
 ## Step 2 — Prefer structured output
 
 Every command supports `--json` (single JSON document on stdout; logs go to stderr). Prefer
@@ -115,7 +121,7 @@ version. Make the same edit another way:
 
 ## Full command inventory (summary)
 
-Written against CLI 0.5.14. A newer CLI is fine. With an older one, or when a command or flag is
+Written against CLI 0.5.17. A newer CLI is fine. With an older one, or when a command or flag is
 rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights
@@ -134,6 +140,7 @@ rejected, trust `knowz <command> --help` over this list and tell the user an upd
 | `knowz sync status\|pull\|push\|run\|conflicts\|resolve\|recover` | Local ↔ cloud sync |
 | `knowz cmek init\|status\|encrypt\|decrypt` | Model-3 CMEK |
 | `knowz repo setup\|index\|search\|graph\|context\|status` | Repo-local binding |
+| `knowz repo agents` | Guide setup, search and verify project updates |
 | `knowz recall` / `knowz capture observe\|seal\|status` / `knowz hooks install` | Agent memory |
 | `knowz up` / `knowz down` / `knowz setup` / `knowz backup` / `knowz restore` | Selfhosted / portable runtime |
 | `knowz runtime status\|logs\|doctor\|upgrade\|destroy` | Managed runtime |
