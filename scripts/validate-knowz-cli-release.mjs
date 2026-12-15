@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Compare against verified release assets, then exercise only disposable projects/HOMEs.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -28,7 +29,7 @@ assert.ok(
   options.claude && options.codex,
   "Both verified release skill assets are required.",
 );
-const expected = Object.fromEntries(
+const upstream = Object.fromEntries(
   ["claude", "codex"].map((platform) => [
     platform,
     readFileSync(options[platform], "utf8"),
@@ -49,32 +50,42 @@ const metadata = (text) => {
   );
   return { version: found[1], manifest: found[2] };
 };
-const release = metadata(expected.claude);
-assert.deepEqual(metadata(expected.codex), release);
+const release = metadata(upstream.claude);
+assert.deepEqual(metadata(upstream.codex), release);
 assert.equal(
-  readFileSync(join(packageRoot, "skills/knowz-cli/SKILL.md"), "utf8"),
-  expected.claude,
-  "Installed MCP package must include the selected released CLI skill.",
-);
-assert.equal(
-  expected.claude.split("---").slice(2).join("---"),
-  expected.codex.split("---").slice(2).join("---"),
+  upstream.claude.split("---").slice(2).join("---"),
+  upstream.codex.split("---").slice(2).join("---"),
   "Claude and Codex release bodies must match.",
 );
-assert.ok(expected.claude.includes(`npm i -g @knowzai/cli@${release.version}`));
-assert.doesNotMatch(
-  expected.codex.split("---")[1],
-  /allowed-tools|user-invocable/,
-);
+assert.ok(upstream.claude.includes(`npm i -g @knowzai/cli@${release.version}`));
+assert.doesNotMatch(upstream.codex.split("---")[1], /allowed-tools|user-invocable/);
+
+// The Claude directory requires a short, permission-neutral copy. Both plugin
+// variants support newer compatible CLIs. Pin all four inputs independently.
+const pins = JSON.parse(readFileSync(join(repo, "scripts/knowz-cli-skill-digests.json"), "utf8"));
+assert.equal(release.version, pins.version);
+assert.equal(release.manifest, pins.manifest);
+const digest = (value) => createHash("sha256").update(value).digest("hex");
+const expected = {};
 for (const [platform, path] of [
   ["claude", "knowz/skills/knowz-cli/SKILL.md"],
   ["codex", "plugins/knowz/skills/knowz-cli/SKILL.md"],
-])
-  assert.equal(
-    readFileSync(join(repo, path), "utf8"),
-    expected[platform],
-    `${platform} published source differs from the selected release.`,
-  );
+]) {
+  const text = readFileSync(join(repo, path), "utf8");
+  assert.equal(digest(upstream[platform]), pins[platform].release, platform + " release drift");
+  assert.equal(digest(text), pins[platform].plugin, platform + " plugin drift");
+  const setup = upstream[platform].match(/## Setting up coding clients in a project[\s\S]+?(?=## Step 2)/);
+  assert.ok(setup && text.includes(setup[0]), platform + " setup must match the release");
+  assert.ok(text.includes("newer CLI is fine"));
+  if (platform === "codex") assert.deepEqual(metadata(text), release);
+  else assert.ok(text.includes(`Written against CLI ${release.version}.`));
+  expected[platform] = text;
+}
+assert.equal(
+  readFileSync(join(packageRoot, "skills/knowz-cli/SKILL.md"), "utf8"),
+  expected.claude,
+  "Installed MCP package must include the reviewed Claude directory skill.",
+);
 
 const sandbox = mkdtempSync(join(tmpdir(), "knowz released skill lifecycle "));
 const write = (path, text) => {
@@ -181,7 +192,7 @@ try {
       assert.equal(
         readFileSync(skill, "utf8"),
         expected[variant],
-        `${platform} ${operation} changed the released skill bytes.`,
+        `${platform} ${operation} changed the reviewed plugin skill bytes.`,
       );
       const manifestPath = join(
         project,
@@ -205,7 +216,7 @@ try {
     preserved();
   }
   console.log(
-    `Released CLI ${release.version} skill parity and isolated Claude/Codex/Gemini lifecycle passed.`,
+    `Released CLI ${release.version} release and plugin digests plus isolated Claude/Codex/Gemini lifecycle passed.`,
   );
 } finally {
   rmSync(sandbox, { recursive: true, force: true });

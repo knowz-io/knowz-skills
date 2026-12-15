@@ -8,6 +8,7 @@ Knowz is an AI knowledge-management platform: the context layer you own. This pl
 
 - **MCP server:** `https://mcp.knowz.io/mcp` (Streamable HTTP, MCP revisions `2024-11-05` through `2026-07-28`). You sign in with your browser the first time it connects (OAuth 2.1 with PKCE and dynamic client registration). No API key to paste, nothing stored in the plugin.
 - **Skills** (all read or user-confirmed):
+  - `knowz-setup` checks connectivity and offers optional per-project guidance and verification with Knowz CLI 0.5.17+
   - `knowz-search`: semantic search across your vaults
   - `knowz-ask`: grounded Q&A with sources
   - `knowz-browse`: explore vaults, topics, and recent items
