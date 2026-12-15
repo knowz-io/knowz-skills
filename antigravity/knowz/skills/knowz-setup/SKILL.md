@@ -1,0 +1,17 @@
+---
+name: knowz-setup
+description: Check the Knowz connection and optionally configure vault-scoped project guidance or reminders in Gemini CLI or Antigravity.
+---
+
+# Set up Knowz for this project
+
+Use the Knowz MCP tools bundled with this plugin (server `mcp`; use `list_vaults`). If sign-in is needed, use the client's own browser sign-in. Never ask for a key in chat. Check the selected vault with a read-only search before continuing. Preserve the user's current routing and confirmation settings. A local skill and a server playbook must never perform the same write twice.
+
+### Optional project memory
+
+After testing the connection, offer **Skip**, **Project guidance**, or **Guidance with verification reminders**. Honor an existing choice. Skip leaves the project unchanged. MCP-only users can keep their connection. This optional feature needs Knowz CLI 0.5.17 or later. Check `knowz repo agents --help` before using it.
+
+- In a trusted project root, offer the interactive `knowz repo agents` wizard. For unattended setup, check `knowz repo status --json` and `knowz vault list --json` on the selected profile. Confirm the exact destination ID matches the chosen project vault. Stop on mismatches. Never substitute another tenant.
+- Select the user's clients from `claude,codex,gemini,antigravity,grok,cursor`. Grok Build terminal uses explicit verification. Cursor / Grok Build Agents Window supports follow-ups. Preview `knowz repo setup --vault ID --agents CLIENTS --participation guide --dry-run`. Substitute `verify` only for requested reminders. Show the files and get permission before applying without the preview flag. Leave telemetry and client trust unchanged.
+- Ask the user to review client permissions and reopen the project. Check `knowz repo agents doctor`. Report which files are configured separately from whether a hook ran. Test retrieval using `knowz repo agents search "topic" --json`, passing `--receipt KEY` if supplied by a hook. Do not upload prompts or create a test note.
+- For an authorized update, follow the normal save and duplicate checks. Run `knowz repo agents verify ITEM_ID --receipt KEY --contains "non-sensitive phrase from this update"`. Report the verified ID or pending state. Preview removal with `knowz repo agents remove --agents CLIENTS --dry-run`.

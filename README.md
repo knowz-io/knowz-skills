@@ -76,6 +76,14 @@ Search, save, and query your knowledge base without leaving your editor. Knowz a
 
 **[Knowz documentation →](./knowz/)**
 
+## Project memory for coding clients
+
+From a trusted project root run `knowz repo agents` with Knowz CLI 0.5.17 or later. Select the exact vault and clients, review the affected files, then choose whether to apply. Guidance and optional reminders are separate from tool activity capture. Existing MCP users can skip this setup.
+
+Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Window support reminders. Grok Build terminal can verify decisions with the same CLI commands. Review client permissions before starting a new session. Run `knowz repo agents doctor` to check the project. To undo the install, preview `knowz repo agents remove --agents all --dry-run` first.
+
+See the [fresh checkout walkthrough](knowz/README.md#try-it-in-a-fresh-checkout) for a read-only test and proof of an authorized save.
+
 ## KnowzCode — Structured Development
 
 Turns chaotic AI coding into a disciplined loop — analyze impact, design specs, build with tests, audit quality, ship — with an approval gate at every step. Scales from quick fixes to complex multi-file features, and works across 6 AI platforms.

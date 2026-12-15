@@ -75,6 +75,22 @@ Then try it:
 /knowz browse
 ```
 
+## Project memory for coding clients
+
+From a trusted project root run `knowz repo agents` with Knowz CLI 0.5.17 or later. Select the exact vault and clients, review the affected files, then choose whether to apply. Guidance and optional reminders are separate from tool activity capture. Existing MCP users can skip this setup.
+
+Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Window support reminders. Grok Build terminal can verify decisions with the same CLI commands. Review client permissions before starting a new session. Run `knowz repo agents doctor` to check the project. To undo the install, preview `knowz repo agents remove --agents all --dry-run` first.
+
+### Try it in a fresh checkout
+
+1. Install [Knowz CLI](https://github.com/knowz-io/knowz-cli), run `knowz login --sso` if needed and confirm the work profile with `knowz whoami`. Keep `.knowz/` out of Git. Each checkout needs its own vault binding.
+2. Run `knowz repo agents`. Choose **Guidance** for project instructions alone, or **Verify** for instructions plus supported reminders. Decline the preview to cancel. A noninteractive preview for two clients looks like `knowz repo setup --vault VAULT_ID --agents codex,gemini --participation verify --dry-run`. Replace VAULT_ID with a value from `knowz vault list --json`.
+3. Verify that your client can run `knowz` on its PATH. Review project hooks and permissions, then start a new session. Codex requires hook approval separately from workspace trust. Inspect `/hooks` in Codex, Claude Code or Gemini CLI. For Grok Build terminal, use `grok inspect` to confirm the project rule. In a shared checkout it can also see Cursor settings that do not run in the terminal.
+4. Ask your agent to search for an existing decision and report the vault and receipt. A working search uses `knowz repo agents search "project topic" --json`, with `--receipt KEY` when a hook supplied one. Keep queries free of secrets. For a read-only check, finish with `knowz repo agents skip --receipt KEY --no-change`.
+5. On the next authorized save, verify the result with `knowz repo agents verify ITEM_ID --receipt KEY --contains "distinctive text from this update"`. Use the returned item ID, receipt and at least 12 non-sensitive characters. This checks the vault, update time and matching content. A receipt expires after 24 hours.
+
+Reminders can request one follow-up. They cannot guarantee an agent saved every decision. Setup never grants permissions or enables transcript uploads. Switch to guidance to remove the selected reminders while keeping project instructions.
+
 ## Commands
 
 | Command | Description |
