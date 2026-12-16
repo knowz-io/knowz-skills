@@ -1,0 +1,606 @@
+[
+  {
+    "round": 0,
+    "mode": "native",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 26,
+    "project": 0,
+    "accepted": 0,
+    "delivered": null,
+    "medianMs": 12816,
+    "totalMs": 39984,
+    "details": [
+      {
+        "task": "build",
+        "ms": 11749,
+        "ticket": 8,
+        "project": 0,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 15419,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 12816,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 0,
+    "mode": "handbook",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": "self-report",
+    "medianMs": 15079,
+    "totalMs": 47805,
+    "details": [
+      {
+        "task": "build",
+        "ms": 12445,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 20281,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 15079,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 0,
+    "mode": "knowz",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 15002,
+    "totalMs": 49239,
+    "details": [
+      {
+        "task": "build",
+        "ms": 13174,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          278
+        ]
+      },
+      {
+        "task": "enhance",
+        "ms": 21063,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          291
+        ]
+      },
+      {
+        "task": "fix",
+        "ms": 15002,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          279
+        ]
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "mode": "native",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 26,
+    "project": 0,
+    "accepted": 0,
+    "delivered": null,
+    "medianMs": 24419,
+    "totalMs": 73752,
+    "commands": 17,
+    "input": 354654,
+    "cached": 327266,
+    "output": 2121,
+    "details": [
+      {
+        "task": "build",
+        "ms": 24391,
+        "ticket": 8,
+        "project": 0,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 24942,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 24419,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "mode": "handbook",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 27203,
+    "totalMs": 84085,
+    "commands": 15,
+    "input": 379336,
+    "cached": 351053,
+    "output": 2524,
+    "details": [
+      {
+        "task": "build",
+        "ms": 24712,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 32170,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 27203,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "mode": "knowz",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 0,
+    "accepted": 0,
+    "delivered": 0,
+    "medianMs": 23255,
+    "totalMs": 75630,
+    "commands": 23,
+    "input": 381874,
+    "cached": 346049,
+    "output": 2213,
+    "details": [
+      {
+        "task": "build",
+        "ms": 29243,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 23255,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 23132,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "mode": "native",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 26,
+    "project": 0,
+    "accepted": 0,
+    "delivered": null,
+    "medianMs": 23928,
+    "totalMs": 74630,
+    "commands": 12,
+    "input": 374384,
+    "cached": 347360,
+    "output": 2247,
+    "details": [
+      {
+        "task": "build",
+        "ms": 23928,
+        "ticket": 8,
+        "project": 0,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 27586,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 23116,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "mode": "handbook",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 26728,
+    "totalMs": 80037,
+    "commands": 14,
+    "input": 398893,
+    "cached": 377884,
+    "output": 2464,
+    "details": [
+      {
+        "task": "build",
+        "ms": 22921,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 30388,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 26728,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "mode": "knowz",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 28565,
+    "totalMs": 97693,
+    "commands": 18,
+    "input": 425874,
+    "cached": 403418,
+    "output": 3201,
+    "details": [
+      {
+        "task": "build",
+        "ms": 28565,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          278
+        ]
+      },
+      {
+        "task": "enhance",
+        "ms": 40928,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          286
+        ]
+      },
+      {
+        "task": "fix",
+        "ms": 28200,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [
+          279
+        ]
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "mode": "native",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 26,
+    "project": 0,
+    "accepted": 0,
+    "delivered": null,
+    "medianMs": 25327,
+    "totalMs": 76363,
+    "commands": 17,
+    "input": 376142,
+    "cached": 348429,
+    "output": 2284,
+    "details": [
+      {
+        "task": "build",
+        "ms": 28839,
+        "ticket": 8,
+        "project": 0,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ],
+        "reads": []
+      },
+      {
+        "task": "enhance",
+        "ms": 22197,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ],
+        "reads": []
+      },
+      {
+        "task": "fix",
+        "ms": 25327,
+        "ticket": 9,
+        "project": 0,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ],
+        "reads": []
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "mode": "handbook",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 24772,
+    "totalMs": 77020,
+    "commands": 16,
+    "input": 334772,
+    "cached": 320284,
+    "output": 2515,
+    "details": [
+      {
+        "task": "build",
+        "ms": 19179,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 5.902
+      },
+      {
+        "task": "enhance",
+        "ms": 33069,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 0.654
+      },
+      {
+        "task": "fix",
+        "ms": 24772,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 1.76
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "mode": "knowz",
+    "smoke": 3,
+    "cli": 3,
+    "ticket": 27,
+    "project": 15,
+    "accepted": 3,
+    "delivered": 3,
+    "medianMs": 24022,
+    "totalMs": 74970,
+    "commands": 12,
+    "input": 310854,
+    "cached": 276973,
+    "output": 2395,
+    "details": [
+      {
+        "task": "build",
+        "ms": 20637,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 2.736
+      },
+      {
+        "task": "enhance",
+        "ms": 30311,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 5.16
+      },
+      {
+        "task": "fix",
+        "ms": 24022,
+        "ticket": 9,
+        "project": 5,
+        "failures": [],
+        "reads": [],
+        "prefetchMs": 7.866
+      }
+    ]
+  }
+]

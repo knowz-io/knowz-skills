@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test as nodeTest } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const script = 'knowz/skills/knowz-auto/scripts/lookup.mjs';
+const helper = fileURLToPath(new URL('../' + script, import.meta.url));
+const vault = 'aa000000-0000-0000-0000-000000000001';
+const query = '--help $(touch nope) "a b"';
+const args = ['--vault', vault, '--profile', 'coding-team'];
+const local = { id: 'local-id', vaultId: vault, title: 'Local', updatedAt: '2026-01-02' };
+const live = { knowledgeId: 'live-id', vaultId: vault, title: 'Live' };
+
+nodeTest('the independently packaged Claude and Codex skills ship the same lookup', () => {
+  assert.equal(readFileSync(helper, 'utf8'), readFileSync(new URL('../plugins/' + script, import.meta.url), 'utf8'));
+});
+
+// Stub only the CLI boundary, including the different local and live JSON shapes.
+// No user profile, credentials or connection is required.
+const test = process.platform === 'win32' ? nodeTest.skip : nodeTest;
+function run(t, flags, responses, term = query) {
+  const dir = mkdtempSync(join(tmpdir(), 'knowz lookup '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'calls'), '');
+  writeFileSync(join(dir, 'knowz'), `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+fs.appendFileSync('calls', JSON.stringify(args) + '\\n');
+const value = JSON.parse(process.env.RESPONSES)[args[0] === 'local' ? 'local' : 'live'];
+if (value === 'hang') setTimeout(() => {}, 15000);
+else if (value === 'large') console.log('x'.repeat(300000));
+else if (value === 'auth') { console.error('private details'); process.exitCode = 3; }
+else if (value === 'invalid') console.log('private details');
+else console.log(JSON.stringify(value));
+`, { mode: 0o755 });
+  const result = spawnSync(process.execPath, [helper, ...flags, '--', term], {
+    cwd: dir, encoding: 'utf8', timeout: 6000,
+    env: { PATH: dir + ':' + process.env.PATH, HOME: dir, RESPONSES: JSON.stringify(responses) },
+  });
+  assert.ifError(result.error);
+  assert.doesNotMatch(result.stderr + result.stdout, /private details/);
+  const calls = readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  return { code: result.status, calls, ...(result.stdout ? JSON.parse(result.stdout) : {}) };
+}
+
+test('default is SQLite FTS only with literal query, pinned profile and vault', t => {
+  const result = run(t, args, { local: [local] });
+  assert.deepEqual(result.calls, [[
+    'local', 'search', '--driver', 'sqlite', '--mode', 'fts', '--profile', 'coding-team',
+    '--vault', vault, '--limit', '8', '--json', '--', query,
+  ]]);
+  assert.equal(result.code, 0);
+  assert.equal(result.hits[0].updatedAt, local.updatedAt);
+  assert.deepEqual(result.status, { local: 'ok' });
+});
+
+test('live-only mode skips SQLite and distinguishes successful empty results', t => {
+  const result = run(t, ['--vault', vault, '--mode', 'live'], { live: [] });
+  assert.deepEqual(result.calls, [['search', '--vault', vault, '--limit', '8', '--json', '--', query]]);
+  assert.deepEqual(result.status, { live: 'ok' });
+  assert.deepEqual(result.hits, []);
+  assert.equal(result.code, 0);
+});
+
+test('hybrid ranks overlap first, deduplicates per source, prefers live text and bounds context', t => {
+  const result = run(t, [...args, '--mode', 'hybrid'], {
+    local: [local, local, { ...local, id: 'both', title: 'Stale' }, { ...local, id: 'fifth' }],
+    live: [live, { ...live, knowledgeId: 'both', title: 'Updated', snippet: 's'.repeat(500) },
+      { ...live, knowledgeId: 'extra', title: 't'.repeat(200) }],
+  });
+  assert.equal(result.code, 0);
+  assert.equal(result.calls.length, 2);
+  for (const call of result.calls) {
+    assert.deepEqual(call.slice(-9), ['--profile', 'coding-team', '--vault', vault, '--limit', '8', '--json', '--', query]);
+  }
+  assert.deepEqual(result.hits.map(h => h.id), ['both', 'live-id', 'local-id', 'extra']);
+  assert.deepEqual(result.hits[0].sources, ['live', 'local']);
+  assert.equal(result.hits[0].title, 'Updated');
+  assert.equal(result.hits[0].snippet.length, 240);
+  assert.equal(result.hits[3].title.length, 120);
+});
+
+test('drop mismatched and unscoped hits, flag incomplete coverage on both sources', t => {
+  const result = run(t, [...args, '--mode', 'hybrid'], {
+    local: [{ ...local, vaultId: 'other' }, { ...local, vaultId: vault.toUpperCase() }],
+    live: [{ ...live, vaultId: undefined }, { ...live, knowledgeId: null }],
+  });
+  assert.deepEqual(result.status, { local: 'filtered', live: 'filtered' });
+  assert.deepEqual(result.hits.map(h => h.id), [local.id]);
+});
+
+test('a hung live search leaves usable local matches and stops at the budget', t => {
+  const result = run(t, [...args, '--mode', 'hybrid'], { local: [local], live: 'hang' });
+  assert.equal(result.code, 0);
+  assert.deepEqual(result.status, { local: 'ok', live: 'timeout' });
+  assert.deepEqual(result.hits[0].sources, ['local']);
+});
+
+test('malformed output, auth failures and excessive output are not misses or retries', t => {
+  const result = run(t, [...args, '--mode', 'hybrid'], { local: 'invalid', live: 'auth' });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.status, { local: 'invalid', live: 'auth' });
+  assert.equal(result.calls.length, 2);
+  const large = run(t, args, { local: 'large' });
+  assert.deepEqual(large.status, { local: 'oversize' });
+  assert.equal(large.calls.length, 1);
+});
+
+test('empty SQLite plus a failed live lookup is incomplete, not a clean miss', t => {
+  const result = run(t, [...args, '--mode', 'hybrid'], { local: [], live: 'auth' });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.status, { local: 'ok', live: 'auth' });
+  assert.deepEqual(result.hits, []);
+});
+
+test('bad scopes, modes and long queries never start a CLI', t => {
+  for (const flags of [[], ['--vault', 'vault name'], [...args, '--mode', 'auto'], [...args, '--api-url', 'other']]) {
+    const result = run(t, flags, {});
+    assert.equal(result.code, 2);
+    assert.deepEqual(result.calls, []);
+  }
+  assert.deepEqual(run(t, args, {}, 'a'.repeat(241)).calls, []);
+});

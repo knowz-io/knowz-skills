@@ -1,5 +1,7 @@
 # Plan — Mirroring Claude Code auto-memory into Knowz
 
+> Historical proposal. See [background memory review](background-memory.md) for the current prototype. Publishing, frontmatter stamping and remote reconciliation below remain proposals.
+
 **Status:** planning · **Date:** 2026-08-15 · **Owner:** Alex
 
 Claude Code writes durable notes about a project to

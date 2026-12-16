@@ -6,9 +6,15 @@ This policy covers the Knowz Claude Code plugins in this repository and the Know
 
 ## Data Collection
 
-The Claude Code plugins are local instruction files. They do not collect data on their own and they do not send conversation data anywhere unless a user explicitly configures or invokes a workflow that connects to an external service.
+The plugins include local instructions and an optional coding lookup helper. They do not collect data on their own and they do not send conversation data anywhere unless a user explicitly configures or invokes a workflow that connects to an external service.
 
-When users configure or use the Knowz MCP server, Knowz may receive:
+When enabled for a vault, coding lookup uses the Knowz CLI. Local mode searches the profile's SQLite store. Live and hybrid modes send short search terms and the vault ID to the configured Knowz endpoint. The helper returns matching snippets to the coding assistant and does not maintain a separate cache.
+
+With explicit approval, the optional session hook shares selected local record titles, IDs and content with the coding model at session start. The approval file in `~/.knowz-guidance` holds the project path, profile, vault, item IDs, digest and timestamp. Approval expires after seven days. Run the guidance helper's `forget` command from the project root to remove it. Revoking server access may leave local copies intact. Keep this off for material that requires live permission checks.
+
+The optional project memory watcher reads a selected folder on this machine. Its separate SQLite ledger under `~/.knowz/memory-watch` retains filenames, hashes and operational state after stopping. The watcher does not upload notes. Showing a selected note to the assistant puts its text in the assistant session. Saving knowledge from it requires a separate approved write.
+
+When users configure or use the Knowz MCP server or CLI, Knowz may receive:
 
 - Account registration details such as name, email address, and password.
 - Knowledge content that the user chooses to save, upload, import, search, or query.

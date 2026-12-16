@@ -84,6 +84,10 @@ Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Windo
 
 See the [fresh checkout walkthrough](knowz/README.md#try-it-in-a-fresh-checkout) for a read-only test and proof of an authorized save.
 
+### Optional coding context
+
+Knowz 0.16 adds vault-scoped local, live and hybrid search, reviewed session guidance and a local queue for Markdown memory changes. Each feature is opt-in. The installer leaves hooks disabled. [Set up coding context](knowz/README.md#coding-lookup-in-claude-code-and-codex) or [inspect the coding challenge results](docs/knowz-builders/README.md).
+
 ## KnowzCode — Structured Development
 
 Turns chaotic AI coding into a disciplined loop — analyze impact, design specs, build with tests, audit quality, ship — with an approval gate at every step. Scales from quick fixes to complex multi-file features, and works across 6 AI platforms.

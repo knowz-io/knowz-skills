@@ -194,6 +194,13 @@ try {
         expected[variant],
         `${platform} ${operation} changed the reviewed plugin skill bytes.`,
       );
+      for (const file of ["scripts/guidance.mjs", "scripts/memory.mjs", "scripts/lookup.mjs", "scripts/context.mjs", "scripts/imports.mjs", "scripts/rules.mjs", "references/memory.md", "references/guidance.md"]) {
+        assert.deepEqual(
+          readFileSync(join(dirname(skill), "../knowz-auto", file)),
+          readFileSync(join(repo, "knowz/skills/knowz-auto", file)),
+          platform + " installed helper drift in " + file,
+        );
+      }
       const manifestPath = join(
         project,
         platform === "claude"

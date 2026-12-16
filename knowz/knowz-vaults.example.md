@@ -9,6 +9,7 @@ Connected vaults for this project. `/knowz setup` writes this file; edit the rul
 ### Engineering Knowledge
 - **ID**: <vault-id-from-server>
 - **Connection**: cli
+- **Coding lookup**: off
 - **Description**: Architecture decisions, code patterns, conventions, and technical learnings.
 - **When to query**:
   - Before making architecture or design decisions

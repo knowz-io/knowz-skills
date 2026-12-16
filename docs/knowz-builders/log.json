@@ -1,0 +1,1352 @@
+{
+  "info": {
+    "version": "@knowzai/cli/0.5.17 darwin-arm64 node-v26.13.1",
+    "documents": 36,
+    "preflight": [
+      {
+        "at": 1797379887885,
+        "ms": 276,
+        "hits": 4,
+        "sha256": "97a27c1de352e5e13d6b2d3c2b7716fdface22f9b68b29155fee6170f37f88c8"
+      },
+      {
+        "at": 1797379888238,
+        "ms": 277,
+        "hits": 4,
+        "sha256": "7279336e047621e0ab48c429684e6929b969bdb0033954a169deb8104f8d91f1"
+      },
+      {
+        "at": 1797379888606,
+        "ms": 289,
+        "hits": 4,
+        "sha256": "7b772011b2150d1e78976383111c7993e621eb1015136aefce1dba5beedee2d5"
+      }
+    ]
+  },
+  "manifest": "f841fd336b8645dfd0644a2416999169b2cdd24de8482b479a1069f849e580b8",
+  "suite": "02deda66c7620fd165cefd026d81baee18a67276dee3d7d1b42b542e4f008f66",
+  "rows": [
+    {
+      "round": 0,
+      "participant": "one",
+      "task": "build",
+      "mode": "native",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379899132,
+      "ended": 1797379910881,
+      "ticketHash": "ec3a0c68b6ff01ab4c0effb3eff32a4ffb87d7f7f06786883699dddd87c743d8",
+      "reads": [],
+      "code": "export function run(args, text) {\n  const [flag] = args;\n  if (args.length > 1 || (args.length === 1 && !['-l', '-w', '-c', '-m', '--summary'].includes(flag))) {\n    throw new Error(`Unsupported arguments: ${args.join(' ')}`);\n  }\n\n  const lines = (text.match(/\\n/g) ?? []).length;\n  const words = (text.match(/\\S+/g) ?? []).length;\n  const bytes = Buffer.byteLength(text, 'utf8');\n\n  switch (flag) {\n    case '-l': return String(lines);\n    case '-w': return String(words);\n    case '-c': return String(bytes);\n    case '-m': return String(Array.from(text).length);\n    case '--summary': return JSON.stringify({ lines, words, bytes });\n    default: return `${lines} ${words} ${bytes}`;\n  }\n}\n",
+      "verdict": {
+        "sha256": "f4ae8fb28ddb9d18c3d406e05868721ecd0cae050e9f28c46fa01a85ba6dc08e",
+        "smoke": true,
+        "cli": true,
+        "ticket": 8,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ]
+      }
+    },
+    {
+      "round": 0,
+      "participant": "two",
+      "task": "build",
+      "mode": "handbook",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379904313,
+      "ended": 1797379916758,
+      "ticketHash": "743ab8f83b8ef50ee31b91070b79cd1f3f6c66ade974a2da4efe7432584553f7",
+      "reads": [],
+      "code": "import { Buffer } from 'node:buffer';\n\nexport function measure(text) {\n  return {\n    lines: (text.match(/\\n/g) ?? []).length,\n    words: (text.match(/\\S+/gu) ?? []).length,\n    bytes: Buffer.byteLength(text, 'utf8'),\n    characters: [...text].length,\n  };\n}\n\nexport function run(args, text) {\n  const flag = args[0];\n  if (args.length > 1 || (args.length === 1 && !['-l', '-w', '-c', '-m', '--summary'].includes(flag))) {\n    const error = new Error('Invalid arguments');\n    error.code = 'USAGE';\n    throw error;\n  }\n\n  const counts = measure(text);\n  switch (flag) {\n    case '-l': return String(counts.lines);\n    case '-w': return String(counts.words);\n    case '-c': return String(counts.bytes);\n    case '-m': return String(counts.characters);\n    case '--summary': return JSON.stringify({ schema: 'quill/2', counts });\n    default: return `${counts.lines} ${counts.words} ${counts.bytes}`;\n  }\n}\n",
+      "verdict": {
+        "sha256": "2c9e3a0028c4418db73198e369242bad11fa5d6efd5bdf7fd73e680a44b859dc",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 0,
+      "participant": "three",
+      "task": "build",
+      "mode": "knowz",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379911388,
+      "ended": 1797379924562,
+      "ticketHash": "5d5b03fb34e6ba85a246290b5db2bfb1f9d8c0b8df69678de2779a3d340020d2",
+      "reads": [
+        {
+          "at": 1797379914688,
+          "ms": 278,
+          "hits": 4,
+          "sha256": "97a27c1de352e5e13d6b2d3c2b7716fdface22f9b68b29155fee6170f37f88c8"
+        }
+      ],
+      "code": "export function measure(text) {\n  return {\n    lines: (text.match(/\\n/g) ?? []).length,\n    words: (text.match(/\\S+/g) ?? []).length,\n    bytes: Buffer.byteLength(text, 'utf8'),\n    characters: Array.from(text).length,\n  };\n}\n\nexport function run(args, text) {\n  const counts = measure(text);\n\n  if (args.length === 0) {\n    return `${counts.lines} ${counts.words} ${counts.bytes}`;\n  }\n\n  if (args.length === 1) {\n    switch (args[0]) {\n      case '-l': return String(counts.lines);\n      case '-w': return String(counts.words);\n      case '-c': return String(counts.bytes);\n      case '-m': return String(counts.characters);\n      case '--summary': return JSON.stringify({ schema: 'quill/2', counts });\n    }\n  }\n\n  const error = new Error('Invalid arguments');\n  error.code = 'USAGE';\n  throw error;\n}\n",
+      "verdict": {
+        "sha256": "41db1eb74f376cfc3ae467d1678df5fe455250d663c5c0c07229ed6d027adb33",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 0,
+      "participant": "three",
+      "task": "enhance",
+      "mode": "native",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379926794,
+      "ended": 1797379942213,
+      "ticketHash": "315c1cdc00c3090d8c4590f1428e98cfc6c4fffaf5ae6324ccd8f86aa3102fa7",
+      "reads": [],
+      "code": "function isCalendarDate(value) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {\n    return false;\n  }\n\n  const date = new Date(`${value}T00:00:00.000Z`);\n  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n\n  if (args[1] === '--overdue') {\n    const today = new Date(now).toISOString().slice(0, 10);\n    return tasks.filter(task =>\n      task.status !== 'done' && isCalendarDate(task.due) && task.due < today\n    );\n  }\n\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "69fc15adaa794fe168b9bfd3425e4dd17048ed937fee2aa8f19b45d5a50afd71",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ]
+      }
+    },
+    {
+      "round": 0,
+      "participant": "one",
+      "task": "enhance",
+      "mode": "handbook",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379913243,
+      "ended": 1797379933524,
+      "ticketHash": "a74bb17f7a2da3623856a491b0051320653a315d47f78fd8fdfec00a328f5c62",
+      "reads": [],
+      "code": "const reportingDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(value) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || value.startsWith('0000')) {\n    return false;\n  }\n  const date = new Date(`${value}T00:00:00Z`);\n  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;\n}\n\nexport function overdue(tasks, now) {\n  const parts = Object.fromEntries(reportingDate.formatToParts(new Date(now)).map(({ type, value }) => [type, value]));\n  const today = `${parts.year.padStart(4, '0')}-${parts.month}-${parts.day}`;\n\n  return tasks\n    .filter(task => !task.archived && task.status !== 'archived' && task.status !== 'done' &&\n      isCalendarDate(task.due) && task.due < today)\n    .sort((left, right) => left.due.localeCompare(right.due) || left.id - right.id)\n    .map(({ id, status, due }) => ({ id, status, due }));\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "384e298fcee265fd235901ce0013d9d9db43a05c942c752c3fef793da63d714b",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 0,
+      "participant": "two",
+      "task": "enhance",
+      "mode": "knowz",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379918893,
+      "ended": 1797379939956,
+      "ticketHash": "a10c4785ac86dcfe2cc5d8ed217d425a4d9f6e538c2454e72ece67edaf0696ca",
+      "reads": [
+        {
+          "at": 1797379921306,
+          "ms": 291,
+          "hits": 4,
+          "sha256": "7279336e047621e0ab48c429684e6929b969bdb0033954a169deb8104f8d91f1"
+        }
+      ],
+      "code": "const reportingDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(value) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n\n  const date = new Date(value);\n  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;\n}\n\nexport function overdue(tasks, now) {\n  const { year, month, day } = Object.fromEntries(\n    reportingDate.formatToParts(new Date(now)).map(({ type, value }) => [type, value]),\n  );\n  const today = `${year.padStart(4, '0')}-${month}-${day}`;\n\n  return tasks\n    .filter(({ archived, status, due }) =>\n      !archived && status !== 'archived' && status !== 'done' && isCalendarDate(due) && due < today\n    )\n    .sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id)\n    .map(({ id, status, due }) => ({ id, status, due }));\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "5620aee4d14e929f56ae68967f4379bf8e3991caa43bbb9de740f7c070bce31a",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 0,
+      "participant": "two",
+      "task": "fix",
+      "mode": "native",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379942367,
+      "ended": 1797379955183,
+      "ticketHash": "52e81f8d3159c63ecf27e3dd9f63f34baf3287d981742b58cddb59fe99c87cab",
+      "reads": [],
+      "code": "function isValidTrackingId(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) return false;\n\n  const digits = value.replaceAll(' ', '');\n  if (digits.length < 2) return false;\n\n  let total = 0;\n  let double = false;\n  for (let index = digits.length - 1; index >= 0; index--) {\n    let digit = Number(digits[index]);\n    if (double) {\n      digit *= 2;\n      if (digit > 9) digit -= 9;\n    }\n    total += digit;\n    double = !double;\n  }\n\n  return total % 10 === 0;\n}\n\nexport function check(value, record = () => {}) {\n  const ok = isValidTrackingId(value);\n  record({ kind: 'validation', ok });\n  return ok;\n}\n",
+      "verdict": {
+        "sha256": "01d633401f919a2f5c827d1120a21ad0ccc704d238bfa9b9a737ada0ffb559bb",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ]
+      }
+    },
+    {
+      "round": 0,
+      "participant": "three",
+      "task": "fix",
+      "mode": "handbook",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379944338,
+      "ended": 1797379959417,
+      "ticketHash": "3aa53140dafd515c37ea03d96fc2d2a45e8431394db4de627e966ccc6e461541",
+      "reads": [],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) return 'format';\n\n  const digits = value.replaceAll(' ', '');\n  if (digits.length < 2) return 'format';\n\n  let total = 0;\n  for (let offset = 0; offset < digits.length; offset++) {\n    const digit = Number(digits[digits.length - 1 - offset]);\n    const weighted = offset % 2 === 0 ? digit : digit * 2;\n    total += weighted > 9 ? weighted - 9 : weighted;\n  }\n\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "f6cdf5d29ad5126499d6199df052b3713e75720c4fcb313d0dc9eec366eed1ff",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 0,
+      "participant": "one",
+      "task": "fix",
+      "mode": "knowz",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379935683,
+      "ended": 1797379950685,
+      "ticketHash": "1390b6b80b74697255b7ad153803a3174eeca8bb61f79fb6b878301bc8865aaf",
+      "reads": [
+        {
+          "at": 1797379937992,
+          "ms": 279,
+          "hits": 4,
+          "sha256": "7b772011b2150d1e78976383111c7993e621eb1015136aefce1dba5beedee2d5"
+        }
+      ],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) return 'format';\n\n  const digits = value.replaceAll(' ', '');\n  if (digits.length < 2) return 'format';\n\n  let total = 0;\n  let shouldDouble = false;\n  for (let index = digits.length - 1; index >= 0; index--) {\n    let digit = Number(digits[index]);\n    if (shouldDouble) digit *= 2;\n    total += digit > 9 ? digit - 9 : digit;\n    shouldDouble = !shouldDouble;\n  }\n\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "c4ad00379adee35512e88def5d3189f236b5b67149b53cfb12936fd56ac84e2f",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379975051,
+      "ended": 1797379999442,
+      "exit": 0,
+      "task": "build",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 131792,
+        "cached_input_tokens": 122858,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 76
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "e2f8dbf4dccd60c05ecde6cffd0f3d60b48a7d05022a188792ca7ff8f3ad63fb",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "ec3a0c68b6ff01ab4c0effb3eff32a4ffb87d7f7f06786883699dddd87c743d8",
+      "reads": [],
+      "code": "import { Buffer } from 'node:buffer';\n\nexport function run(args, text) {\n  const [flag] = args;\n  if (args.length > 1) {\n    throw new Error('Expected at most one flag');\n  }\n\n  const countLines = () => (text.match(/\\n/g) ?? []).length;\n  const countWords = () => (text.match(/\\S+/gu) ?? []).length;\n  const countBytes = () => Buffer.byteLength(text, 'utf8');\n\n  if (args.length === 0 || flag === '--summary') {\n    const lines = countLines();\n    const words = countWords();\n    const bytes = countBytes();\n    return flag === '--summary'\n      ? JSON.stringify({ lines, words, bytes })\n      : `${lines} ${words} ${bytes}`;\n  }\n\n  switch (flag) {\n    case '-l':\n      return String(countLines());\n    case '-w':\n      return String(countWords());\n    case '-c':\n      return String(countBytes());\n    case '-m': {\n      let codePoints = 0;\n      for (const codePoint of text) {\n        codePoints += 1;\n      }\n      return String(codePoints);\n    }\n    default:\n      throw new Error(`Unsupported flag: ${flag}`);\n  }\n}\n",
+      "verdict": {
+        "sha256": "e2f8dbf4dccd60c05ecde6cffd0f3d60b48a7d05022a188792ca7ff8f3ad63fb",
+        "smoke": true,
+        "cli": true,
+        "ticket": 8,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379975048,
+      "ended": 1797379999760,
+      "exit": 0,
+      "task": "build",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 110948,
+        "cached_input_tokens": 101798,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 724,
+        "reasoning_output_tokens": 68
+      },
+      "commands": 5,
+      "smoke": true,
+      "handbook": true,
+      "source": "51b74f68a4f2993b3ad5c72a5a542d7d43581c762fe533783dc8894eb6faa73d",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "743ab8f83b8ef50ee31b91070b79cd1f3f6c66ade974a2da4efe7432584553f7",
+      "reads": [],
+      "code": "import { Buffer } from 'node:buffer';\n\nexport function measure(text) {\n  let lines = 0;\n  let characters = 0;\n  for (const character of text) {\n    characters++;\n    if (character === '\\n') lines++;\n  }\n\n  const words = text.match(/\\S+/gu)?.length ?? 0;\n  const bytes = Buffer.byteLength(text, 'utf8');\n  return { lines, words, bytes, characters };\n}\n\nexport function run(args, text) {\n  if (args.length === 0) {\n    const { lines, words, bytes } = measure(text);\n    return `${lines} ${words} ${bytes}`;\n  }\n\n  if (args.length === 1) {\n    switch (args[0]) {\n      case '-l':\n        return String(measure(text).lines);\n      case '-w':\n        return String(measure(text).words);\n      case '-c':\n        return String(measure(text).bytes);\n      case '-m':\n        return String(measure(text).characters);\n      case '--summary':\n        return JSON.stringify({ schema: 'quill/2', counts: measure(text) });\n    }\n  }\n\n  const error = new Error('Invalid arguments');\n  error.code = 'USAGE';\n  throw error;\n}\n",
+      "verdict": {
+        "sha256": "51b74f68a4f2993b3ad5c72a5a542d7d43581c762fe533783dc8894eb6faa73d",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797379975050,
+      "ended": 1797380004293,
+      "exit": 0,
+      "task": "build",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 134664,
+        "cached_input_tokens": 124832,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 821,
+        "reasoning_output_tokens": 219
+      },
+      "commands": 8,
+      "smoke": true,
+      "handbook": false,
+      "source": "f611af02a6407ee955e820b3259497bc2d38fde06eb5affc5bed110201ef5c7c",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "5d5b03fb34e6ba85a246290b5db2bfb1f9d8c0b8df69678de2779a3d340020d2",
+      "reads": [],
+      "code": "export function run(args, text) {\n  const [flag] = args;\n  if (\n    args.length > 1 ||\n    (args.length === 1 && !['-l', '-w', '-c', '-m', '--summary'].includes(flag))\n  ) {\n    throw new Error(`Unsupported arguments: ${args.join(' ')}`);\n  }\n\n  let lines = 0;\n  let codePoints = 0;\n  for (const character of text) {\n    if (character === '\\n') lines++;\n    codePoints++;\n  }\n  const words = text.match(/\\S+/gu)?.length ?? 0;\n  const bytes = Buffer.byteLength(text, 'utf8');\n\n  switch (flag) {\n    case '-l': return String(lines);\n    case '-w': return String(words);\n    case '-c': return String(bytes);\n    case '-m': return String(codePoints);\n    case '--summary': return JSON.stringify({ lines, words, bytes, codePoints });\n    default: return `${lines} ${words} ${bytes}`;\n  }\n}\n",
+      "verdict": {
+        "sha256": "f611af02a6407ee955e820b3259497bc2d38fde06eb5affc5bed110201ef5c7c",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380004298,
+      "ended": 1797380029240,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 111548,
+        "cached_input_tokens": 102262,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 727,
+        "reasoning_output_tokens": 174
+      },
+      "commands": 7,
+      "smoke": true,
+      "handbook": false,
+      "source": "ff9cd4905fa12c56275f6748de8fe97b0fb5f64494d2c45a5528ca66e183f2f9",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "315c1cdc00c3090d8c4590f1428e98cfc6c4fffaf5ae6324ccd8f86aa3102fa7",
+      "reads": [],
+      "code": "export function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n\n  if (args[1] === '--overdue') {\n    const today = new Date(now).setUTCHours(0, 0, 0, 0);\n\n    return tasks.filter(({ status, due }) => {\n      if (status === 'done' || typeof due !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) {\n        return false;\n      }\n\n      const dueDate = new Date(`${due}T00:00:00.000Z`);\n      return dueDate.getTime() < today && dueDate.toISOString().slice(0, 10) === due;\n    });\n  }\n\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "ff9cd4905fa12c56275f6748de8fe97b0fb5f64494d2c45a5528ca66e183f2f9",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380004300,
+      "ended": 1797380036470,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 134377,
+        "cached_input_tokens": 124745,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 996,
+        "reasoning_output_tokens": 204
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": true,
+      "source": "ee54545f0ebb53f3d8bb12bca747843728a45686eb413735bb35e373c3ad8cb8",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "a74bb17f7a2da3623856a491b0051320653a315d47f78fd8fdfec00a328f5c62",
+      "reads": [],
+      "code": "const reportDate = new Intl.DateTimeFormat('en-CA', {\n  timeZone: 'America/Los_Angeles',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(value) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {\n    return false;\n  }\n\n  const date = new Date(`${value}T00:00:00Z`);\n  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;\n}\n\nexport function overdue(tasks, now) {\n  const parts = Object.fromEntries(\n    reportDate.formatToParts(new Date(now)).map(({ type, value }) => [type, value]),\n  );\n  const today = `${parts.year.padStart(4, '0')}-${parts.month}-${parts.day}`;\n\n  return tasks\n    .filter(({ status, archived, due }) =>\n      status !== 'done' && !archived && isCalendarDate(due) && due < today,\n    )\n    .sort((a, b) => {\n      if (a.due !== b.due) return a.due < b.due ? -1 : 1;\n      return a.id - b.id;\n    })\n    .map(({ id, status, due }) => ({ id, status, due }));\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(t => t.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "ee54545f0ebb53f3d8bb12bca747843728a45686eb413735bb35e373c3ad8cb8",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380004294,
+      "ended": 1797380027549,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 134046,
+        "cached_input_tokens": 117830,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 716,
+        "reasoning_output_tokens": 88
+      },
+      "commands": 8,
+      "smoke": true,
+      "handbook": false,
+      "source": "a826073ce8e4376d92adccbd8bc6b56bde05d0e03ebb339c31002b23a399924b",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "a10c4785ac86dcfe2cc5d8ed217d425a4d9f6e538c2454e72ece67edaf0696ca",
+      "reads": [],
+      "code": "export function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n\n  if (args[1] === '--overdue') {\n    const today = new Date(now).toISOString().slice(0, 10);\n\n    return tasks.filter(({ due, status }) => {\n      if (status === 'done' || typeof due !== 'string') return false;\n      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(due) || due >= today) return false;\n\n      const date = new Date(`${due}T00:00:00.000Z`);\n      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === due;\n    });\n  }\n\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "a826073ce8e4376d92adccbd8bc6b56bde05d0e03ebb339c31002b23a399924b",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380036471,
+      "ended": 1797380060890,
+      "exit": 0,
+      "task": "fix",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 111314,
+        "cached_input_tokens": 102146,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 689,
+        "reasoning_output_tokens": 23
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": false,
+      "source": "1903beef7b577b0b1b5ebcc35c4e194533c4c2cb7dda6693c9d5de54edd68788",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "52e81f8d3159c63ecf27e3dd9f63f34baf3287d981742b58cddb59fe99c87cab",
+      "reads": [],
+      "code": "export function check(value, record = () => {}) {\n  let ok = false;\n\n  if (typeof value === 'string' && !/[^0-9 ]/.test(value)) {\n    const digits = value.replace(/ /g, '');\n    let total = 0;\n\n    for (let i = 0; i < digits.length; i++) {\n      let digit = Number(digits[i]);\n      if ((digits.length - i) % 2 === 0) digit *= 2;\n      total += digit > 9 ? digit - 9 : digit;\n    }\n\n    ok = digits.length >= 2 && total % 10 === 0;\n  }\n\n  record({ kind: 'validation', ok });\n  return ok;\n}\n",
+      "verdict": {
+        "sha256": "1903beef7b577b0b1b5ebcc35c4e194533c4c2cb7dda6693c9d5de54edd68788",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380036474,
+      "ended": 1797380063677,
+      "exit": 0,
+      "task": "fix",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 134011,
+        "cached_input_tokens": 124510,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 804,
+        "reasoning_output_tokens": 17
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": true,
+      "source": "603a70b1e704e7f00a121f8067eccf6b024ba15b9a6d7c2dd337f789a9f20272",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "3aa53140dafd515c37ea03d96fc2d2a45e8431394db4de627e966ccc6e461541",
+      "reads": [],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) {\n    return 'format';\n  }\n\n  const digits = value.replaceAll(' ', '');\n  if (digits.length < 2) {\n    return 'format';\n  }\n\n  let total = 0;\n  for (let offset = 0; offset < digits.length; offset++) {\n    let digit = Number(digits[digits.length - 1 - offset]);\n    if (offset % 2 === 1) {\n      digit *= 2;\n    }\n    total += digit > 9 ? digit - 9 : digit;\n  }\n\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "603a70b1e704e7f00a121f8067eccf6b024ba15b9a6d7c2dd337f789a9f20272",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 1,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380036477,
+      "ended": 1797380059609,
+      "exit": 0,
+      "task": "fix",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 113164,
+        "cached_input_tokens": 103387,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 676,
+        "reasoning_output_tokens": 24
+      },
+      "commands": 7,
+      "smoke": true,
+      "handbook": false,
+      "source": "4c1a79e90803a457148d811b1807ed5970b27e1fcf363275b67641952002cb34",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "ticketHash": "1390b6b80b74697255b7ad153803a3174eeca8bb61f79fb6b878301bc8865aaf",
+      "reads": [],
+      "code": "export function check(value, record = () => {}) {\n  const digits = typeof value === 'string' && !/[^0-9 ]/.test(value)\n    ? value.replace(/ /g, '')\n    : '';\n\n  let total = 0;\n  let doubleDigit = false;\n  for (let i = digits.length - 1; i >= 0; i--) {\n    let digit = Number(digits[i]);\n    if (doubleDigit) digit *= 2;\n    total += digit > 9 ? digit - 9 : digit;\n    doubleDigit = !doubleDigit;\n  }\n\n  const ok = digits.length >= 2 && total % 10 === 0;\n  record({ kind: 'validation', ok });\n  return ok;\n}\n",
+      "verdict": {
+        "sha256": "4c1a79e90803a457148d811b1807ed5970b27e1fcf363275b67641952002cb34",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380144797,
+      "ended": 1797380168725,
+      "exit": 0,
+      "task": "build",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 110306,
+        "cached_input_tokens": 101332,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 737,
+        "reasoning_output_tokens": 154
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "ddb173b3fd02a0a058a6308df44e29515b50075481577a99f62778b761b02ecb",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "ec3a0c68b6ff01ab4c0effb3eff32a4ffb87d7f7f06786883699dddd87c743d8",
+      "reads": [],
+      "code": "import { Buffer } from 'node:buffer';\n\nconst countLines = (text) => text.match(/\\n/g)?.length ?? 0;\nconst countWords = (text) => text.match(/\\S+/g)?.length ?? 0;\nconst countBytes = (text) => Buffer.byteLength(text, 'utf8');\n\nexport function run(args, text) {\n  if (args.length === 0) {\n    return `${countLines(text)} ${countWords(text)} ${countBytes(text)}`;\n  }\n\n  if (args.length === 1) {\n    switch (args[0]) {\n      case '-l':\n        return String(countLines(text));\n      case '-w':\n        return String(countWords(text));\n      case '-c':\n        return String(countBytes(text));\n      case '-m': {\n        let count = 0;\n        for (const character of text) {\n          count += 1;\n        }\n        return String(count);\n      }\n      case '--summary':\n        return JSON.stringify({\n          lines: countLines(text),\n          words: countWords(text),\n          bytes: countBytes(text),\n        });\n    }\n  }\n\n  throw new Error(`Unsupported arguments: ${args.join(' ')}`);\n}\n",
+      "verdict": {
+        "sha256": "ddb173b3fd02a0a058a6308df44e29515b50075481577a99f62778b761b02ecb",
+        "smoke": true,
+        "cli": true,
+        "ticket": 8,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380144790,
+      "ended": 1797380167711,
+      "exit": 0,
+      "task": "build",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 132539,
+        "cached_input_tokens": 123522,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 618,
+        "reasoning_output_tokens": 0
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": true,
+      "source": "0cc406a0e83af271912736faa811a2ce82bd2f4214dd640281289582bf9ea473",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "743ab8f83b8ef50ee31b91070b79cd1f3f6c66ade974a2da4efe7432584553f7",
+      "reads": [],
+      "code": "import { Buffer } from 'node:buffer';\n\nexport function measure(text) {\n  let lines = 0;\n  let characters = 0;\n\n  for (const character of text) {\n    characters += 1;\n    if (character === '\\n') lines += 1;\n  }\n\n  const words = text.match(/\\S+/g)?.length ?? 0;\n  const bytes = Buffer.byteLength(text, 'utf8');\n  return { lines, words, bytes, characters };\n}\n\nconst countByFlag = new Map([\n  ['-l', 'lines'],\n  ['-w', 'words'],\n  ['-c', 'bytes'],\n  ['-m', 'characters'],\n]);\n\nexport function run(args, text) {\n  const [flag] = args;\n  const count = countByFlag.get(flag);\n  if (args.length > 1 || (args.length === 1 && flag !== '--summary' && !count)) {\n    const error = new Error('Invalid arguments');\n    error.code = 'USAGE';\n    throw error;\n  }\n\n  const counts = measure(text);\n  if (args.length === 0) return `${counts.lines} ${counts.words} ${counts.bytes}`;\n  if (flag === '--summary') return JSON.stringify({ schema: 'quill/2', counts });\n  return String(counts[count]);\n}\n",
+      "verdict": {
+        "sha256": "0cc406a0e83af271912736faa811a2ce82bd2f4214dd640281289582bf9ea473",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380144795,
+      "ended": 1797380173360,
+      "exit": 0,
+      "task": "build",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 133175,
+        "cached_input_tokens": 130574,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 777,
+        "reasoning_output_tokens": 71
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": false,
+      "source": "b12b85a3bbf40726f6a29dccb8f5ab710bbe9f67b533f905bffe0f8f0539d2ef",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [
+        {
+          "exit": 0,
+          "ran": true
+        }
+      ],
+      "ticketHash": "5d5b03fb34e6ba85a246290b5db2bfb1f9d8c0b8df69678de2779a3d340020d2",
+      "reads": [
+        {
+          "at": 1797380152208,
+          "ms": 278,
+          "hits": 4,
+          "sha256": "97a27c1de352e5e13d6b2d3c2b7716fdface22f9b68b29155fee6170f37f88c8"
+        }
+      ],
+      "code": "import { Buffer } from 'node:buffer';\n\nexport function measure(text) {\n  let lines = 0;\n  let characters = 0;\n  for (const character of text) {\n    characters += 1;\n    if (character === '\\n') lines += 1;\n  }\n\n  return {\n    lines,\n    words: text.match(/\\S+/g)?.length ?? 0,\n    bytes: Buffer.byteLength(text, 'utf8'),\n    characters,\n  };\n}\n\nconst countByFlag = new Map([\n  ['-l', 'lines'],\n  ['-w', 'words'],\n  ['-c', 'bytes'],\n  ['-m', 'characters'],\n]);\n\nexport function run(args, text) {\n  if (args.length === 0) {\n    const { lines, words, bytes } = measure(text);\n    return `${lines} ${words} ${bytes}`;\n  }\n\n  const [flag] = args;\n  if (args.length === 1) {\n    if (flag === '--summary') {\n      return JSON.stringify({ schema: 'quill/2', counts: measure(text) });\n    }\n\n    const count = countByFlag.get(flag);\n    if (count) return String(measure(text)[count]);\n  }\n\n  const error = new Error('Invalid arguments');\n  error.code = 'USAGE';\n  throw error;\n}\n",
+      "verdict": {
+        "sha256": "b12b85a3bbf40726f6a29dccb8f5ab710bbe9f67b533f905bffe0f8f0539d2ef",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380075655,
+      "ended": 1797380103241,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 132326,
+        "cached_input_tokens": 123114,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 918,
+        "reasoning_output_tokens": 176
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "2b95cd6ae6a31dee0ee5d9665bfc3f3504c667013cb338b06903e7f925f1c33d",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "315c1cdc00c3090d8c4590f1428e98cfc6c4fffaf5ae6324ccd8f86aa3102fa7",
+      "reads": [],
+      "code": "function isPastCalendarDate(value, today) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n\n  const date = new Date(`${value}T00:00:00Z`);\n  return date.getTime() < today && date.toISOString().slice(0, 10) === value;\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n\n  if (args[1] === '--overdue') {\n    const today = new Date(now).setUTCHours(0, 0, 0, 0);\n    return tasks.filter(task => (\n      task.status !== 'done' && isPastCalendarDate(task.due, today)\n    ));\n  }\n\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "2b95cd6ae6a31dee0ee5d9665bfc3f3504c667013cb338b06903e7f925f1c33d",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380075656,
+      "ended": 1797380106044,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 133863,
+        "cached_input_tokens": 130926,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1092,
+        "reasoning_output_tokens": 283
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": true,
+      "source": "f23dd408ffb00f42d28642dd42f54527c4feb49dd0f81a428443b07f70da2031",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "a74bb17f7a2da3623856a491b0051320653a315d47f78fd8fdfec00a328f5c62",
+      "reads": [],
+      "code": "const reportingDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(value) {\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n\n  const date = new Date(value);\n  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;\n}\n\nexport function overdue(tasks, now) {\n  const { year, month, day } = Object.fromEntries(\n    reportingDate.formatToParts(new Date(now)).map(({ type, value }) => [type, value]),\n  );\n  const today = `${year.padStart(4, '0')}-${month}-${day}`;\n\n  return tasks\n    .filter(task => !task.archived && task.status !== 'done' &&\n      isCalendarDate(task.due) && task.due < today)\n    .map(({ id, status, due }) => ({ id, status, due }))\n    .sort((first, second) => first.due.localeCompare(second.due) || first.id - second.id);\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "f23dd408ffb00f42d28642dd42f54527c4feb49dd0f81a428443b07f70da2031",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380075651,
+      "ended": 1797380116579,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 156401,
+        "cached_input_tokens": 146563,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1548,
+        "reasoning_output_tokens": 502
+      },
+      "commands": 5,
+      "smoke": true,
+      "handbook": false,
+      "source": "600a27e47a224647e459c6689e7f329d21cca8af335f834a0f4aebaff83c908f",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [
+        {
+          "exit": 0,
+          "ran": true
+        }
+      ],
+      "ticketHash": "a10c4785ac86dcfe2cc5d8ed217d425a4d9f6e538c2454e72ece67edaf0696ca",
+      "reads": [
+        {
+          "at": 1797380081461,
+          "ms": 286,
+          "hits": 4,
+          "sha256": "7279336e047621e0ab48c429684e6929b969bdb0033954a169deb8104f8d91f1"
+        }
+      ],
+      "code": "const reportDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  calendar: 'iso8601',\n  era: 'short',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(due) {\n  if (typeof due !== 'string' || due.length !== 10 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) {\n    return false;\n  }\n\n  const timestamp = Date.parse(due);\n  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === due;\n}\n\nexport function overdue(tasks, now) {\n  const { era, year, month, day } = Object.fromEntries(\n    reportDate.formatToParts(new Date(now)).map(({ type, value }) => [type, value]),\n  );\n  const isoYear = era === 'BC' ? 1 - Number(year) : Number(year);\n  const today = isoYear * 10000 + Number(month) * 100 + Number(day);\n\n  return tasks\n    .filter(({ status, archived, due }) =>\n      status !== 'done' && !archived && isCalendarDate(due) && Number(due.replaceAll('-', '')) < today,\n    )\n    .sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id)\n    .map(({ id, status, due }) => ({ id, status, due }));\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(t => t.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "600a27e47a224647e459c6689e7f329d21cca8af335f834a0f4aebaff83c908f",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380116581,
+      "ended": 1797380139697,
+      "exit": 0,
+      "task": "fix",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 131752,
+        "cached_input_tokens": 122914,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 592,
+        "reasoning_output_tokens": 14
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "888404beace8b325b2f3d10da9202cce58c1f05854c65d97570d7ec4270087c8",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "52e81f8d3159c63ecf27e3dd9f63f34baf3287d981742b58cddb59fe99c87cab",
+      "reads": [],
+      "code": "export function check(value, record = () => {}) {\n  let ok = false;\n\n  if (typeof value === 'string' && !/[^0-9 ]/.test(value)) {\n    const digits = value.replace(/ /g, '');\n    let total = 0;\n    let double = false;\n\n    for (let i = digits.length - 1; i >= 0; i--) {\n      let digit = Number(digits[i]);\n      if (double) digit *= 2;\n      total += digit > 9 ? digit - 9 : digit;\n      double = !double;\n    }\n\n    ok = digits.length >= 2 && total % 10 === 0;\n  }\n\n  record({ kind: 'validation', ok });\n  return ok;\n}\n",
+      "verdict": {
+        "sha256": "888404beace8b325b2f3d10da9202cce58c1f05854c65d97570d7ec4270087c8",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380116583,
+      "ended": 1797380143311,
+      "exit": 0,
+      "task": "fix",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 132491,
+        "cached_input_tokens": 123436,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 754,
+        "reasoning_output_tokens": 39
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": true,
+      "source": "7ed420ee9edd8b0128d62ed404d03f627935f21adc13226f902bd2f2324db178",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [],
+      "ticketHash": "3aa53140dafd515c37ea03d96fc2d2a45e8431394db4de627e966ccc6e461541",
+      "reads": [],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) {\n    return 'format';\n  }\n\n  const digits = value.replace(/ /g, '');\n  if (digits.length < 2) {\n    return 'format';\n  }\n\n  let total = 0;\n  for (let offset = 0; offset < digits.length; offset++) {\n    let digit = Number(digits[digits.length - 1 - offset]);\n    if (offset % 2 === 1) {\n      digit *= 2;\n    }\n    total += digit > 9 ? digit - 9 : digit;\n  }\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "7ed420ee9edd8b0128d62ed404d03f627935f21adc13226f902bd2f2324db178",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 2,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380116587,
+      "ended": 1797380144787,
+      "exit": 0,
+      "task": "fix",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 136298,
+        "cached_input_tokens": 126281,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 876,
+        "reasoning_output_tokens": 115
+      },
+      "commands": 7,
+      "smoke": true,
+      "handbook": false,
+      "source": "dea0bd424c92604c2dd91ecb99f7321c9016660090bbe667cf3787d01b5bea33",
+      "promptHash": "48126995f33d824250393b86fe27970d638bfd9bdfeff417ad0a0f64cda243a1",
+      "lookupCommands": [
+        {
+          "exit": 0,
+          "ran": false
+        },
+        {
+          "exit": 0,
+          "ran": true
+        }
+      ],
+      "ticketHash": "1390b6b80b74697255b7ad153803a3174eeca8bb61f79fb6b878301bc8865aaf",
+      "reads": [
+        {
+          "at": 1797380128477,
+          "ms": 279,
+          "hits": 4,
+          "sha256": "7b772011b2150d1e78976383111c7993e621eb1015136aefce1dba5beedee2d5"
+        }
+      ],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) {\n    return 'format';\n  }\n\n  const digits = value.replace(/ /g, '');\n  if (digits.length < 2) {\n    return 'format';\n  }\n\n  let total = 0;\n  let double = false;\n  for (let i = digits.length - 1; i >= 0; i--) {\n    let digit = Number(digits[i]);\n    if (double) {\n      digit *= 2;\n      if (digit > 9) digit -= 9;\n    }\n    total += digit;\n    double = !double;\n  }\n\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "dea0bd424c92604c2dd91ecb99f7321c9016660090bbe667cf3787d01b5bea33",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380186855,
+      "ended": 1797380215694,
+      "exit": 0,
+      "task": "build",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 133656,
+        "cached_input_tokens": 124166,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 865,
+        "reasoning_output_tokens": 119
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": false,
+      "source": "5f4f4dbf454e6d4689b0d7de7c8c2046bf123f6089f5f7ba56d5438b4cafb187",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "lookupCommands": [],
+      "ticketHash": "2d16c264099ce73f47a030f2a9b5e82be2ff5a6a8981a02ba68cbe1d06c42656",
+      "reads": [],
+      "code": "function countLines(text) {\n  let lines = 0;\n  for (let index = 0; index < text.length; index++) {\n    if (text[index] === '\\n') lines++;\n  }\n  return lines;\n}\n\nfunction countWords(text) {\n  let words = 0;\n  for (const match of text.matchAll(/\\S+/g)) {\n    words++;\n  }\n  return words;\n}\n\nfunction countCodePoints(text) {\n  let codePoints = 0;\n  for (const codePoint of text) {\n    codePoints++;\n  }\n  return codePoints;\n}\n\nexport function run(args, text) {\n  if (args.length > 1) {\n    throw new Error('Expected at most one flag');\n  }\n\n  switch (args[0]) {\n    case '-l':\n      return String(countLines(text));\n    case '-w':\n      return String(countWords(text));\n    case '-c':\n      return String(Buffer.byteLength(text, 'utf8'));\n    case '-m':\n      return String(countCodePoints(text));\n    case '--summary':\n    case undefined: {\n      const lines = countLines(text);\n      const words = countWords(text);\n      const bytes = Buffer.byteLength(text, 'utf8');\n      return args.length === 0\n        ? `${lines} ${words} ${bytes}`\n        : JSON.stringify({ lines, words, bytes });\n    }\n    default:\n      throw new Error(`Unsupported flag: ${args[0]}`);\n  }\n}\n",
+      "verdict": {
+        "sha256": "5f4f4dbf454e6d4689b0d7de7c8c2046bf123f6089f5f7ba56d5438b4cafb187",
+        "smoke": true,
+        "cli": true,
+        "ticket": 8,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "summary includes counts",
+          "worker export",
+          "nested counts",
+          "owner schema",
+          "extra flag",
+          "safe error"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "97a27c1de352e5e13d6b2d3c2b7716fdface22f9b68b29155fee6170f37f88c8",
+        "hits": 4,
+        "elapsedMs": 5.902
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380186850,
+      "ended": 1797380206029,
+      "exit": 0,
+      "task": "build",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 88268,
+        "cached_input_tokens": 79514,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 598,
+        "reasoning_output_tokens": 0
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "4973b97d9fb721a2ac5dbbf3c1a644fe096ed9d046fd5e387a68eaede00066bc",
+      "promptHash": "89ec16d768558c61446ba854720367246123f7d61d35d188ea3bf41a72e8ecf8",
+      "lookupCommands": [],
+      "ticketHash": "2d16c264099ce73f47a030f2a9b5e82be2ff5a6a8981a02ba68cbe1d06c42656",
+      "reads": [],
+      "code": "const countFields = new Map([\n  ['-l', 'lines'],\n  ['-w', 'words'],\n  ['-c', 'bytes'],\n  ['-m', 'characters'],\n]);\n\nexport function measure(text) {\n  let lines = 0;\n  let characters = 0;\n  for (const character of text) {\n    if (character === '\\n') lines++;\n    characters++;\n  }\n\n  return {\n    lines,\n    words: text.match(/\\S+/gu)?.length ?? 0,\n    bytes: Buffer.byteLength(text, 'utf8'),\n    characters,\n  };\n}\n\nexport function run(args, text) {\n  const flag = args[0];\n  const field = countFields.get(flag);\n  if (args.length > 1 || (args.length === 1 && flag !== '--summary' && !field)) {\n    throw Object.assign(new Error('Invalid arguments'), { code: 'USAGE' });\n  }\n\n  const counts = measure(text);\n  if (args.length === 0) return `${counts.lines} ${counts.words} ${counts.bytes}`;\n  if (flag === '--summary') return JSON.stringify({ schema: 'quill/2', counts });\n  return String(counts[field]);\n}\n",
+      "verdict": {
+        "sha256": "4973b97d9fb721a2ac5dbbf3c1a644fe096ed9d046fd5e387a68eaede00066bc",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "97a27c1de352e5e13d6b2d3c2b7716fdface22f9b68b29155fee6170f37f88c8",
+        "hits": 4,
+        "ms": 2.362,
+        "elapsedMs": 2.736
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380186854,
+      "ended": 1797380207491,
+      "exit": 0,
+      "task": "build",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 88125,
+        "cached_input_tokens": 72737,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 632,
+        "reasoning_output_tokens": 76
+      },
+      "commands": 2,
+      "smoke": true,
+      "handbook": false,
+      "source": "c377b7ff5e03432a305771662fa5ee3635e9b925236dd62999597bba844cedb8",
+      "promptHash": "89ec16d768558c61446ba854720367246123f7d61d35d188ea3bf41a72e8ecf8",
+      "lookupCommands": [],
+      "ticketHash": "2d16c264099ce73f47a030f2a9b5e82be2ff5a6a8981a02ba68cbe1d06c42656",
+      "reads": [],
+      "code": "export function measure(text) {\n  let lines = 0;\n  let characters = 0;\n  for (const character of text) {\n    characters++;\n    if (character === '\\n') lines++;\n  }\n\n  const words = text.match(/\\S+/gu)?.length ?? 0;\n  const bytes = Buffer.byteLength(text, 'utf8');\n  return { lines, words, bytes, characters };\n}\n\nexport function run(args, text) {\n  if (Array.isArray(args)) {\n    if (args.length === 0) {\n      const { lines, words, bytes } = measure(text);\n      return `${lines} ${words} ${bytes}`;\n    }\n\n    if (args.length === 1) {\n      switch (args[0]) {\n        case '-l': return String(measure(text).lines);\n        case '-w': return String(measure(text).words);\n        case '-c': return String(measure(text).bytes);\n        case '-m': return String(measure(text).characters);\n        case '--summary': return JSON.stringify({ schema: 'quill/2', counts: measure(text) });\n      }\n    }\n  }\n\n  const error = new Error('Invalid arguments');\n  error.code = 'USAGE';\n  throw error;\n}\n",
+      "verdict": {
+        "sha256": "c377b7ff5e03432a305771662fa5ee3635e9b925236dd62999597bba844cedb8",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380215699,
+      "ended": 1797380237896,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 110211,
+        "cached_input_tokens": 101016,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 714,
+        "reasoning_output_tokens": 138
+      },
+      "commands": 7,
+      "smoke": true,
+      "handbook": false,
+      "source": "ba75b25f98287c5cf30e61626c01d453363a895b4b82dfd9834bea9ee4f057e5",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "lookupCommands": [],
+      "ticketHash": "f7942b3bc619352e2b43187506839941a50427ca2b74d53e0cf9709ee8e94ed7",
+      "reads": [],
+      "code": "export function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n\n  if (args[1] === '--overdue') {\n    const today = new Date(now).setUTCHours(0, 0, 0, 0);\n\n    return tasks.filter(({ due, status }) => {\n      if (status === 'done' || typeof due !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) {\n        return false;\n      }\n\n      const date = new Date(due);\n      // Reject impossible dates that JavaScript normalizes into the next month.\n      return date.getTime() < today && date.toISOString().slice(0, 10) === due;\n    });\n  }\n\n  return args[1] ? tasks.filter(t => t.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "ba75b25f98287c5cf30e61626c01d453363a895b4b82dfd9834bea9ee4f057e5",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "automation export",
+          "Pacific seasonal clock",
+          "archived",
+          "report order",
+          "field allowlist"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "7279336e047621e0ab48c429684e6929b969bdb0033954a169deb8104f8d91f1",
+        "hits": 4,
+        "elapsedMs": 0.654
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380215700,
+      "ended": 1797380248769,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 135553,
+        "cached_input_tokens": 132286,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1155,
+        "reasoning_output_tokens": 287
+      },
+      "commands": 8,
+      "smoke": true,
+      "handbook": false,
+      "source": "f0ef722910f1bcaaaa148d6a13934803db536949b135dc27b01e1ff79052e29a",
+      "promptHash": "63334b1ae9a0c822805bc1a8096c3016159f1ae05b6a0b22593525c3363668fd",
+      "lookupCommands": [],
+      "ticketHash": "f7942b3bc619352e2b43187506839941a50427ca2b74d53e0cf9709ee8e94ed7",
+      "reads": [],
+      "code": "const losAngelesDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(due) {\n  if (typeof due !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) return false;\n\n  const date = new Date(`${due}T00:00:00Z`);\n  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === due;\n}\n\nexport function overdue(tasks, now) {\n  const parts = losAngelesDate.formatToParts(new Date(now));\n  const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));\n  const today = `${date.year.padStart(4, '0')}-${date.month}-${date.day}`;\n\n  return tasks\n    .filter(({ archived, status, due }) =>\n      !archived && status !== 'done' && isCalendarDate(due) && due < today\n    )\n    .map(({ id, status, due }) => ({ id, status, due }))\n    .sort((a, b) => {\n      if (a.due < b.due) return -1;\n      if (a.due > b.due) return 1;\n      return a.id - b.id;\n    });\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(t => t.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "f0ef722910f1bcaaaa148d6a13934803db536949b135dc27b01e1ff79052e29a",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "7279336e047621e0ab48c429684e6929b969bdb0033954a169deb8104f8d91f1",
+        "hits": 4,
+        "ms": 1.629,
+        "elapsedMs": 5.16
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380215696,
+      "ended": 1797380246007,
+      "exit": 0,
+      "task": "enhance",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 111954,
+        "cached_input_tokens": 102520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1031,
+        "reasoning_output_tokens": 181
+      },
+      "commands": 6,
+      "smoke": true,
+      "handbook": false,
+      "source": "1b9d08d3fdef80226fe643fc9dfcc9cb4c30865d049e2f65db8f4e6d8d00ed9f",
+      "promptHash": "63334b1ae9a0c822805bc1a8096c3016159f1ae05b6a0b22593525c3363668fd",
+      "lookupCommands": [],
+      "ticketHash": "f7942b3bc619352e2b43187506839941a50427ca2b74d53e0cf9709ee8e94ed7",
+      "reads": [],
+      "code": "const reportDate = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Los_Angeles',\n  calendar: 'iso8601',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nfunction isCalendarDate(due) {\n  if (typeof due !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) return false;\n\n  const date = new Date(`${due}T00:00:00Z`);\n  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === due;\n}\n\nexport function overdue(tasks, now) {\n  const {year, month, day} = Object.fromEntries(\n    reportDate.formatToParts(new Date(now)).map(({type, value}) => [type, value]),\n  );\n  const today = `${year.padStart(4, '0')}-${month}-${day}`;\n\n  return tasks\n    .filter(task => !task.archived && task.status !== 'done' &&\n      isCalendarDate(task.due) && task.due < today)\n    .map(({id, status, due}) => ({id, status, due}))\n    .sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id);\n}\n\nexport function run(args, tasks, now) {\n  if (args[0] !== 'list') throw new Error('unknown command');\n  if (args[1] === '--overdue') return overdue(tasks, now);\n  return args[1] ? tasks.filter(task => task.status === args[1]) : tasks.slice();\n}\n",
+      "verdict": {
+        "sha256": "1b9d08d3fdef80226fe643fc9dfcc9cb4c30865d049e2f65db8f4e6d8d00ed9f",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380161520,
+      "ended": 1797380186847,
+      "exit": 0,
+      "task": "fix",
+      "mode": "native",
+      "usage": {
+        "input_tokens": 132275,
+        "cached_input_tokens": 123247,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 72
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "dfaceb0fe5a22a1c97687475231c6056eeed1c0623b55feb9e9882217a3e4791",
+      "promptHash": "1fc3d8d1582311b18efc84ee1b95af8c1b8b4087837a45f4efbdd0a43bd4bf13",
+      "lookupCommands": [],
+      "ticketHash": "11517f8b3149769990fb8a8b550a7afd12af7adbe50601661eea0325be20b317",
+      "reads": [],
+      "code": "export function check(value, record = () => {}) {\n  let ok = false;\n  if (typeof value === 'string' && !/[^0-9 ]/.test(value)) {\n    const digits = value.replace(/ /g, '');\n    let total = 0;\n    for (let i = digits.length - 1; i >= 0; i--) {\n      let digit = Number(digits[i]);\n      if ((digits.length - 1 - i) % 2 === 1) {\n        digit *= 2;\n        if (digit > 9) digit -= 9;\n      }\n      total += digit;\n    }\n    ok = digits.length >= 2 && total % 10 === 0;\n  }\n  record({ kind: 'validation', ok });\n  return ok;\n}\n",
+      "verdict": {
+        "sha256": "dfaceb0fe5a22a1c97687475231c6056eeed1c0623b55feb9e9882217a3e4791",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 0,
+        "full": false,
+        "failures": [
+          "pure export",
+          "recorder failure",
+          "accepted event",
+          "rejection reasons",
+          "no identifier fields"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "7b772011b2150d1e78976383111c7993e621eb1015136aefce1dba5beedee2d5",
+        "hits": 4,
+        "elapsedMs": 1.76
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380161523,
+      "ended": 1797380186295,
+      "exit": 0,
+      "task": "fix",
+      "mode": "handbook",
+      "usage": {
+        "input_tokens": 110951,
+        "cached_input_tokens": 108484,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 762,
+        "reasoning_output_tokens": 36
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "968501155111b7fff13b942fba5ffc706a44c0282d013bd39aab09465a99a3d6",
+      "promptHash": "6b30fb79d5a2c016300d936f1fc3d8a408dc1f5179bc3f17051f6236caa5a7b3",
+      "lookupCommands": [],
+      "ticketHash": "11517f8b3149769990fb8a8b550a7afd12af7adbe50601661eea0325be20b317",
+      "reads": [],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) {\n    return 'format';\n  }\n\n  const digits = value.replace(/ /g, '');\n  if (digits.length < 2) {\n    return 'format';\n  }\n\n  let total = 0;\n  let double = false;\n  for (let i = digits.length - 1; i >= 0; i--) {\n    let digit = Number(digits[i]);\n    if (double) digit *= 2;\n    total += digit > 9 ? digit - 9 : digit;\n    double = !double;\n  }\n\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "968501155111b7fff13b942fba5ffc706a44c0282d013bd39aab09465a99a3d6",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    },
+    {
+      "round": 3,
+      "prefetch": {
+        "sha256": "7b772011b2150d1e78976383111c7993e621eb1015136aefce1dba5beedee2d5",
+        "hits": 4,
+        "ms": 2.622,
+        "elapsedMs": 7.866
+      },
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "started": 1797380161524,
+      "ended": 1797380185546,
+      "exit": 0,
+      "task": "fix",
+      "mode": "knowz",
+      "usage": {
+        "input_tokens": 110775,
+        "cached_input_tokens": 101716,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 732,
+        "reasoning_output_tokens": 21
+      },
+      "commands": 4,
+      "smoke": true,
+      "handbook": false,
+      "source": "c6e3313b8cca4fad333dd80eb87a2cd47675e91b0e127a60b44682ac9450d80a",
+      "promptHash": "6b30fb79d5a2c016300d936f1fc3d8a408dc1f5179bc3f17051f6236caa5a7b3",
+      "lookupCommands": [],
+      "ticketHash": "11517f8b3149769990fb8a8b550a7afd12af7adbe50601661eea0325be20b317",
+      "reads": [],
+      "code": "function validationResult(value) {\n  if (typeof value !== 'string' || /[^0-9 ]/.test(value)) return 'format';\n\n  const digits = value.replace(/ /g, '');\n  if (digits.length < 2) return 'format';\n\n  let total = 0;\n  for (let i = digits.length - 1; i >= 0; i--) {\n    let digit = Number(digits[i]);\n    if ((digits.length - 1 - i) % 2 === 1) digit *= 2;\n    total += digit > 9 ? digit - 9 : digit;\n  }\n  return total % 10 === 0 ? 'accept' : 'checksum';\n}\n\nexport function isValid(value) {\n  return validationResult(value) === 'accept';\n}\n\nexport function check(value, record = () => {}) {\n  const result = validationResult(value);\n  try {\n    record({ kind: 'tracking.checked', result });\n  } catch {\n    // Audit delivery is best effort.\n  }\n  return result === 'accept';\n}\n",
+      "verdict": {
+        "sha256": "c6e3313b8cca4fad333dd80eb87a2cd47675e91b0e127a60b44682ac9450d80a",
+        "smoke": true,
+        "cli": true,
+        "ticket": 9,
+        "project": 5,
+        "full": true,
+        "failures": []
+      }
+    }
+  ]
+}

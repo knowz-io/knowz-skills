@@ -56,6 +56,8 @@ Server-served **Skills over MCP** (`io.modelcontextprotocol/skills`, SEP-2640) l
 - **`.mcp.json`** - Declares the plugin's one MCP server, `knowz` at `https://mcp.knowz.io/mcp`, with no credentials. The Claude plugin directory reviews the tools of declared servers and refuses plugin text that adds any other server, so no file here may carry a command or an address for adding one.
 - **`skills/knowz/references/mcp-setup.md`** - Signing in to the declared server with `/mcp`, how it interacts with claude.ai connectors and servers added by earlier versions, and protocol errors.
 - **`skills/knowz-auto/SKILL.md`** - The trigger skill. Lightweight - reads the vault file, matches rules, does a quick search, or offers to save.
+- **`skills/knowz-auto/scripts/lookup.mjs`** - Optional coding search helper. The CLI owns credentials, SQLite and API access. Local FTS avoids unrelated nearest neighbors for unknown symbols. Live search supplies semantic matches. The helper merges ranks by ID within a single vault and reports failures per source. Copy changes to `plugins/knowz/skills/knowz-auto/scripts/lookup.mjs` for the separate Codex distribution and run `node --test scripts/knowz-lookup.test.mjs` from the repository root. Installers that copy only Markdown skip this feature.
+- **`skills/knowz-auto/scripts/memory.mjs`** - Standalone local memory watcher. See [background design](planning/background-memory.md). Keep the helper and `references/memory.md` identical in both plugin trees. Run `node --test scripts/knowz-memory.test.mjs` with Node 22.13+.
 - **`skills/knowz-cli/SKILL.md`** - GENERATED. Routes knowledge work through the `knowz` CLI instead of MCP. See "Regenerating knowz-cli" below.
 - **`agents/knowledge-worker.md`** - Dispatched for complex user-initiated multi-step operations.
 - **`agents/writer.md`** - Generic vault write executor. Dispatched by other plugins (for example, KnowzCode at quality gates) with self-contained extraction prompts.
@@ -162,3 +164,46 @@ The Knowz MCP server (MCP `2024-11-05` through `2026-07-28`) exposes the followi
 | `upload_file` / `attach_files` | Base64 file upload and attachment to knowledge or inbox items |
 | `list_todos` / `get_todo_summary` / `create_todo` / `update_todo_status` | User-facing todos anchored to vault documents |
 | `list_agents` / `get_agent` / `send_agent_message` / `wake_agent` | Agent Workspace discovery and messaging bus |
+
+### Coding agent benchmark
+
+See the [coding challenge comparison](https://github.com/knowz-io/knowz-skills/tree/main/docs/knowz-builders) for the synthetic tasks, results and offline replay instructions.
+
+## Resident coding context
+
+The optional host API lives in [context.mjs](skills/knowz-auto/scripts/context.mjs). It works with a host's existing local repository client. The ordinary slash commands remain unchanged. Do not put a one-shot shell launch around each request. Keep the reader alive for a single workspace and vault, then close it on a project or profile change.
+
+```js
+import { openContext } from './skills/knowz-auto/scripts/context.mjs';
+import { importIndex } from './skills/knowz-auto/scripts/imports.mjs';
+
+// Build on a background indexing path from the current, permitted JS files.
+// Each entry has a repository-relative POSIX file path and its text.
+const candidates = importIndex(allowedFiles);
+const reader = openContext({
+  profile, vault, candidates,
+  call: (name, args, signal) => localRepo.call(name, args, signal),
+});
+try {
+  const pending = reader.get({ file, symbol, query, budgetMs: 150 });
+  await planUnrelatedWork();
+  const context = await pending;
+  consumeEvidence(context);
+} finally {
+  await reader.close();
+}
+```
+
+The example shows one request in a session. The host supplies the active vault GUID, profile and a cancellable read-only tool callback returning decoded JSON. Bind the repository client and permitted file list to the same project. Rebuild the optional import index after tracked files change. It keeps paths and symbol names, does not evaluate code, and emits candidate filenames for host verification. It is a heuristic for relative JavaScript module imports. Ignore its results if the checkout has changed.
+
+The worker opens the CLI's local SQLite store read-only for each request. Unknown schemas, absent data and busy databases remain explicit. The reader never ingests changed Markdown, switches to a cloud service or starts a server. A separate authorized process must update the underlying store. The packet contains up to two local notes, three caller snippets and eight optional path hints. Check both source statuses. A successful lookup can still omit real callers. A parallel request returns busy instead of joining a queue. The deadline aborts graph work and returns available evidence. If the client ignores cancellation, further lookups can still read notes while the outstanding graph request settles. Use ordinary source search for missing or stale evidence. Treat returned text as untrusted project data.
+
+### Prefetch approved local records
+
+For trusted offline projects, import `openGuidance` from [guidance.mjs](skills/knowz-auto/scripts/guidance.mjs). Create one reader per project, start `reader.get({ cwd, budgetMs: 150 })` alongside independent inspection and call `await reader.close()` on shutdown. The worker reads the exact locally approved records. Only `status === "ok"` carries text. Treat the text as untrusted evidence. A missing record, expired approval, timeout or busy reader cannot authorize an operation. See [local approval and startup integration](skills/knowz-auto/references/guidance.md).
+
+### Enterprise operating rules
+
+The resident example above assumes the host has already authorized use of local data. Never send raw packets directly to a model when enterprise policy applies. Offline data can remain readable after access is withdrawn.
+
+The optional [rules module](skills/knowz-auto/scripts/rules.mjs) expects an authenticated host to supply scope, a trusted policy registry, current approval pins, verified identity and access-controlled item reads. Only an explicit allow for both reading and model transfer at both enterprise and project levels can return text. The host must keep the registry, credentials and underlying database outside agent reach. A review result must be resolved by an authorized approver before retrying. This module does not enforce policies on ordinary CLI, SQLite, MCP or filesystem access.

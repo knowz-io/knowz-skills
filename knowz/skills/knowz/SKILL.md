@@ -2,7 +2,7 @@
 name: knowz
 description: "Search, save, query, amend, and manage durable knowledge in Knowz vaults. Use when the user wants to find knowledge, save an insight or learning, ask a question, browse vaults, connect or set up Knowz, or interact with the Knowz knowledge base in any way."
 user-invocable: true
-argument-hint: "setup|ask|save|search|amend|browse|status|flush|help [query or content]"
+argument-hint: "setup|ask|save|search|amend|browse|status|memory|flush|help [query or content]"
 ---
 
 # Knowz — Frictionless Knowledge Management
@@ -21,6 +21,7 @@ The rules that hold across every action are in [references/rules.md](references/
 /knowz amend "change" [--id <id>]  Edit part of an existing item
 /knowz browse [vault]              See what a vault holds
 /knowz status                      Check the connection and routing
+/knowz memory <action>             Watch or review local project memory changes
 /knowz flush                       Send captures that were queued while offline
 /knowz help                        Show this list
 ```
@@ -36,12 +37,15 @@ Match the first word of `$ARGUMENTS`:
 | `browse`, `list` | `browse` |
 | `setup`, `configure`, `config`, `connect` | `setup` |
 | `status`, `health`, `check` | `status` |
+| `memory` | Follow [local memory review](../knowz-auto/references/memory.md). Skip connection checks until the user wants to save a selected note. |
 | `flush`, `sync` | `flush` |
 | `register`, `signup` | Tell the user to create the account at https://app.knowz.io/register and then run `/knowz setup`. If Knowz is already reachable (Step 1), say so instead. |
 | `help`, nothing, or a word or two that matches no action | Show the command list. Do not write anything. |
 | A bare statement | Ask "Save this to {vault}?" and follow `save` on a yes. |
 
 ## Step 1: Resolve the Connection
+
+For an explicitly offline search, skip connection checks and go straight to local routing and the offline search instructions.
 
 Knowz is reachable in three equally supported ways. Work out which one applies once per session, then use it for every action.
 
@@ -166,6 +170,7 @@ Report what is true now, and offer the one next step that helps most.
 1. Resolve the connection (Step 1) and list the vaults.
 2. If `knowz-vaults.md` exists, compare its vault IDs with the server's.
 3. Count the blocks in `knowz-pending.md`.
+4. For a CLI vault with **Coding lookup** enabled, report its mode. For `local` or `hybrid`, check `knowz local info --driver sqlite --json` once per selected profile. Warn if empty. Counts are profile-wide and cannot establish vault coverage or freshness. Never initiate sync during status.
 
 ```
 Knowz status
@@ -221,9 +226,10 @@ Change part of an existing item without rewriting it.
 
 ## Action: `search`
 
-1. Search every vault whose "When to query" rules match, or all configured vaults when none does.
-2. Show results grouped by vault: title, one-line summary, date.
-3. With no results, suggest broader words, `/knowz browse`, or `/knowz ask`.
+1. Honor an explicit vault. Otherwise search every vault whose "When to query" rules match, or all configured vaults when none does. Without a routing file follow Step 2 for online searches.
+2. Search independent scopes concurrently where supported. Use the recorded connection per vault, its ID and limit 10. Preserve exact symbols and error terms. For an offline request, skip online checks and use only `knowz local search "<query>" --vault <id> --limit 10 --json` with the appropriate profile. Add `--mode fts` for identifiers on SQLite. Resolve the ID locally or ask. Never retry offline searches online.
+3. Group by vault, deduplicate by item ID within each vault, and show titles, IDs, brief summaries and dates when returned. Check the top one or two items if snippets are thin. For offline hits, use only `knowz local show <id> --content --json` on the same profile. Verify the returned vault before using content.
+4. Identify incomplete scopes separately. With no relevant hits in successful searches, suggest broader words, `/knowz browse`, or `/knowz ask`. An empty local store says nothing about the live vault.
 
 ## Action: `browse`
 

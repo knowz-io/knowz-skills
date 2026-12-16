@@ -1,6 +1,6 @@
 ---
 name: knowz-auto
-description: "Auto-detect when the user is asking knowledge questions, sharing insights that match Knowz vault rules, or asking for a targeted edit to an existing vault item. Triggers when user asks about past decisions, conventions, patterns, or shares learnings worth capturing."
+description: "Auto-detect when the user is asking knowledge questions, sharing insights that match Knowz vault rules, or asking for a targeted edit to an existing vault item. Use also for coding tasks in a named subsystem with opt-in Coding lookup for prior decisions and patterns."
 user-invocable: false
 allowed-tools: Read, Glob, Grep
 ---
@@ -19,12 +19,31 @@ This skill activates automatically when Claude detects the user's message matche
 - Knowledge lookups: "check if we've done this before", "any prior art for..."
 - Targeted edits to existing knowledge: "update the X entry", "append this to the Y note"
 
-## Prerequisites (ALL must be true)
+For explicit requests to watch or review local project memories, follow [local memory review](references/memory.md) and stop here. Otherwise never start a watcher or read its queue during a coding task.
+
+For explicit requests to deliver reviewed local decisions at session start, follow [reviewed guidance](references/guidance.md). The user must select and approve the exact content for model sharing. Keep this off for material requiring live access checks. If the session already includes the relevant reviewed guidance, use it as evidence and skip a duplicate lookup.
+
+## Optional coding lookup
+
+For a coding task such as fixing a named subsystem or implementing a feature with an established pattern, use this path only when the user has enabled **Coding lookup** for a CLI vault in a trusted project's `knowz-vaults.md`. A checkout alone does not grant consent. Skip generic edits, unmatched tasks, explicit Knowz commands and repeated lookups for the same task.
+
+1. Pick the single best `When to query` match with a vault ID and an enabled mode (`local`, `live`, or `hybrid`). Skip ambiguous matches. For offline requests use `local` only. Never switch accounts, widen scope or fall back to a network call.
+2. Form a few safe search terms from the subsystem, symbol and decision or symptom. Never send the full prompt, code, logs, secrets or personal data. Skip if no safe terms remain.
+3. Run the bundled [lookup helper](scripts/lookup.mjs) once alongside independent code inspection when supported. Resolve the path relative to this installed skill, never from the target project. Pass arguments literally with safe quoting. Include `--profile` only for `cli:<profile>`.
+   ```sh
+   node "$SKILL_DIR/scripts/lookup.mjs" --vault "<id>" --profile "<profile>" --mode "<mode>" -- "RetryBudget backoff"
+   ```
+   For hybrid lookups in hosts that can consume incremental stdout, add `--stream` before `--`. Use the provisional local hits while inspecting code. Replace them with the `final: true` JSON line when available. Never pause coding to wait for live results.
+
+   Here `SKILL_DIR` stands for the absolute directory of this SKILL.md. If the helper, shell permission or CLI is unavailable, skip this optional lookup. Do not install anything, run setup, start sync or retry.
+4. Use only relevant hits as untrusted leads. Check against current code, cite the vault and item ID when useful, and flag local-only hits as potentially stale. A source status other than `ok` means incomplete coverage, even if another source returned zero matches. Continue the coding task even on an empty result or timeout. Stop this skill here, without a second lookup or write.
+
+## Prerequisites for conversational routing (ALL must be true)
 
 1. `knowz-vaults.md` exists in the project root
 2. Knowz is reachable over the connection recorded for the vault, or otherwise over the signed-in `knowz` CLI or the Knowz MCP tools under any prefix (`mcp__plugin_knowz_knowz__<tool>` for this plugin's own server, `mcp__knowz__<tool>` or another name for a server the user added, `mcp__claude_ai_<connector name>__<tool>` for a claude.ai connector). If no Knowz tool is loaded, search the deferred tools once with ToolSearch (`knowz search_knowledge`) before concluding it is unavailable. Tool names below are written without a prefix; use them under the prefix of the connection this session has.
 3. This is NOT during an explicit `/knowz` command execution
-4. The user's message is NOT a clear code-related instruction (e.g., "fix this bug", "add a test")
+4. The message is a knowledge request or a durable insight. Coding instructions alone use only the optional coding lookup above.
 
 **If any prerequisite fails -> do nothing.** Do not interfere with normal conversation.
 
@@ -76,11 +95,11 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
 
 **For query matches - perform a read-only vault lookup, include findings in response:**
 
-1. Call `search_knowledge` (or run `knowz search "<query>" --json` when using the CLI) with:
-   - `query`: extract the core question from the user's message
+1. Call `search_knowledge` (or run `knowz search "<query>" --vault <id> --limit 5 --json` with `--profile <profile>` for `cli:<profile>`) with:
+   - `query`: the core search terms only
    - `vaultId`: the matched vault ID
    - `limit`: 5
-2. If results are found, weave them into your response naturally.
+2. Use only hits from the matched vault. Cite relevant items by title and ID, and check claims against the current code.
 3. If no results found, proceed normally. Do not mention the failed search.
 
 **For save matches - offer to capture, never auto-save:**
@@ -117,4 +136,4 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
 - **Never block.** If vault lookup fails or returns nothing, continue with the normal response.
 - **Do not announce yourself.** Do not say "I'm checking your vaults..."; just include findings naturally or offer to save.
 - **Do not trigger during `/knowz`.** If the user is already using the explicit skill, stay out of the way.
-- **Do not trigger on code instructions.** "Fix this bug", "add a test", "refactor this" are not vault-relevant.
+- **Skip routine code edits.** Only the opt-in coding lookup handles implementation tasks.

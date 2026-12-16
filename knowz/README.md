@@ -11,7 +11,7 @@
 
 </div>
 
-Knowz gives your AI a persistent memory. Every decision your team makes, every convention you establish, every hard-won lesson — captured once, available forever, woven into every conversation automatically.
+Knowz gives your AI a persistent memory. It can look up team decisions, conventions and workarounds while you work, and offer to save new ones.
 
 ---
 
@@ -36,9 +36,64 @@ Knowz fixes this. Ask a question and get an answer grounded in what your team ac
 
 The standout feature. After you opt in by configuring vault routing, Knowz can perform a lightweight read-only vault lookup when you ask about a past decision and weave relevant results into the conversation. When you share an insight worth keeping, Knowz offers to save it.
 
-It's like having a team member with perfect memory sitting alongside you.
+### Coding lookup in Claude Code and Codex
+
+For example, when you ask to fix retries in a worker, the assistant can look up a previous backoff decision while it inspects the code. The host decides when to load `knowz-auto` and whether it can overlap commands. There is no always-on process.
+
+To opt in, add **Coding lookup** to a CLI vault in a trusted project's `knowz-vaults.md` after setup. Keep its existing ID and connection. Make the query rule specific, for example:
+
+```markdown
+- **Coding lookup**: live
+- **When to query**:
+  - When changing retry policy, backoff or worker timeouts
+```
+
+| Mode | What runs | When to use it |
+|---|---|---|
+| Omitted or `off` | No automatic coding lookup | Default |
+| `live` | Scoped Knowz API search through the CLI | Start here if the local store is empty |
+| `local` | SQLite full-text search only | Offline work or exact identifiers in previously pulled notes |
+| `hybrid` | Both searches in parallel | Combine local matches with current vault results |
+
+Live and hybrid send short search terms to the CLI profile's endpoint. A missing or unavailable local copy never triggers a network fallback in local mode. The helper searches one vault with a 1.5 second budget and returns up to four items with IDs and sources. Verify local hits against the code, since a local copy can outlive an edit or deletion. Treat any source status other than `ok` as incomplete coverage.
+
+The helper requires Node 18+ and the Knowz CLI (tested with 0.5.16 and 0.5.17). To check the active SQLite store, run `knowz local info --driver sqlite --json`. If you want a local copy, `knowz sync pull --driver sqlite --vault <id>` stores vault data on this machine, including decrypted contents for encrypted vaults. Add `--profile <name>` to both commands for a named profile. Pull only when you intend to retain that data. The helper never syncs, captures or installs hooks.
+
+To try it directly from this repository without changing project settings:
+
+```sh
+node knowz/skills/knowz-auto/scripts/lookup.mjs --vault "<vault-id>" --mode local -- "RetryBudget"
+```
+
+For an explicit offline search, ask the assistant to search the named Knowz vault locally. Explicit searches can open matching items and work without enabling coding lookup.
 
 ---
+
+### Reviewed guidance at session start
+
+If your project relies on a few standing decisions, you can explicitly approve up to four local records for delivery when Claude Code or Codex starts. A changed local record invalidates the selection. Approval lasts seven days. The installer leaves hooks disabled.
+
+Only use this for records you may retain offline and share with the model. Local copies may survive server-side revocation. See [review, opt in and remove guidance](skills/knowz-auto/references/guidance.md) for the commands and the optional SessionStart hook.
+
+### Optional background memory review
+
+Ask Codex to “watch this project's memory folder for Knowz review” or use `/knowz memory start` in Claude Code. Choose one project memory directory. The helper runs independently of coding and never calls the cloud. Use `/knowz memory review` to choose which changes to save and `/knowz memory stop` to disable it. The watcher needs Node 22.13+ and the bundled scripts.
+
+The first scan treats existing notes as the baseline. Repeated edits collapse into a single change. Only filenames, hashes and operational state persist in a separate SQLite ledger. A removed file is a review item. It cannot delete a vault entry.
+
+For direct use from the repository, set `MEMORY_DIR` to the absolute path of a trusted memory folder.
+
+```sh
+helper=knowz/skills/knowz-auto/scripts/memory.mjs
+node "$helper" scan --dir "$MEMORY_DIR"
+node "$helper" start --dir "$MEMORY_DIR"
+node "$helper" status --dir "$MEMORY_DIR"
+node "$helper" list --dir "$MEMORY_DIR"
+node "$helper" show --dir "$MEMORY_DIR" "<revision>"
+node "$helper" stop --dir "$MEMORY_DIR"
+```
+
+Use `scan` alone for manual detection. The optional `hook` action resumes an enabled watcher at session start. Neither mode needs per-tool hooks. See [review and acknowledgment rules](skills/knowz-auto/references/memory.md).
 
 ## Works With Any AI
 
@@ -102,6 +157,7 @@ Reminders can request one follow-up. They cannot guarantee an agent saved every 
 | `/knowz browse [vault]` | Browse vault contents and topics |
 | `/knowz setup` | Connect Knowz and choose this project's vaults |
 | `/knowz status` | Check the connection and routing, and get the next step |
+| `/knowz memory` | Start, stop or review changes in a project memory folder |
 | `/knowz flush` | Send captures that were queued while Knowz was unreachable |
 | `/knowz help` | Show this list |
 
