@@ -1,6 +1,6 @@
 # Knowz for coding agents
 
-**Field guide • 17 December 2026 • Knowz 0.17.0 and CLI 0.5.17**
+**Field guide • 17 December 2026 • Knowz 0.17.1 and CLI 0.5.17**
 
 Give an agent the project rule that changes its answer. Keep planning, editing, tests and review in Claude Code or Codex. **No separate hook command is required.** KnowzCode is a separate development workflow. Existing users can keep it.
 
@@ -16,7 +16,7 @@ For discovery with the local full-text helper, a trusted vault entry can include
 - **Coding label**: Approved
 ```
 
-Use the optional label only where the team uses that word. Relevance does not imply permission. These options require 0.17.0 or later.
+Use the optional label only where the team uses that word. Relevance does not imply permission. Use 0.17.1 or later for the first local refresh of a checked project or when keeping an approval from 0.16.
 
 ## Start with a real decision
 
@@ -33,7 +33,7 @@ Use one installation route for each client. Inspect existing plugins, project sk
 
 | Client | Setup | Check |
 |---|---|---|
-| Claude Code | In Claude Code, run `/plugin marketplace add knowz-io/knowz-skills`, then `/plugin install knowz@knowz-skills` and `/knowz setup`. If you already installed the [0.17.0 skills package](https://github.com/knowz-io/knowz/releases/tag/v0.17.0), use those components instead. | Open a fresh session. Check `/skills` and `/mcp` if using MCP. Standalone skills may work without a marketplace entry. |
+| Claude Code | In Claude Code, run `/plugin marketplace add knowz-io/knowz-skills`, then `/plugin install knowz@knowz-skills` and `/knowz setup`. If you already installed the [0.17.1 skills package](https://github.com/knowz-io/knowz/releases/tag/v0.17.1), use those components instead. | Open a fresh session. Check `/skills` and `/mcp` if using MCP. Standalone skills may work without a marketplace entry. |
 | Codex | Add the marketplace with `codex plugin marketplace add https://github.com/knowz-io/knowz-skills.git` if absent, then `codex plugin add knowz@knowz-skills`. | Run `codex plugin list --marketplace knowz-skills`. Check for duplicate project skills and inspect `codex mcp list` if using MCP. |
 
 The CLI and the Model Context Protocol (MCP) are separate connections. A signed-in CLI can work when an MCP server is signed out. Confirm the intended account and vault for each. Avoid adding two connections to the same endpoint for the same purpose.

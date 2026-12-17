@@ -13,7 +13,7 @@
 
 Knowz gives your AI a persistent memory. It can look up team decisions, conventions and workarounds while you work, and offer to save new ones.
 
-**Coding with Claude Code or Codex?** Start with the [coding agent field guide](https://github.com/knowz-io/knowz-skills/blob/knowz/v0.17.0/docs/coding-agent-field-guide.md). It covers the 0.17 workflow, when to use local or live search, how to check the integration, and what the coding trials showed. KnowzCode and startup hooks are optional.
+**Coding with Claude Code or Codex?** Start with the [coding agent field guide](https://github.com/knowz-io/knowz-skills/blob/knowz/v0.17.1/docs/coding-agent-field-guide.md). It covers the 0.17 workflow, when to use local or live search, how to check the integration, and what the coding trials showed. KnowzCode and startup hooks are optional.
 
 ---
 

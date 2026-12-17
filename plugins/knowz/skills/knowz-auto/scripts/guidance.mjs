@@ -54,7 +54,10 @@ function scope(project, profile, vault, items, checked = false) {
   requireValid(isAbsolute(root));
   const db = join(realpathSync(root), 'local', profile + '.db');
   requireValid(!db.startsWith(project + sep));
-  if (!checked || existsSync(db)) requireValid(realpathSync(db) === db && lstatSync(db).isFile());
+  const local = lstatSync(dirname(db), { throwIfNoEntry: false });
+  if (local) requireValid(local.isDirectory() && realpathSync(dirname(db)) === dirname(db));
+  const file = lstatSync(db, { throwIfNoEntry: false });
+  if (!checked || file) requireValid(file?.isFile() && realpathSync(db) === db);
   // Preserve the old digest format for existing offline approvals.
   return { project, db, profile, vault, items, ...(checked ? { checked: true } : {}) };
 }
@@ -332,7 +335,20 @@ async function refresh(p) {
     values['allow-vault-pull'] && !expired(a) && a.profile === values.profile && a.vault === values.vault,
   );
   const s = scope(p.project, a.profile, a.vault, a.items, a.checked === true);
-  requireValid(a.store === hash(s.db) && realpathSync(dirname(s.db)) === dirname(s.db));
+  // Pre-0.17 approvals bind the store path through the selection digest.
+  // Reconstruct that proof locally before permitting any network operation.
+  if (a.store === undefined && !s.checked) {
+    requireValid((await packet(s)).digest === a.digest);
+  } else {
+    requireValid(a.store === hash(s.db));
+  }
+  const local = dirname(s.db);
+  // A checked project can have a CLI profile without any previous SQLite pull.
+  // Create the directory only after the user opted into whole-vault retention.
+  mkdirSync(local, { recursive: true, mode: 0o700 });
+  requireValid(realpathSync(local) === local && lstatSync(local).isDirectory());
+  const file = lstatSync(s.db, { throwIfNoEntry: false });
+  requireValid(!file || (file.isFile() && file.nlink === 1));
   const lock = join(p.dir, hash(s.db) + '.pull');
   writeFileSync(lock, String(process.pid), { flag: 'wx', mode: 0o600 });
   try {

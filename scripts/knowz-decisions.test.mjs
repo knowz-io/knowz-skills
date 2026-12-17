@@ -10,6 +10,8 @@ import {
   realpathSync,
   rmSync,
   writeFileSync,
+  renameSync,
+  symlinkSync,
   existsSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -176,3 +178,45 @@ test('new scope flags cannot silently choose a different lookup route', (t) => {
   }
   assert.deepEqual(log(), []);
 });
+
+test(
+  'a live-only project can explicitly initialize its first local directory',
+  { skip: process.platform === 'win32' },
+  (t) => {
+    const { approve, env, guidance, log, lookup } = fixture(t);
+    const local = join(env.KNOWZ_CONFIG_DIR, 'local');
+    renameSync(local, local + '-unused');
+    approve(true);
+    assert.equal(lookup('checked').hits[0].sources[0], 'live');
+    assert.equal(existsSync(local), false);
+    const args = ['refresh', ...scope, '--allow-vault-pull'];
+    // The stub reports a pull without creating a record. Never claim a match.
+    assert.equal(guidance(args, 1)?.selection, 'review-required');
+    assert.equal(existsSync(local), true);
+    assert.equal(log().filter((args) => args[0] === 'sync').length, 1);
+    symlinkSync(join(env.KNOWZ_CONFIG_DIR, 'missing'), join(local, 'work.db'));
+    guidance(args, 1);
+    assert.equal(log().filter((args) => args[0] === 'sync').length, 1);
+  },
+);
+test(
+  'a valid offline approval from 0.16 can refresh only the original store',
+  { skip: process.platform === 'win32' },
+  (t) => {
+    const { approve, pinDir, guidance, env, log, lookup } = fixture(t);
+    approve();
+    const path = join(pinDir, readdirSync(pinDir)[0]);
+    const data = JSON.parse(readFileSync(path));
+    delete data.store;
+    writeFileSync(path, JSON.stringify(data));
+    const args = ['refresh', ...scope, '--allow-vault-pull'];
+    assert.equal(lookup('reviewed').status, 'ok');
+    assert.equal(guidance(args).selection, 'matched');
+    assert.equal(log().length, 1);
+    const replacement = env.KNOWZ_CONFIG_DIR + '-new';
+    renameSync(env.KNOWZ_CONFIG_DIR, replacement);
+    env.KNOWZ_CONFIG_DIR = replacement;
+    guidance(args, 1);
+    assert.equal(log().length, 1);
+  },
+);
