@@ -14,7 +14,8 @@
 - Never save, amend, or replace without the user knowing the target vault and the content. An explicit `/knowz save "…"` with a routing file is that consent. So is approving a KnowzCode gate that lists the capture.
 - Never write to a vault picked at random. Route by `knowz-vaults.md`, or ask.
 - Never turn a failed amend or update into a create.
-- Never lose content: a write that cannot be delivered goes to `knowz-pending.md` once, also when no connection works at all.
+- Sensitive input goes to the private knowz-secrets workflow. Never put it in the offline queue.
+- For ordinary knowledge, a write that cannot be delivered goes to `knowz-pending.md` once, also when no connection works at all.
 - Never repeat a write whose outcome is unknown without looking for it first.
 - Never replace an item's body from an old copy. Read it again just before `update`, and start over if it changed.
 - Never overwrite `knowz-vaults.md` without reading it and showing the change.
