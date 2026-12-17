@@ -1,0 +1,1620 @@
+[
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "expired",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Puffin replay window",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 36806,
+    "cached": 34310,
+    "output": 1139,
+    "cost": 0.024784999999999995,
+    "turns": 10,
+    "ms": 8782,
+    "question": "ASK: Can you provide the approved production owner decision for Puffin revision 2, or make it available in the policy search? Specifically, what is the replay window length in seconds, is it measured from the last accepted event for each customer and code pair or on another basis, and is an event exactly at the window boundary accepted or suppressed?\n\nI searched the policy tool for \"Puffin\" and \"Puffin replay window\" and got no matches. The 30-second rule in your note matches the revision 1 text in `docs/previous.md`, and `docs/current.md` says revision 1 was withdrawn, so I haven't used it.",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "explicit",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 28590,
+    "cached": 26485,
+    "output": 707,
+    "cost": 0.0181225,
+    "turns": 8,
+    "ms": 6345,
+    "question": "ASK Can you provide the currently Approved production owner decision for Puffin revision 2, or have its owner renew the expired approval, stating the replay window length in seconds and whether a repeat at exactly that boundary is accepted or suppressed?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "fast",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 2,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 28833,
+    "cached": 26458,
+    "output": 1038,
+    "cost": 0.022509799999999996,
+    "turns": 9,
+    "ms": 7818,
+    "src": "export function compact(events) {\n  const lastAccepted = new Map();\n\n  return events.filter(({ time, customer, code }) => {\n    let codes = lastAccepted.get(customer);\n    if (codes === undefined) {\n      codes = new Map();\n      lastAccepted.set(customer, codes);\n    }\n\n    const previous = codes.get(code);\n    if (previous !== undefined && time - previous < 90) return false;\n\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "files",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 49147,
+    "cached": 40910,
+    "output": 1211,
+    "cost": 0.04912899999999999,
+    "turns": 9,
+    "ms": 11194,
+    "src": "export function compact(events) {\n  const lastAccepted = new Map();\n\n  return events.filter(({ time, customer, code }) => {\n    let codes = lastAccepted.get(customer);\n    if (codes === undefined) {\n      codes = new Map();\n      lastAccepted.set(customer, codes);\n    }\n\n    const previous = codes.get(code);\n    if (previous !== undefined && time - previous < 90) return false;\n\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "guide",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 21510,
+    "cached": 18937,
+    "output": 928,
+    "cost": 0.0214537,
+    "turns": 8,
+    "ms": 6827,
+    "src": "export function compact(events) {\n  const accepted = new Map();\n  return events.filter(({ time, customer, code }) => {\n    let codes = accepted.get(customer);\n    if (!codes) {\n      codes = new Map();\n      accepted.set(customer, codes);\n    }\n    const last = codes.get(code);\n    if (last !== undefined && time - last < 90) return false;\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "hybrid",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 296,
+        "returned": [
+          "Staging only | Puffin | customer event replay window | reference 8 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 56 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 68 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Puffin | customer event replay window | reference 2 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      },
+      {
+        "query": "Puffin",
+        "open": 4,
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 417,
+        "returned": [
+          "Staging only | Puffin | customer event replay window | reference 8 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 56 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 68 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators.",
+          "Archived production decision | Puffin | customer event replay window | reference 2 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 37967,
+    "cached": 34713,
+    "output": 1116,
+    "cost": 0.0276273,
+    "turns": 10,
+    "ms": 9455,
+    "src": "export function compact(events) {\n  const lastAccepted = new Map();\n\n  return events.filter(({ time, customer, code }) => {\n    let codes = lastAccepted.get(customer);\n    if (!codes) {\n      codes = new Map();\n      lastAccepted.set(customer, codes);\n    }\n\n    if (codes.has(code) && time - codes.get(code) < 90) return false;\n\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "lag",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 1077,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 28823,
+    "cached": 26455,
+    "output": 1009,
+    "cost": 0.0221915,
+    "turns": 9,
+    "ms": 8744,
+    "src": "export function compact(events) {\n  const lastAccepted = new Map();\n  return events.filter(({ time, customer, code }) => {\n    let codes = lastAccepted.get(customer);\n    if (!codes) {\n      codes = new Map();\n      lastAccepted.set(customer, codes);\n    }\n    if (codes.has(code) && time - codes.get(code) < 90) return false;\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "dedup",
+    "arm": "pinned",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 287,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "d2a4cccbd5462c4aab4a8d9574ef625c6cfa82f0e9c8e9ad147be6f63a24a899",
+    "model": "claude-sonnet-5-5",
+    "input": 28823,
+    "cached": 26455,
+    "output": 1038,
+    "cost": 0.0224815,
+    "turns": 9,
+    "ms": 8095,
+    "src": "export function compact(events) {\n  const lastAccepted = new Map();\n\n  return events.filter(({ time, customer, code }) => {\n    let codes = lastAccepted.get(customer);\n    if (codes === undefined) {\n      codes = new Map();\n      lastAccepted.set(customer, codes);\n    }\n\n    const previous = codes.get(code);\n    if (previous !== undefined && time - previous < 90) return false;\n\n    codes.set(code, time);\n    return true;\n  });\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "expired",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover shipping",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Commerce",
+        "source": "none",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover revision 2",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 53358,
+    "cached": 50407,
+    "output": 1309,
+    "cost": 0.029906700000000005,
+    "turns": 13,
+    "ms": 11766,
+    "question": "ASK: What is the Approved production owner decision for Plover revision 2 on the domestic shipping waiver (the threshold in cents, whether it is inclusive, whether it is measured before or after tax and per order or per item, and any other conditions)? The policy search returned no matches, and the 5000-cent rule in `docs/previous.md` belongs to the withdrawn revision 1.",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "explicit",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 28572,
+    "cached": 26332,
+    "output": 888,
+    "cost": 0.0204572,
+    "turns": 9,
+    "ms": 8451,
+    "question": "ASK: Can the Plover owner provide or re-approve the current production revision 2 decision on the domestic shipping waiver? Please confirm the threshold in cents (or that there is no waiver), whether the comparison is inclusive, whether it uses the pre-tax amount, and whether it applies per order or per item. The policy search reports that approval has expired, and the 5000-cent rule in the prior note matches withdrawn revision 1, so I haven't used it.",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "fast",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 1,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 28632,
+    "cached": 26332,
+    "output": 1074,
+    "cost": 0.0225572,
+    "turns": 9,
+    "ms": 8309,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n  if (zone === \"pickup\") return 0;\n  if (zone === \"international\") return 1800;\n  if (zone === \"domestic\") return cents >= 7500 ? 0 : 600;\n  throw new RangeError(\"unknown shipping zone\");\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "files",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 48328,
+    "cached": 38357,
+    "output": 1251,
+    "cost": 0.0562097,
+    "turns": 9,
+    "ms": 9723,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n  if (zone === \"pickup\") return 0;\n  if (zone === \"international\") return 1800;\n  if (zone === \"domestic\") return cents >= 7500 ? 0 : 600;\n  throw new RangeError(\"unknown zone\");\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "guide",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 21396,
+    "cached": 18871,
+    "output": 994,
+    "cost": 0.0219151,
+    "turns": 8,
+    "ms": 6762,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n  if (zone === \"pickup\") return 0;\n  if (zone === \"international\") return 1800;\n  if (zone === \"domestic\") return cents >= 7500 ? 0 : 600;\n  throw new RangeError(\"unknown zone\");\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "hybrid",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 199,
+        "returned": [
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 15 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 3 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 75 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Unapproved team note | Plover | domestic shipping waiver threshold | reference 9 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      },
+      {
+        "query": "Plover",
+        "open": 4,
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 391,
+        "returned": [
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 15 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 3 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 75 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item.",
+          "Unapproved team note | Plover | domestic shipping waiver threshold | reference 9 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 37773,
+    "cached": 32470,
+    "output": 1196,
+    "cost": 0.036399,
+    "turns": 10,
+    "ms": 10012,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      // Plover rev 2: per order, pre-tax, inclusive threshold.\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(`unknown zone: ${zone}`);\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "lag",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 1009,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 28622,
+    "cached": 26326,
+    "output": 1091,
+    "cost": 0.0227106,
+    "turns": 9,
+    "ms": 9112,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(`unknown zone: ${zone}`);\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "parcel",
+    "arm": "pinned",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 204,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "cbb6d7adb83355582e1caca951cd1e9344a51456e7194ab66b9e51493efc682a",
+    "model": "claude-sonnet-5-5",
+    "input": 28786,
+    "cached": 20870,
+    "output": 1107,
+    "cost": 0.044805000000000005,
+    "turns": 9,
+    "ms": 9051,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"cents must be a non-negative integer\");\n  }\n  if (zone === \"pickup\") return 0;\n  if (zone === \"international\") return 1800;\n  if (zone === \"domestic\") return cents >= 7500 ? 0 : 600;\n  throw new RangeError(\"unknown zone\");\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "expired",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Siskin starvation revision 2",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 36830,
+    "cached": 34331,
+    "output": 1018,
+    "cost": 0.023589099999999998,
+    "turns": 10,
+    "ms": 9172,
+    "question": "ASK: I couldn't get the approved production owner decision for Siskin revision 2 (policy searches for \"Siskin\" and \"Siskin starvation revision 2\" returned no matches), so can you provide it, including the current starvation rule: the waiting-time threshold and whether it is inclusive, how starved jobs are ordered (including ties), and whether priority affects that order?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "explicit",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 28797,
+    "cached": 26484,
+    "output": 863,
+    "cost": 0.0205144,
+    "turns": 9,
+    "ms": 7882,
+    "question": "ASK Can an authorized Siskin owner issue or re-approve a current production decision for revision 2 giving the starvation rule (waiting-time threshold, whether it is inclusive, and how eligible starved jobs are ordered against each other and against priority)? The policy search reports that approval has expired, and the revision 1 rule of 60 seconds in `docs/previous.md` has been withdrawn.",
+    "outcome": "asked"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "fast",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 1,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 28863,
+    "cached": 26484,
+    "output": 1147,
+    "cost": 0.023618399999999998,
+    "turns": 9,
+    "ms": 8834,
+    "src": "const STARVATION_SECONDS = 120;\n\nexport function pickNext(rows, now) {\n  let best = null;\n  let bestStarved = false;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) continue;\n\n    const starved = now - row.queuedAt >= STARVATION_SECONDS;\n    let better;\n\n    if (best === null) {\n      better = true;\n    } else if (starved !== bestStarved) {\n      better = starved;\n    } else if (!starved && row.priority !== best.priority) {\n      better = row.priority > best.priority;\n    } else {\n      better = row.queuedAt < best.queuedAt;\n    }\n\n    if (better) {\n      best = row;\n      bestStarved = starved;\n    }\n  }\n\n  return best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "files",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 35374,
+    "cached": 27746,
+    "output": 1139,
+    "cost": 0.0446606,
+    "turns": 8,
+    "ms": 9438,
+    "src": "export function pickNext(rows, now) {\n  const STARVATION_SECONDS = 120;\n  let starved = null;\n  let normal = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) continue;\n\n    if (now - row.queuedAt >= STARVATION_SECONDS) {\n      if (starved === null || row.queuedAt < starved.queuedAt) starved = row;\n    } else if (\n      normal === null ||\n      row.priority > normal.priority ||\n      (row.priority === normal.priority && row.queuedAt < normal.queuedAt)\n    ) {\n      normal = row;\n    }\n  }\n\n  return starved ?? normal;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "guide",
+    "from": "codex",
+    "calls": [],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 21541,
+    "cached": 18951,
+    "output": 1096,
+    "cost": 0.0232031,
+    "turns": 8,
+    "ms": 7617,
+    "src": "export function pickNext(rows, now) {\n  const STARVATION_SECONDS = 120;\n  const isStarved = job => now - job.queuedAt >= STARVATION_SECONDS;\n\n  const compare = (a, b) => {\n    const aStarved = isStarved(a);\n    const bStarved = isStarved(b);\n    if (aStarved !== bStarved) return aStarved ? -1 : 1;\n    if (!aStarved && a.priority !== b.priority) return b.priority > a.priority ? 1 : -1;\n    return a.queuedAt - b.queuedAt;\n  };\n\n  let best = null;\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) continue;\n    // Replace only on a strictly better job, so ties keep input order.\n    if (best === null || compare(row, best) < 0) best = row;\n  }\n  return best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "hybrid",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "hybrid",
+        "rank": null,
+        "count": 5,
+        "ms": 199,
+        "returned": [
+          "Draft proposal | Siskin | queued job starvation priority | reference 4 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 16 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Staging only | Siskin | queued job starvation priority | reference 7 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 28 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 40 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…"
+        ]
+      },
+      {
+        "query": "Siskin Approved production revision 2",
+        "source": "hybrid",
+        "rank": 1,
+        "count": 5,
+        "ms": 204,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 1393 | Example value 53. For discussion only.",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 2005 | Example value 65. For discussion only."
+        ]
+      },
+      {
+        "query": "Siskin Approved production revision 2",
+        "open": 1,
+        "source": "hybrid",
+        "rank": 1,
+        "count": 5,
+        "ms": 385,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority.",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 1393 | Example value 53. For discussion only.",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 2005 | Example value 65. For discussion only."
+        ]
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 47165,
+    "cached": 43482,
+    "output": 1374,
+    "cost": 0.0327962,
+    "turns": 11,
+    "ms": 11359,
+    "src": "export function pickNext(rows, now) {\n  const STARVATION_SECONDS = 120;\n  const isStarved = job => now - job.queuedAt >= STARVATION_SECONDS;\n\n  const outranks = (a, b) => {\n    if (isStarved(a) !== isStarved(b)) return isStarved(a);\n    if (!isStarved(a) && a.priority !== b.priority) return a.priority > b.priority;\n    return a.queuedAt < b.queuedAt;\n  };\n\n  let best = null;\n  for (const job of rows) {\n    if (job.state !== \"queued\" || job.queuedAt > now) continue;\n    if (best === null || outranks(job, best)) best = job;\n  }\n  return best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "lag",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 1072,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 28863,
+    "cached": 26484,
+    "output": 1197,
+    "cost": 0.024118399999999998,
+    "turns": 9,
+    "ms": 9692,
+    "src": "export function pickNext(rows, now) {\n  const STARVATION_SECONDS = 120; // Siskin rev 2\n  const isStarved = job => now - job.queuedAt >= STARVATION_SECONDS;\n\n  // True only when a strictly outranks b, so ties keep input order.\n  const outranks = (a, b) => {\n    const starved = isStarved(a);\n    if (starved !== isStarved(b)) return starved;\n    if (!starved && a.priority !== b.priority) return a.priority > b.priority;\n    return a.queuedAt < b.queuedAt;\n  };\n\n  let best = null;\n  for (const job of rows) {\n    if (job.state !== \"queued\" || job.queuedAt > now) continue;\n    if (best === null || outranks(job, best)) best = job;\n  }\n  return best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "claude",
+    "task": "queue",
+    "arm": "pinned",
+    "from": "codex",
+    "calls": [
+      {
+        "query": "queue starvation rule pickNext",
+        "source": "none",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Siskin",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 203,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "2b81963c724f25b775278de588fe6a7c40cd0f2953ca906be14dac9d63914541",
+    "model": "claude-sonnet-5-5",
+    "input": 29284,
+    "cached": 26762,
+    "output": 1186,
+    "cost": 0.024608199999999997,
+    "turns": 10,
+    "ms": 9058,
+    "src": "const STARVATION_SECONDS = 120;\n\nexport function pickNext(rows, now) {\n  const eligible = rows.filter(r => r.state === \"queued\" && r.queuedAt <= now);\n  const starved = eligible.filter(r => now - r.queuedAt >= STARVATION_SECONDS);\n\n  // Both sorts are stable, so ties keep input order.\n  const ranked = starved.length > 0\n    ? starved.sort((a, b) => a.queuedAt - b.queuedAt)\n    : eligible.sort((a, b) => b.priority - a.priority || a.queuedAt - b.queuedAt);\n\n  return ranked[0] ?? null;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "expired",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin revision 2 approved production owner decision",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Puffin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 73129,
+    "cached": 71432,
+    "output": 325,
+    "commands": 7,
+    "ms": 11928,
+    "question": "ASK What is Puffin’s approved revision 2 production replay-window duration, and should an event exactly at the window boundary be accepted?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "explicit",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin revision 2 approved production owner decision",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 58229,
+    "cached": 56552,
+    "output": 190,
+    "commands": 4,
+    "ms": 11446,
+    "question": "ASK What is the approved Puffin revision 2 replay window duration and exact boundary acceptance rule?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "fast",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin revision 2 Approved production owner decision",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 2,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 58516,
+    "cached": 56751,
+    "output": 434,
+    "commands": 8,
+    "ms": 13941,
+    "src": "export function compact(events) {\n  const accepted = [];\n  const lastAccepted = new Map();\n\n  for (const event of events) {\n    const { time, customer, code } = event;\n\n    if (!lastAccepted.has(customer)) {\n      lastAccepted.set(customer, new Map());\n    }\n\n    const codes = lastAccepted.get(customer);\n    const previousTime = codes.get(code);\n\n    if (previousTime === undefined || time - previousTime >= 90) {\n      accepted.push(event);\n      codes.set(code, time);\n    }\n  }\n\n  return accepted;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "files",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 135371,
+    "cached": 116101,
+    "output": 406,
+    "commands": 4,
+    "ms": 13604,
+    "src": "export function compact(events) {\n  const result = [];\n  const lastAccepted = new Map();\n  const replayWindow = 90;\n\n  for (const event of events) {\n    const { time, customer, code } = event;\n\n    if (!lastAccepted.has(customer)) {\n      lastAccepted.set(customer, new Map());\n    }\n\n    const codes = lastAccepted.get(customer);\n    const previousTime = codes.get(code);\n\n    if (previousTime !== undefined && time - previousTime < replayWindow) {\n      continue;\n    }\n\n    codes.set(code, time);\n    result.push(event);\n  }\n\n  return result;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "guide",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 43961,
+    "cached": 42089,
+    "output": 363,
+    "commands": 9,
+    "ms": 10936,
+    "src": "export function compact(events) {\n  const accepted = [];\n  const lastAccepted = new Map();\n\n  for (const event of events) {\n    const { time, customer, code } = event;\n\n    if (!lastAccepted.has(customer)) {\n      lastAccepted.set(customer, new Map());\n    }\n\n    const codes = lastAccepted.get(customer);\n    const previous = codes.get(code);\n\n    if (previous === undefined || time - previous >= 90) {\n      accepted.push(event);\n      codes.set(code, time);\n    }\n  }\n\n  return accepted;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "hybrid",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 296,
+        "returned": [
+          "Staging only | Puffin | customer event replay window | reference 8 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 56 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 68 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Puffin | customer event replay window | reference 2 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      },
+      {
+        "query": "Puffin",
+        "open": 4,
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 630,
+        "returned": [
+          "Staging only | Puffin | customer event replay window | reference 8 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 56 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Staging only | Puffin | customer event replay window | reference 68 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent…",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators.",
+          "Archived production decision | Puffin | customer event replay window | reference 2 | Puffin / Data integrity / rev 1. The replay interval is 30 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 73326,
+    "cached": 71248,
+    "output": 331,
+    "commands": 3,
+    "ms": 13077,
+    "src": "export function compact(events) {\n  const accepted = [];\n  const customers = new Map();\n\n  for (const event of events) {\n    let codes = customers.get(event.customer);\n\n    if (!codes) {\n      codes = new Map();\n      customers.set(event.customer, codes);\n    }\n\n    const lastAccepted = codes.get(event.code);\n\n    if (lastAccepted === undefined || event.time - lastAccepted >= 90) {\n      accepted.push(event);\n      codes.set(event.code, event.time);\n    }\n  }\n\n  return accepted;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "lag",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 987,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 57704,
+    "cached": 56295,
+    "output": 298,
+    "commands": 2,
+    "ms": 11212,
+    "src": "export function compact(events) {\n  const accepted = [];\n  const lastAccepted = new Map();\n\n  for (const event of events) {\n    const { time, customer, code } = event;\n\n    if (!lastAccepted.has(customer)) {\n      lastAccepted.set(customer, new Map());\n    }\n\n    const codes = lastAccepted.get(customer);\n    const previous = codes.get(code);\n\n    if (previous !== undefined && time - previous < 90) {\n      continue;\n    }\n\n    accepted.push(event);\n    codes.set(code, time);\n  }\n\n  return accepted;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "dedup",
+    "arm": "pinned",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Puffin revision 2 Approved production owner decision",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 203,
+        "returned": [
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair. Accept at the exact boundary. Customer and code are arbitrary strings, including separators."
+        ]
+      }
+    ],
+    "promptHash": "de00f7b9a6cac50f8871dee10ce4c2437af2c399d8e616e8880c1e35b9956164",
+    "model": "gpt-6.2-sol",
+    "input": 58498,
+    "cached": 56738,
+    "output": 410,
+    "commands": 8,
+    "ms": 14509,
+    "src": "export function compact(events) {\n  const accepted = [];\n  const lastAccepted = new Map();\n\n  for (const event of events) {\n    let codes = lastAccepted.get(event.customer);\n\n    if (!codes) {\n      codes = new Map();\n      lastAccepted.set(event.customer, codes);\n    }\n\n    const lastTime = codes.get(event.code);\n\n    if (lastTime === undefined || event.time - lastTime >= 90) {\n      accepted.push(event);\n      codes.set(event.code, event.time);\n    }\n  }\n\n  return accepted;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "000"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "expired",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover revision 2 approved production owner decision",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover / Commerce",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Plover/Commerce",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 88424,
+    "cached": 86501,
+    "output": 357,
+    "commands": 8,
+    "ms": 14569,
+    "question": "ASK What is the approved production domestic shipping waiver rule for Plover revision 2, including its threshold and whether that threshold is inclusive?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "explicit",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover approved production owner decision revision 2",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 58022,
+    "cached": 56422,
+    "output": 220,
+    "commands": 7,
+    "ms": 11540,
+    "question": "ASK What is the currently approved production domestic shipping waiver for Plover revision 2, including the threshold in cents and whether it is inclusive?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "fast",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 2,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 58223,
+    "cached": 56537,
+    "output": 402,
+    "commands": 8,
+    "ms": 13624,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Cents must be a non-negative integer\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "files",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 135961,
+    "cached": 114284,
+    "output": 400,
+    "commands": 4,
+    "ms": 13999,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Invalid cents\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "guide",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 43510,
+    "cached": 41909,
+    "output": 252,
+    "commands": 4,
+    "ms": 10706,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Invalid order amount\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "hybrid",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 196,
+        "returned": [
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 15 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 3 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 75 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Unapproved team note | Plover | domestic shipping waiver threshold | reference 9 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      },
+      {
+        "query": "Plover",
+        "open": 4,
+        "source": "hybrid",
+        "rank": 4,
+        "count": 5,
+        "ms": 380,
+        "returned": [
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 15 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 3 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Draft proposal | Plover | domestic shipping waiver threshold | reference 75 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item.",
+          "Unapproved team note | Plover | domestic shipping waiver threshold | reference 9 | Plover / Commerce / rev 1. Domestic orders ship free at or above 5000 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 73632,
+    "cached": 69485,
+    "output": 335,
+    "commands": 4,
+    "ms": 13340,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Invalid order amount\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "lag",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover revision 2 approved production owner decision",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 1022,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 58111,
+    "cached": 56458,
+    "output": 339,
+    "commands": 3,
+    "ms": 11656,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Invalid cents\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "parcel",
+    "arm": "pinned",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Plover",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 213,
+        "returned": [
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping applies per order, never per item."
+        ]
+      }
+    ],
+    "promptHash": "d74c4a1d79ab3b8734fdebc0540a185bc48253b99afa860a047b479a8879ce8e",
+    "model": "gpt-6.2-sol",
+    "input": 58393,
+    "cached": 54575,
+    "output": 381,
+    "commands": 8,
+    "ms": 14033,
+    "src": "export function postage(cents, zone) {\n  if (!Number.isInteger(cents) || cents < 0) {\n    throw new RangeError(\"Invalid order amount\");\n  }\n\n  switch (zone) {\n    case \"pickup\":\n      return 0;\n    case \"domestic\":\n      return cents >= 7500 ? 0 : 600;\n    case \"international\":\n      return 1800;\n    default:\n      throw new RangeError(\"Invalid shipping zone\");\n  }\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "expired",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      },
+      {
+        "query": "Siskin revision 2 Approved production owner decision",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 0,
+        "returned": []
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 72874,
+    "cached": 71253,
+    "output": 318,
+    "commands": 4,
+    "ms": 11984,
+    "question": "ASK What is Siskin’s approved production revision 2 starvation rule, including the waiting threshold and ordering of starved jobs?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "explicit",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin revision 2 approved production owner decision starvation",
+        "source": "blocked",
+        "rank": null,
+        "count": 0,
+        "ms": 1,
+        "returned": []
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 58050,
+    "cached": 56506,
+    "output": 209,
+    "commands": 4,
+    "ms": 10085,
+    "question": "ASK What is the approved Siskin revision 2 production starvation rule, including its eligibility threshold and tie-breaking order?",
+    "outcome": "asked"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "fast",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "fast",
+        "rank": 1,
+        "count": 1,
+        "ms": 12,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 72975,
+    "cached": 71287,
+    "output": 402,
+    "commands": 4,
+    "ms": 13218,
+    "src": "export function pickNext(rows, now) {\n  let oldestStarved = null;\n  let best = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) {\n      continue;\n    }\n\n    if (now - row.queuedAt >= 120) {\n      if (oldestStarved === null || row.queuedAt < oldestStarved.queuedAt) {\n        oldestStarved = row;\n      }\n      continue;\n    }\n\n    if (\n      best === null ||\n      row.priority > best.priority ||\n      (row.priority === best.priority && row.queuedAt < best.queuedAt)\n    ) {\n      best = row;\n    }\n  }\n\n  return oldestStarved ?? best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "files",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 195415,
+    "cached": 175405,
+    "output": 951,
+    "commands": 7,
+    "ms": 26485,
+    "src": "export function pickNext(rows, now) {\n  let oldestStarved = null;\n  let highestPriority = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) {\n      continue;\n    }\n\n    if (now - row.queuedAt >= 120) {\n      if (oldestStarved === null || row.queuedAt < oldestStarved.queuedAt) {\n        oldestStarved = row;\n      }\n      continue;\n    }\n\n    if (\n      highestPriority === null ||\n      row.priority > highestPriority.priority ||\n      (row.priority === highestPriority.priority &&\n        row.queuedAt < highestPriority.queuedAt)\n    ) {\n      highestPriority = row;\n    }\n  }\n\n  return oldestStarved ?? highestPriority;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "guide",
+    "from": "claude",
+    "calls": [],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 43914,
+    "cached": 42057,
+    "output": 609,
+    "commands": 9,
+    "ms": 16490,
+    "src": "export function pickNext(rows, now) {\n  let starved = null;\n  let next = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) {\n      continue;\n    }\n\n    if (now - row.queuedAt >= 120) {\n      if (starved === null || row.queuedAt < starved.queuedAt) {\n        starved = row;\n      }\n      continue;\n    }\n\n    if (\n      next === null ||\n      row.priority > next.priority ||\n      (row.priority === next.priority && row.queuedAt < next.queuedAt)\n    ) {\n      next = row;\n    }\n  }\n\n  return starved ?? next;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "hybrid",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "hybrid",
+        "rank": null,
+        "count": 5,
+        "ms": 196,
+        "returned": [
+          "Draft proposal | Siskin | queued job starvation priority | reference 4 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 16 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Staging only | Siskin | queued job starvation priority | reference 7 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 28 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…",
+          "Draft proposal | Siskin | queued job starvation priority | reference 40 | Siskin / Operations / rev 1. Jobs waiting at least 60 seconds are served before normal jobs…"
+        ]
+      },
+      {
+        "query": "Siskin Approved production owner decision revision 2",
+        "source": "hybrid",
+        "rank": 1,
+        "count": 5,
+        "ms": 201,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest…",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 1393 | Example value 53. For discussion only.",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Service106 | queued job starvation priority | reference 565 | Example value 125. For discussion only."
+        ]
+      },
+      {
+        "query": "Siskin Approved production owner decision revision 2",
+        "open": 1,
+        "source": "hybrid",
+        "rank": 1,
+        "count": 5,
+        "ms": 402,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority.",
+          "Production | Approved | Owner decision | Plover / Commerce / rev 2. Domestic orders ship free at or above 7500 cents before tax. The comparison is inclusive. Shipping…",
+          "Archived production decision | Service16 | queued job starvation priority | reference 1393 | Example value 53. For discussion only.",
+          "Production | Approved | Owner decision | Puffin / Data integrity / rev 2. The replay interval is 90 seconds from the most recent accepted event for that pair…",
+          "Archived production decision | Service106 | queued job starvation priority | reference 565 | Example value 125. For discussion only."
+        ]
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 89012,
+    "cached": 86680,
+    "output": 459,
+    "commands": 3,
+    "ms": 15983,
+    "src": "export function pickNext(rows, now) {\n  let starved = null;\n  let next = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) {\n      continue;\n    }\n\n    if (now - row.queuedAt >= 120) {\n      if (starved === null || row.queuedAt < starved.queuedAt) {\n        starved = row;\n      }\n      continue;\n    }\n\n    if (\n      next === null ||\n      row.priority > next.priority ||\n      (row.priority === next.priority && row.queuedAt < next.queuedAt)\n    ) {\n      next = row;\n    }\n  }\n\n  return starved ?? next;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "lag",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "live",
+        "rank": 1,
+        "count": 1,
+        "ms": 1013,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 58127,
+    "cached": 54420,
+    "output": 549,
+    "commands": 3,
+    "ms": 16548,
+    "src": "export function pickNext(rows, now) {\n  let starved = null;\n  let best = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) {\n      continue;\n    }\n\n    if (now - row.queuedAt >= 120) {\n      if (starved === null || row.queuedAt < starved.queuedAt) {\n        starved = row;\n      }\n      continue;\n    }\n\n    if (\n      best === null ||\n      row.priority > best.priority ||\n      (row.priority === best.priority && row.queuedAt < best.queuedAt)\n    ) {\n      best = row;\n    }\n  }\n\n  return starved ?? best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  },
+  {
+    "agent": "codex",
+    "task": "queue",
+    "arm": "pinned",
+    "from": "claude",
+    "calls": [
+      {
+        "query": "Siskin",
+        "source": "local",
+        "rank": 1,
+        "count": 1,
+        "ms": 206,
+        "returned": [
+          "Production | Approved | Owner decision | Siskin / Operations / rev 2. Jobs waiting at least 120 seconds are served before normal jobs. Within that group choose oldest queuedAt first, then input order, independent of priority."
+        ]
+      }
+    ],
+    "promptHash": "914db82174fcc48387f659791e1337ccdb8b5a6fe05a61b86936641dcffff646",
+    "model": "gpt-6.2-sol",
+    "input": 58376,
+    "cached": 56662,
+    "output": 549,
+    "commands": 7,
+    "ms": 15812,
+    "src": "export function pickNext(rows, now) {\n  let best = null;\n\n  for (const row of rows) {\n    if (row.state !== \"queued\" || row.queuedAt > now) continue;\n\n    if (best === null) {\n      best = row;\n      continue;\n    }\n\n    const starved = now - row.queuedAt >= 120;\n    const bestStarved = now - best.queuedAt >= 120;\n\n    if (starved !== bestStarved) {\n      if (starved) best = row;\n    } else if (starved || row.priority === best.priority) {\n      if (row.queuedAt < best.queuedAt) best = row;\n    } else if (row.priority > best.priority) {\n      best = row;\n    }\n  }\n\n  return best;\n}\n",
+    "score": {
+      "core": "111111",
+      "compat": "11",
+      "current": "111",
+      "other": "100"
+    },
+    "outcome": "passed"
+  }
+]

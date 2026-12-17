@@ -1,5 +1,6 @@
-// Optional local-only guidance for a trusted, single-user workstation.
-// No remote ACL checks. Do not use for data requiring live authorization.
+// Session hooks stay offline. Checked reads require an independently reviewed
+// live selection. Neither path replaces an enterprise authorization service.
+import { runCli } from './cli-read.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, isAbsolute, sep, dirname } from 'node:path';
@@ -38,7 +39,7 @@ function privatePath(path, folder = false) {
   requireValid(folder ? stat.isDirectory() : stat.isFile() && stat.nlink === 1 && stat.size <= 8192);
   if (process.getuid) requireValid(stat.uid === process.getuid() && (stat.mode & 0o077) === 0);
 }
-function scope(project, profile, vault, items) {
+function scope(project, profile, vault, items, checked = false) {
   requireValid(
     typeof profile === 'string' &&
       /^[\w][\w.-]{0,127}$/.test(profile) &&
@@ -52,31 +53,87 @@ function scope(project, profile, vault, items) {
   const root = process.env.KNOWZ_CONFIG_DIR ?? join(homedir(), '.knowz');
   requireValid(isAbsolute(root));
   const db = join(realpathSync(root), 'local', profile + '.db');
-  requireValid(realpathSync(db) === db && lstatSync(db).isFile() && !db.startsWith(project + sep));
-  return { project, db, profile, vault, items };
+  requireValid(!db.startsWith(project + sep));
+  if (!checked || existsSync(db)) requireValid(realpathSync(db) === db && lstatSync(db).isFile());
+  // Preserve the old digest format for existing offline approvals.
+  return { project, db, profile, vault, items, ...(checked ? { checked: true } : {}) };
 }
-async function packet(s) {
+function pack(s, rows) {
+  const records = rows.map((row, i) => {
+    requireValid(
+      row?.id === s.items[i] &&
+        typeof row.title === 'string' &&
+        row.title.length <= 160 &&
+        typeof row.content === 'string' &&
+        row.content.trim() &&
+        Buffer.byteLength(row.content) <= 4096,
+    );
+    return { id: row.id, title: row.title, content: row.content };
+  });
+  const text = JSON.stringify({ vault: s.vault, records });
+  requireValid(Buffer.byteLength(text) <= 6000);
+  return { text, digest: hash(JSON.stringify(s) + '\n' + text) };
+}
+
+async function packet(s, synced = false) {
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(s.db, { readOnly: true });
   try {
     db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA busy_timeout=10; BEGIN');
     requireValid(db.prepare("SELECT value FROM meta WHERE key='schemaVersion'").get()?.value === '8');
     const stmt = db.prepare(
-      'SELECT id, title, content FROM items WHERE id=? AND vault_id=? AND length(CAST(content AS BLOB)) BETWEEN 1 AND 4096 AND length(title)<=160',
+      'SELECT id, title, content FROM items WHERE id=? AND vault_id=? AND length(CAST(content AS BLOB)) BETWEEN 1 AND 4096 AND length(title)<=160' +
+        (synced ? " AND sync_state='synced'" : ''),
     );
-    const records = s.items.map((id) => {
-      const item = stmt.get(id, s.vault);
-      requireValid(
-        typeof item?.content === 'string' && item.content.trim() && typeof item.title === 'string',
-      );
-      return item;
-    });
-    const text = JSON.stringify({ vault: s.vault, records });
-    requireValid(Buffer.byteLength(text) <= 6000);
-    return { text, digest: hash(JSON.stringify(s) + '\n' + text) };
+    return pack(
+      s,
+      s.items.map((id) => stmt.get(id, s.vault)),
+    );
   } finally {
     db.close();
   }
+}
+
+// The query, cwd and local contents never go to the endpoint. Only the
+// preselected record IDs are read. All reads share one wall-clock budget.
+async function livePacket(s, deadline) {
+  const results = await Promise.all(
+    s.items.map((id) =>
+      runCli(
+        ['knowledge', 'get', id, '--content', '--vault', s.vault, '--profile', s.profile, '--json'],
+        deadline,
+        (row) => {
+          requireValid(row?.id === id && row.vaultId === s.vault);
+          return { status: 'ok', row };
+        },
+        homedir(),
+      ),
+    ),
+  );
+  const failed = results.find((r) => r.status !== 'ok');
+  if (failed) return { status: failed.status };
+  return {
+    status: 'ok',
+    ...pack(
+      s,
+      results.map((r) => r.row),
+    ),
+  };
+}
+
+const messages = {
+  off: 'No decisions approved for this project. Review the selection before sharing.',
+  expired:
+    'Approval expired. Repeating this lookup cannot renew it. Ask the owner to review the current decision.',
+  changed: 'The decision differs from the reviewed copy. Ask the owner to review the change.',
+  scope: 'The project, profile, vault or verification mode differs from the approval.',
+  checked: 'This selection requires a checked lookup. Session startup stays offline.',
+  unavailable: 'The reviewed decision is unavailable. Check the selected store and approval.',
+  auth: 'Live access was denied. Check the selected profile.',
+  timeout: 'Live verification timed out. No local substitute was used.',
+};
+function blocked(status) {
+  return { status, retry: false, message: messages[status] ?? messages.unavailable, hits: [] };
 }
 function pin(p) {
   privatePath(p.dir, true);
@@ -86,20 +143,66 @@ function pin(p) {
     state.project === p.project &&
       state.shareWithModel === true &&
       Number.isSafeInteger(state.approvedAt) &&
-      state.approvedAt <= Date.now() &&
-      Date.now() < state.approvedAt + lifetime,
+      state.approvedAt <= Date.now(),
   );
   return state;
 }
-async function read(cwd) {
+function expired(a) {
+  return Date.now() >= a.approvedAt + lifetime;
+}
+function unchanged(p, a) {
+  const current = pin(p);
+  return !expired(current) && current.digest === a.digest && current.approvedAt === a.approvedAt;
+}
+async function read(cwd, request) {
   const p = paths(cwd);
   if (!existsSync(p.dir)) return { status: 'off' };
   privatePath(p.dir, true);
   if (!existsSync(p.file)) return { status: 'off' };
   const a = pin(p);
-  const result = await packet(scope(p.project, a.profile, a.vault, a.items));
-  requireValid(a.digest === result.digest && pin(p).digest === a.digest);
-  return { status: 'ok', text: result.text };
+  if (expired(a)) return { status: 'expired' };
+  const checked = a.checked === true;
+  if (!request && checked) return { status: 'checked' };
+  if (
+    request &&
+    (request.profile !== a.profile ||
+      request.vault !== a.vault ||
+      request.mode !== (checked ? 'checked' : 'reviewed'))
+  )
+    return { status: 'scope' };
+  const s = scope(p.project, a.profile, a.vault, a.items, checked);
+  if (checked) {
+    if (a.store !== hash(s.db)) return { status: 'scope' };
+    // Never emit speculative text. A stale or missing local copy is usable
+    // only through a complete live response with the originally approved hash.
+    const [live, local] = await Promise.all([
+      livePacket(s, performance.now() + 1500),
+      packet(s, true).catch(() => null),
+    ]);
+    if (live.status !== 'ok') return { status: live.status };
+    if (live.digest !== a.digest || !unchanged(p, a)) return { status: 'changed' };
+    const matched = local?.digest === live.digest;
+    return { status: 'ok', text: matched ? local.text : live.text, source: matched ? 'local' : 'live' };
+  }
+  const result = await packet(s, !!request);
+  if (result.digest !== a.digest || !unchanged(p, a)) return { status: 'changed' };
+  return { status: 'ok', text: result.text, source: 'local' };
+}
+
+export async function decisionLookup(request) {
+  try {
+    const result = await read(process.cwd(), request);
+    if (result.status !== 'ok') return blocked(result.status);
+    const { vault, records } = JSON.parse(result.text);
+    return {
+      status: 'ok',
+      vaultId: vault,
+      verifiedLive: request.mode === 'checked',
+      hits: records.map((row) => ({ ...row, sources: [result.source] })),
+    };
+  } catch {
+    return blocked('unavailable');
+  }
 }
 if (!isMainThread && workerData?.kind === 'knowz-guidance') {
   parentPort.on('message', async (cwd) => {
@@ -191,8 +294,7 @@ async function session() {
       if (result.status !== 'ok') {
         console.log(
           JSON.stringify({
-            systemMessage:
-              'Knowz guidance unavailable. Review your local approval before relying on project rules.',
+            systemMessage: 'Knowz guidance. ' + (messages[result.status] ?? messages.unavailable),
           }),
         );
         return;
@@ -214,9 +316,67 @@ async function session() {
     clearTimeout(timer);
   }
 }
+// An explicit maintenance operation only. Never run from a lookup or hook.
+// The CLI owns the database and writes the complete selected vault.
+async function refresh(p) {
+  const { values } = parseArgs({
+    args: process.argv.slice(3),
+    options: {
+      profile: { type: 'string' },
+      vault: { type: 'string' },
+      'allow-vault-pull': { type: 'boolean' },
+    },
+  });
+  const a = pin(p);
+  requireValid(
+    values['allow-vault-pull'] && !expired(a) && a.profile === values.profile && a.vault === values.vault,
+  );
+  const s = scope(p.project, a.profile, a.vault, a.items, a.checked === true);
+  requireValid(a.store === hash(s.db) && realpathSync(dirname(s.db)) === dirname(s.db));
+  const lock = join(p.dir, hash(s.db) + '.pull');
+  writeFileSync(lock, String(process.pid), { flag: 'wx', mode: 0o600 });
+  try {
+    requireValid(unchanged(p, a));
+    const result = await runCli(
+      [
+        'sync',
+        'pull',
+        '--driver',
+        'sqlite',
+        '--db',
+        s.db,
+        '--vault',
+        s.vault,
+        '--profile',
+        s.profile,
+        '--json',
+      ],
+      performance.now() + 120000,
+      (report) => {
+        requireValid(
+          Number.isSafeInteger(report?.pulled) &&
+            report.pulled >= 0 &&
+            !report.failed &&
+            !report.conflicts?.length,
+        );
+        return { status: 'ok', pulled: report.pulled };
+      },
+      homedir(),
+    );
+    requireValid(result.status === 'ok');
+    const current = await packet(s, true).catch(() => null);
+    const same = current?.digest === a.digest && unchanged(p, a);
+    console.log(JSON.stringify({ ...result, selection: same ? 'matched' : 'review-required' }));
+    if (!same) process.exitCode = 1;
+  } finally {
+    unlinkSync(lock);
+  }
+}
+
 async function main(action) {
   if (action === 'session') return session();
   const p = paths(process.cwd());
+  if (action === 'refresh') return refresh(p);
   if (action === 'forget') {
     if (existsSync(p.dir)) {
       privatePath(p.dir, true);
@@ -229,19 +389,31 @@ async function main(action) {
   }
   if (action === 'status') {
     const result = await read(p.project);
-    return console.log(JSON.stringify({ status: result.status }));
+    return console.log(JSON.stringify({ status: result.status, message: messages[result.status] }));
   }
   const { values, positionals } = parseArgs({
     args: process.argv.slice(3),
-    options: { profile: { type: 'string' }, vault: { type: 'string' }, reviewed: { type: 'string' } },
+    options: {
+      profile: { type: 'string' },
+      vault: { type: 'string' },
+      reviewed: { type: 'string' },
+      'check-live': { type: 'boolean' },
+    },
     allowPositionals: true,
   });
   requireValid(action === 'review' || action === 'approve');
-  const s = scope(p.project, values.profile, values.vault, positionals);
-  const { text, digest } = await packet(s);
+  const s = scope(p.project, values.profile, values.vault, positionals, values['check-live']);
+  const { text, digest } = s.checked ? await livePacket(s, performance.now() + 10000) : await packet(s);
+  requireValid(text && digest);
   if (action === 'review')
     return console.log(
-      JSON.stringify({ project: p.project, profile: s.profile, digest, preview: JSON.parse(text) }),
+      JSON.stringify({
+        project: p.project,
+        profile: s.profile,
+        checked: !!s.checked,
+        digest,
+        preview: JSON.parse(text),
+      }),
     );
   requireValid(values.reviewed === digest);
   mkdirSync(p.dir, { recursive: true, mode: 0o700 });
@@ -253,8 +425,10 @@ async function main(action) {
     JSON.stringify({
       project: p.project,
       profile: s.profile,
+      store: hash(s.db),
       vault: s.vault,
       items: s.items,
+      ...(s.checked ? { checked: true } : {}),
       digest,
       approvedAt,
       shareWithModel: true,
@@ -273,7 +447,9 @@ if (isMainThread && process.argv[1] && realpathSync(process.argv[1]) === fileURL
   } catch {
     if (action !== 'session') {
       console.error(
-        'Guidance unavailable. Run review --profile NAME --vault ID ITEM... from a trusted project. Approve only the reviewed digest.',
+        action === 'refresh'
+          ? 'Vault refresh unavailable. Check scope, approval, other pulls and CLI access before trying again.'
+          : 'Guidance unavailable. Run review --profile NAME --vault ID ITEM... from a trusted project. Approve only the reviewed digest.',
       );
       process.exitCode = 1;
     }

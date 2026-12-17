@@ -2,7 +2,7 @@
 
 # Knowz Skills
 
-**Your knowledge base in every AI tool you use. Structured development that actually ships quality code.**
+**Bring team decisions, conventions and operating rules into the tools where you work.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![knowzcode on npm](https://img.shields.io/npm/v/knowzcode?label=knowzcode)](https://www.npmjs.com/package/knowzcode)
@@ -42,18 +42,18 @@ One knowledge base. Every AI tool in your workflow.
 # 1. Add the marketplace (in Claude Code)
 /plugin marketplace add knowz-io/knowz-skills
 
-# 2. Install what you need
+# 2. Add Knowz to your existing workflow
 /plugin install knowz@knowz-skills       # knowledge management
-/plugin install knowzcode@knowz-skills   # structured development
 
 # 3. Get going
 /knowz setup                             # connect Knowz and choose this project's vaults
-/knowzcode:setup                         # initialize KnowzCode in your project
 ```
+
+**Working in Codex or Claude Code?** [Read the coding agent field guide](./docs/coding-agent-field-guide.md) for a CLI-first setup, a read-only check, optional hooks, and the [new coding and handoff comparison](./docs/decision-lab/README.md). You can keep your existing development process. No separate hook command is required.
 
 New to Knowz? Create an account at https://app.knowz.io/register first. `/knowz setup` uses a connection you already have, whether that is the `knowz` CLI, a claude.ai connector, or an MCP server. If there is none, it has you sign in: to the Knowz server that the plugin declares (run `/mcp`), or to the CLI.
 
-KnowzCode also installs natively on other hosts:
+If you also want KnowzCode's structured workflow, use `/plugin install knowzcode@knowz-skills` followed by `/knowzcode:setup` in Claude Code. KnowzCode also installs natively on other hosts:
 
 ```bash
 codex plugin marketplace add knowz-io/knowz-skills && codex plugin add knowzcode@knowz-skills        # OpenAI Codex
@@ -107,7 +107,8 @@ Turns chaotic AI coding into a disciplined loop — analyze impact, design specs
 |-------------|---------|
 | Your AI to remember team decisions, conventions, and lessons | **Knowz** |
 | Disciplined feature development — gates, TDD, session continuity | **KnowzCode** |
-| Knowledge-informed development: past decisions guide new work | **Both** — they integrate, but each works standalone |
+| Past decisions available in a native coding workflow | **Knowz** |
+| Shared decisions plus the KnowzCode development process | **Both** |
 
 ## Learn More
 

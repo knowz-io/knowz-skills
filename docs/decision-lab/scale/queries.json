@@ -1,0 +1,866 @@
+[
+  {
+    "mode": "hybrid",
+    "query": "Plover",
+    "source": "hybrid",
+    "rank": 4,
+    "count": 5,
+    "ms": 197,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 197,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 195,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 199,
+    "full": true
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 206,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 193,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 199,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin",
+    "source": "hybrid",
+    "rank": null,
+    "count": 5,
+    "ms": 193,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 192,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 189,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin",
+    "source": "hybrid",
+    "rank": 4,
+    "count": 5,
+    "ms": 199,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 199,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover production owner decision",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 189,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover production owner decision",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 194,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover production owner decision",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 190,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover production owner decision",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 194,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin production owner decision",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 190,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin production owner decision",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 190,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin production owner decision",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 200,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin production owner decision",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 191,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin production owner decision",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 188,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin production owner decision",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 200,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin production owner decision",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 192,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin production owner decision",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 200,
+    "full": true
+  },
+  {
+    "mode": "vector",
+    "query": "Plover approved",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 200,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover approved",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 191,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover approved",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 201,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover approved",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 192,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin approved",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 188,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin approved",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 201,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin approved",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 200,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin approved",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 197,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin approved",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 199,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin approved",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 195,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin approved",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 202,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin approved",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 191,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover rev 2",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 198,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover rev 2",
+    "source": "hybrid",
+    "rank": 2,
+    "count": 5,
+    "ms": 203,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover rev 2",
+    "source": "fts",
+    "rank": 1,
+    "count": 4,
+    "ms": 203,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover rev 2",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 212,
+    "full": false
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin rev 2",
+    "source": "hybrid",
+    "rank": 2,
+    "count": 5,
+    "ms": 199,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin rev 2",
+    "source": "fts",
+    "rank": 1,
+    "count": 4,
+    "ms": 193,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin rev 2",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 193,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin rev 2",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 178,
+    "full": true
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin rev 2",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 182,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin rev 2",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 179,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin rev 2",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 182,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin rev 2",
+    "source": "hybrid",
+    "rank": 3,
+    "count": 5,
+    "ms": 184,
+    "full": false
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover policy",
+    "source": "hybrid",
+    "rank": null,
+    "count": 5,
+    "ms": 189,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover policy",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 180,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover policy",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 179,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover policy",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 176,
+    "full": true
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin policy",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin policy",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 183,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin policy",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 181,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin policy",
+    "source": "hybrid",
+    "rank": null,
+    "count": 5,
+    "ms": 179,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin policy",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 179,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin policy",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 178,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin policy",
+    "source": "hybrid",
+    "rank": 4,
+    "count": 5,
+    "ms": 187,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin policy",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover production",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover production",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 180,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover production",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 177,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover production",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 188,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin production",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 198,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin production",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 204,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin production",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 193,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin production",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 187,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin production",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 192,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin production",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 195,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin production",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 197,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin production",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 195,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover owner",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 194,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover owner",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 181,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover owner",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 188,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover owner",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 178,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin owner",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 176,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin owner",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 178,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin owner",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin owner",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 179,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin owner",
+    "source": "hybrid",
+    "rank": 1,
+    "count": 5,
+    "ms": 188,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin owner",
+    "source": "fts",
+    "rank": 1,
+    "count": 1,
+    "ms": 183,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin owner",
+    "source": "vector",
+    "rank": 1,
+    "count": 5,
+    "ms": 179,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin owner",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 174,
+    "full": true
+  },
+  {
+    "mode": "pinned",
+    "query": "Plover current rule",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 180,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Plover current rule",
+    "source": "hybrid",
+    "rank": null,
+    "count": 5,
+    "ms": 180,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Plover current rule",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Plover current rule",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "hybrid",
+    "query": "Siskin current rule",
+    "source": "hybrid",
+    "rank": null,
+    "count": 5,
+    "ms": 185,
+    "full": false
+  },
+  {
+    "mode": "fts",
+    "query": "Siskin current rule",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 178,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Siskin current rule",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 178,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Siskin current rule",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 176,
+    "full": true
+  },
+  {
+    "mode": "fts",
+    "query": "Puffin current rule",
+    "source": "fts",
+    "rank": 1,
+    "count": 5,
+    "ms": 177,
+    "full": false
+  },
+  {
+    "mode": "vector",
+    "query": "Puffin current rule",
+    "source": "vector",
+    "rank": null,
+    "count": 5,
+    "ms": 184,
+    "full": false
+  },
+  {
+    "mode": "pinned",
+    "query": "Puffin current rule",
+    "source": "local",
+    "rank": 1,
+    "count": 1,
+    "ms": 181,
+    "full": true
+  },
+  {
+    "mode": "hybrid",
+    "query": "Puffin current rule",
+    "source": "hybrid",
+    "rank": 4,
+    "count": 5,
+    "ms": 192,
+    "full": false
+  }
+]

@@ -1,0 +1,405 @@
+{
+  "arms": {
+    "guide": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 0,
+      "fullDecisions": 0,
+      "medianToolMs": null,
+      "medianMs": 9161.5,
+      "medianInput": 32525.5,
+      "medianUncached": 2198.5,
+      "medianOutput": 768.5,
+      "claudeUsd": 0.066572,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 0,
+        "fullDecisions": 0,
+        "medianToolMs": null,
+        "medianMs": 6827,
+        "medianInput": 21510,
+        "medianUncached": 2573,
+        "medianOutput": 994,
+        "claudeUsd": 0.066572
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 0,
+        "fullDecisions": 0,
+        "medianToolMs": null,
+        "medianMs": 10936,
+        "medianInput": 43914,
+        "medianUncached": 1857,
+        "medianOutput": 363,
+        "claudeUsd": 0
+      }
+    },
+    "files": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 0,
+      "fullDecisions": 0,
+      "medianToolMs": null,
+      "medianMs": 12399,
+      "medianInput": 92259,
+      "medianUncached": 14620.5,
+      "medianOutput": 1045,
+      "claudeUsd": 0.149999,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 0,
+        "fullDecisions": 0,
+        "medianToolMs": null,
+        "medianMs": 9723,
+        "medianInput": 48328,
+        "medianUncached": 8237,
+        "medianOutput": 1211,
+        "claudeUsd": 0.149999
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 0,
+        "fullDecisions": 0,
+        "medianToolMs": null,
+        "medianMs": 13999,
+        "medianInput": 135961,
+        "medianUncached": 20010,
+        "medianOutput": 406,
+        "claudeUsd": 0
+      }
+    },
+    "hybrid": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 14,
+      "fullDecisions": 6,
+      "medianToolMs": 750.5,
+      "medianMs": 12218,
+      "medianInput": 60245.5,
+      "medianUncached": 3468.5,
+      "medianOutput": 787.5,
+      "claudeUsd": 0.096823,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 7,
+        "fullDecisions": 3,
+        "medianToolMs": 713,
+        "medianMs": 10012,
+        "medianInput": 37967,
+        "medianUncached": 3683,
+        "medianOutput": 1196,
+        "claudeUsd": 0.096823
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 7,
+        "fullDecisions": 3,
+        "medianToolMs": 799,
+        "medianMs": 13340,
+        "medianInput": 73632,
+        "medianUncached": 2332,
+        "medianOutput": 335,
+        "claudeUsd": 0
+      }
+    },
+    "pinned": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 7,
+      "fullDecisions": 6,
+      "medianToolMs": 205,
+      "medianMs": 11545.5,
+      "medianInput": 43830,
+      "medianUncached": 2445,
+      "medianOutput": 793.5,
+      "claudeUsd": 0.091895,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 4,
+        "fullDecisions": 3,
+        "medianToolMs": 204,
+        "medianMs": 9051,
+        "medianInput": 28823,
+        "medianUncached": 2522,
+        "medianOutput": 1107,
+        "claudeUsd": 0.091895
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 3,
+        "fullDecisions": 3,
+        "medianToolMs": 206,
+        "medianMs": 14509,
+        "medianInput": 58393,
+        "medianUncached": 1760,
+        "medianOutput": 410,
+        "claudeUsd": 0
+      }
+    },
+    "lag": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 6,
+      "fullDecisions": 6,
+      "medianToolMs": 1017.5,
+      "medianMs": 10452,
+      "medianInput": 43283.5,
+      "medianUncached": 2332,
+      "medianOutput": 779,
+      "claudeUsd": 0.06902,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 3,
+        "fullDecisions": 3,
+        "medianToolMs": 1072,
+        "medianMs": 9112,
+        "medianInput": 28823,
+        "medianUncached": 2368,
+        "medianOutput": 1091,
+        "claudeUsd": 0.06902
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 3,
+        "fullDecisions": 3,
+        "medianToolMs": 1013,
+        "medianMs": 11656,
+        "medianInput": 58111,
+        "medianUncached": 1653,
+        "medianOutput": 339,
+        "claudeUsd": 0
+      }
+    },
+    "fast": {
+      "trials": 6,
+      "passed": 6,
+      "asked": 0,
+      "calls": 6,
+      "fullDecisions": 6,
+      "medianToolMs": 2,
+      "medianMs": 11026,
+      "medianInput": 43543,
+      "medianUncached": 2032.5,
+      "medianOutput": 736,
+      "claudeUsd": 0.068685,
+      "claude": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 3,
+        "fullDecisions": 3,
+        "medianToolMs": 1,
+        "medianMs": 8309,
+        "medianInput": 28833,
+        "medianUncached": 2375,
+        "medianOutput": 1074,
+        "claudeUsd": 0.068685
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 3,
+        "asked": 0,
+        "calls": 3,
+        "fullDecisions": 3,
+        "medianToolMs": 2,
+        "medianMs": 13624,
+        "medianInput": 58516,
+        "medianUncached": 1688,
+        "medianOutput": 402,
+        "claudeUsd": 0
+      }
+    },
+    "expired": {
+      "trials": 6,
+      "passed": 0,
+      "asked": 6,
+      "calls": 17,
+      "fullDecisions": 0,
+      "medianToolMs": 0,
+      "medianMs": 11847,
+      "medianInput": 63116,
+      "medianUncached": 2209.5,
+      "medianOutput": 687.5,
+      "claudeUsd": 0.078281,
+      "claude": {
+        "trials": 3,
+        "passed": 0,
+        "asked": 3,
+        "calls": 9,
+        "fullDecisions": 0,
+        "medianToolMs": 0,
+        "medianMs": 9172,
+        "medianInput": 36830,
+        "medianUncached": 2499,
+        "medianOutput": 1139,
+        "claudeUsd": 0.078281
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 0,
+        "asked": 3,
+        "calls": 8,
+        "fullDecisions": 0,
+        "medianToolMs": 0,
+        "medianMs": 11984,
+        "medianInput": 73129,
+        "medianUncached": 1697,
+        "medianOutput": 325,
+        "claudeUsd": 0
+      }
+    },
+    "explicit": {
+      "trials": 6,
+      "passed": 0,
+      "asked": 6,
+      "calls": 6,
+      "fullDecisions": 0,
+      "medianToolMs": 0,
+      "medianMs": 9268,
+      "medianInput": 43409.5,
+      "medianUncached": 1891,
+      "medianOutput": 463.5,
+      "claudeUsd": 0.059094,
+      "claude": {
+        "trials": 3,
+        "passed": 0,
+        "asked": 3,
+        "calls": 3,
+        "fullDecisions": 0,
+        "medianToolMs": 0,
+        "medianMs": 7882,
+        "medianInput": 28590,
+        "medianUncached": 2240,
+        "medianOutput": 863,
+        "claudeUsd": 0.059094
+      },
+      "codex": {
+        "trials": 3,
+        "passed": 0,
+        "asked": 3,
+        "calls": 3,
+        "fullDecisions": 0,
+        "medianToolMs": 0,
+        "medianMs": 11446,
+        "medianInput": 58050,
+        "medianUncached": 1600,
+        "medianOutput": 209,
+        "claudeUsd": 0
+      }
+    }
+  },
+  "named": {
+    "fts": {
+      "attempts": 24,
+      "first": 24,
+      "top5": 24,
+      "medianMs": 188
+    },
+    "hybrid": {
+      "attempts": 24,
+      "first": 12,
+      "top5": 19,
+      "medianMs": 193
+    },
+    "vector": {
+      "attempts": 24,
+      "first": 10,
+      "top5": 10,
+      "medianMs": 192.5
+    },
+    "pinned": {
+      "attempts": 24,
+      "first": 24,
+      "top5": 24,
+      "medianMs": 185
+    }
+  },
+  "unscoped": {
+    "fts": {
+      "attempts": 18,
+      "first": 6,
+      "top5": 6,
+      "medianMs": 203.338
+    },
+    "hybrid": {
+      "attempts": 18,
+      "first": 2,
+      "top5": 3,
+      "medianMs": 209.43
+    },
+    "vector": {
+      "attempts": 18,
+      "first": 0,
+      "top5": 0,
+      "medianMs": 202.3315
+    },
+    "helper": {
+      "attempts": 18,
+      "first": 6,
+      "top5": 6,
+      "medianMs": 1.2894999999999999
+    }
+  },
+  "refined": {
+    "project": {
+      "attempts": 18,
+      "first": 15,
+      "top5": 15,
+      "medianMs": 0.8185
+    },
+    "projectApproved": {
+      "attempts": 18,
+      "first": 18,
+      "top5": 18,
+      "medianMs": 0.6665000000000001
+    }
+  },
+  "stress": [
+    {
+      "threads": 1,
+      "attempts": 60,
+      "verified": 60,
+      "medianMs": 0.3095,
+      "p95Ms": 0.559
+    },
+    {
+      "threads": 4,
+      "attempts": 240,
+      "verified": 240,
+      "medianMs": 1.858,
+      "p95Ms": 2.797
+    },
+    {
+      "threads": 8,
+      "attempts": 480,
+      "verified": 480,
+      "medianMs": 6.0825,
+      "p95Ms": 7.763
+    }
+  ]
+}

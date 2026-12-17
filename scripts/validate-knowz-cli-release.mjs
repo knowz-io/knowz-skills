@@ -194,13 +194,26 @@ try {
         expected[variant],
         `${platform} ${operation} changed the reviewed plugin skill bytes.`,
       );
-      for (const file of ["scripts/guidance.mjs", "scripts/memory.mjs", "scripts/lookup.mjs", "scripts/context.mjs", "scripts/imports.mjs", "scripts/rules.mjs", "references/memory.md", "references/guidance.md"]) {
+      for (const file of ["scripts/cli-read.mjs", "scripts/guidance.mjs", "scripts/memory.mjs", "scripts/lookup.mjs", "scripts/context.mjs", "scripts/imports.mjs", "scripts/rules.mjs", "references/memory.md", "references/guidance.md"]) {
         assert.deepEqual(
           readFileSync(join(dirname(skill), "../knowz-auto", file)),
           readFileSync(join(repo, "knowz/skills/knowz-auto", file)),
           platform + " installed helper drift in " + file,
         );
       }
+      // Exercise the installed module graph, including the CLI runner. An
+      // unconfigured project must never try a remote lookup or return text.
+      const lookup = join(dirname(skill), "../knowz-auto/scripts/lookup.mjs");
+      const check = spawnSync(
+        process.execPath,
+        [lookup, "--mode", "checked", "--vault", "10000000-0000-0000-0000-000000000001", "--profile", "fixture"],
+        { cwd: project, env: { ...environment, PATH: "" }, encoding: "utf8", timeout: 4000 },
+      );
+      assert.equal(check.status, 1, check.stderr);
+      const response = JSON.parse(check.stdout);
+      assert.equal(response.status, "off");
+      assert.equal(response.retry, false);
+      assert.deepEqual(response.hits, []);
       const manifestPath = join(
         project,
         platform === "claude"

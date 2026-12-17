@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: June 24, 2026
+Last updated 17 December 2026
 
 This policy covers the Knowz Claude Code plugins in this repository and the Knowz services they can connect to. The hosted Knowz product privacy page is available at https://knowz.io/privacy.
 
@@ -10,7 +10,9 @@ The plugins include local instructions and an optional coding lookup helper. The
 
 When enabled for a vault, coding lookup uses the Knowz CLI. Local mode searches the profile's SQLite store. Live and hybrid modes send short search terms and the vault ID to the configured Knowz endpoint. The helper returns matching snippets to the coding assistant and does not maintain a separate cache.
 
-With explicit approval, the optional session hook shares selected local record titles, IDs and content with the coding model at session start. The approval file in `~/.knowz-guidance` holds the project path, profile, vault, item IDs, digest and timestamp. Approval expires after seven days. Run the guidance helper's `forget` command from the project root to remove it. Revoking server access may leave local copies intact. Keep this off for material that requires live permission checks.
+For task lookups, reviewed mode reads selected synchronized records offline. Checked mode requests those specific IDs through the configured CLI profile and compares the live records against the approved digest. Successful lookups share the selected titles, IDs and full text with the coding model. The separate refresh command requires explicit permission to store the entire selected vault locally, including decrypted content where applicable. Refresh does not grant approval to share new content.
+
+With explicit approval, the optional session hook shares selected local record titles, IDs and content with the coding model at session start. The approval file in `~/.knowz-guidance` holds the project path, profile, vault, item IDs, digest, verification mode, a hash of the local store path and timestamp. Approval expires after seven days. Run the guidance helper's `forget` command from the project root to remove it. Revoking server access may leave local copies intact. Keep this off for material that requires live permission checks.
 
 The optional project memory watcher reads a selected folder on this machine. Its separate SQLite ledger under `~/.knowz/memory-watch` retains filenames, hashes and operational state after stopping. The watcher does not upload notes. Showing a selected note to the assistant puts its text in the assistant session. Saving knowledge from it requires a separate approved write.
 

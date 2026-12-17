@@ -8,7 +8,13 @@ if (!isMainThread && workerData?.kind === 'knowz-decision-reader') {
   parentPort.on('message', async ({ id, query }) => {
     let result;
     try {
-      result = await localIndex({ vault: workerData.vault, profile: workerData.profile, query });
+      result = await localIndex({
+        vault: workerData.vault,
+        profile: workerData.profile,
+        project: workerData.project,
+        approved: workerData.approved,
+        query,
+      });
     } catch {}
     parentPort.postMessage({
       id,
@@ -49,7 +55,15 @@ export async function readCallers(call, { file, symbol }, signal, maxEdges = 3) 
   return { nodes: [...nodes.values()], partial: true };
 }
 
-export function openContext({ vault, profile, call, candidates, configDir = process.env.KNOWZ_CONFIG_DIR }) {
+export function openContext({
+  vault,
+  profile,
+  project,
+  approved,
+  call,
+  candidates,
+  configDir = process.env.KNOWZ_CONFIG_DIR,
+}) {
   if (
     typeof vault !== 'string' ||
     typeof call !== 'function' ||
@@ -59,7 +73,7 @@ export function openContext({ vault, profile, call, candidates, configDir = proc
   )
     throw Error('Invalid context scope');
   const worker = new Worker(new URL(import.meta.url), {
-    workerData: { kind: 'knowz-decision-reader', vault, profile },
+    workerData: { kind: 'knowz-decision-reader', vault, profile, project, approved },
     env: configDir ? { KNOWZ_CONFIG_DIR: configDir } : {},
     execArgv: [],
   });
