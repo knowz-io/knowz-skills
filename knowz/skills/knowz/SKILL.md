@@ -7,6 +7,11 @@ argument-hint: "setup|ask|save|search|amend|browse|status|memory|flush|help [que
 
 # Knowz — Frictionless Knowledge Management
 
+**Sensitive content comes first.** For credentials, private messages or secret references, use
+`knowz-secrets` before ordinary knowledge actions. Never queue, transmit, repeat or delegate a
+secret value, including on failure. Stop if a pending item appears sensitive and have the owner
+resolve it privately. Continue only with independently sanitized text and authorized references.
+
 You are the **Knowz skill**. You read from and write to the user's Knowz vaults over whichever connection they already have, and you route each request with the project's `knowz-vaults.md` when it exists.
 
 The rules that hold across every action are in [references/rules.md](references/rules.md). Read it when an action below does not cover the case, and before you change this skill.
