@@ -13,6 +13,8 @@
 
 Knowz gives your AI a persistent memory. It can look up team decisions, conventions and workarounds while you work, and offer to save new ones.
 
+**Coding with Claude Code or Codex?** Start with the [coding agent field guide](https://github.com/knowz-io/knowz-skills/blob/knowz/v0.17.0/docs/coding-agent-field-guide.md). It covers the 0.17 workflow, when to use local or live search, how to check the integration, and what the coding trials showed. KnowzCode and startup hooks are optional.
+
 ---
 
 ## Why
@@ -54,10 +56,16 @@ To opt in, add **Coding lookup** to a CLI vault in a trusted project's `knowz-va
 | `live` | Scoped Knowz API search through the CLI | Start here if the local store is empty |
 | `local` | SQLite full-text search only | Offline work or exact identifiers in previously pulled notes |
 | `hybrid` | Both searches in parallel | Combine local matches with current vault results |
+| `reviewed` | Exact approved records in SQLite | Standing decisions approved for offline use |
+| `checked` | Live verification of exact approved records | Decisions that may change between tasks |
+
+For local discovery you can add `- **Coding project**: Payments` to the vault entry. Add `- **Coding label**: Approved` if the team uses that label. The helper keeps those terms in the full-text query even when it relaxes other words. A label is a search hint. Only the [review and approval workflow](skills/knowz-auto/references/guidance.md) enables delivery of pinned decisions.
+
+The two decision modes require a named CLI profile, Node 22.13+ and review from the exact project root. A changed record or expired approval produces one actionable response. Checked mode verifies the selected IDs live on every request and withholds all records if verification fails. No session hook is required.
 
 Live and hybrid send short search terms to the CLI profile's endpoint. A missing or unavailable local copy never triggers a network fallback in local mode. The helper searches one vault with a 1.5 second budget and returns up to four items with IDs and sources. Verify local hits against the code, since a local copy can outlive an edit or deletion. Treat any source status other than `ok` as incomplete coverage.
 
-The helper requires Node 18+ and the Knowz CLI (tested with 0.5.16 and 0.5.17). To check the active SQLite store, run `knowz local info --driver sqlite --json`. If you want a local copy, `knowz sync pull --driver sqlite --vault <id>` stores vault data on this machine, including decrypted contents for encrypted vaults. Add `--profile <name>` to both commands for a named profile. Pull only when you intend to retain that data. The helper never syncs, captures or installs hooks.
+The helper requires Node 18+ and the Knowz CLI (tested with 0.5.16 and 0.5.17). To check the active SQLite store, run `knowz local info --driver sqlite --json`. If you want a local copy, `knowz sync pull --driver sqlite --vault <id>` stores vault data on this machine, including decrypted contents for encrypted vaults. Add `--profile <name>` to both commands for a named profile. Pull only when you intend to retain that data. Lookup never syncs, captures or installs hooks. The separate guidance refresh command can run a scoped pull in the background on explicit request.
 
 To try it directly from this repository without changing project settings:
 

@@ -1,5 +1,5 @@
 // A single read-only coding lookup. Keep the Codex plugin copy identical.
-import { spawn } from 'node:child_process';
+import { runCli } from './cli-read.mjs';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -9,19 +9,33 @@ import { parseArgs } from 'node:util';
 const guid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const profilePattern = /^[\w][\w.-]{0,127}$/;
 const budgetMs = 1500;
-const maxBytes = 256 * 1024;
+
+export function projectQuery({ query, project, approved = false }) {
+  if (typeof query !== 'string' || !query.trim() || /[\x00-\x1f]/.test(query)) return;
+  if (project === undefined) return !approved && query.length <= 240 ? query : undefined;
+  if (typeof project !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,63}$/u.test(project)
+      || project !== project.trim() || typeof approved !== 'boolean') return;
+  const scoped = '"' + project + '" ' + (approved ? '"Approved" ' : '') + query;
+  return scoped.length <= 240 ? scoped : undefined;
+}
 
 function options() {
   const { values, positionals } = parseArgs({
-    options: { stream: { type: 'boolean' }, vault: { type: 'string' }, profile: { type: 'string' }, mode: { type: 'string', default: 'local' } },
+    options: {
+      stream: { type: 'boolean' }, vault: { type: 'string' }, profile: { type: 'string' },
+      mode: { type: 'string', default: 'local' }, project: { type: 'string' }, approved: { type: 'boolean' },
+    },
     allowPositionals: true,
   });
-  const query = positionals[0]?.trim();
-  if (!guid.test(values.vault) || !['local', 'live', 'hybrid'].includes(values.mode)
-      || (values.profile !== undefined && !profilePattern.test(values.profile))
-      || positionals.length !== 1 || !query || query.length > 240 || /[\x00-\x1f]/.test(query)) {
-    throw new Error('Invalid lookup');
+  const {mode, profile, vault, project, approved, stream} = values;
+  if (!guid.test(vault) || (profile !== undefined && !profilePattern.test(profile))) throw Error('Invalid scope');
+  if (mode === 'reviewed' || mode === 'checked') {
+    if (!profile || positionals.length || project !== undefined || approved || stream) throw Error('Invalid decision read');
+    return values;
   }
+  const query = positionals[0]?.trim();
+  if (!['local','live','hybrid'].includes(mode) || positionals.length !== 1 ||
+      (mode !== 'local' && (project !== undefined || approved)) || !projectQuery({...values,query})) throw Error('Invalid lookup');
   return { ...values, query };
 }
 
@@ -51,7 +65,8 @@ function termsFor(query) {
   return [...new Set([terms.join(' AND '), anchors.length ? anchors.join(' AND ') : terms.join(' OR ')])].filter(Boolean);
 }
 
-export async function localIndex({ vault, profile, query }) {
+export async function localIndex({ vault, profile, query, project, approved }) {
+  query = projectQuery({query, project, approved});
   if (!guid.test(vault) || typeof query !== 'string' || !query.trim() || query.length > 240 || /[\x00-\x1f]/.test(query)) return;
   const root = process.env.KNOWZ_CONFIG_DIR ?? join(homedir(), '.knowz');
   let db;
@@ -84,48 +99,13 @@ export async function localIndex({ vault, profile, query }) {
   }
 }
 
-// The CLI can be a shell launcher. Stop its process group on POSIX so a
-// timed-out lookup cannot keep running or hold the output pipe open.
 function search(source, { vault, profile, query }, deadline) {
   const args = source === 'local'
     ? ['local', 'search', '--driver', 'sqlite', '--mode', 'fts']
     : ['search'];
   if (profile) args.push('--profile', profile);
   args.push('--vault', vault, '--limit', '8', '--json', '--', query);
-  return new Promise((resolve) => {
-    const group = process.platform !== 'win32';
-    const child = spawn('knowz', args, { detached: group, stdio: ['ignore', 'pipe', 'ignore'] });
-    const chunks = [];
-    let bytes = 0;
-    const timer = setTimeout(() => stop('timeout'), Math.max(1, deadline - performance.now()));
-    function stop(status) {
-      clearTimeout(timer);
-      child.stdout.destroy();
-      if (child.pid) {
-        try {
-          if (group) process.kill(-child.pid, 'SIGKILL');
-          else child.kill('SIGKILL');
-        } catch { /* already exited */ }
-      }
-      resolve({ status, hits: [] });
-    }
-    child.stdout.on('data', chunk => {
-      bytes += chunk.length;
-      if (bytes > maxBytes) return stop('oversize');
-      chunks.push(chunk);
-    });
-    child.stdout.on('error', () => stop('failed'));
-    child.on('error', () => stop('unavailable'));
-    child.on('close', code => {
-      clearTimeout(timer);
-      if (code !== 0) return resolve({ status: code === 3 ? 'auth' : 'failed', hits: [] });
-      try {
-        resolve(scopedResults(JSON.parse(Buffer.concat(chunks).toString()), source, vault));
-      } catch {
-        resolve({ status: 'invalid', hits: [] });
-      }
-    });
-  });
+  return runCli(args, deadline, rows => scopedResults(rows, source, vault));
 }
 
 function compact(text, limit) {
@@ -169,6 +149,13 @@ function merge(results) {
 }
 
 async function lookup(opts) {
+  if (opts.mode === 'reviewed' || opts.mode === 'checked') {
+    const { decisionLookup } = await import('./guidance.mjs');
+    const result = await decisionLookup(opts);
+    console.log(JSON.stringify(result));
+    if (result.status !== 'ok') process.exitCode = 1;
+    return;
+  }
   const sources = opts.mode === 'hybrid' ? ['live', 'local'] : [opts.mode];
   const deadline = performance.now() + budgetMs;
   // Insertion order breaks rank ties in favor of live results, regardless
@@ -176,7 +163,8 @@ async function lookup(opts) {
   const results = Object.fromEntries(sources.map(source => [source, null]));
   await Promise.all(sources.map(async source => {
     const local = source === 'local' ? await localIndex(opts) : undefined;
-    const result = local ?? await search(source, opts, deadline);
+    // A different search parser might discard the required project anchors.
+    const result = local ?? (opts.project ? { status: 'unavailable', hits: [] } : await search(source, opts, deadline));
     results[source] = result;
     if (opts.stream && source === 'local' && result.hits.length && results.live === null) {
       console.log(JSON.stringify({ vaultId: opts.vault, status: { live: 'pending', local: result.status },
@@ -194,7 +182,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     opts = options();
   } catch {
-    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid] [--stream] -- "short query"');
+    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid] [--project NAME [--approved]] [--stream] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
     process.exitCode = 2;
   }
   if (opts) await lookup(opts);

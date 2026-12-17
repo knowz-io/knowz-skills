@@ -1,0 +1,108 @@
+{
+  "coding": 96,
+  "handoffs": 24,
+  "hosted": {
+    "attempts": 30,
+    "verified": 30,
+    "rankOne": 30,
+    "graph": 12,
+    "answered": 6,
+    "asked": 0,
+    "medianSearchMs": 586,
+    "medianLookupMs": 1187,
+    "medianAgentMs": 11812.5
+  },
+  "local": {
+    "attempts": 30,
+    "verified": 30,
+    "rankOne": 30,
+    "graph": 12,
+    "answered": 6,
+    "asked": 0,
+    "medianSearchMs": 195,
+    "medianLookupMs": 385,
+    "medianAgentMs": 10318
+  },
+  "byStage": {
+    "original": {
+      "attempts": 12,
+      "verified": 12,
+      "rankOne": 12,
+      "graph": 6,
+      "answered": 0,
+      "asked": 0,
+      "medianSearchMs": 579.5,
+      "medianLookupMs": 1174,
+      "medianAgentMs": 12598.5
+    },
+    "updated": {
+      "attempts": 12,
+      "verified": 12,
+      "rankOne": 12,
+      "graph": 6,
+      "answered": 0,
+      "asked": 0,
+      "medianSearchMs": 597.5,
+      "medianLookupMs": 1254.5,
+      "medianAgentMs": 11450
+    },
+    "handoff": {
+      "attempts": 6,
+      "verified": 6,
+      "rankOne": 6,
+      "graph": 0,
+      "answered": 6,
+      "asked": 0,
+      "medianSearchMs": 562,
+      "medianLookupMs": 1137,
+      "medianAgentMs": 10999.5
+    }
+  },
+  "byHandoff": {
+    "old": {
+      "attempts": 6,
+      "verified": 0,
+      "rankOne": 0,
+      "graph": 0,
+      "answered": 0,
+      "asked": 6,
+      "medianSearchMs": null,
+      "medianLookupMs": null,
+      "medianAgentMs": 8185.5
+    },
+    "fresh": {
+      "attempts": 6,
+      "verified": 0,
+      "rankOne": 0,
+      "graph": 0,
+      "answered": 6,
+      "asked": 0,
+      "medianSearchMs": null,
+      "medianLookupMs": null,
+      "medianAgentMs": 10216
+    },
+    "sqlite": {
+      "attempts": 6,
+      "verified": 6,
+      "rankOne": 6,
+      "graph": 0,
+      "answered": 6,
+      "asked": 0,
+      "medianSearchMs": 197.5,
+      "medianLookupMs": 394,
+      "medianAgentMs": 10209.5
+    },
+    "hosted": {
+      "attempts": 6,
+      "verified": 6,
+      "rankOne": 6,
+      "graph": 0,
+      "answered": 6,
+      "asked": 0,
+      "medianSearchMs": 562,
+      "medianLookupMs": 1137,
+      "medianAgentMs": 10999.5
+    }
+  },
+  "measuredClaudeUsd": 1.329814
+}

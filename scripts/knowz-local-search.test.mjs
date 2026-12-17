@@ -140,3 +140,16 @@ test('resident reader keeps decisions available when graph work stalls and re-re
   assert.equal(result.status.graph,'timeout');
   await assert.rejects(reader.get({...q,file:'../secret'}));
 });
+
+test('project and approval anchors survive query relaxation without widening the vault',t=>{
+  const {db,lookup}=fixture(t);
+  for(const [id,text] of [['active','Acme Approved current rule'],['wrong','Other Approved queue'],['draft','Acme pending queue']]){
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id,id,vault,'2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
+  }
+  const flags=['--project','Acme','--approved'];
+  assert.deepEqual(lookup('queue',flags).hits.map(x=>x.id),['active']);
+  assert.deepEqual(lookup('UnknownWorker queue',flags).hits,[]);
+  db.exec("UPDATE meta SET value='9'");
+  assert.equal(lookup('queue',flags,1).status.local,'unavailable');
+});

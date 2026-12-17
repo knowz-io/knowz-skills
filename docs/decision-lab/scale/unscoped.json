@@ -1,0 +1,578 @@
+[
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "domestic shipping",
+    "ms": 198.238,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "domestic shipping",
+    "ms": 191.954,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "domestic shipping",
+    "ms": 196.952,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "domestic shipping",
+    "ms": 3.152,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "free shipping threshold",
+    "ms": 212.582,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "free shipping threshold",
+    "ms": 209.556,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "free shipping threshold",
+    "ms": 210.6,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "free shipping threshold",
+    "ms": 1.276,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "domestic orders ship free",
+    "ms": 202.184,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "domestic orders ship free",
+    "ms": 207.575,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "domestic orders ship free",
+    "ms": 210.879,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "domestic orders ship free",
+    "ms": 1.24,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "waive postage",
+    "ms": 244.191,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "waive postage",
+    "ms": 207.474,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "waive postage",
+    "ms": 206.335,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "waive postage",
+    "ms": 1.896,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "minimum subtotal before tax",
+    "ms": 214.715,
+    "rank": 2,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "minimum subtotal before tax",
+    "ms": 188.463,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "minimum subtotal before tax",
+    "ms": 191.968,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "minimum subtotal before tax",
+    "ms": 1.086,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "hybrid",
+    "query": "checkout shipping waiver",
+    "ms": 188.8,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "fts",
+    "query": "checkout shipping waiver",
+    "ms": 202.702,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "vector",
+    "query": "checkout shipping waiver",
+    "ms": 291.065,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "parcel",
+    "mode": "helper",
+    "query": "checkout shipping waiver",
+    "ms": 2.142,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "starvation",
+    "ms": 277.848,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "starvation",
+    "ms": 373.693,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "starvation",
+    "ms": 274.521,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "starvation",
+    "ms": 1.972,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "jobs waiting",
+    "ms": 312.192,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "jobs waiting",
+    "ms": 220.491,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "jobs waiting",
+    "ms": 263.57,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "jobs waiting",
+    "ms": 1.006,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "queue priority",
+    "ms": 194.773,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "queue priority",
+    "ms": 199.302,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "queue priority",
+    "ms": 221.335,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "queue priority",
+    "ms": 1.303,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "oldest queuedAt first",
+    "ms": 214.23,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "oldest queuedAt first",
+    "ms": 198.522,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "oldest queuedAt first",
+    "ms": 194.342,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "oldest queuedAt first",
+    "ms": 1.171,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "job dispatch fairness",
+    "ms": 207.264,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "job dispatch fairness",
+    "ms": 212.051,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "job dispatch fairness",
+    "ms": 194.786,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "job dispatch fairness",
+    "ms": 1.931,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "hybrid",
+    "query": "delay until priority override",
+    "ms": 190.436,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "fts",
+    "query": "delay until priority override",
+    "ms": 189.781,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "vector",
+    "query": "delay until priority override",
+    "ms": 194.176,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "queue",
+    "mode": "helper",
+    "query": "delay until priority override",
+    "ms": 1.772,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "replay window",
+    "ms": 202.433,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "replay window",
+    "ms": 195.392,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "replay window",
+    "ms": 193.344,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "replay window",
+    "ms": 1.993,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "accepted event",
+    "ms": 211.596,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "accepted event",
+    "ms": 203.974,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "accepted event",
+    "ms": 198.217,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "accepted event",
+    "ms": 0.96,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "repeat suppression",
+    "ms": 252.765,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "repeat suppression",
+    "ms": 279.974,
+    "rank": null,
+    "count": 0
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "repeat suppression",
+    "ms": 247.357,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "repeat suppression",
+    "ms": 0.996,
+    "rank": null,
+    "count": 0
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "customer and code",
+    "ms": 242.72,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "customer and code",
+    "ms": 214.995,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "customer and code",
+    "ms": 207.995,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "customer and code",
+    "ms": 1.003,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "duplicate events",
+    "ms": 191.959,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "duplicate events",
+    "ms": 187.161,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "duplicate events",
+    "ms": 187.14,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "duplicate events",
+    "ms": 1.647,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "hybrid",
+    "query": "replay interval seconds",
+    "ms": 187.136,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "fts",
+    "query": "replay interval seconds",
+    "ms": 195.415,
+    "rank": 1,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "vector",
+    "query": "replay interval seconds",
+    "ms": 198.328,
+    "rank": null,
+    "count": 5
+  },
+  {
+    "task": "dedup",
+    "mode": "helper",
+    "query": "replay interval seconds",
+    "ms": 1.233,
+    "rank": 1,
+    "count": 5
+  }
+]

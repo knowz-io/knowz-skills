@@ -1,0 +1,290 @@
+[
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "domestic shipping",
+    "rank": 1,
+    "checked": true,
+    "ms": 8.369
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "domestic shipping",
+    "rank": 1,
+    "checked": true,
+    "ms": 1.351
+  },
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "free shipping threshold",
+    "rank": null,
+    "checked": false,
+    "ms": 1.397
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "free shipping threshold",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.829
+  },
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "domestic orders ship free",
+    "rank": 1,
+    "checked": true,
+    "ms": 1.013
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "domestic orders ship free",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.755
+  },
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "waive postage",
+    "rank": 1,
+    "checked": true,
+    "ms": 1.285
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "waive postage",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.795
+  },
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "minimum subtotal before tax",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.768
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "minimum subtotal before tax",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.616
+  },
+  {
+    "task": "parcel",
+    "mode": "project",
+    "query": "checkout shipping waiver",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.802
+  },
+  {
+    "task": "parcel",
+    "mode": "projectApproved",
+    "query": "checkout shipping waiver",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.629
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "starvation",
+    "rank": null,
+    "checked": false,
+    "ms": 0.749
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "starvation",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.586
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "jobs waiting",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.797
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "jobs waiting",
+    "rank": 1,
+    "checked": true,
+    "ms": 1.322
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "queue priority",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.796
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "queue priority",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.611
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "oldest queuedAt first",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.837
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "oldest queuedAt first",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.622
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "job dispatch fairness",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.823
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "job dispatch fairness",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.653
+  },
+  {
+    "task": "queue",
+    "mode": "project",
+    "query": "delay until priority override",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.815
+  },
+  {
+    "task": "queue",
+    "mode": "projectApproved",
+    "query": "delay until priority override",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.801
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "replay window",
+    "rank": null,
+    "checked": false,
+    "ms": 0.822
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "replay window",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.753
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "accepted event",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.95
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "accepted event",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.68
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "repeat suppression",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.735
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "repeat suppression",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.593
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "customer and code",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.758
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "customer and code",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.625
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "duplicate events",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.773
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "duplicate events",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.615
+  },
+  {
+    "task": "dedup",
+    "mode": "project",
+    "query": "replay interval seconds",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.833
+  },
+  {
+    "task": "dedup",
+    "mode": "projectApproved",
+    "query": "replay interval seconds",
+    "rank": 1,
+    "checked": true,
+    "ms": 0.761
+  }
+]

@@ -1,0 +1,86 @@
+{
+  "reader": "@knowzai/cli/0.5.17 linux-arm64 node-v22.23.5",
+  "before": {
+    "results": [
+      {
+        "task": "parcel",
+        "rank": 1,
+        "revision": 1
+      },
+      {
+        "task": "queue",
+        "rank": 1,
+        "revision": 1
+      },
+      {
+        "task": "dedup",
+        "rank": 1,
+        "revision": 1
+      }
+    ],
+    "ms": 1394
+  },
+  "lagging": {
+    "results": [
+      {
+        "task": "parcel",
+        "rank": 1,
+        "revision": 1
+      },
+      {
+        "task": "queue",
+        "rank": 1,
+        "revision": 1
+      },
+      {
+        "task": "dedup",
+        "rank": 1,
+        "revision": 1
+      }
+    ],
+    "ms": 1384
+  },
+  "concurrentRead": {
+    "ms": 217,
+    "rev": "1"
+  },
+  "background": {
+    "ms": 1004,
+    "pulled": 3,
+    "skipped": 0
+  },
+  "wallMs": 1637,
+  "replica": {
+    "ms": 901,
+    "pulled": 3,
+    "skipped": 0
+  },
+  "info": {
+    "driver": "sqlite",
+    "schemaVersion": 8,
+    "dim": 384,
+    "itemCount": 2104,
+    "chunkCount": 2104
+  },
+  "copyMs": 43,
+  "after": {
+    "results": [
+      {
+        "task": "parcel",
+        "rank": 1,
+        "revision": 2
+      },
+      {
+        "task": "queue",
+        "rank": 1,
+        "revision": 2
+      },
+      {
+        "task": "dedup",
+        "rank": 1,
+        "revision": 2
+      }
+    ],
+    "ms": 1294
+  }
+}

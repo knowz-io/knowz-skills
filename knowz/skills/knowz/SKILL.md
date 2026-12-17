@@ -175,7 +175,7 @@ Report what is true now, and offer the one next step that helps most.
 1. Resolve the connection (Step 1) and list the vaults.
 2. If `knowz-vaults.md` exists, compare its vault IDs with the server's.
 3. Count the blocks in `knowz-pending.md`.
-4. For a CLI vault with **Coding lookup** enabled, report its mode. For `local` or `hybrid`, check `knowz local info --driver sqlite --json` once per selected profile. Warn if empty. Counts are profile-wide and cannot establish vault coverage or freshness. Never initiate sync during status.
+4. For a CLI vault with **Coding lookup** enabled, report its mode. For `local` or `hybrid`, check `knowz local info --driver sqlite --json` once per selected profile. Warn if empty. Counts are profile-wide and cannot establish vault coverage or freshness. For `reviewed` or `checked`, report the configured profile and mode. Use the installed sibling `knowz-auto/scripts/guidance.mjs status` from the project root to inspect local approval state without reading previews. A checked selection still needs a task-time live check. Never initiate sync during status.
 
 ```
 Knowz status
