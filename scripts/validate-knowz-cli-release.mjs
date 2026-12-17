@@ -20,8 +20,8 @@ const options = {};
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i += 2) {
   assert.ok(
-    ["--claude", "--codex", "--package-root"].includes(args[i]) && args[i + 1],
-    "Use --claude RELEASE_SKILL --codex RELEASE_SKILL [--package-root INSTALLED_MCP_PACKAGE]",
+    ["--claude", "--codex", "--package-root", "--upgrade-from"].includes(args[i]) && args[i + 1],
+    "Use --claude RELEASE_SKILL --codex RELEASE_SKILL [--package-root INSTALLED_MCP_PACKAGE] [--upgrade-from OLD_PACKAGE_ROOT]",
   );
   options[args[i].slice(2)] = resolve(args[i + 1]);
 }
@@ -140,11 +140,11 @@ try {
       KNOWZ_CONFIG_DIR: join(home, ".config/knowz"),
       KNOWZ_API_KEY: "",
     };
-    const invoke = (operation) => {
+    const invoke = (operation, source = packageRoot) => {
       const result = spawnSync(
         process.execPath,
         [
-          join(packageRoot, "bin/knowz-mcp.mjs"),
+          join(source, "bin/knowz-mcp.mjs"),
           operation,
           "--target",
           project,
@@ -187,7 +187,12 @@ try {
       assert.equal(settings.theme, "preserve");
       assert.deepEqual(settings.mcpServers.unrelated, unrelatedMcp);
     };
-    for (const operation of ["install", "install", "upgrade"]) {
+    if (options["upgrade-from"]) {
+      invoke("install", options["upgrade-from"]);
+      preserved();
+    }
+    const operations = options["upgrade-from"] ? ["upgrade", "upgrade"] : ["install", "install", "upgrade"];
+    for (const operation of operations) {
       invoke(operation);
       assert.equal(
         readFileSync(skill, "utf8"),

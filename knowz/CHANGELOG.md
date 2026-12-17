@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.1 · 17 December 2026
+
+- Allow the first authorized refresh on a checked project with no local database directory.
+- Verify the original content and store before refreshing a 0.16 approval.
+- Refuse redirected local stores during refresh.
+
 ## 0.17.0 · 17 December 2026
 
 - Added project and approval terms for local discovery in Claude Code and Codex.

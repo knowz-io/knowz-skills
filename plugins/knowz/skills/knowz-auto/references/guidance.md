@@ -44,7 +44,7 @@ Each checked lookup reads the selected IDs through the CLI in parallel with loca
 
 ## Refresh the local copy separately
 
-Only on explicit request to retain **the entire vault** locally, including decrypted contents where applicable, use this maintenance command. It requires a current approval made with this version of the helper. In a POSIX terminal append `&` as shown to let other work continue. Use the same private terminal to inspect completion. No startup hook, status check or lookup schedules a pull.
+Only on explicit request to retain **the entire vault** locally, including decrypted contents where applicable, use this maintenance command. It requires a current approval. A 0.16 offline approval still works when its exact records and original store match. A checked project can create its first local store with this command. In a POSIX terminal append `&` as shown to let other work continue. Use the same private terminal to inspect completion. No startup hook, status check or lookup schedules a pull.
 
 ```sh
 node "$helper" refresh --allow-vault-pull --profile "$profile" --vault "$vault" &
