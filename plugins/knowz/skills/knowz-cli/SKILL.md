@@ -1,6 +1,6 @@
 ---
 name: knowz-cli
-description: "Use the knowz CLI for knowledge operations — search, ask, create/list/get/amend knowledge, comments and versions, vaults, live chat, file attachment, local code indexing/chunking/graph, agent memory capture/recall, ingestion, sync, backup/restore, Model-3 CMEK, public selfhosted setup, and contracted portable deployments. Use this whenever you'd otherwise reach for the knowz MCP tools (mcp__knowz__*), when the MCP server is unauthenticated/unavailable, or for any local-first (offline) knowledge work."
+description: "Use the knowz CLI for knowledge operations — search, ask, create/list/get/amend knowledge, comments and versions, vaults, encrypted Secrets, live chat, file attachment, local code indexing/chunking/graph, agent memory capture/recall, ingestion, sync, backup/restore, Model-3 CMEK, public selfhosted setup, and contracted portable deployments. Use this whenever you'd otherwise reach for the knowz MCP tools (mcp__knowz__*), when the MCP server is unauthenticated/unavailable, or for any local-first (offline) knowledge work."
 ---
 
 # knowz CLI (MCP-free knowledge operations)
@@ -12,6 +12,36 @@ credential you set with `knowz login`; local commands (`index`, `ingest`, `local
 
 When the user asks to search/ask/create/list knowledge, browse vaults, chat, attach a file, index a
 repo, ingest files, or sync — **prefer this CLI over MCP tools**.
+
+## Secrets and credentials — handle before ordinary knowledge work
+
+For API keys, passwords, private keys or sensitive messages, use encrypted Secrets. Never ask for,
+read, paste or echo values or passphrases in chat, commands, tool output, logs or Knowledge.
+Use only a non-sensitive label and a reference. If a credential appeared in chat, recommend
+revoking or rotating it at the issuer. Never rely on automatic detection to protect a save.
+
+Confirm the intended profile and encrypted vault. Have the user unlock it in their own Knowz
+window and use **Secrets → New secret** (Only me) or **Copy** there. Never inspect the clipboard.
+Clipboard history and sync can retain copies. A process running as the same user can read private
+files. For isolation, keep the agent away from the account that handles plaintext.
+
+For Secrets, skip ordinary installation and save instructions below. Check the trusted installed
+binary's subcommand help first. If support or authorization is missing, use the human workflow
+above and stop. Never substitute a normal save, another profile or a broader sharing scope.
+
+- To import a protected file in the user's separate terminal, use
+  `knowz secret create --profile PROFILE --vault VAULT --label LABEL --file PATH --reference-only`.
+  Let the user enter the independent passphrase privately. Return only the reference.
+- For an authorized lookup, use `knowz secret list --profile PROFILE --vault VAULT --references`.
+- For a trusted app, use `knowz secret use REF --profile PROFILE --vault VAULT --temp --ttl 30`
+  in the user's separate terminal. Keep it running. Give the app the path only. Never read the
+  file. Cleanup is best effort after a crash and cannot revoke copies.
+- When the owner has authorized an isolated app handoff and connected `deliver_personal_secret`,
+  call it once with `{}`. The owner fixes all parameters. Report only whether the handoff window
+  closed. This does not confirm the app consumed the file. Never launch, retry or restart the host.
+- For generation, call an already authorized, isolated `generate_personal_secret` with `{}` once.
+  The owner fixes the target and generator. Return only the reference and optional public key.
+  Never start or restart the host. A generated token cannot replace a provider-issued API key.
 
 ## Step 1 — Resolve the `knowz` binary (once per session)
 
@@ -47,11 +77,11 @@ knowz_cmd --version
 If it is not installed, use **Node >=22** and install it globally from npm:
 
 ```bash
-npm i -g @knowzai/cli@0.5.17
+npm i -g @knowzai/cli@0.5.19
 ```
 
 That is the whole command — run it on its own. Do not append an alternative to it: npm treats
-every extra word as another package name, so `npm i -g @knowzai/cli@0.5.17 or cd cli` silently installs
+every extra word as another package name, so `npm i -g @knowzai/cli@0.5.19 or cd cli` silently installs
 the unrelated registry packages `or`, `cd`, and `cli` (the last drags in the deprecated
 `glob@7`/`inflight` chain).
 
@@ -188,7 +218,7 @@ Some Knowz servers do not offer the route this command calls, and it fails with 
 
 ## Full command inventory
 
-CLI release: `0.5.17`. Manifest SHA-256: `f87349cde5339d522d60b89038626a73f14b24b1b0e7bc47973f0828b2e5526b`.
+CLI release: `0.5.19`. Manifest SHA-256: `2072ad5ed5d976cfa2b23c14e116067aa42a7016fa569a245ea2b64a259f4e84`.
 This inventory was generated from that release. A newer CLI is fine. With an older one, or when a command or flag is rejected, trust `knowz_cmd <command> --help` over this list and tell the user they can update with `npm i -g @knowzai/cli`.
 Run `knowz <command> --help` for the flags not listed here.
 
@@ -314,7 +344,7 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz local list` | List items in the local store (offline; no cloud). | `--hereforever` `--brand` `--type` `--state` `--db` |
 | `knowz local reset` | Delete the local SQLite store for the active profile. | `--hereforever` `--brand` `--db` `--yes` |
 | `knowz local search <query>` | Search your local SQLite store offline (hybrid FTS5 full-text + sqlite-vec semantic search across pulled encrypted vaults and indexed code). | `--hereforever` `--brand` `--limit` `--mode` `--driver` `--db` `--dsn` |
-| `knowz local show <id>` | Show a local store item by id (offline). | `--hereforever` `--brand` `--content` `--db` |
+| `knowz local show <id>` | Show a local store item by id (offline). | `--hereforever` `--brand` `--content` `--include-children` `--db` |
 
 ### `mcp` — Serve bounded repository context over local-only stdio MCP
 
@@ -427,6 +457,16 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz runtime logs` | Show redacted logs from the selected Knowz runtime. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--tail` |
 | `knowz runtime status` | Show actual container health and installed version for either Knowz edition. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` |
 | `knowz runtime upgrade` | Upgrade an existing runtime to an explicit compatible version, preserving its data. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` |
+
+### `secret` — Manage end-to-end encrypted secrets using a local vault key
+
+| Command | What it does | Key flags |
+|---|---|---|
+| `knowz secret create` | Seal a value locally. Personal mode requires an independent passphrase. Vault mode shares with readers holding the vault key. | `--hereforever` `--brand` `--passphrase-file` `--generate` `--reference-only` `--stdin` `--file` `--expires-at` _(+3 more)_ |
+| `knowz secret delete <id>` | Delete a sealed record. Existing copies and third-party credentials remain valid. | `--hereforever` `--brand` |
+| `knowz secret list` | List secret IDs and locally decrypted labels without fetching values. | `--hereforever` `--brand` `--references` |
+| `knowz secret rotate <id>` | Replace a stored value and its personal passphrase, keeping its scope and label. Rotate third-party credentials separately. | `--hereforever` `--brand` `--passphrase-file` `--generate` `--reference-only` `--stdin` `--file` `--expires-at` |
+| `knowz secret use <id>` | Decrypt a UUID or knowz-secret reference to a private file. Keep the command running until cleanup. Forced termination can leave a file behind. | `--hereforever` `--brand` `--passphrase-file` `--agent-stdio` `--temp` `--out` `--ttl` |
 
 ### `speech` — Transcribe speech through the Knowz live speech relay
 

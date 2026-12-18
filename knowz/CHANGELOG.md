@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 · 17 December 2026
+
+- Include the verified CLI 0.5.19 inventory and put private Secrets handoffs ahead of setup and ordinary saves.
+
 ## 0.18.0 · 17 December 2026
 
 - Added the Knowz Secrets skill for private entry, temporary files and one-use app handoffs.
