@@ -26,3 +26,15 @@ test('same private handoff contract on both surfaces without execution permissio
     }
   }
 });
+
+test('general CLI skills put private handoff before normal install and save instructions', () => {
+  for (const dir of ['knowz', 'plugins/knowz']) {
+    const skill = read(dir + '/skills/knowz-cli/SKILL.md');
+    const guard = skill.split('\n## Step 1')[0];
+    for (const text of ['encrypted Secrets', 'Never inspect the clipboard', 'separate terminal',
+      'generate_personal_secret', 'deliver_personal_secret', '--reference-only', '--temp --ttl 30']) {
+      assert.ok(guard.includes(text), dir + ' must cover ' + text + ' before setup');
+    }
+    assert.doesNotMatch(guard, /--clipboard|--passphrase-file|pbpaste|mcp add|allowed-tools/);
+  }
+});

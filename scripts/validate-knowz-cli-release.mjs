@@ -74,6 +74,8 @@ for (const [platform, path] of [
   const text = readFileSync(join(repo, path), "utf8");
   assert.equal(digest(upstream[platform]), pins[platform].release, platform + " release drift");
   assert.equal(digest(text), pins[platform].plugin, platform + " plugin drift");
+  const secrets = upstream[platform].match(/## Secrets and credentials[\s\S]+?(?=## Step 1)/);
+  assert.ok(secrets && text.includes(secrets[0]), platform + " Secrets guidance must match the release");
   const setup = upstream[platform].match(/## Setting up coding clients in a project[\s\S]+?(?=## Step 2)/);
   assert.ok(setup && text.includes(setup[0]), platform + " setup must match the release");
   assert.ok(text.includes("newer CLI is fine"));

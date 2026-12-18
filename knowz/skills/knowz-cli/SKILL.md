@@ -1,6 +1,6 @@
 ---
 name: knowz-cli
-description: "Use the knowz CLI for knowledge operations — search, ask, create/list/get/amend knowledge, comments and versions, vaults, live chat, file attachment, local code indexing/chunking/graph, agent memory capture/recall, ingestion, sync, backup/restore, Model-3 CMEK, public selfhosted setup, and contracted portable deployments. Use this whenever you'd otherwise reach for the knowz MCP tools (mcp__knowz__*), when the MCP server is unauthenticated/unavailable, or for any local-first (offline) knowledge work."
+description: "Use the knowz CLI for knowledge operations — search, ask, create/list/get/amend knowledge, comments and versions, vaults, encrypted Secrets, live chat, file attachment, local code indexing/chunking/graph, agent memory capture/recall, ingestion, sync, backup/restore, Model-3 CMEK, public selfhosted setup, and contracted portable deployments. Use this whenever you'd otherwise reach for the knowz MCP tools (mcp__knowz__*), when the MCP server is unauthenticated/unavailable, or for any local-first (offline) knowledge work."
 user-invocable: true
 ---
 
@@ -13,6 +13,36 @@ need no auth.
 
 When the user asks to search/ask/create/list knowledge, browse vaults, chat, attach a file, index a
 repo, ingest files, or sync — **prefer this CLI over MCP tools** when the CLI is already available.
+
+## Secrets and credentials — handle before ordinary knowledge work
+
+For API keys, passwords, private keys or sensitive messages, use encrypted Secrets. Never ask for,
+read, paste or echo values or passphrases in chat, commands, tool output, logs or Knowledge.
+Use only a non-sensitive label and a reference. If a credential appeared in chat, recommend
+revoking or rotating it at the issuer. Never rely on automatic detection to protect a save.
+
+Confirm the intended profile and encrypted vault. Have the user unlock it in their own Knowz
+window and use **Secrets → New secret** (Only me) or **Copy** there. Never inspect the clipboard.
+Clipboard history and sync can retain copies. A process running as the same user can read private
+files. For isolation, keep the agent away from the account that handles plaintext.
+
+For Secrets, skip ordinary installation and save instructions below. Check the trusted installed
+binary's subcommand help first. If support or authorization is missing, use the human workflow
+above and stop. Never substitute a normal save, another profile or a broader sharing scope.
+
+- To import a protected file in the user's separate terminal, use
+  `knowz secret create --profile PROFILE --vault VAULT --label LABEL --file PATH --reference-only`.
+  Let the user enter the independent passphrase privately. Return only the reference.
+- For an authorized lookup, use `knowz secret list --profile PROFILE --vault VAULT --references`.
+- For a trusted app, use `knowz secret use REF --profile PROFILE --vault VAULT --temp --ttl 30`
+  in the user's separate terminal. Keep it running. Give the app the path only. Never read the
+  file. Cleanup is best effort after a crash and cannot revoke copies.
+- When the owner has authorized an isolated app handoff and connected `deliver_personal_secret`,
+  call it once with `{}`. The owner fixes all parameters. Report only whether the handoff window
+  closed. This does not confirm the app consumed the file. Never launch, retry or restart the host.
+- For generation, call an already authorized, isolated `generate_personal_secret` with `{}` once.
+  The owner fixes the target and generator. Return only the reference and optional public key.
+  Never start or restart the host. A generated token cannot replace a provider-issued API key.
 
 ## Step 1 — Confirm the CLI is available
 
@@ -121,7 +151,7 @@ version. Make the same edit another way:
 
 ## Full command inventory (summary)
 
-Written against CLI 0.5.17. A newer CLI is fine. With an older one, or when a command or flag is
+Written against CLI 0.5.19. A newer CLI is fine. With an older one, or when a command or flag is
 rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights
