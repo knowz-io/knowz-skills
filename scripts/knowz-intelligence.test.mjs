@@ -36,3 +36,12 @@ test('ambiguous duplicate ids and oversized input are rejected', () => {
   assert.throws(() => rank('wire route', data.concat(data)));
   assert.throws(() => rank('x'.repeat(241), data));
 });
+test('excluded aliases and different literal identifiers cannot nominate a candidate', () => {
+  assert.deepEqual(
+    rank('payments not TR-34', data).map((r) => r.id),
+    ['b'],
+  );
+  assert.deepEqual(rank('"TR/34" payments', data), []);
+  assert.deepEqual(rank('TR/34 payments', data), []);
+  assert.deepEqual(rank('TR-34 payments', data), [{ id: 'a' }]);
+});

@@ -11,6 +11,16 @@ const normalize = (s) =>
     .toLowerCase()
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 const phrase = (s) => ' ' + normalize(s).join(' ') + ' ';
+// Preserve punctuation within protected identifiers and quoted text.
+function literal(value) {
+  return value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+}
+function contains(field, value) {
+  const term = literal(value.replace(/^"|"$/g, ''));
+  if (!term) return false;
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(?:^|[^\\p{L}\\p{N}_])' + escaped + '(?![\\p{L}\\p{N}_])', 'u').test(field);
+}
 function stem(w) {
   if (w.length < 4) return w;
   if (w.endsWith('ies')) return w.slice(0, -3) + 'y';
@@ -76,7 +86,8 @@ export function rank(query, rows, { vector, trace } = {}) {
       id,
       title: words(title),
       body,
-      fields: fields.map(phrase),
+      fields: fields.map(literal),
+      exactAliases: aliases,
       aliases: aliases.map(phrase),
       sentence: title + ' ' + content,
     };
@@ -86,7 +97,8 @@ export function rank(query, rows, { vector, trace } = {}) {
   const v = vector?.(positive);
   const scored = [];
   for (const item of corpus) {
-    if (!required.every((tag) => item.fields.some((f) => f.includes(phrase(tag))))) continue;
+    if (!required.every((tag) => item.fields.some((f) => contains(f, tag)))) continue;
+    if (excluded && item.exactAliases.some((a) => contains(literal(excluded), a))) continue;
     const alias = item.aliases.some((a) => a.trim().length >= 2 && raw.includes(a));
     const hit = [...q].filter((w) => item.body.has(w));
     // A matching exception in a rule is different from its subject.
