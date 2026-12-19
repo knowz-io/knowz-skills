@@ -1,0 +1,2169 @@
+{
+  "candidate": "fabdb6316f476793ae4abc099462a49e1597ba5bbb6a39b6815835cd960f22f2",
+  "fixture": "b79b0a072524085f596e77665b4376a1a3cfee8af4cd2765945324d06dc60cea",
+  "runs": {
+    "literal": {
+      "totals": {
+        "paraphrase": {
+          "n": 24,
+          "pass": 0,
+          "empty": 24
+        },
+        "unanswerable": {
+          "n": 24,
+          "pass": 23,
+          "empty": 23
+        },
+        "competing": {
+          "n": 24,
+          "pass": 11,
+          "empty": 12
+        },
+        "exact": {
+          "n": 24,
+          "pass": 24,
+          "empty": 0
+        }
+      },
+      "details": [
+        {
+          "qid": "4b236dc050827c862cc83c32",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "30a9317e3f8cfa46d44255dc",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "c0704b487e76bace807e1b97",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "decf961b2d5f33d89642fdb2",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "718ec09ebb30c12e582246df",
+          "kind": "exact",
+          "ids": [
+            "dc5b7a192b65898c7a90cb1a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "0b35db5185ecb8e3925f86f7",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4fcfed09f98e571391a68aa7",
+          "kind": "competing",
+          "ids": [
+            "70490cc5a5b696774420a089"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6bf29c28cd56e383b8a62746",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "199fc83969e81cc820847f03",
+          "kind": "exact",
+          "ids": [
+            "8e280eab3a51c0dfd6daa4c8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "94a34f6ea99f682fc62674ff",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "ccad3496197fa2b1c83e2422",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f13f6a3446a749ec8152b7c9",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "bff9a8cbee0e48eb3dcd2d1d",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "7039490e47dfd24e9c030e2e",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "79a85731ad08d26e549c6631",
+          "kind": "exact",
+          "ids": [
+            "5152c8a57318073884bf19e3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5ccf9ef6d41abc81a5c25670",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "826f2502c1025774e2c686c7",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "fb0009d07a7ae0328bb7f1a3",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4054bd8a072b796078c672dd",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "2b711bd28e35589066c90c91",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "b8f1fdb8b2a5f4a2b7b84ff4",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "cd9d02ffecffab4635b276e8",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "6dbd114b9d5498ecada0f3f1",
+          "kind": "exact",
+          "ids": [
+            "f33fc85682aeb16369751c08"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "2da29a1b68bc1f32ed241638",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "51e8d245dd90b034fa8a30c9",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "676a3bd72930c5dd70a0efcc",
+          "kind": "exact",
+          "ids": [
+            "1e87fea92f27bc96967a0e71"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "56ac37660ae66d6785f97c99",
+          "kind": "unanswerable",
+          "ids": [
+            "40306ecb8e3011b8c876d20c"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "d6976b8dbd8fd5664e33f048",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "4d536d3c04f4eb1f7d072dd5",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "e2de875b4031746fce22472f",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "1364bde63a1595be0106b837",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4bb3578a22bb65fd2ffef40e",
+          "kind": "exact",
+          "ids": [
+            "4765c2a1e72c5174849cc01d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ca754086989c9251aaecdb1b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "5ad7295af362790ab8da9ce0",
+          "kind": "competing",
+          "ids": [
+            "7ab510efaeebab35b9a494d9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "9ab9081247b5d52803bd9e0a",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f3e262aaa4120a1bdcbd65f7",
+          "kind": "exact",
+          "ids": [
+            "b9a9fc26996c9755f05a68ef"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "32b52318b3ffac816acea7b9",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "df3b2a609dfa6ec1ba3ce426",
+          "kind": "competing",
+          "ids": [
+            "1f54151ef8bde43e804076cf"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "258eaa578ee1c8a3615cd7e5",
+          "kind": "exact",
+          "ids": [
+            "58db616f1bfead4f2c7aa9e8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "390c8a4ae687d12908d72a7d",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "c99fe9753f14f7cc7a007d1e",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "b021797a6712f1e8f0d01d6c",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "561a9efa0e6c6f7e74a84d0f",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "3b440f06cbbee1a36ea08366",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "bed2923db8e641ab63eb983e",
+          "kind": "exact",
+          "ids": [
+            "1868d1343bdd93dffa634c2e"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "91130c346379f2c970f12df0",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "eafad28aa7333a2b77e02c6a",
+          "kind": "exact",
+          "ids": [
+            "2dc190bf887daebb60804cf8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5c558ff35dede643e410cf61",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "2a4ee85c0689d87f6cc54e7c",
+          "kind": "exact",
+          "ids": [
+            "e5320d4466fd58e64819bed0"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "8adf95a21ce15255d52043e3",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "1bdbcbb46e92be90000cced5",
+          "kind": "competing",
+          "ids": [
+            "91d4b72e1c36c04f66e82776"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7164b5862fad01d87426d70a",
+          "kind": "exact",
+          "ids": [
+            "668df4d835c4afe54ede5a12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f5036ad09a6cdbfb855a6415",
+          "kind": "exact",
+          "ids": [
+            "6c9009a72d6b48caaf3d8b67"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7aa9aae1a9f4c3300b9efb1b",
+          "kind": "exact",
+          "ids": [
+            "ff809abe72641b9c8609aaad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f55599558fa2ce846b22ebbc",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "ee989e204a4f485a08fc75d6",
+          "kind": "exact",
+          "ids": [
+            "0458308627b86e024fa11d9d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "147ecd9094ce9a2ab81a3909",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "85c4f767fa3e8a6db2530459",
+          "kind": "competing",
+          "ids": [
+            "607eee82493d83f35fd71500"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "24e828bbef29b27ca4164a71",
+          "kind": "exact",
+          "ids": [
+            "144b357b6f25ac16da31f28a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad54556abaf1234e2cb6b914",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "50f5b0c9363d6f79eac07568",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "964b84fdd2ee9ef40928935f",
+          "kind": "competing",
+          "ids": [
+            "d1db278dd90fc1b35ff478e7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "af92dd6fe1dc293b3aba0756",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "ef6c7c67c533d1b72ffb1418",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "1a808ddd8ccc71bda225cba1",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f5fd1fb71d83b4717c9ad67b",
+          "kind": "exact",
+          "ids": [
+            "4974d32b97ecc16c37c720b1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e7111aa1cd1c445d7f21429e",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "d1da3fecd87b9997b5a7c7e6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "485ecae75620519deba7a68b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "883a962171589a30d9f04e31",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "66e2babdddf914a7c371e313",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "c0c2b9dd2ec7e84e869230f5",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "55984c33a550d52263ba3b09",
+          "kind": "exact",
+          "ids": [
+            "942a86a5b0c384a81d285005"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6f54d205d39f55cff40dfb32",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "c9fd62916c97d00df8ce71de",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "74d3251a05f562a2d7db3d8f",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f93de4be076ea9393eb102d2",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "f7de4fd4fa7cb1b29a46d390",
+          "kind": "exact",
+          "ids": [
+            "f5630fa98826eddbfc7c714f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e8af7049dac1a83367a56e93",
+          "kind": "competing",
+          "ids": [
+            "3dacd16b23090077cf6ad873"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "50d7299b69e56147d110dae5",
+          "kind": "competing",
+          "ids": [
+            "c9d02010a5964d0aaee440c9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad35267e1d70afd03b187499",
+          "kind": "competing",
+          "ids": [
+            "7ca37280f127ba4e2555c309"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "61e5965ed07e04938baec687",
+          "kind": "exact",
+          "ids": [
+            "53509346f8660c05472aabcc"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "981f64b1758637f4fcc66af3",
+          "kind": "competing",
+          "ids": [
+            "1e496d1e7ab9e59c41b2d067"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "d61c433fe7441d755ac167fa",
+          "kind": "competing",
+          "ids": [
+            "2a03822bd680bc7c61afc66e",
+            "88498c31a402e4bf50ce85ec"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "12969f1596218a4bd161f2fa",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4ac77c8178db15131e8cc2a2",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "033cbc79791a50bbaf45f559",
+          "kind": "exact",
+          "ids": [
+            "fe98fbd067567ce12d71159f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "55b7f9a45103a95648fcc850",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "df415b1f9158a5279115d5b6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "dba8b3a4ce86e2bfd31f4e75",
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "14e8f1cac56f5709184b8a39",
+          "kind": "exact",
+          "ids": [
+            "56479b5c8710fac3cf7942ee"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df1a69fd0a4d51ca84df7ffb",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "f2129c306262eb8163c3c9bd",
+          "kind": "exact",
+          "ids": [
+            "1537ae58d5268d712afee7a9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "a88d86e0ae9c6bbe4b309c48",
+          "kind": "competing",
+          "ids": [
+            "ae2afc98f090f41843e1df5c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "51589ada1f305a87771f9458",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "8df8d31e11e15d5ff3d0eb71",
+          "kind": "exact",
+          "ids": [
+            "457fd80f059949c3afe5e2c2"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "selector": {
+      "totals": {
+        "paraphrase": {
+          "n": 24,
+          "pass": 7,
+          "empty": 16
+        },
+        "unanswerable": {
+          "n": 24,
+          "pass": 20,
+          "empty": 20
+        },
+        "competing": {
+          "n": 24,
+          "pass": 23,
+          "empty": 0
+        },
+        "exact": {
+          "n": 24,
+          "pass": 24,
+          "empty": 0
+        }
+      },
+      "details": [
+        {
+          "qid": "4b236dc050827c862cc83c32",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "30a9317e3f8cfa46d44255dc",
+          "kind": "paraphrase",
+          "ids": [
+            "19debf4b3504d5ff1b3f4c67"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c0704b487e76bace807e1b97",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "decf961b2d5f33d89642fdb2",
+          "kind": "competing",
+          "ids": [
+            "20c8a08f7af3abbb93853d42"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "718ec09ebb30c12e582246df",
+          "kind": "exact",
+          "ids": [
+            "dc5b7a192b65898c7a90cb1a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "0b35db5185ecb8e3925f86f7",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4fcfed09f98e571391a68aa7",
+          "kind": "competing",
+          "ids": [
+            "70490cc5a5b696774420a089"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6bf29c28cd56e383b8a62746",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "199fc83969e81cc820847f03",
+          "kind": "exact",
+          "ids": [
+            "8e280eab3a51c0dfd6daa4c8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "94a34f6ea99f682fc62674ff",
+          "kind": "competing",
+          "ids": [
+            "4b36eb0867532bfaf1a26ba7",
+            "a94b460d0e9c48dcb0e5bdad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ccad3496197fa2b1c83e2422",
+          "kind": "competing",
+          "ids": [
+            "04e3de8845fcf51d5477738d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f13f6a3446a749ec8152b7c9",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "bff9a8cbee0e48eb3dcd2d1d",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "7039490e47dfd24e9c030e2e",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "79a85731ad08d26e549c6631",
+          "kind": "exact",
+          "ids": [
+            "5152c8a57318073884bf19e3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5ccf9ef6d41abc81a5c25670",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "826f2502c1025774e2c686c7",
+          "kind": "unanswerable",
+          "ids": [
+            "040c177e600bf1050e4fcec3"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "fb0009d07a7ae0328bb7f1a3",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4054bd8a072b796078c672dd",
+          "kind": "unanswerable",
+          "ids": [
+            "3e22c2e17fb5d5ddda3f08fa"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "2b711bd28e35589066c90c91",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "b8f1fdb8b2a5f4a2b7b84ff4",
+          "kind": "paraphrase",
+          "ids": [
+            "82b19d3d4ecf764f40647b19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "cd9d02ffecffab4635b276e8",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "6dbd114b9d5498ecada0f3f1",
+          "kind": "exact",
+          "ids": [
+            "f33fc85682aeb16369751c08"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "2da29a1b68bc1f32ed241638",
+          "kind": "competing",
+          "ids": [
+            "7af141d23bed29078426c202",
+            "c31e23df5f1d18dec50c4492"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "51e8d245dd90b034fa8a30c9",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "676a3bd72930c5dd70a0efcc",
+          "kind": "exact",
+          "ids": [
+            "1e87fea92f27bc96967a0e71"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "56ac37660ae66d6785f97c99",
+          "kind": "unanswerable",
+          "ids": [
+            "40306ecb8e3011b8c876d20c"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "d6976b8dbd8fd5664e33f048",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "4d536d3c04f4eb1f7d072dd5",
+          "kind": "unanswerable",
+          "ids": [
+            "0c0d5a3cbba2dbe33b3317ff"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "e2de875b4031746fce22472f",
+          "kind": "competing",
+          "ids": [
+            "57857ee4dea2e2cf20889b09",
+            "7ca37280f127ba4e2555c309",
+            "d8a0cf69b853d1f7d62a11fa",
+            "0c0d5a3cbba2dbe33b3317ff"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "1364bde63a1595be0106b837",
+          "kind": "paraphrase",
+          "ids": [
+            "6c9009a72d6b48caaf3d8b67"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "4bb3578a22bb65fd2ffef40e",
+          "kind": "exact",
+          "ids": [
+            "4765c2a1e72c5174849cc01d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ca754086989c9251aaecdb1b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "5ad7295af362790ab8da9ce0",
+          "kind": "competing",
+          "ids": [
+            "7ab510efaeebab35b9a494d9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "9ab9081247b5d52803bd9e0a",
+          "kind": "competing",
+          "ids": [
+            "6ab0ded020660e709c3175a8",
+            "8ef1bbadc414de2d42cc155d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f3e262aaa4120a1bdcbd65f7",
+          "kind": "exact",
+          "ids": [
+            "b9a9fc26996c9755f05a68ef"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "32b52318b3ffac816acea7b9",
+          "kind": "competing",
+          "ids": [
+            "0bff8c3bcbda6b31293e044d",
+            "ee905e7be7a79318922e0e9c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df3b2a609dfa6ec1ba3ce426",
+          "kind": "competing",
+          "ids": [
+            "1f54151ef8bde43e804076cf"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "258eaa578ee1c8a3615cd7e5",
+          "kind": "exact",
+          "ids": [
+            "58db616f1bfead4f2c7aa9e8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "390c8a4ae687d12908d72a7d",
+          "kind": "competing",
+          "ids": [
+            "4ffab1a496e70f603590c8f7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c99fe9753f14f7cc7a007d1e",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "b021797a6712f1e8f0d01d6c",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "561a9efa0e6c6f7e74a84d0f",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "3b440f06cbbee1a36ea08366",
+          "kind": "paraphrase",
+          "ids": [
+            "428995bf31ab0672a8c412a5"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "bed2923db8e641ab63eb983e",
+          "kind": "exact",
+          "ids": [
+            "1868d1343bdd93dffa634c2e"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "91130c346379f2c970f12df0",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "eafad28aa7333a2b77e02c6a",
+          "kind": "exact",
+          "ids": [
+            "2dc190bf887daebb60804cf8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5c558ff35dede643e410cf61",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "2a4ee85c0689d87f6cc54e7c",
+          "kind": "exact",
+          "ids": [
+            "e5320d4466fd58e64819bed0"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "8adf95a21ce15255d52043e3",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "1bdbcbb46e92be90000cced5",
+          "kind": "competing",
+          "ids": [
+            "91d4b72e1c36c04f66e82776"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7164b5862fad01d87426d70a",
+          "kind": "exact",
+          "ids": [
+            "668df4d835c4afe54ede5a12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f5036ad09a6cdbfb855a6415",
+          "kind": "exact",
+          "ids": [
+            "6c9009a72d6b48caaf3d8b67"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7aa9aae1a9f4c3300b9efb1b",
+          "kind": "exact",
+          "ids": [
+            "ff809abe72641b9c8609aaad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f55599558fa2ce846b22ebbc",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "ee989e204a4f485a08fc75d6",
+          "kind": "exact",
+          "ids": [
+            "0458308627b86e024fa11d9d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "147ecd9094ce9a2ab81a3909",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "85c4f767fa3e8a6db2530459",
+          "kind": "competing",
+          "ids": [
+            "607eee82493d83f35fd71500"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "24e828bbef29b27ca4164a71",
+          "kind": "exact",
+          "ids": [
+            "144b357b6f25ac16da31f28a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad54556abaf1234e2cb6b914",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "50f5b0c9363d6f79eac07568",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "964b84fdd2ee9ef40928935f",
+          "kind": "competing",
+          "ids": [
+            "d1db278dd90fc1b35ff478e7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "af92dd6fe1dc293b3aba0756",
+          "kind": "paraphrase",
+          "ids": [
+            "c52e53b8f7a5e0027c4f0d99"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ef6c7c67c533d1b72ffb1418",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "1a808ddd8ccc71bda225cba1",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f5fd1fb71d83b4717c9ad67b",
+          "kind": "exact",
+          "ids": [
+            "4974d32b97ecc16c37c720b1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e7111aa1cd1c445d7f21429e",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "d1da3fecd87b9997b5a7c7e6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "485ecae75620519deba7a68b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "883a962171589a30d9f04e31",
+          "kind": "competing",
+          "ids": [
+            "d813871b392ae8e9cbdc481b"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "66e2babdddf914a7c371e313",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "c0c2b9dd2ec7e84e869230f5",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "55984c33a550d52263ba3b09",
+          "kind": "exact",
+          "ids": [
+            "942a86a5b0c384a81d285005"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6f54d205d39f55cff40dfb32",
+          "kind": "paraphrase",
+          "ids": [
+            "7af141d23bed29078426c202",
+            "456e1bf96e0a9f97806f613f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c9fd62916c97d00df8ce71de",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "74d3251a05f562a2d7db3d8f",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f93de4be076ea9393eb102d2",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "f7de4fd4fa7cb1b29a46d390",
+          "kind": "exact",
+          "ids": [
+            "f5630fa98826eddbfc7c714f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e8af7049dac1a83367a56e93",
+          "kind": "competing",
+          "ids": [
+            "3dacd16b23090077cf6ad873"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "50d7299b69e56147d110dae5",
+          "kind": "competing",
+          "ids": [
+            "c9d02010a5964d0aaee440c9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad35267e1d70afd03b187499",
+          "kind": "competing",
+          "ids": [
+            "7ca37280f127ba4e2555c309"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "61e5965ed07e04938baec687",
+          "kind": "exact",
+          "ids": [
+            "53509346f8660c05472aabcc"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "981f64b1758637f4fcc66af3",
+          "kind": "competing",
+          "ids": [
+            "1e496d1e7ab9e59c41b2d067"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "d61c433fe7441d755ac167fa",
+          "kind": "competing",
+          "ids": [
+            "88498c31a402e4bf50ce85ec"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "12969f1596218a4bd161f2fa",
+          "kind": "competing",
+          "ids": [
+            "45abef5876c3e1d95b00269b"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "4ac77c8178db15131e8cc2a2",
+          "kind": "competing",
+          "ids": [
+            "ea9eeb28b28eada1d1bd26dd"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "033cbc79791a50bbaf45f559",
+          "kind": "exact",
+          "ids": [
+            "fe98fbd067567ce12d71159f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "55b7f9a45103a95648fcc850",
+          "kind": "paraphrase",
+          "ids": [
+            "1915c425629ca73a7dae367c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df415b1f9158a5279115d5b6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "dba8b3a4ce86e2bfd31f4e75",
+          "kind": "competing",
+          "ids": [
+            "040c177e600bf1050e4fcec3",
+            "a3c624b124da5e27016c6c39"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "14e8f1cac56f5709184b8a39",
+          "kind": "exact",
+          "ids": [
+            "56479b5c8710fac3cf7942ee"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df1a69fd0a4d51ca84df7ffb",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "f2129c306262eb8163c3c9bd",
+          "kind": "exact",
+          "ids": [
+            "1537ae58d5268d712afee7a9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "a88d86e0ae9c6bbe4b309c48",
+          "kind": "competing",
+          "ids": [
+            "ae2afc98f090f41843e1df5c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "51589ada1f305a87771f9458",
+          "kind": "paraphrase",
+          "ids": [
+            "f9c76c2ff8e4704742391b3b"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "8df8d31e11e15d5ff3d0eb71",
+          "kind": "exact",
+          "ids": [
+            "457fd80f059949c3afe5e2c2"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "semantic": {
+      "totals": {
+        "paraphrase": {
+          "n": 24,
+          "pass": 9,
+          "empty": 12
+        },
+        "unanswerable": {
+          "n": 24,
+          "pass": 17,
+          "empty": 17
+        },
+        "competing": {
+          "n": 24,
+          "pass": 23,
+          "empty": 0
+        },
+        "exact": {
+          "n": 24,
+          "pass": 24,
+          "empty": 0
+        }
+      },
+      "details": [
+        {
+          "qid": "4b236dc050827c862cc83c32",
+          "kind": "paraphrase",
+          "ids": [
+            "e42fb5d590e88ddda9050dfc"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "30a9317e3f8cfa46d44255dc",
+          "kind": "paraphrase",
+          "ids": [
+            "19debf4b3504d5ff1b3f4c67"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c0704b487e76bace807e1b97",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "decf961b2d5f33d89642fdb2",
+          "kind": "competing",
+          "ids": [
+            "20c8a08f7af3abbb93853d42"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "718ec09ebb30c12e582246df",
+          "kind": "exact",
+          "ids": [
+            "dc5b7a192b65898c7a90cb1a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "0b35db5185ecb8e3925f86f7",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4fcfed09f98e571391a68aa7",
+          "kind": "competing",
+          "ids": [
+            "70490cc5a5b696774420a089"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6bf29c28cd56e383b8a62746",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "199fc83969e81cc820847f03",
+          "kind": "exact",
+          "ids": [
+            "8e280eab3a51c0dfd6daa4c8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "94a34f6ea99f682fc62674ff",
+          "kind": "competing",
+          "ids": [
+            "4b36eb0867532bfaf1a26ba7",
+            "a94b460d0e9c48dcb0e5bdad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ccad3496197fa2b1c83e2422",
+          "kind": "competing",
+          "ids": [
+            "04e3de8845fcf51d5477738d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f13f6a3446a749ec8152b7c9",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "bff9a8cbee0e48eb3dcd2d1d",
+          "kind": "paraphrase",
+          "ids": [
+            "573cc2ec565e2c3a05708d01"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7039490e47dfd24e9c030e2e",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "79a85731ad08d26e549c6631",
+          "kind": "exact",
+          "ids": [
+            "5152c8a57318073884bf19e3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5ccf9ef6d41abc81a5c25670",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "826f2502c1025774e2c686c7",
+          "kind": "unanswerable",
+          "ids": [
+            "040c177e600bf1050e4fcec3",
+            "a3c624b124da5e27016c6c39"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "fb0009d07a7ae0328bb7f1a3",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "4054bd8a072b796078c672dd",
+          "kind": "unanswerable",
+          "ids": [
+            "3e22c2e17fb5d5ddda3f08fa",
+            "4ffab1a496e70f603590c8f7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "2b711bd28e35589066c90c91",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "b8f1fdb8b2a5f4a2b7b84ff4",
+          "kind": "paraphrase",
+          "ids": [
+            "82b19d3d4ecf764f40647b19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "cd9d02ffecffab4635b276e8",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "6dbd114b9d5498ecada0f3f1",
+          "kind": "exact",
+          "ids": [
+            "f33fc85682aeb16369751c08"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "2da29a1b68bc1f32ed241638",
+          "kind": "competing",
+          "ids": [
+            "7af141d23bed29078426c202",
+            "c31e23df5f1d18dec50c4492"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "51e8d245dd90b034fa8a30c9",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "676a3bd72930c5dd70a0efcc",
+          "kind": "exact",
+          "ids": [
+            "1e87fea92f27bc96967a0e71"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "56ac37660ae66d6785f97c99",
+          "kind": "unanswerable",
+          "ids": [
+            "40306ecb8e3011b8c876d20c"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "d6976b8dbd8fd5664e33f048",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "4d536d3c04f4eb1f7d072dd5",
+          "kind": "unanswerable",
+          "ids": [
+            "0c0d5a3cbba2dbe33b3317ff",
+            "57857ee4dea2e2cf20889b09"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "e2de875b4031746fce22472f",
+          "kind": "competing",
+          "ids": [
+            "57857ee4dea2e2cf20889b09",
+            "d8a0cf69b853d1f7d62a11fa",
+            "7ca37280f127ba4e2555c309",
+            "0c0d5a3cbba2dbe33b3317ff"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "1364bde63a1595be0106b837",
+          "kind": "paraphrase",
+          "ids": [
+            "6c9009a72d6b48caaf3d8b67"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "4bb3578a22bb65fd2ffef40e",
+          "kind": "exact",
+          "ids": [
+            "4765c2a1e72c5174849cc01d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ca754086989c9251aaecdb1b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "5ad7295af362790ab8da9ce0",
+          "kind": "competing",
+          "ids": [
+            "7ab510efaeebab35b9a494d9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "9ab9081247b5d52803bd9e0a",
+          "kind": "competing",
+          "ids": [
+            "6ab0ded020660e709c3175a8",
+            "8ef1bbadc414de2d42cc155d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f3e262aaa4120a1bdcbd65f7",
+          "kind": "exact",
+          "ids": [
+            "b9a9fc26996c9755f05a68ef"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "32b52318b3ffac816acea7b9",
+          "kind": "competing",
+          "ids": [
+            "0bff8c3bcbda6b31293e044d",
+            "ee905e7be7a79318922e0e9c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df3b2a609dfa6ec1ba3ce426",
+          "kind": "competing",
+          "ids": [
+            "1f54151ef8bde43e804076cf"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "258eaa578ee1c8a3615cd7e5",
+          "kind": "exact",
+          "ids": [
+            "58db616f1bfead4f2c7aa9e8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "390c8a4ae687d12908d72a7d",
+          "kind": "competing",
+          "ids": [
+            "4ffab1a496e70f603590c8f7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c99fe9753f14f7cc7a007d1e",
+          "kind": "unanswerable",
+          "ids": [
+            "c31e23df5f1d18dec50c4492",
+            "0458308627b86e024fa11d9d"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "b021797a6712f1e8f0d01d6c",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "561a9efa0e6c6f7e74a84d0f",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "3b440f06cbbee1a36ea08366",
+          "kind": "paraphrase",
+          "ids": [
+            "428995bf31ab0672a8c412a5",
+            "56479b5c8710fac3cf7942ee",
+            "4b36eb0867532bfaf1a26ba7",
+            "a94b460d0e9c48dcb0e5bdad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "bed2923db8e641ab63eb983e",
+          "kind": "exact",
+          "ids": [
+            "1868d1343bdd93dffa634c2e"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "91130c346379f2c970f12df0",
+          "kind": "paraphrase",
+          "ids": [
+            "f33fc85682aeb16369751c08"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "eafad28aa7333a2b77e02c6a",
+          "kind": "exact",
+          "ids": [
+            "2dc190bf887daebb60804cf8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "5c558ff35dede643e410cf61",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "2a4ee85c0689d87f6cc54e7c",
+          "kind": "exact",
+          "ids": [
+            "e5320d4466fd58e64819bed0"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "8adf95a21ce15255d52043e3",
+          "kind": "unanswerable",
+          "ids": [
+            "6ab0ded020660e709c3175a8",
+            "8ef1bbadc414de2d42cc155d"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "1bdbcbb46e92be90000cced5",
+          "kind": "competing",
+          "ids": [
+            "91d4b72e1c36c04f66e82776"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7164b5862fad01d87426d70a",
+          "kind": "exact",
+          "ids": [
+            "668df4d835c4afe54ede5a12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f5036ad09a6cdbfb855a6415",
+          "kind": "exact",
+          "ids": [
+            "6c9009a72d6b48caaf3d8b67"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "7aa9aae1a9f4c3300b9efb1b",
+          "kind": "exact",
+          "ids": [
+            "ff809abe72641b9c8609aaad"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "f55599558fa2ce846b22ebbc",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "ee989e204a4f485a08fc75d6",
+          "kind": "exact",
+          "ids": [
+            "0458308627b86e024fa11d9d"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "147ecd9094ce9a2ab81a3909",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "85c4f767fa3e8a6db2530459",
+          "kind": "competing",
+          "ids": [
+            "607eee82493d83f35fd71500"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "24e828bbef29b27ca4164a71",
+          "kind": "exact",
+          "ids": [
+            "144b357b6f25ac16da31f28a"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad54556abaf1234e2cb6b914",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "50f5b0c9363d6f79eac07568",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "964b84fdd2ee9ef40928935f",
+          "kind": "competing",
+          "ids": [
+            "d1db278dd90fc1b35ff478e7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "af92dd6fe1dc293b3aba0756",
+          "kind": "paraphrase",
+          "ids": [
+            "c52e53b8f7a5e0027c4f0d99"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ef6c7c67c533d1b72ffb1418",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "1a808ddd8ccc71bda225cba1",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f5fd1fb71d83b4717c9ad67b",
+          "kind": "exact",
+          "ids": [
+            "4974d32b97ecc16c37c720b1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e7111aa1cd1c445d7f21429e",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "d1da3fecd87b9997b5a7c7e6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "485ecae75620519deba7a68b",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "883a962171589a30d9f04e31",
+          "kind": "competing",
+          "ids": [
+            "d813871b392ae8e9cbdc481b"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "66e2babdddf914a7c371e313",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "c0c2b9dd2ec7e84e869230f5",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "55984c33a550d52263ba3b09",
+          "kind": "exact",
+          "ids": [
+            "942a86a5b0c384a81d285005"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "6f54d205d39f55cff40dfb32",
+          "kind": "paraphrase",
+          "ids": [
+            "456e1bf96e0a9f97806f613f",
+            "7af141d23bed29078426c202"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "c9fd62916c97d00df8ce71de",
+          "kind": "paraphrase",
+          "ids": [
+            "ee905e7be7a79318922e0e9c"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "74d3251a05f562a2d7db3d8f",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "f93de4be076ea9393eb102d2",
+          "kind": "unanswerable",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": "f7de4fd4fa7cb1b29a46d390",
+          "kind": "exact",
+          "ids": [
+            "f5630fa98826eddbfc7c714f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "e8af7049dac1a83367a56e93",
+          "kind": "competing",
+          "ids": [
+            "3dacd16b23090077cf6ad873"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "50d7299b69e56147d110dae5",
+          "kind": "competing",
+          "ids": [
+            "c9d02010a5964d0aaee440c9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "ad35267e1d70afd03b187499",
+          "kind": "competing",
+          "ids": [
+            "7ca37280f127ba4e2555c309"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "61e5965ed07e04938baec687",
+          "kind": "exact",
+          "ids": [
+            "53509346f8660c05472aabcc"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "981f64b1758637f4fcc66af3",
+          "kind": "competing",
+          "ids": [
+            "1e496d1e7ab9e59c41b2d067"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "d61c433fe7441d755ac167fa",
+          "kind": "competing",
+          "ids": [
+            "88498c31a402e4bf50ce85ec"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "12969f1596218a4bd161f2fa",
+          "kind": "competing",
+          "ids": [
+            "45abef5876c3e1d95b00269b",
+            "3569c969d4832eeb697b0c58"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "4ac77c8178db15131e8cc2a2",
+          "kind": "competing",
+          "ids": [
+            "ea9eeb28b28eada1d1bd26dd",
+            "f316b22a4c602fb24957c97f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "033cbc79791a50bbaf45f559",
+          "kind": "exact",
+          "ids": [
+            "fe98fbd067567ce12d71159f"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "55b7f9a45103a95648fcc850",
+          "kind": "paraphrase",
+          "ids": [
+            "1915c425629ca73a7dae367c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df415b1f9158a5279115d5b6",
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": "dba8b3a4ce86e2bfd31f4e75",
+          "kind": "competing",
+          "ids": [
+            "040c177e600bf1050e4fcec3",
+            "a3c624b124da5e27016c6c39"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "14e8f1cac56f5709184b8a39",
+          "kind": "exact",
+          "ids": [
+            "56479b5c8710fac3cf7942ee"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "df1a69fd0a4d51ca84df7ffb",
+          "kind": "unanswerable",
+          "ids": [
+            "4974d32b97ecc16c37c720b1"
+          ],
+          "pass": false
+        },
+        {
+          "qid": "f2129c306262eb8163c3c9bd",
+          "kind": "exact",
+          "ids": [
+            "1537ae58d5268d712afee7a9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "a88d86e0ae9c6bbe4b309c48",
+          "kind": "competing",
+          "ids": [
+            "ae2afc98f090f41843e1df5c"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "51589ada1f305a87771f9458",
+          "kind": "paraphrase",
+          "ids": [
+            "f9c76c2ff8e4704742391b3b"
+          ],
+          "pass": true
+        },
+        {
+          "qid": "8df8d31e11e15d5ff3d0eb71",
+          "kind": "exact",
+          "ids": [
+            "457fd80f059949c3afe5e2c2"
+          ],
+          "pass": true
+        }
+      ]
+    }
+  }
+}

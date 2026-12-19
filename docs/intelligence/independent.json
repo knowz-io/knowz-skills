@@ -1,0 +1,1961 @@
+{
+  "candidate": "fabdb6316f476793ae4abc099462a49e1597ba5bbb6a39b6815835cd960f22f2",
+  "fixture": "0ea8f8779e2f69b4cdd200ccc266a1a1fd2814d36f7255da7568ed046cbd8fae",
+  "runs": {
+    "literal": {
+      "totals": {
+        "absent": {
+          "n": 20,
+          "pass": 20,
+          "empty": 20
+        },
+        "competing": {
+          "n": 20,
+          "pass": 2,
+          "empty": 16
+        },
+        "exact": {
+          "n": 20,
+          "pass": 15,
+          "empty": 5
+        },
+        "paraphrase": {
+          "n": 20,
+          "pass": 0,
+          "empty": 20
+        }
+      },
+      "details": [
+        {
+          "qid": 0,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 1,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 2,
+          "kind": "exact",
+          "ids": [
+            "s14"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 3,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 4,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 5,
+          "kind": "exact",
+          "ids": [
+            "s16"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 6,
+          "kind": "exact",
+          "ids": [
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 7,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 8,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 9,
+          "kind": "exact",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 10,
+          "kind": "exact",
+          "ids": [
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 11,
+          "kind": "exact",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 12,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 13,
+          "kind": "exact",
+          "ids": [
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 14,
+          "kind": "exact",
+          "ids": [
+            "s18"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 15,
+          "kind": "exact",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 16,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 17,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 18,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 19,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 20,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 21,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 22,
+          "kind": "competing",
+          "ids": [
+            "s5",
+            "s6"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 23,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 24,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 25,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 26,
+          "kind": "exact",
+          "ids": [
+            "s12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 27,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 28,
+          "kind": "exact",
+          "ids": [
+            "s15"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 29,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 30,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 31,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 32,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 33,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 34,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 35,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 36,
+          "kind": "exact",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 37,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 38,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 39,
+          "kind": "competing",
+          "ids": [
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 40,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 41,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 42,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 43,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 44,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 45,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 46,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 47,
+          "kind": "exact",
+          "ids": [
+            "s4"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 48,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 49,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 50,
+          "kind": "exact",
+          "ids": [
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 51,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 52,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 53,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 54,
+          "kind": "competing",
+          "ids": [
+            "s15"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 55,
+          "kind": "exact",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 56,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 57,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 58,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 59,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 60,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 61,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 62,
+          "kind": "exact",
+          "ids": [
+            "s13"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 63,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 64,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 65,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 66,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 67,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 68,
+          "kind": "exact",
+          "ids": [
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 69,
+          "kind": "competing",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 70,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 71,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 72,
+          "kind": "exact",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 73,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 74,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 75,
+          "kind": "exact",
+          "ids": [
+            "s5"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 76,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 77,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 78,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 79,
+          "kind": "exact",
+          "ids": [
+            "s10"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "selector": {
+      "totals": {
+        "absent": {
+          "n": 20,
+          "pass": 5,
+          "empty": 5
+        },
+        "competing": {
+          "n": 20,
+          "pass": 15,
+          "empty": 1
+        },
+        "exact": {
+          "n": 20,
+          "pass": 20,
+          "empty": 0
+        },
+        "paraphrase": {
+          "n": 20,
+          "pass": 8,
+          "empty": 8
+        }
+      },
+      "details": [
+        {
+          "qid": 0,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 1,
+          "kind": "competing",
+          "ids": [
+            "s13",
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 2,
+          "kind": "exact",
+          "ids": [
+            "s14"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 3,
+          "kind": "absent",
+          "ids": [
+            "s17"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 4,
+          "kind": "competing",
+          "ids": [
+            "s20",
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 5,
+          "kind": "exact",
+          "ids": [
+            "s16"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 6,
+          "kind": "exact",
+          "ids": [
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 7,
+          "kind": "paraphrase",
+          "ids": [
+            "s15",
+            "s7",
+            "s20"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 8,
+          "kind": "competing",
+          "ids": [
+            "s15",
+            "s16"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 9,
+          "kind": "exact",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 10,
+          "kind": "exact",
+          "ids": [
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 11,
+          "kind": "exact",
+          "ids": [
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 12,
+          "kind": "competing",
+          "ids": [
+            "s13",
+            "s14",
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 13,
+          "kind": "exact",
+          "ids": [
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 14,
+          "kind": "exact",
+          "ids": [
+            "s18"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 15,
+          "kind": "exact",
+          "ids": [
+            "s3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 16,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 17,
+          "kind": "absent",
+          "ids": [
+            "s2"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 18,
+          "kind": "absent",
+          "ids": [
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 19,
+          "kind": "paraphrase",
+          "ids": [
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 20,
+          "kind": "absent",
+          "ids": [
+            "s6"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 21,
+          "kind": "paraphrase",
+          "ids": [
+            "s20",
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 22,
+          "kind": "competing",
+          "ids": [
+            "s5"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 23,
+          "kind": "absent",
+          "ids": [
+            "s12"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 24,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 25,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 26,
+          "kind": "exact",
+          "ids": [
+            "s12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 27,
+          "kind": "absent",
+          "ids": [
+            "s10"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 28,
+          "kind": "exact",
+          "ids": [
+            "s15"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 29,
+          "kind": "absent",
+          "ids": [
+            "s4"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 30,
+          "kind": "paraphrase",
+          "ids": [
+            "s19",
+            "s12",
+            "s11",
+            "s13"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 31,
+          "kind": "paraphrase",
+          "ids": [
+            "s14",
+            "s10",
+            "s17",
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 32,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 33,
+          "kind": "competing",
+          "ids": [
+            "s10",
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 34,
+          "kind": "competing",
+          "ids": [
+            "s12",
+            "s11",
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 35,
+          "kind": "paraphrase",
+          "ids": [
+            "s7",
+            "s9",
+            "s1",
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 36,
+          "kind": "exact",
+          "ids": [
+            "s6"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 37,
+          "kind": "absent",
+          "ids": [
+            "s12",
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 38,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 39,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 40,
+          "kind": "paraphrase",
+          "ids": [
+            "s14",
+            "s19",
+            "s6",
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 41,
+          "kind": "competing",
+          "ids": [
+            "s3",
+            "s4"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 42,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 43,
+          "kind": "paraphrase",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 44,
+          "kind": "competing",
+          "ids": [
+            "s19",
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 45,
+          "kind": "absent",
+          "ids": [
+            "s17",
+            "s1",
+            "s2"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 46,
+          "kind": "competing",
+          "ids": [
+            "s2",
+            "s1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 47,
+          "kind": "exact",
+          "ids": [
+            "s4"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 48,
+          "kind": "competing",
+          "ids": [
+            "s17",
+            "s18",
+            "s13",
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 49,
+          "kind": "absent",
+          "ids": [
+            "s5"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 50,
+          "kind": "exact",
+          "ids": [
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 51,
+          "kind": "competing",
+          "ids": [
+            "s9",
+            "s10",
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 52,
+          "kind": "paraphrase",
+          "ids": [
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 53,
+          "kind": "competing",
+          "ids": [
+            "s1",
+            "s2",
+            "s12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 54,
+          "kind": "competing",
+          "ids": [
+            "s15"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 55,
+          "kind": "exact",
+          "ids": [
+            "s1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 56,
+          "kind": "absent",
+          "ids": [
+            "s9"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 57,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 58,
+          "kind": "competing",
+          "ids": [
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 59,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 60,
+          "kind": "absent",
+          "ids": [
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 61,
+          "kind": "absent",
+          "ids": [
+            "s3"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 62,
+          "kind": "exact",
+          "ids": [
+            "s13"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 63,
+          "kind": "paraphrase",
+          "ids": [
+            "s18",
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 64,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 65,
+          "kind": "competing",
+          "ids": [
+            "s4",
+            "s3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 66,
+          "kind": "competing",
+          "ids": [
+            "s17",
+            "s18",
+            "s13",
+            "s14"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 67,
+          "kind": "paraphrase",
+          "ids": [
+            "s15"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 68,
+          "kind": "exact",
+          "ids": [
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 69,
+          "kind": "competing",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 70,
+          "kind": "competing",
+          "ids": [
+            "s5",
+            "s6",
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 71,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 72,
+          "kind": "exact",
+          "ids": [
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 73,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 74,
+          "kind": "paraphrase",
+          "ids": [
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 75,
+          "kind": "exact",
+          "ids": [
+            "s5"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 76,
+          "kind": "absent",
+          "ids": [
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 77,
+          "kind": "absent",
+          "ids": [
+            "s8"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 78,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 79,
+          "kind": "exact",
+          "ids": [
+            "s10"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "semantic": {
+      "totals": {
+        "absent": {
+          "n": 20,
+          "pass": 5,
+          "empty": 5
+        },
+        "competing": {
+          "n": 20,
+          "pass": 13,
+          "empty": 1
+        },
+        "exact": {
+          "n": 20,
+          "pass": 20,
+          "empty": 0
+        },
+        "paraphrase": {
+          "n": 20,
+          "pass": 13,
+          "empty": 1
+        }
+      },
+      "details": [
+        {
+          "qid": 0,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 1,
+          "kind": "competing",
+          "ids": [
+            "s13",
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 2,
+          "kind": "exact",
+          "ids": [
+            "s14"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 3,
+          "kind": "absent",
+          "ids": [
+            "s17"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 4,
+          "kind": "competing",
+          "ids": [
+            "s20",
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 5,
+          "kind": "exact",
+          "ids": [
+            "s16"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 6,
+          "kind": "exact",
+          "ids": [
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 7,
+          "kind": "paraphrase",
+          "ids": [
+            "s15",
+            "s7",
+            "s20",
+            "s17"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 8,
+          "kind": "competing",
+          "ids": [
+            "s15",
+            "s16"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 9,
+          "kind": "exact",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 10,
+          "kind": "exact",
+          "ids": [
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 11,
+          "kind": "exact",
+          "ids": [
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 12,
+          "kind": "competing",
+          "ids": [
+            "s14",
+            "s13",
+            "s2"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 13,
+          "kind": "exact",
+          "ids": [
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 14,
+          "kind": "exact",
+          "ids": [
+            "s18"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 15,
+          "kind": "exact",
+          "ids": [
+            "s3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 16,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 17,
+          "kind": "absent",
+          "ids": [
+            "s2",
+            "s14",
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 18,
+          "kind": "absent",
+          "ids": [
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 19,
+          "kind": "paraphrase",
+          "ids": [
+            "s17"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 20,
+          "kind": "absent",
+          "ids": [
+            "s6"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 21,
+          "kind": "paraphrase",
+          "ids": [
+            "s20",
+            "s7",
+            "s14",
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 22,
+          "kind": "competing",
+          "ids": [
+            "s5"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 23,
+          "kind": "absent",
+          "ids": [
+            "s12"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 24,
+          "kind": "paraphrase",
+          "ids": [
+            "s4",
+            "s11"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 25,
+          "kind": "paraphrase",
+          "ids": [
+            "s9",
+            "s11"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 26,
+          "kind": "exact",
+          "ids": [
+            "s12"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 27,
+          "kind": "absent",
+          "ids": [
+            "s10",
+            "s18"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 28,
+          "kind": "exact",
+          "ids": [
+            "s15"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 29,
+          "kind": "absent",
+          "ids": [
+            "s4"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 30,
+          "kind": "paraphrase",
+          "ids": [
+            "s19",
+            "s13",
+            "s11",
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 31,
+          "kind": "paraphrase",
+          "ids": [
+            "s14",
+            "s2",
+            "s10",
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 32,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 33,
+          "kind": "competing",
+          "ids": [
+            "s10",
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 34,
+          "kind": "competing",
+          "ids": [
+            "s11",
+            "s12",
+            "s20",
+            "s1"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 35,
+          "kind": "paraphrase",
+          "ids": [
+            "s7",
+            "s9",
+            "s1",
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 36,
+          "kind": "exact",
+          "ids": [
+            "s6"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 37,
+          "kind": "absent",
+          "ids": [
+            "s12",
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 38,
+          "kind": "paraphrase",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 39,
+          "kind": "competing",
+          "ids": [],
+          "pass": false
+        },
+        {
+          "qid": 40,
+          "kind": "paraphrase",
+          "ids": [
+            "s14",
+            "s17",
+            "s19",
+            "s6"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 41,
+          "kind": "competing",
+          "ids": [
+            "s3",
+            "s4"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 42,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 43,
+          "kind": "paraphrase",
+          "ids": [
+            "s7",
+            "s20"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 44,
+          "kind": "competing",
+          "ids": [
+            "s19",
+            "s20",
+            "s8"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 45,
+          "kind": "absent",
+          "ids": [
+            "s17",
+            "s2",
+            "s1",
+            "s18"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 46,
+          "kind": "competing",
+          "ids": [
+            "s2",
+            "s1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 47,
+          "kind": "exact",
+          "ids": [
+            "s4"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 48,
+          "kind": "competing",
+          "ids": [
+            "s17",
+            "s18",
+            "s14",
+            "s13"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 49,
+          "kind": "absent",
+          "ids": [
+            "s5"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 50,
+          "kind": "exact",
+          "ids": [
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 51,
+          "kind": "competing",
+          "ids": [
+            "s9",
+            "s10",
+            "s2"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 52,
+          "kind": "paraphrase",
+          "ids": [
+            "s9",
+            "s7",
+            "s10",
+            "s15"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 53,
+          "kind": "competing",
+          "ids": [
+            "s1",
+            "s2",
+            "s12",
+            "s14"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 54,
+          "kind": "competing",
+          "ids": [
+            "s15"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 55,
+          "kind": "exact",
+          "ids": [
+            "s1"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 56,
+          "kind": "absent",
+          "ids": [
+            "s9",
+            "s14"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 57,
+          "kind": "paraphrase",
+          "ids": [
+            "s10",
+            "s7",
+            "s17"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 58,
+          "kind": "competing",
+          "ids": [
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 59,
+          "kind": "paraphrase",
+          "ids": [
+            "s4",
+            "s18",
+            "s15",
+            "s10"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 60,
+          "kind": "absent",
+          "ids": [
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 61,
+          "kind": "absent",
+          "ids": [
+            "s3"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 62,
+          "kind": "exact",
+          "ids": [
+            "s13"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 63,
+          "kind": "paraphrase",
+          "ids": [
+            "s18",
+            "s7",
+            "s14",
+            "s9"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 64,
+          "kind": "paraphrase",
+          "ids": [
+            "s6",
+            "s7",
+            "s1",
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 65,
+          "kind": "competing",
+          "ids": [
+            "s4",
+            "s3"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 66,
+          "kind": "competing",
+          "ids": [
+            "s17",
+            "s18",
+            "s14",
+            "s13"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 67,
+          "kind": "paraphrase",
+          "ids": [
+            "s15",
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 68,
+          "kind": "exact",
+          "ids": [
+            "s9"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 69,
+          "kind": "competing",
+          "ids": [
+            "s7"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 70,
+          "kind": "competing",
+          "ids": [
+            "s5",
+            "s6",
+            "s19"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 71,
+          "kind": "absent",
+          "ids": [],
+          "pass": true
+        },
+        {
+          "qid": 72,
+          "kind": "exact",
+          "ids": [
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 73,
+          "kind": "paraphrase",
+          "ids": [
+            "s1"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 74,
+          "kind": "paraphrase",
+          "ids": [
+            "s7",
+            "s8",
+            "s20",
+            "s11"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 75,
+          "kind": "exact",
+          "ids": [
+            "s5"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 76,
+          "kind": "absent",
+          "ids": [
+            "s7"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 77,
+          "kind": "absent",
+          "ids": [
+            "s8"
+          ],
+          "pass": false
+        },
+        {
+          "qid": 78,
+          "kind": "paraphrase",
+          "ids": [
+            "s4",
+            "s7",
+            "s8",
+            "s5"
+          ],
+          "pass": true
+        },
+        {
+          "qid": 79,
+          "kind": "exact",
+          "ids": [
+            "s10"
+          ],
+          "pass": true
+        }
+      ]
+    }
+  }
+}
