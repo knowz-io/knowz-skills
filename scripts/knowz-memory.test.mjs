@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -161,6 +161,16 @@ test('detached watcher survives launcher exit, coalesces atomic saves and can be
       clearInterval(writer);
     }
     assert.ok(writes > 0);
+    put('b.md', 'x'.repeat(132000));
+    await until(s => s.held === 1 && s.pending === 1);
+    assert.deepEqual(run('list').map(row => row.file), ['a.md']);
+    put('b.md', 'unrelated');
+    await until(s => s.held === 0 && s.pending === 1);
+    rmSync(path('b.md'));
+    await until(s => s.held === 0 && s.pending === 2);
+    assert.equal(run('list').find(row => row.file === 'b.md').change, 'removed');
+    put('b.md', 'unrelated');
+    await until(s => s.pending === 1);
   } finally {
     run('stop');
     await until(s => !s.running);
@@ -188,4 +198,116 @@ test('detached watcher survives launcher exit, coalesces atomic saves and can be
     run('stop');
     await until(s => !s.running);
   }
+});
+
+test('an oversized pending file is held, never removed or renamed, and requires a fresh review', t => {
+  const { put, path, run } = fixture(t);
+  put('decision.md', 'original');
+  run('scan');
+  put('decision.md', 'changed');
+  run('scan');
+  const [before] = run('list');
+  put('decision.md', 'x'.repeat(132000));
+  put('copy.md', 'original');
+  const scan = run('scan');
+  assert.deepEqual(scan.issues, [{ file: 'decision.md', reason: 'oversized' }]);
+  assert.equal(run('status').held, 1);
+  assert.deepEqual(run('list').map(i => i.change), ['added']);
+  assert.throws(() => run('show', before.revision), /stale/i);
+  assert.throws(() => run('ack', before.revision), /stale/i);
+  rmSync(path('copy.md'));
+  put('decision.md', 'changed');
+  assert.equal(run('scan').held, 0);
+  const [after] = run('list');
+  assert.equal(after.change, 'modified');
+  assert.notEqual(before.revision, after.revision);
+  assert.throws(() => run('ack', before.revision), /stale/i);
+  assert.equal(run('show', after.revision).body, 'changed');
+  put('decision.md', 'original');
+  assert.equal(run('scan').pending, 0);
+  put('decision.md', 'x'.repeat(128 * 1024));
+  assert.equal(run('scan').pending, 1);
+});
+
+test('holds preserve acknowledged baselines and skip ineligible filenames never tracked', t => {
+  const { put, path, run, home } = fixture(t);
+  put('a.md', 'original');
+  run('scan');
+  const cases = [
+    ['excluded', '---\ntype: user\n---\nprivate body'],
+    ['excluded', '---\n'],
+    ['empty', ' '],
+    ['unreadable', Buffer.from([0xff, 0xff])],
+  ];
+  for (const [reason, body] of cases) {
+    put('a.md', body);
+    put('untracked-private.md', body);
+    const r = run('scan');
+    assert.deepEqual(r.issues, [{ file: 'a.md', reason }]);
+    assert.equal(r.pending, 0);
+    assert.deepEqual(run('list'), []);
+    put('a.md', 'original');
+    assert.equal(run('scan').pending, 0);
+  }
+  put('a.md', '');
+  run('scan');
+  rmSync(path('a.md'));
+  assert.equal(run('scan').held, 0);
+  assert.equal(run('list')[0].change, 'removed');
+  const root = join(home, '.knowz', 'memory-watch');
+  for (const file of readdirSync(root)) {
+    const bytes = readFileSync(join(root, file));
+    for (const name of ['private body', 'untracked-private.md']) assert.ok(!bytes.includes(name));
+  }
+});
+
+test('permission loss and unsafe links cannot authorize a removal or expose bytes', { skip: process.platform === 'win32' }, t => {
+  const { run, put, path, home } = fixture(t);
+  put('note.md', 'trusted');
+  run('scan');
+  chmodSync(path('note.md'), 0);
+  assert.deepEqual(run('scan').issues, [{ file: 'note.md', reason: 'unreadable' }]);
+  rmSync(path('note.md'));
+  const other = join(home, 'other');
+  writeFileSync(other, 'untrusted body');
+  for (const link of [symlinkSync, linkSync]) {
+    link(other, path('note.md'));
+    assert.deepEqual(run('scan').issues, [{ file: 'note.md', reason: 'unsafe' }]);
+    assert.deepEqual(run('list'), []);
+    rmSync(path('note.md'));
+  }
+  put('note.md', 'trusted');
+  assert.equal(run('scan').pending, 0);
+});
+
+test('unusable index suspends review without inventing titles, then heals', t => {
+  const { run, put } = fixture(t);
+  put('a.md', 'initial');
+  put('MEMORY.md', '[Overview](a.md)');
+  run('scan');
+  put('MEMORY.md', 'x'.repeat(132000));
+  assert.throws(() => run('scan'), /index/i);
+  assert.equal(run('status').scanFailed, true);
+  assert.deepEqual(run('list'), []);
+  put('MEMORY.md', '[Overview](a.md)');
+  assert.equal(run('scan').pending, 0);
+  assert.equal(run('status').scanFailed, false);
+});
+
+test('old ledger upgrades preserve pending revisions and baseline', t => {
+  const { run, put, home } = fixture(t);
+  put('a.md', 'initial');
+  run('scan');
+  put('a.md', 'changed');
+  run('scan');
+  const root = join(home, '.knowz', 'memory-watch');
+  const db = new DatabaseSync(join(root, readdirSync(root).find(f => f.endsWith('.sqlite'))));
+  db.exec('CREATE TABLE old_notes AS SELECT file,base,original,seen,content FROM notes; DROP TABLE notes;' +
+    'CREATE TABLE notes(file TEXT PRIMARY KEY, base TEXT, original TEXT, seen TEXT, content TEXT);' +
+    'INSERT INTO notes SELECT * FROM old_notes; DROP TABLE old_notes;');
+  db.close();
+  const [candidate] = run('list');
+  assert.equal(candidate.change, 'modified');
+  assert.equal(run('show', candidate.revision).body, 'changed');
+  assert.equal(run('ack', candidate.revision).pending, 0);
 });
