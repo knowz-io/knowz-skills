@@ -1,0 +1,13 @@
+{
+  "adapter": "931a6ad36f11a5ba8c3a6549720631d46a6122aa59b329a40f354ec537ccb6e6",
+  "rules": "4010d1689cac2a1f9450997cedeff5b377cc943f0218f150ff23b59bac3800ad",
+  "verified": [
+    "whole",
+    "duplicate after recheck",
+    "inactive",
+    "transfer not granted",
+    "changed tenant",
+    "changed content"
+  ],
+  "live": false
+}

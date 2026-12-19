@@ -1,0 +1,30 @@
+{
+  "node": "v26.13.1",
+  "starts": 30,
+  "startupToReplyP95Ms": 100.16624999999999,
+  "arch": "arm64",
+  "platform": "darwin",
+  "rows": 100000,
+  "clientsPerRun": 2,
+  "distributions": 2,
+  "coldAfterHandshakeMs": [
+    12.146250000000009,
+    12.372875000000022,
+    13.039000000000215,
+    12.937916999999743
+  ],
+  "n": 1000,
+  "medianMs": 0.43737549999997327,
+  "p95Ms": 0.6687919999999394,
+  "p99Ms": 0.7718330000000151,
+  "maxMs": 1.0353749999999309,
+  "verified": [
+    "scope override refused",
+    "stale before update",
+    "changed withheld",
+    "unsynced withheld",
+    "new approval delivered",
+    "forget scoped"
+  ],
+  "hosted": false
+}

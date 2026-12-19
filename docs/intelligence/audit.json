@@ -1,0 +1,218 @@
+{
+  "summary": {
+    "literal": {
+      "absent": {
+        "n": 20,
+        "first": 20,
+        "topFour": 20,
+        "unavailable": 0
+      },
+      "competing": {
+        "n": 20,
+        "first": 2,
+        "topFour": 3,
+        "unavailable": 0
+      },
+      "exact": {
+        "n": 20,
+        "first": 15,
+        "topFour": 15,
+        "unavailable": 0
+      },
+      "paraphrase": {
+        "n": 20,
+        "first": 0,
+        "topFour": 0,
+        "unavailable": 0
+      }
+    },
+    "selector": {
+      "absent": {
+        "n": 20,
+        "first": 5,
+        "topFour": 5,
+        "unavailable": 0
+      },
+      "competing": {
+        "n": 20,
+        "first": 15,
+        "topFour": 17,
+        "unavailable": 0
+      },
+      "exact": {
+        "n": 20,
+        "first": 20,
+        "topFour": 20,
+        "unavailable": 0
+      },
+      "paraphrase": {
+        "n": 20,
+        "first": 5,
+        "topFour": 8,
+        "unavailable": 0
+      }
+    },
+    "semantic": {
+      "absent": {
+        "n": 20,
+        "first": 5,
+        "topFour": 5,
+        "unavailable": 0
+      },
+      "competing": {
+        "n": 20,
+        "first": 13,
+        "topFour": 17,
+        "unavailable": 0
+      },
+      "exact": {
+        "n": 20,
+        "first": 20,
+        "topFour": 20,
+        "unavailable": 0
+      },
+      "paraphrase": {
+        "n": 20,
+        "first": 7,
+        "topFour": 13,
+        "unavailable": 0
+      }
+    },
+    "reader": {
+      "absent": {
+        "n": 20,
+        "first": 16,
+        "topFour": 16,
+        "unavailable": 0
+      },
+      "competing": {
+        "n": 20,
+        "first": 16,
+        "topFour": 16,
+        "unavailable": 0
+      },
+      "exact": {
+        "n": 20,
+        "first": 16,
+        "topFour": 16,
+        "unavailable": 1
+      },
+      "paraphrase": {
+        "n": 20,
+        "first": 16,
+        "topFour": 16,
+        "unavailable": 0
+      }
+    }
+  },
+  "clients": [
+    {
+      "file": "clients.jsonl",
+      "key": "claude-guide-queue",
+      "input": 19424,
+      "cached": 15581,
+      "output": 1090,
+      "ms": 7634,
+      "pass": true
+    },
+    {
+      "file": "clients.jsonl",
+      "key": "claude-knowz-queue",
+      "input": 18917,
+      "cached": 11930,
+      "output": 953,
+      "ms": 7450,
+      "pass": true
+    },
+    {
+      "file": "clients.jsonl",
+      "key": "codex-repo-queue",
+      "input": 42618,
+      "cached": 39268,
+      "output": 590,
+      "ms": 16996,
+      "pass": true
+    },
+    {
+      "file": "clients.jsonl",
+      "key": "claude-repo-queue",
+      "input": 18661,
+      "cached": 15036,
+      "output": 1043,
+      "ms": 7639,
+      "pass": true
+    },
+    {
+      "file": "clients.jsonl",
+      "key": "codex-knowz-queue",
+      "input": 71847,
+      "cached": 68365,
+      "output": 438,
+      "ms": 14572,
+      "pass": true
+    },
+    {
+      "file": "clients.jsonl",
+      "key": "codex-guide-queue",
+      "input": 42550,
+      "cached": 39421,
+      "output": 539,
+      "ms": 15245,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "claude-knowz-parcel",
+      "input": 19147,
+      "cached": 12064,
+      "output": 1044,
+      "ms": 7429,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "codex-knowz-dedup",
+      "input": 71494,
+      "cached": 70153,
+      "output": 410,
+      "ms": 13475,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "claude-knowz-queue",
+      "input": 19273,
+      "cached": 17225,
+      "output": 1225,
+      "ms": 9068,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "claude-knowz-dedup",
+      "input": 25329,
+      "cached": 23667,
+      "output": 742,
+      "ms": 7293,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "codex-knowz-queue",
+      "input": 72057,
+      "cached": 70537,
+      "output": 967,
+      "ms": 26328,
+      "pass": true
+    },
+    {
+      "file": "handoff.jsonl",
+      "key": "codex-knowz-parcel",
+      "input": 75201,
+      "cached": 69948,
+      "output": 304,
+      "ms": 12170,
+      "pass": true
+    }
+  ]
+}
