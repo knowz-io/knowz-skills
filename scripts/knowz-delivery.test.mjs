@@ -168,3 +168,26 @@ test('a reviewed read cannot create SQLite sidecars in a checkpointed WAL store'
   assert.equal(result.status, 'ok');
   assert.deepEqual(readdirSync(folder), ['demo.db']);
 });
+
+test('managed delivery honors a shorter credential or policy deadline on approved bytes', async (t) => {
+  const data = reply();
+  const evidence = data.evidence[0];
+  const api = openDelivery({ mode: 'managed', resolve: async () => data });
+  t.after(() => api.close());
+  for (const limit of [null, 'tomorrow', Date.now() - 1, evidence.expires + 1]) {
+    evidence.authorizedUntil = limit;
+    assert.equal((await api.request({ task: 'one' })).status, 'withheld');
+  }
+  evidence.authorizedUntil = evidence.expires - 5000;
+  assert.equal((await api.request({ task: 'one' })).status, 'ok');
+});
+
+test('interleaved task fingerprints suppress repeats after fresh authorization',async(t)=>{
+ const result=reply();let calls=0;
+ const client=openDelivery({mode:'managed',resolve:()=>{calls++;return result;}});
+ t.after(()=>client.close());
+ for(const [task,status] of [['A','ok'],['B','ok'],['A','duplicate']]){
+   assert.equal((await client.request({task})).status,status);
+ }
+ assert.equal(calls,3);
+});

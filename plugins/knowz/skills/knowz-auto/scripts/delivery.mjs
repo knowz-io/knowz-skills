@@ -139,8 +139,8 @@ export function openDelivery({
   const cwd = process.cwd(),
     reader = local ? makeReader(profile, vault) : null;
   let active,
-    closed = false,
-    previous;
+    closed = false;
+  const previous = new Map();
   function cancel(reason) {
     if (!active) return;
     active.release(refused(reason));
@@ -217,6 +217,10 @@ export function openDelivery({
             e.sync !== 'live' ||
             !Number.isSafeInteger(e.expires) ||
             e.expires <= Date.now() ||
+            (e.authorizedUntil !== undefined &&
+              (!Number.isSafeInteger(e.authorizedUntil) ||
+                e.authorizedUntil > e.expires ||
+                e.authorizedUntil <= Date.now())) ||
             e.digest !== digest(e.content) ||
             JSON.stringify(item) !== e.content ||
             item.expires !== e.expires ||
@@ -237,9 +241,14 @@ export function openDelivery({
         JSON.stringify([task, payload, local ? null : result.evidence.map((e) => e.digest)]),
       );
       if (performance.now() >= cutoff) return refused('timeout');
-      if (!local && result.evidence.some((e) => e.expires <= Date.now())) return refused('inactive');
-      if (key === previous) return { status: 'duplicate', retry: false };
-      previous = key;
+      if (!local && result.evidence.some((e) => (e.authorizedUntil ?? e.expires) <= Date.now()))
+        return refused('inactive');
+      const taskKey = digest(task);
+      const duplicate = previous.get(taskKey) === key;
+      previous.delete(taskKey);
+      previous.set(taskKey, key);
+      if (previous.size > 128) previous.delete(previous.keys().next().value);
+      if (duplicate) return { status: 'duplicate', retry: false };
       return {
         status: 'ok',
         route: mode,
@@ -262,7 +271,7 @@ export function openDelivery({
       closed = true;
       cancel('cancelled');
       reader?.stop();
-      previous = undefined;
+      previous.clear();
     },
   };
 }
