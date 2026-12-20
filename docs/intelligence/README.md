@@ -2,6 +2,10 @@
 
 **Decision — offer the reviewed reader as a local pilot. Keep experimental retrieval disabled by default.** Branch codex/knowz-intelligence starts from fe9a243 (0.18.1). This work has no enterprise release approval and earns no 9.2 rating. It installs no hook or background service. [Operator instructions](../../knowz/skills/knowz-auto/references/intelligence.md) · [Execution ledger](sequence.json) · [Recomputed scores](audit.json)
 
+## Latest evaluation
+
+[Retrieval and platform qualification](v2/README.md) covers the later candidate, the unseen test and its subsequent correction, [managed change tracking](managed-v1.md), [historical repair trials](history/README.md), CLI scaling and the remaining enterprise gates. The earlier checkpoints below record the original experiments. The newer skill applies an evidence filter when explicitly selected. Automatic offline reads fail closed if the store cannot be safely opened.
+
 ## What changed for developers
 
 - For a small approved decision set, the new opt-in MCP reader returns the whole synchronized selection from an already approved project, without asking the model to compose a query. It has one tool with no arguments, no writes and no network. File, profile, vault, expiry and content are checked on each call. A fresh process or a changed project cannot inherit a broader grant. The tool cannot prove current hosted permission. Use a live authority when that matters.

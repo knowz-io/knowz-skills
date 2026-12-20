@@ -9,9 +9,11 @@ for (const name of ['dev', 'fresh', 'third', 'holdout']) {
   const data = readFileSync(
     new URL(name === 'dev' ? '../independent.json' : name + '.json', import.meta.url),
   );
-  const unseen=name==='holdout';
+  const unseen = name === 'holdout';
   const { sha256, trials } = JSON.parse(
-    readFileSync(new URL('../../../docs/intelligence/v2/' + name + (unseen?'-final':'')+'.json', import.meta.url)),
+    readFileSync(
+      new URL('../../../docs/intelligence/v2/' + name + (unseen ? '-final' : '') + '.json', import.meta.url),
+    ),
   );
   assert.equal(createHash('sha256').update(data).digest('hex'), sha256);
   const { records, cases } = JSON.parse(data);
@@ -19,6 +21,12 @@ for (const name of ['dev', 'fresh', 'third', 'holdout']) {
     readFileSync(new URL('../../../docs/intelligence/v2/' + name + '-final.json', import.meta.url)),
   );
   assert.equal(current.sha256, sha256);
+  const post = ['holdout', 'dev'].includes(name)
+    ? JSON.parse(
+        readFileSync(new URL('../../../docs/intelligence/v2/' + name + '-post.json', import.meta.url)),
+      )
+    : null;
+  if (post) assert.equal(post.sha256, sha256);
   const idx = openEvidence(records, [], { allowCatalog: true });
   const result = (report[name] = {});
   const score = (answers, n = cases.length) => {
@@ -37,40 +45,46 @@ for (const name of ['dev', 'fresh', 'third', 'holdout']) {
     }
     return { correct, n, groups };
   };
-  if(!unseen){result.selector = score(trials.baseline);
-  assert.equal(result.selector.correct, trials.results.results.baseline.correct);}
+  if (!unseen) {
+    result.selector = score(trials.baseline);
+    assert.equal(result.selector.correct, trials.results.results.baseline.correct);
+  }
   for (const agent of ['codex', 'claude']) {
-    if(!unseen){const judge = trials['judge-' + agent];
-    result[agent + '-all'] = score(
-      judge.result.map((n) => {
-        assert(Number.isSafeInteger(n) && n >= 0 && n <= records.length);
-        return n === 0 ? null : records[n - 1].id;
-      }),
-    );
+    if (!unseen) {
+      const judge = trials['judge-' + agent];
+      result[agent + '-all'] = score(
+        judge.result.map((n) => {
+          assert(Number.isSafeInteger(n) && n >= 0 && n <= records.length);
+          return n === 0 ? null : records[n - 1].id;
+        }),
+      );
     }
     let routing = trials['routes-' + agent];
     assert.equal(routing.routes.length, cases.length);
     assert.equal(routing.bytes, Buffer.byteLength(JSON.stringify(idx.catalog())));
-    for (const mode of unseen?['final']:[
-      'routed',
-      ...(name !== 'dev' ? ['recheck'] : []),
-      ...(name === 'fresh' ? ['batch', 'single'] : []),
-      'final',
-    ]) {
-      if (mode === 'final') routing = current.trials['routes-' + agent];
-      assert.equal(routing.routes.length,cases.length);
-      assert.equal(routing.bytes,Buffer.byteLength(JSON.stringify(idx.catalog())));
+    for (const mode of unseen
+      ? ['final', 'post']
+      : [
+          'routed',
+          ...(name !== 'dev' ? ['recheck'] : []),
+          ...(name === 'fresh' ? ['batch', 'single'] : []),
+          'final',
+          ...(post ? ['post'] : []),
+        ]) {
+      const build = mode === 'post' ? post : mode === 'final' ? current : null;
+      if (build) routing = build.trials['routes-' + agent];
+      assert.equal(routing.routes.length, cases.length);
+      assert.equal(routing.bytes, Buffer.byteLength(JSON.stringify(idx.catalog())));
       const answers = [],
         sizes = [];
-      const routed = mode === 'routed' || mode === 'recheck' || mode === 'final';
+      const routed = mode === 'routed' || mode === 'recheck' || !!build;
       let elapsed = routed ? routing.ms : 0,
         input = routed ? routing.usage.input : 0;
       const n = mode === 'single' ? 12 : cases.length;
       for (let start = 0; start < n; start += mode === 'single' ? 1 : 20) {
-        const run =
-          mode === 'final'
-            ? current.trials['routed-' + agent + '-' + start]
-            : trials[mode + '-' + agent + '-' + start];
+        const run = build
+          ? build.trials['routed-' + agent + '-' + start]
+          : trials[mode + '-' + agent + '-' + start];
         assert(run, mode + ' ' + agent + ' ' + start);
         elapsed += run.ms;
         input += run.usage.input;
@@ -78,8 +92,12 @@ for (const name of ['dev', 'fresh', 'third', 'holdout']) {
           assert.equal(i, answers.length);
           const q = cases[i].query;
           let id;
-          if (mode === 'final') {
+          if (build && (!post || mode === 'post')) {
             const packet = idx.packet(q, { routes: routing.routes[i] });
+            assert.deepEqual(
+              packet.records.map((_, k) => packet.resolve(k + 1)),
+              run.candidates[j],
+            );
             assert.equal(Buffer.byteLength(JSON.stringify(packet.records)), run.sizes[j]);
             id = packet.resolve(run.picks[j]);
           } else {

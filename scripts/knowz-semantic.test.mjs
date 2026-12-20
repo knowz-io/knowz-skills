@@ -93,3 +93,12 @@ test('case transitions, quotes containing negatives, and dotted paths remain pro
     assert.deepEqual(idx.packet(q, { routes: [1] }).records, []);
   assert.equal(idx.packet('"do not retry"').resolve(1), 'r');
 });
+
+test('numbered quantities retain evidence written as prose without relaxing code ids', () => {
+  const idx = openEvidence([{ ...r, content: 'Save every ten days after the first use.' }], [], {
+    allowCatalog: true,
+  });
+  assert.equal(idx.packet('Is the 10-day rule active?', { routes: [1] }).resolve(1), 'r');
+  for (const q of ['TR-55', '128-ERR', '"10-day"', 'v3.1'])
+    assert.deepEqual(idx.packet(q, { routes: [1] }).records, []);
+});

@@ -94,6 +94,31 @@
       "input": 87346,
       "meanBytes": 833
     },
+    "codex-post": {
+      "correct": 80,
+      "n": 80,
+      "groups": {
+        "absent": {
+          "n": 20,
+          "correct": 20
+        },
+        "competing": {
+          "n": 20,
+          "correct": 20
+        },
+        "exact": {
+          "n": 20,
+          "correct": 20
+        },
+        "paraphrase": {
+          "n": 20,
+          "correct": 20
+        }
+      },
+      "elapsed": 48129,
+      "input": 87538,
+      "meanBytes": 843
+    },
     "claude-all": {
       "correct": 79,
       "n": 80,
@@ -165,6 +190,31 @@
       "elapsed": 21378,
       "input": 58596,
       "meanBytes": 829
+    },
+    "claude-post": {
+      "correct": 80,
+      "n": 80,
+      "groups": {
+        "absent": {
+          "n": 20,
+          "correct": 20
+        },
+        "competing": {
+          "n": 20,
+          "correct": 20
+        },
+        "exact": {
+          "n": 20,
+          "correct": 20
+        },
+        "paraphrase": {
+          "n": 20,
+          "correct": 20
+        }
+      },
+      "elapsed": 25482,
+      "input": 59038,
+      "meanBytes": 843
     }
   },
   "fresh": {
@@ -729,6 +779,31 @@
       "input": 67029,
       "meanBytes": 660
     },
+    "codex-post": {
+      "correct": 60,
+      "n": 60,
+      "groups": {
+        "absent": {
+          "n": 15,
+          "correct": 15
+        },
+        "exact": {
+          "n": 15,
+          "correct": 15
+        },
+        "paraphrase": {
+          "n": 15,
+          "correct": 15
+        },
+        "competing": {
+          "n": 15,
+          "correct": 15
+        }
+      },
+      "elapsed": 29783,
+      "input": 67244,
+      "meanBytes": 676
+    },
     "claude-final": {
       "correct": 59,
       "n": 60,
@@ -753,6 +828,31 @@
       "elapsed": 16750,
       "input": 41690,
       "meanBytes": 660
+    },
+    "claude-post": {
+      "correct": 60,
+      "n": 60,
+      "groups": {
+        "absent": {
+          "n": 15,
+          "correct": 15
+        },
+        "exact": {
+          "n": 15,
+          "correct": 15
+        },
+        "paraphrase": {
+          "n": 15,
+          "correct": 15
+        },
+        "competing": {
+          "n": 15,
+          "correct": 15
+        }
+      },
+      "elapsed": 16713,
+      "input": 42038,
+      "meanBytes": 676
     }
   }
 }

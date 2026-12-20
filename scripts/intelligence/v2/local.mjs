@@ -85,7 +85,14 @@ for (const name of ['dev', 'fresh', 'third', 'holdout']) {
         return merge({ local }, { evidence, query }).map((h) => h.id);
       });
     const { trials } = JSON.parse(
-      readFileSync(new URL('../../../docs/intelligence/v2/' + name + '-final.json', import.meta.url)),
+      readFileSync(
+        new URL(
+          '../../../docs/intelligence/v2/' +
+            name +
+            (['holdout', 'dev'].includes(name) ? '-post.json' : '-final.json'),
+          import.meta.url,
+        ),
+      ),
     );
     const host = openLocalEvidence({
       profile: 'bench',

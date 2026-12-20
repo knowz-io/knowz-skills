@@ -132,7 +132,9 @@ export function parseQuery(query) {
       (w) =>
         w.startsWith('"') ||
         /[a-z][A-Z]|[A-Z]{2}[a-z]|\w_\w|\w\.\w/.test(w) ||
-        (/\d/.test(w) && /\p{L}/u.test(w)),
+        // A hyphenated quantity may appear as prose in the source.
+        // Preserve explicit quotes, dotted versions and ticket-style ids.
+        (/\d/.test(w) && /\p{L}/u.test(w) && !/^\d+-[a-z]{2,}$/.test(w)),
     );
   if (required.some((t) => !normalize(t).length)) return null;
   const q = words(positive),
