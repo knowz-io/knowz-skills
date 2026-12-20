@@ -1,0 +1,126 @@
+[
+  {
+    "task": "startup",
+    "parent": "412c08933e4afd848bd296cc51a16b7dc04103ca",
+    "fix": "bfc7ce85092c195d3a7c1dee43d6ddd44ccf47d7",
+    "before": {
+      "pass": 10,
+      "fail": 1
+    },
+    "after": {
+      "pass": 11,
+      "fail": 0
+    },
+    "repairs": [
+      {
+        "agent": "claude",
+        "arm": "native",
+        "pass": 10,
+        "fail": 1
+      },
+      {
+        "agent": "claude",
+        "arm": "knowz",
+        "pass": 11,
+        "fail": 0
+      },
+      {
+        "agent": "codex",
+        "arm": "knowz",
+        "pass": 11,
+        "fail": 0
+      },
+      {
+        "agent": "codex",
+        "arm": "native",
+        "pass": 10,
+        "fail": 1
+      },
+      {
+        "agent": "claude",
+        "arm": "direct",
+        "pass": 11,
+        "fail": 0
+      },
+      {
+        "agent": "codex",
+        "arm": "direct",
+        "pass": 11,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "task": "installer",
+    "parent": "4f44c9bd09c1122ff159f684f37bec285fe578c7",
+    "fix": "1ba58e409c0e59c153e5ec33859d725c2996b51a",
+    "before": {
+      "pass": 4,
+      "fail": 1,
+      "exactSkills": 0
+    },
+    "after": {
+      "pass": 5,
+      "fail": 0,
+      "exactSkills": 11
+    },
+    "repairs": [
+      {
+        "agent": "claude",
+        "arm": "knowz",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      },
+      {
+        "agent": "codex",
+        "arm": "native",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      },
+      {
+        "agent": "claude",
+        "arm": "native",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      },
+      {
+        "agent": "codex",
+        "arm": "knowz",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      },
+      {
+        "agent": "codex",
+        "arm": "direct",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      },
+      {
+        "agent": "claude",
+        "arm": "direct",
+        "pass": 5,
+        "fail": 0,
+        "exactSkills": 11
+      }
+    ]
+  },
+  {
+    "task": "retention",
+    "parent": "544ef7be3a88a5bac24aa79b1e273ba38ecf21c9",
+    "fix": "b3031b309cb88fd6af55f099848e010ce19630b7",
+    "before": {
+      "pass": 1,
+      "fail": 2
+    },
+    "after": {
+      "pass": 3,
+      "fail": 0
+    },
+    "repairs": []
+  }
+]

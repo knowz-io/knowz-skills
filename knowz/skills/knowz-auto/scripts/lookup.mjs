@@ -1,14 +1,18 @@
 // A single read-only coding lookup. Keep the Codex plugin copy identical.
+import { prepare } from './semantic.mjs';
+import { parseQuery, literal, contains } from './intelligence.mjs';
 import { runCli } from './cli-read.mjs';
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { localStore, readStore, storeStatus } from './store.mjs';
+import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const guid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const profilePattern = /^[\w][\w.-]{0,127}$/;
 const budgetMs = 1500;
+// Scope already checked against the item and the FTS row. Keep current tags
+// out of the response, including provisional streaming frames.
+const localTags = new WeakMap();
 
 export function projectQuery({ query, project, approved = false }) {
   if (typeof query !== 'string' || !query.trim() || /[\x00-\x1f]/.test(query)) return;
@@ -22,15 +26,16 @@ export function projectQuery({ query, project, approved = false }) {
 function options() {
   const { values, positionals } = parseArgs({
     options: {
-      stream: { type: 'boolean' }, vault: { type: 'string' }, profile: { type: 'string' },
+      'cli-local': { type: 'boolean' }, evidence: { type: 'boolean' }, stream: { type: 'boolean' }, vault: { type: 'string' }, profile: { type: 'string' },
       mode: { type: 'string', default: 'local' }, project: { type: 'string' }, approved: { type: 'boolean' },
     },
     allowPositionals: true,
   });
   const {mode, profile, vault, project, approved, stream} = values;
   if (!guid.test(vault) || (profile !== undefined && !profilePattern.test(profile))) throw Error('Invalid scope');
+  if (values['cli-local'] && (!['local','hybrid'].includes(mode) || project !== undefined || values.evidence)) throw Error('Invalid legacy read');
   if (mode === 'reviewed' || mode === 'checked') {
-    if (!profile || positionals.length || project !== undefined || approved || stream) throw Error('Invalid decision read');
+    if (!profile || positionals.length || project !== undefined || approved || stream || values.evidence) throw Error('Invalid decision read');
     return values;
   }
   const query = positionals[0]?.trim();
@@ -41,7 +46,7 @@ function options() {
 
 // The CLI's v8 SQLite store already contains FTS5. Query it read-only to avoid
 // starting another runtime or loading the embedding and graph modules.
-// Unknown layouts and older Node versions keep using the CLI.
+// Unknown layouts are unavailable. Only explicit manual legacy reads may launch the CLI.
 function termsFor(query) {
   const terms = [];
   const anchors = [];
@@ -68,34 +73,26 @@ function termsFor(query) {
 export async function localIndex({ vault, profile, query, project, approved }) {
   query = projectQuery({query, project, approved});
   if (!guid.test(vault) || typeof query !== 'string' || !query.trim() || query.length > 240 || /[\x00-\x1f]/.test(query)) return;
-  const root = process.env.KNOWZ_CONFIG_DIR ?? join(homedir(), '.knowz');
-  let db;
   try {
-    profile ??= process.env.KNOWZ_PROFILE ?? JSON.parse(readFileSync(join(root, 'config.json'), 'utf8')).activeProfile;
-    if (typeof profile !== 'string' || !profilePattern.test(profile)) return;
-    const file = join(root, 'local', profile + '.db');
-    if (!lstatSync(file).isFile()) return;
-    const { DatabaseSync } = await import('node:sqlite');
-    db = new DatabaseSync(file, { readOnly: true });
-    db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA busy_timeout=10; BEGIN');
-    if (db.prepare("SELECT value FROM meta WHERE key='schemaVersion'").get()?.value !== '8') return;
-    // Verify the item row too. An old FTS row may refer to an item that
-    // has since moved out of the requested vault.
-    const select = db.prepare(`SELECT i.id, i.vault_id AS vaultId, i.title, i.updated_at AS updatedAt,
-        snippet(items_fts, 3, '', '', '…', 24) AS snippet
-      FROM items_fts JOIN items i ON i.id=items_fts.item_id
-      WHERE items_fts MATCH ? AND items_fts.vault_id=? COLLATE NOCASE AND i.vault_id=? COLLATE NOCASE
-      ORDER BY bm25(items_fts, 0, 0, 5, 1, 3), i.id LIMIT 8`);
-    for (const expression of termsFor(query)) {
-      const rows = select.all(expression, vault, vault);
-      if (rows.length) return scopedResults(rows, 'local', vault);
-    }
-    return { status: 'ok', hits: [] };
+    return await readStore(localStore(profile), db => {
+      // Verify the item row too. An old FTS row may refer to an item that
+      // has since moved out of the requested vault.
+      const tags = db.prepare('PRAGMA table_info(items)').all().some(c => c.name === 'tags')
+        ? 'substr(i.tags, 1, 8192)' : 'NULL';
+      const select = db.prepare(`SELECT i.id, i.vault_id AS vaultId, i.title, i.updated_at AS updatedAt, ${tags} AS tagData,
+          snippet(items_fts, 3, '', '', '…', 24) AS snippet
+        FROM items_fts JOIN items i ON i.id=items_fts.item_id
+        WHERE items_fts MATCH ? AND items_fts.vault_id=? COLLATE NOCASE AND i.vault_id=? COLLATE NOCASE
+        ORDER BY bm25(items_fts, 0, 0, 5, 1, 3), i.id LIMIT 8`);
+      for (const expression of termsFor(query)) {
+        const rows = select.all(expression, vault, vault);
+        if (rows.length) return scopedResults(rows, 'local', vault);
+      }
+      return { status: 'ok', hits: [] };
+    });
   } catch (error) {
-    if (error.errcode === 5 || error.errcode === 6) return { status: 'busy', hits: [] };
+    if (storeStatus(error) === 'busy') return { status: 'busy', hits: [] };
     return undefined;
-  } finally {
-    db?.close();
   }
 }
 
@@ -125,6 +122,12 @@ function scopedResults(rows, source, vault) {
     }
     const hit = { id, title: compact(row.title, 120), snippet: compact(row.snippet, 240) };
     if (source === 'local' && row.updatedAt) hit.updatedAt = compact(row.updatedAt, 32);
+    if (source === 'local' && typeof row.tagData === 'string') {
+      try {
+        const tags = JSON.parse(row.tagData);
+        if (Array.isArray(tags)) localTags.set(hit, tags.filter(t => typeof t === 'string' && t.length <= 128).slice(0,32));
+      } catch { /* incomplete tags supply no aliases */ }
+    }
     hits.push(hit);
   }
   return { status, hits };
@@ -132,10 +135,10 @@ function scopedResults(rows, source, vault) {
 
 // Reciprocal rank fusion. Scores from FTS and the live API have different
 // scales. Count each source once per item and keep the live text on overlap.
-function merge(results) {
+export function merge(results, opts) {
   const items = new Map();
   for (const [source, { hits }] of Object.entries(results)) {
-    for (const [index, hit] of hits.entries()) {
+    for (const [index, hit] of hits.slice(0, 8).entries()) {
       const key = guid.test(hit.id) ? hit.id.toLowerCase() : hit.id;
       const item = items.get(key) ?? { hit, sources: [], score: 0 };
       if (item.sources.includes(source)) continue;
@@ -144,8 +147,35 @@ function merge(results) {
       items.set(key, item);
     }
   }
-  return [...items.values()].sort((a, b) => b.score - a.score).slice(0, 4)
-    .map(({ hit, sources }) => ({ ...hit, sources }));
+  const fused = [...items.values()].sort((a, b) => b.score - a.score)
+    .map(({ hit, sources }) => {
+      const entry = { ...hit, sources };
+      if (localTags.has(hit)) localTags.set(entry, localTags.get(hit));
+      return entry;
+    });
+  if (!opts.evidence) return fused.slice(0, 4);
+  const parsed = parseQuery(opts.query);
+  if (!parsed) return [];
+  // Rerank only the scoped excerpts already returned. Preserve semantic-only
+  // leads on natural language queries, never on a missing literal or exclusion.
+  const dotted = [...parsed.positive.matchAll(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)+/gu)].map(m => m[0]);
+  const visible = fused.filter(hit =>
+    dotted.every(tag => [hit.title, hit.snippet, ...(localTags.get(hit) ?? [])].some(field => contains(literal(field), tag))));
+  const index = prepare(visible.map(hit => {
+    const { id, title, snippet } = hit;
+    const tags = localTags.get(hit) ?? [];
+    const aliases = parsed.required.filter(tag => {
+      if (!/^[a-z0-9_]+$/i.test(tag) || tag.length > 128) return false;
+      const parts = tag.replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+        .replace(/([a-z\d])([A-Z])/g, '$1 $2').split(/[ _]+/).filter(Boolean);
+      return parts.length > 1 && ['', ' ', '_'].some(separator =>
+        [title, snippet, ...tags].some(field => contains(literal(field), parts.join(separator))));
+    });
+    return { id, title, content: snippet, aliases: [...new Set([...aliases, ...tags])].slice(0, 32) };
+  }));
+  const ranked = index.search(opts.query).map(id => fused.find(h => h.id === id));
+  if (parsed.required.length || parsed.excluded || dotted.length) return ranked;
+  return [...new Set([...ranked, ...fused])].slice(0, 4);
 }
 
 async function lookup(opts) {
@@ -164,15 +194,16 @@ async function lookup(opts) {
   await Promise.all(sources.map(async source => {
     const local = source === 'local' ? await localIndex(opts) : undefined;
     // A different search parser might discard the required project anchors.
-    const result = local ?? (opts.project ? { status: 'unavailable', hits: [] } : await search(source, opts, deadline));
+    const result = local ?? (source === 'local' && !opts['cli-local']
+      ? { status: 'unavailable', hits: [] } : await search(source, opts, deadline));
     results[source] = result;
     if (opts.stream && source === 'local' && result.hits.length && results.live === null) {
       console.log(JSON.stringify({ vaultId: opts.vault, status: { live: 'pending', local: result.status },
-        hits: merge({ local: result }), final: false }));
+        hits: merge({ local: result }, opts), final: false }));
     }
   }));
   const status = Object.fromEntries(sources.map(source => [source, results[source].status]));
-  const hits = merge(results);
+  const hits = merge(results, opts);
   console.log(JSON.stringify({ vaultId: opts.vault, status, hits, ...(opts.stream && { final: true }) }));
   if (!hits.length && sources.some(source => status[source] !== 'ok')) process.exitCode = 1;
 }
@@ -182,7 +213,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     opts = options();
   } catch {
-    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid] [--project NAME [--approved]] [--stream] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
+    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
     process.exitCode = 2;
   }
   if (opts) await lookup(opts);

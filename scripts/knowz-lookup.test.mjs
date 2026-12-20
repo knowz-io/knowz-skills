@@ -46,8 +46,8 @@ else console.log(JSON.stringify(value));
   return { code: result.status, calls, ...(result.stdout ? JSON.parse(result.stdout) : {}) };
 }
 
-test('default is SQLite FTS only with literal query, pinned profile and vault', t => {
-  const result = run(t, args, { local: [local] });
+test('explicit CLI compatibility is SQLite FTS only with literal query, pinned profile and vault', t => {
+  const result = run(t, [...args, '--cli-local'], { local: [local] });
   assert.deepEqual(result.calls, [[
     'local', 'search', '--driver', 'sqlite', '--mode', 'fts', '--profile', 'coding-team',
     '--vault', vault, '--limit', '8', '--json', '--', query,
@@ -66,7 +66,7 @@ test('live-only mode skips SQLite and distinguishes successful empty results', t
 });
 
 test('hybrid ranks overlap first, deduplicates per source, prefers live text and bounds context', t => {
-  const result = run(t, [...args, '--mode', 'hybrid'], {
+  const result = run(t, [...args, '--cli-local', '--mode', 'hybrid'], {
     local: [local, local, { ...local, id: 'both', title: 'Stale' }, { ...local, id: 'fifth' }],
     live: [live, { ...live, knowledgeId: 'both', title: 'Updated', snippet: 's'.repeat(500) },
       { ...live, knowledgeId: 'extra', title: 't'.repeat(200) }],
@@ -84,7 +84,7 @@ test('hybrid ranks overlap first, deduplicates per source, prefers live text and
 });
 
 test('drop mismatched and unscoped hits, flag incomplete coverage on both sources', t => {
-  const result = run(t, [...args, '--mode', 'hybrid'], {
+  const result = run(t, [...args, '--cli-local', '--mode', 'hybrid'], {
     local: [{ ...local, vaultId: 'other' }, { ...local, vaultId: vault.toUpperCase() }],
     live: [{ ...live, vaultId: undefined }, { ...live, knowledgeId: null }],
   });
@@ -93,24 +93,24 @@ test('drop mismatched and unscoped hits, flag incomplete coverage on both source
 });
 
 test('a hung live search leaves usable local matches and stops at the budget', t => {
-  const result = run(t, [...args, '--mode', 'hybrid'], { local: [local], live: 'hang' });
+  const result = run(t, [...args, '--cli-local', '--mode', 'hybrid'], { local: [local], live: 'hang' });
   assert.equal(result.code, 0);
   assert.deepEqual(result.status, { local: 'ok', live: 'timeout' });
   assert.deepEqual(result.hits[0].sources, ['local']);
 });
 
 test('malformed output, auth failures and excessive output are not misses or retries', t => {
-  const result = run(t, [...args, '--mode', 'hybrid'], { local: 'invalid', live: 'auth' });
+  const result = run(t, [...args, '--cli-local', '--mode', 'hybrid'], { local: 'invalid', live: 'auth' });
   assert.equal(result.code, 1);
   assert.deepEqual(result.status, { local: 'invalid', live: 'auth' });
   assert.equal(result.calls.length, 2);
-  const large = run(t, args, { local: 'large' });
+  const large = run(t, [...args, '--cli-local'], { local: 'large' });
   assert.deepEqual(large.status, { local: 'oversize' });
   assert.equal(large.calls.length, 1);
 });
 
 test('empty SQLite plus a failed live lookup is incomplete, not a clean miss', t => {
-  const result = run(t, [...args, '--mode', 'hybrid'], { local: [], live: 'auth' });
+  const result = run(t, [...args, '--cli-local', '--mode', 'hybrid'], { local: [], live: 'auth' });
   assert.equal(result.code, 1);
   assert.deepEqual(result.status, { local: 'ok', live: 'auth' });
   assert.deepEqual(result.hits, []);
@@ -123,4 +123,44 @@ test('bad scopes, modes and long queries never start a CLI', t => {
     assert.deepEqual(result.calls, []);
   }
   assert.deepEqual(run(t, args, {}, 'a'.repeat(241)).calls, []);
+});
+
+test('evidence searches keep a specific symbol even below noisy fused hits', t=>{
+ const liveHits=Array.from({length:5},(_,i)=>({...live,title:'Network retry',knowledgeId:String(i)}));
+ liveHits.push({...live,title:'QueueReader',snippet:'Retry on transient timeout'});
+ const result=run(t,[...args,'--mode','live','--evidence'],{live:liveHits},'QueueReader retry');
+ assert.deepEqual(result.hits.map(h=>h.id),['live-id']);
+ assert.equal(result.calls.length,1);
+ assert.equal(run(t,[...args,'--mode','live','--evidence'],{live:liveHits},'UnknownReader retry').hits.length,0);
+ assert.equal(run(t,[...args,'--mode','live','--evidence'],{live:liveHits},'"unknown queue" retry').hits.length,0);
+});
+
+test('visible identifier spelling variants survive evidence reranking', t=>{
+ const flags=[...args,'--mode','live','--evidence'];
+ const call=(title,term)=>run(t,flags,{live:[{...live,title,snippet:'retry'}]},term).hits.length;
+ assert.equal(call('queue_reader','QueueReader retry'),1);
+ assert.equal(call('QueueReader','queue_reader retry'),1);
+ assert.equal(call('queue_readers','QueueReader retry'),0);
+ assert.equal(call('config.demo.json','config.prod.json retry'),0);
+});
+
+test('missing evidence store never launches a mutating CLI fallback', t=>{
+ const result=run(t,[...args,'--evidence'],{local:[local]},'Local');
+ assert.equal(result.status.local,'unavailable');
+ assert.deepEqual(result.calls,[]);
+});
+
+test('default local lookup leaves a missing store untouched', t=>{
+ const result=run(t,args,{local:[local]},'Local');
+ assert.equal(result.status.local,'unavailable');
+ assert.deepEqual(result.calls,[]);
+ assert.deepEqual(run(t,[...args,'--evidence','--cli-local'],{},'Local').calls,[]);
+});
+
+test('quoted negatives and excluded subjects take different paths', t=>{
+ const flags=[...args,'--mode','live','--evidence'];
+ const rows={live:[{...live,title:'Retry the backup job',snippet:'Do not retry.'}]};
+ assert.equal(run(t,flags,rows,'retry not backup').hits.length,0);
+ assert.equal(run(t,flags,rows,'"do not retry"').hits.length,1);
+ assert.equal(run(t,flags,rows,'XMLParser retry').hits.length,0);
 });

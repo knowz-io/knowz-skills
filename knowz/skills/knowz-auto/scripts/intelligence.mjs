@@ -52,18 +52,9 @@ const text = (s, n) => typeof s === 'string' && s.length <= n;
 export function rank(query, rows, { vector, trace } = {}) {
   if (!text(query, 240) || /[\x00-\x1f\x7f]/.test(query) || !Array.isArray(rows) || rows.length > 512)
     throw Error('Invalid partition or task');
-  const [positive, excluded = ''] = query
-    .normalize('NFKC')
-    .replace(/\b(?:not|excluding|instead of|rather than|except)\b\s+([^,?.!]+)(.*)$/i, '$2\n$1')
-    .split('\n');
-  const required = [...positive.matchAll(/"[^"]+"|[\p{L}\p{N}_]+(?:[.:/-][\p{L}\p{N}_]+)*/gu)]
-    .map((m) => m[0])
-    .filter((w) => w.startsWith('"') || /[a-z][A-Z]|\w_\w/.test(w) || (/\d/.test(w) && /\p{L}/u.test(w)));
-  if (required.some((t) => !normalize(t).length)) return [];
-  const q = words(positive),
-    no = words(excluded),
-    raw = phrase(positive);
-  if ((positive.match(/"/g) ?? []).length % 2 || (!q.size && !required.length)) return [];
+  const parsed = parseQuery(query);
+  if (!parsed) return [];
+  const { positive, excluded, required, q, no, raw } = parsed;
   const df = new Map(),
     unique = new Set();
   const corpus = rows.map(({ id, title, content, aliases = [] }) => {
@@ -120,4 +111,33 @@ export function rank(query, rows, { vector, trace } = {}) {
     .filter((r) => r.score >= scored[0].score - 0.55)
     .slice(0, 4)
     .map(({ id }) => ({ id }));
+}
+
+export { words, literal, contains, phrase };
+export function parseQuery(query) {
+  const normalized = query.normalize('NFKC');
+  if ((normalized.match(/"/g) ?? []).length % 2) return null;
+  // Mask quoted spans before looking for negation, retaining original offsets.
+  const masked = normalized.replace(/"[^"]*"/g, (s) => ' '.repeat(s.length));
+  const match = /\b(?:not|excluding|instead of|rather than|except)\b\s+([^,?.!]+)/i.exec(masked);
+  const positive = match
+    ? normalized.slice(0, match.index) + normalized.slice(match.index + match[0].length)
+    : normalized;
+  const excluded = match
+    ? normalized.slice(match.index + match[0].length - match[1].length, match.index + match[0].length)
+    : '';
+  const required = [...positive.matchAll(/"[^"]+"|[\p{L}\p{N}_]+(?:[.:/-][\p{L}\p{N}_]+)*/gu)]
+    .map((m) => m[0])
+    .filter(
+      (w) =>
+        w.startsWith('"') ||
+        /[a-z][A-Z]|[A-Z]{2}[a-z]|\w_\w|\w\.\w/.test(w) ||
+        (/\d/.test(w) && /\p{L}/u.test(w)),
+    );
+  if (required.some((t) => !normalize(t).length)) return null;
+  const q = words(positive),
+    no = words(excluded),
+    raw = phrase(positive);
+  if ((positive.match(/"/g) ?? []).length % 2 || (!q.size && !required.length)) return null;
+  return { positive, excluded, required, q, no, raw };
 }
