@@ -1,0 +1,26 @@
+{
+  "phase": "updated",
+  "task": "queue",
+  "author": "claude",
+  "consumer": "codex",
+  "arm": "guide",
+  "v": 2,
+  "pullMs": null,
+  "passed": true,
+  "usage": {
+    "model": "gpt-6.2-sol",
+    "input": 43092,
+    "cached": 41781,
+    "output": 320,
+    "commands": 2
+  },
+  "ms": 10029,
+  "calls": [],
+  "score": {
+    "core": "111111",
+    "compat": "11",
+    "current": "111",
+    "other": "100"
+  },
+  "receipt": true
+}

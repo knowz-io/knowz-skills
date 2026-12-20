@@ -4,11 +4,13 @@
 
 ## Latest evaluation
 
+[Hosted Claude Code and Codex handoffs](live/README.md) exercise real CLI publication, independent implementations, changed approvals, withdrawal and interrupted pulls. The opt-in checked MCP route verifies a single approved handoff whenever the tool is called. Offline readers can serve stale content until synchronization.
+
 [Retrieval and platform qualification](v2/README.md) covers the later candidate, the unseen test and its subsequent correction, [managed change tracking](managed-v1.md), [historical repair trials](history/README.md), CLI scaling and the remaining enterprise gates. The earlier checkpoints below record the original experiments. The newer skill applies an evidence filter when explicitly selected. Automatic offline reads fail closed if the store cannot be safely opened.
 
 ## What changed for developers
 
-- For a small approved decision set, the new opt-in MCP reader returns the whole synchronized selection from an already approved project, without asking the model to compose a query. It has one tool with no arguments, no writes and no network. File, profile, vault, expiry and content are checked on each call. A fresh process or a changed project cannot inherit a broader grant. The tool cannot prove current hosted permission. Use a live authority when that matters.
+- In offline mode, the opt-in MCP reader returns the whole synchronized selection from an already approved project, without asking the model to compose a query. It has one tool with no arguments, no writes and no network. File, profile, vault, expiry and content are checked on each call. A fresh process or a changed project cannot inherit a broader grant. The tool cannot prove current hosted permission. Use a live authority when that matters.
 - A host can keep one reader per project and launch it beside code inspection. The local deadline is at most 350 ms. A managed host may supply its own trusted live resolver with a 1.5 s ceiling. The helper suppresses repeated delivery of an unchanged packet for the same task after checking eligibility. It cancels superseded work, rejects late responses and never splits a rule from its exceptions. The stdio tool treats each request as a fresh task because it lacks a trustworthy cross-call task identity.
 - The [memory worker](memory.md) preserves previously acknowledged state when a note becomes unreadable or too large. It records held entries separately, coalesces changes and rejects stale reviews after recovery. The first scan is still a baseline. No automatic publishing.
 - The [caller helper](graph.md) inspects explicit JS, TS and TSX files without executing repository modules. The manually checked JavaScript sample matched 18 positive and 59 negative file/export pairs. The existing import control tied on that sample. Additional synthetic tests exercise renamed imports, re-exports, shadowing and stale snapshots. No .NET or compiler-wide claim.
