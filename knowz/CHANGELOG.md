@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 · 20 December 2026
+
+- Update Claude Code, Codex and installer guidance for the released CLI 0.5.20. Use the opt-in SQLite evidence flag for mandatory code identifiers and quoted phrases. Keep live checks for decisions that can change between sessions.
+
 ## 0.19.0 · 20 December 2026
 
 - Let Claude Code and Codex check one explicitly approved project decision through the Knowz CLI on demand. A changed note, denial, cancellation or timeout withholds the decision. The optional MCP reader stays offline by default.

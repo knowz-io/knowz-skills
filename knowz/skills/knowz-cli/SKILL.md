@@ -144,6 +144,8 @@ version. Make the same edit another way:
 
 ## Guidance
 
+- For an approved local SQLite vault, use `knowz search <query> --local --vault <id> --evidence --limit 4 --json` to require quoted phrases and code identifiers. The candidate pool is bounded. Confirm current decisions through an authorized live check.
+
 - Default to `--json` when you will parse the result; show human output when reporting to the user.
 - For **local** code questions, use `index scan` + `index search` / `index graph` — fully offline.
 - For **cloud knowledge**, ensure `whoami` succeeds first; if it exits `3`, run `login`.
@@ -151,7 +153,7 @@ version. Make the same edit another way:
 
 ## Full command inventory (summary)
 
-Written against CLI 0.5.19. A newer CLI is fine. With an older one, or when a command or flag is
+Written against CLI 0.5.20. A newer CLI is fine. With an older one, or when a command or flag is
 rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights

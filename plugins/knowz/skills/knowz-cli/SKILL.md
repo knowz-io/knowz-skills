@@ -77,11 +77,11 @@ knowz_cmd --version
 If it is not installed, use **Node >=22** and install it globally from npm:
 
 ```bash
-npm i -g @knowzai/cli@0.5.19
+npm i -g @knowzai/cli@0.5.20
 ```
 
 That is the whole command — run it on its own. Do not append an alternative to it: npm treats
-every extra word as another package name, so `npm i -g @knowzai/cli@0.5.19 or cd cli` silently installs
+every extra word as another package name, so `npm i -g @knowzai/cli@0.5.20 or cd cli` silently installs
 the unrelated registry packages `or`, `cd`, and `cli` (the last drags in the deprecated
 `glob@7`/`inflight` chain).
 
@@ -206,6 +206,8 @@ Some Knowz servers do not offer the route this command calls, and it fails with 
 
 ## Guidance
 
+- For an approved local SQLite vault, use `knowz_cmd search <query> --local --vault <id> --evidence --limit 4 --json` to require quoted phrases and code identifiers. The candidate pool is bounded. Confirm current decisions through an authorized live check.
+
 - Default to `--json` when you'll parse the result; show human output when reporting to the user.
 - For **local** code questions ("search the codebase", "what calls X"), use `index scan` +
   `index search` / `index graph` — fully offline, no auth, no MCP.
@@ -218,7 +220,7 @@ Some Knowz servers do not offer the route this command calls, and it fails with 
 
 ## Full command inventory
 
-CLI release: `0.5.19`. Manifest SHA-256: `2072ad5ed5d976cfa2b23c14e116067aa42a7016fa569a245ea2b64a259f4e84`.
+CLI release: `0.5.20`. Manifest SHA-256: `2281280e7707f0efe835189471d35da4b855f53efcbead5012bd80e550245144`.
 This inventory was generated from that release. A newer CLI is fine. With an older one, or when a command or flag is rejected, trust `knowz_cmd <command> --help` over this list and tell the user they can update with `npm i -g @knowzai/cli`.
 Run `knowz <command> --help` for the flags not listed here.
 
@@ -240,7 +242,7 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz menu` | Interactive menu — browse and run every knowz operation (this is what `knowz` with no command opens). | `--hereforever` `--brand` `--frontend` |
 | `knowz recall` | Recall relevant agent memory (local-first, vault-scoped). SessionStart hook target with --inject. | `--hereforever` `--brand` `--inject` `--local-only` `--deep` `--quiet` `--query` `--limit` _(+4 more)_ |
 | `knowz restore <archive>` | Restore a selfhosted or portable backup after validating edition, integrity and target identity. | `--hereforever` `--brand` `--edition` `--replace-installation` `--clone` `--name` `--config-dir` `--yes` |
-| `knowz search <query>` | Hybrid (keyword + semantic) search across cloud knowledge, or offline over your local decrypted store with --local. | `--hereforever` `--brand` `--limit` `--include-children` `--local` `--mode` `--db` |
+| `knowz search <query>` | Hybrid (keyword + semantic) search across cloud knowledge, or offline over your local decrypted store with --local. | `--hereforever` `--brand` `--limit` `--include-children` `--local` `--evidence` `--mode` `--db` |
 | `knowz setup` | Open local browser setup for Knowz; public selfhosted is the default edition. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` `--api-port` `--web-port` _(+5 more)_ |
 | `knowz stats` | Show aggregate knowledge statistics for the tenant. | `--hereforever` `--brand` |
 | `knowz status` | Show CLI status: active profile, resolved API URL, config path, and version. Works offline. | `--hereforever` `--brand` |
@@ -343,7 +345,7 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz local init` | Initialize the local store (SQLite + sqlite-vec, or Postgres + pgvector). | `--hereforever` `--brand` `--driver` `--db` `--dsn` `--dim` |
 | `knowz local list` | List items in the local store (offline; no cloud). | `--hereforever` `--brand` `--type` `--state` `--db` |
 | `knowz local reset` | Delete the local SQLite store for the active profile. | `--hereforever` `--brand` `--db` `--yes` |
-| `knowz local search <query>` | Search your local SQLite store offline (hybrid FTS5 full-text + sqlite-vec semantic search across pulled encrypted vaults and indexed code). | `--hereforever` `--brand` `--limit` `--mode` `--driver` `--db` `--dsn` |
+| `knowz local search <query>` | Search your local SQLite store offline (hybrid FTS5 full-text + sqlite-vec semantic search across pulled encrypted vaults and indexed code). | `--hereforever` `--brand` `--limit` `--evidence` `--mode` `--driver` `--db` `--dsn` |
 | `knowz local show <id>` | Show a local store item by id (offline). | `--hereforever` `--brand` `--content` `--include-children` `--db` |
 
 ### `mcp` — Serve bounded repository context over local-only stdio MCP

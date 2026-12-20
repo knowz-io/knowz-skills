@@ -1,8 +1,8 @@
-# CLI 0.5.19 skills for Knowz 0.18.1
+# CLI 0.5.20 skills for Knowz 0.19.1
 
-Use the [published release](https://github.com/knowz-io/knowz-cli/releases/tag/v0.5.19) as the source for both CLI skills. Download the two SKILL files, release.json and SHA256SUMS into a temporary directory. Verify the hashes before importing anything.
+Use the [published release](https://github.com/knowz-io/knowz-cli/releases/tag/v0.5.20) as the source for both CLI skills. Download the two SKILL files, release.json and SHA256SUMS into a temporary directory. Verify the hashes before importing anything.
 
-Both plugin variants use the release's Secrets and project setup sections verbatim. The Claude directory keeps its short permission-neutral skill and relies on the plugin's declared MCP server. Codex and the standalone Gemini adapter use the full released inventory with two adjustments. The plugin accepts newer CLI versions and keeps the missing-route error text on one line. The standalone installer reproduces the respective plugin files byte for byte.
+Both plugin variants use the release's Secrets and project setup sections verbatim. The Claude directory keeps its short permission-neutral skill and relies on the plugin's declared MCP server. Codex and the standalone Gemini adapter use the full released inventory with three adjustments. The plugin accepts newer CLI versions and keeps the missing-route error text on one line. Both variants include a scoped SQLite evidence example. The standalone installer reproduces the respective plugin files byte for byte.
 
 For a release update, review each difference, then record the release version, command manifest hash, original file hashes and reviewed plugin hashes in `scripts/knowz-cli-skill-digests.json`. Run the following in the skills checkout with ASSETS pointing to the downloaded directory and PACKAGE_ROOT pointing to a synchronized standalone checkout or installed npm package.
 
