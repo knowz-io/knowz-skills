@@ -8,9 +8,11 @@ import { discover } from '../knowz/skills/knowz-auto/scripts/callers.mjs';
 
 const helper = resolve('knowz/skills/knowz-auto/scripts/callers.mjs');
 const requiresParser = {
-  skip: existsSync(join(homedir(), '.knowz/cli/0.5.19/node_modules/web-tree-sitter/tree-sitter.js'))
+  skip: ['0.5.20', '0.5.19'].some((version) =>
+    existsSync(join(homedir(), '.knowz', 'cli', version, 'node_modules/web-tree-sitter/tree-sitter.js')),
+  )
     ? false
-    : 'requires Knowz CLI 0.5.19 parser assets',
+    : 'requires pinned Knowz CLI parser assets',
 };
 function fixture(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'agent-callers-'));

@@ -51,4 +51,4 @@ Only when the owner has authorized the exact list of relative source paths, invo
 node "$SKILL_DIR/scripts/callers.mjs" src/api.ts send src/index.ts src/client.ts
 ```
 
-Requires the reviewed parser assets bundled with CLI 0.5.19. No dependencies from the project are loaded. The helper handles static ES module imports only. Use the returned snapshot digest with --snapshot on a repeat read. Rebuild after edits. Missing coverage, partial results or an absent parser do not establish that a change is safe. Check the source before relying on a call site and obtain permission before sharing paths.
+Requires the reviewed parser assets bundled with CLI 0.5.19 or 0.5.20, verified by digest. No dependencies from the project are loaded. The helper handles static ES module imports only. Use the returned snapshot digest with --snapshot on a repeat read. Rebuild after edits. Missing coverage, partial results or an absent parser do not establish that a change is safe. Check the source before relying on a call site and obtain permission before sharing paths.

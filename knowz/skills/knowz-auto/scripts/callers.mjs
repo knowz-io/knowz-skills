@@ -1,7 +1,7 @@
 // Optional offline ESM caller discovery. Consume only the host's explicit file
 // allowlist. Never execute a source module, load project dependencies or crawl.
 import { createHash } from 'node:crypto';
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -55,7 +55,9 @@ function sources(root, names) {
 
 // The CLI distribution already ships Web Tree-sitter and its grammars. Pin
 // reviewed bytes instead of resolving executable modules from an input tree.
-const parserRoot = join(homedir(), '.knowz/cli/0.5.19/node_modules');
+const parserRoot = ['0.5.20', '0.5.19']
+  .map((version) => join(homedir(), '.knowz', 'cli', version, 'node_modules'))
+  .find((dir) => existsSync(join(dir, 'web-tree-sitter/tree-sitter.js')));
 const grammarHashes = {
   javascript: '63812b9e275d26851264734868d27a1656bd44a2ef6eb3e85e6b03728c595ab5',
   typescript: '8515404dceed38e1ed86aa34b09fcf3379fff1b4ff9dd3967bcd6d1eb5ac3d8f',

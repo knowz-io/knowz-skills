@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 · 20 December 2026
+
+- Let Claude Code and Codex check one explicitly approved project decision through the Knowz CLI on demand. A changed note, denial, cancellation or timeout withholds the decision. The optional MCP reader stays offline by default.
+- Improve scoped local retrieval, handle busy SQLite stores conservatively and preserve pending memory review during temporary file failures.
+- Add opt-in inspection of explicitly selected JavaScript and TypeScript callers. Include a synthetic cross-agent handoff harness and reproducible evidence in the skills repository.
+- No automatic background process or new permissions. The checked reader uses your CLI profile. Managed enterprise authorization remains experimental and disabled.
+
 ## 0.18.1 · 17 December 2026
 
 - Include the verified CLI 0.5.19 inventory and put private Secrets handoffs ahead of setup and ordinary saves.
