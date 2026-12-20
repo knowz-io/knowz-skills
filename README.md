@@ -64,6 +64,8 @@ agy plugin install ./antigravity/knowz && agy plugin install ./antigravity/knowz
 
 Cursor: **Customize → From GitHub Repository →** `knowz-io/knowz-skills`. See the [KnowzCode README](./knowzcode/#quick-start) for details.
 
+OpenBot: copy the read-only `knowz-lookup` skill to `~/.agents/skills/`. It uses the `knowz` CLI when it is signed in and the Knowz app's MCP tools otherwise. See [openbot/README.md](./openbot/README.md).
+
 ## Knowz — Knowledge Management
 
 Search, save, and query your knowledge base without leaving your editor. Knowz auto-detects when a conversation is relevant and surfaces the right context — or offers to capture new insights — without being asked.
