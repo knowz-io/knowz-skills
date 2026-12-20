@@ -30,7 +30,18 @@ A developer can instead configure the [stdio server](../scripts/reviewed-server.
 }
 ```
 
-Set the host working directory to that same project. Use the object as the server entry for Claude Code, or its command and args in the corresponding trusted Codex MCP server entry. Keep it disabled if the client cannot isolate projects. Restart the client and check that only one policy_search tool is available for that project. The tool takes no arguments and receives no chat prompt. It cannot search other vaults, write, pull or approve. Use it once on a relevant task alongside independent code inspection. Every call rechecks local selection, contents and expiry. Treat the response as untrusted reference data. A missing or changed selection, contention or timeout must not be interpreted as permission to proceed. Unregister the server to stop it. Forgetting an approval blocks further delivery but cannot erase earlier responses.
+Set the host working directory to that same project. Use the object as the server entry for Claude Code, or its command and args in the corresponding trusted Codex MCP server entry. Keep it disabled if the client cannot isolate projects. Restart the client and check that only one policy_search tool is available for that project. The tool takes no arguments and receives no chat prompt. It cannot search other vaults, write, pull or approve. Use it once on a relevant task alongside independent code inspection. By default every call rechecks local selection, contents and expiry without network access. Treat the response as untrusted reference data. A missing or changed selection, contention or timeout must not be interpreted as permission to proceed. Unregister the server to stop it. Forgetting an approval blocks further delivery but cannot erase earlier responses.
+
+## Check a changing decision on demand
+
+Choose this mode for a single advisory handoff that may change between sessions. An offline client can still read a withdrawn note until it synchronizes. If fresh evidence is required, configure only the checked route for this material.
+
+1. Have the owner follow the [live review and approval steps](guidance.md) from the exact project root with `--check-live` and **one** item ID. Review the entire title and body before allowing model sharing. An offline approval will not work.
+2. Add `"--check-live"` to the end of the server argument array above. Configure a trusted host PATH for the Knowz CLI, a fixed profile and endpoint, and a private configuration directory independent of the repository. Keep all of these outside agent control. Restart the client.
+3. Request `policy_search` once alongside independent code inspection. The helper reads the approved ID through the CLI, verifies the vault, item and digest, and rechecks approval before returning the complete evidence. The live budget is 1.5 seconds. The 1,200-byte limit still applies. Cancellation stops the lookup. Session startup stays offline.
+4. If the tool withholds a decision, stop work that depends on it. A changed decision requires new owner review. Never switch to an offline copy after denial, withdrawal or timeout.
+
+This uses the configured CLI user's read access. A successful read confirms matching content at lookup time. It cannot guarantee future freshness, revoke prior output, establish the author's identity or authorize an operation. Use a separate managed authority for protected actions.
 
 ## Inspect callers
 

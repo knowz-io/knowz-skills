@@ -96,7 +96,7 @@ async function packet(s, synced = false) {
 
 // The query, cwd and local contents never go to the endpoint. Only the
 // preselected record IDs are read. All reads share one wall-clock budget.
-async function livePacket(s, deadline) {
+async function livePacket(s, deadline, signal) {
   const results = await Promise.all(
     s.items.map((id) =>
       runCli(
@@ -107,6 +107,7 @@ async function livePacket(s, deadline) {
           return { status: 'ok', row };
         },
         homedir(),
+        signal,
       ),
     ),
   );
@@ -172,11 +173,12 @@ async function read(cwd, request) {
     return { status: 'scope' };
   const s = scope(p.project, a.profile, a.vault, a.items, checked);
   if (checked) {
+    if (request.single && s.items.length !== 1) return { status: 'scope' };
     if (a.store !== hash(s.db)) return { status: 'scope' };
     // Never emit speculative text. A stale or missing local copy is usable
     // only through a complete live response with the originally approved hash.
     const [live, local] = await Promise.all([
-      livePacket(s, performance.now() + 1500),
+      livePacket(s, performance.now() + 1500, request.signal),
       packet(s, true).catch(() => null),
     ]);
     if (live.status !== 'ok') return { status: live.status };
