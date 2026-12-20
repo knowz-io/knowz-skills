@@ -50,11 +50,15 @@ const fs=require('node:fs'),a=process.argv.slice(2);
 fs.appendFileSync('calls',JSON.stringify(a)+'\\n');
 const mode=process.env.SCENARIO;
 if(mode==='denied')process.exit(3);
-if(mode==='hang')setTimeout(()=>{},5000);
+if(mode==='cancel'&&!fs.existsSync('started')){
+ fs.writeFileSync('started',String(process.pid));
+ setTimeout(()=>{},5000);
+}
+else if(mode==='hang')setTimeout(()=>{},5000);
 else if(a[0]==='sync')console.log(JSON.stringify({pulled:1,conflicts:mode==='conflict'?[{}]:[]}));
 else{
 if(mode==='forget')for(const n of fs.readdirSync('.knowz-guidance'))fs.unlinkSync('.knowz-guidance/'+n);
-console.log(JSON.stringify({id:mode==='wrong'?'other':'one',vaultId:mode==='foreign'?'other':'${vault}',title:'Terms',content:mode==='changed'?'private revision':'reviewed body'}))}
+console.log(JSON.stringify({id:mode==='wrong'?'other':a[2],vaultId:mode==='foreign'?'other':'${vault}',title:'Terms',content:mode==='changed'?'private revision':mode==='large'?'文'.repeat(410):'reviewed body'}))}
 `,
     { mode: 0o700 },
   );
@@ -220,3 +224,94 @@ test(
     assert.equal(log().length, 1);
   },
 );
+
+test('checked MCP verifies each call, rejects changed content and never uses an offline pin', async (t) => {
+  const { spawn } = await import('node:child_process');
+  const { createInterface } = await import('node:readline');
+  const { project, env, approve, log, guidance } = fixture(t);
+  async function read(scenario) {
+    const child = spawn(
+      process.execPath,
+      [join(helper, 'reviewed-server.mjs'), '--check-live', '--project', project, ...scope],
+      { cwd: project, env: { ...env, SCENARIO: scenario }, timeout: 5500, stdio: ['pipe', 'pipe', 'ignore'] },
+    );
+    child.stdin.on('error', () => {});
+    const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+    const send = (method, id, params = {}) =>
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, id, params }) + '\n');
+    const receive = async () => JSON.parse((await lines.next()).value).result;
+    try {
+      send('initialize', 1, { protocolVersion: '2025-06-18' });
+      await receive();
+      send('notifications/initialized');
+      send('tools/list', 2);
+      assert.equal((await receive()).tools[0].annotations.openWorldHint, true);
+      if (scenario === 'cancel') {
+        const { setTimeout: delay } = await import('node:timers/promises');
+        const file = join(env.HOME, 'started');
+        send('tools/call', 10, { name: 'policy_search' });
+        for (let i = 0; i < 100 && !existsSync(file); i++) await delay(10);
+        const pid = Number(readFileSync(file, 'utf8'));
+        send('notifications/cancelled', undefined, { requestId: 10 });
+        let stopped = false;
+        for (let i = 0; i < 80; i++) {
+          await delay(10);
+          try {
+            process.kill(pid, 0);
+          } catch (error) {
+            stopped = error.code === 'ESRCH';
+            break;
+          }
+        }
+        assert(stopped, 'cancel must terminate the pending CLI before its normal deadline');
+      }
+      const out = [];
+      for (let i = 3; i <= 4; i++) {
+        send('tools/call', i, { name: 'policy_search', arguments: {} });
+        out.push(await receive());
+      }
+      return out;
+    } finally {
+      child.stdin.end();
+      child.kill();
+    }
+  }
+  approve();
+  for (const row of await read('normal')) assert(row.isError);
+  assert.equal(log().length, 0);
+  approve(true);
+  const before = log().length;
+  for (const row of await read('normal')) {
+    assert.equal(row.isError, false);
+    assert.match(row.content[0].text, /reviewed body/);
+  }
+  assert.equal(log().length, before + 2);
+  for (const row of await read('cancel')) assert.equal(row.isError, false);
+  for (const mode of ['denied', 'changed', 'foreign', 'wrong', 'forget']) {
+    for (const row of await read(mode)) {
+      assert(row.isError);
+      assert.doesNotMatch(row.content[0].text, /private revision|reviewed body/);
+    }
+  }
+
+  env.SCENARIO = 'large';
+  approve(true);
+  for (const row of await read('large')) {
+    assert(row.isError);
+    assert.doesNotMatch(row.content[0].text, /文/);
+  }
+  delete env.SCENARIO;
+  const multi = [...scope, '--check-live', 'one', 'two'];
+  const { digest } = guidance(['review', ...multi]);
+  guidance(['approve', '--reviewed', digest, ...multi]);
+  const count = log().length;
+  for (const row of await read('normal')) assert(row.isError);
+  assert.equal(log().length, count);
+});
+test('an aborted checked read does not invoke the CLI', async () => {
+  const { runCli } = await import('../knowz/skills/knowz-auto/scripts/cli-read.mjs');
+  assert.deepEqual(
+    await runCli([], performance.now() + 1000, () => assert.fail(), process.cwd(), AbortSignal.abort()),
+    { status: 'cancelled', hits: [] },
+  );
+});

@@ -1,0 +1,40 @@
+            var principal=await left.GetFromJsonAsync<JsonElement>(root+"capabilities");
+            _=await right.GetFromJsonAsync<JsonElement>(root+"capabilities");
+            async Task Probe(HttpClient target,string action,string expected,int revision=0)
+            {
+                var info=new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable("KNOWZ_STUDY_NODE")!)
+                { RedirectStandardInput=true,RedirectStandardOutput=true,UseShellExecute=false };
+                info.ArgumentList.Add(Environment.GetEnvironmentVariable("KNOWZ_STUDY_SCRIPT")!);
+                using var process=System.Diagnostics.Process.Start(info)!;
+                using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var input=process.StandardInput;
+                await input.WriteLineAsync(JsonSerializer.Serialize(new {identity=principal,id=note,owner=reviewer.Id,
+                    directory=Path.Combine(DirectoryPath,"checkpoints"),now=ticks,action}));
+                string? verdict=null;
+                while(await process.StandardOutput.ReadLineAsync(timeout.Token) is { } row)
+                {
+                    var request=JsonSerializer.Deserialize<JsonElement>(row);
+                    if(request.TryGetProperty("done",out var done))
+                    {
+                        verdict=done.GetString();
+                        Assert.Equal(revision,request.GetProperty("revision").GetInt32());
+                        break;
+                    }
+                    Assert.Equal("codex",request.GetProperty("client").GetString());
+                    Assert.Equal(credential.Id.ToString(),request.GetProperty("binding").GetString());
+                    var endpoint=request.GetProperty("path").GetString()!;
+                    Assert.Contains(endpoint,new[]{root+"capabilities",root+"preview",root+"decisions/"+note,feed});
+                    Assert.Equal(endpoint==feed?"POST":"GET",request.GetProperty("method").GetString());
+                    using var response=endpoint==feed ? await target.PostAsync(endpoint,
+                        new StringContent(request.GetProperty("body").GetString()!,System.Text.Encoding.UTF8,"application/json"))
+                        : await target.GetAsync(endpoint);
+                    await input.WriteLineAsync(JsonSerializer.Serialize(new {status=(int)response.StatusCode,text=await response.Content.ReadAsStringAsync()}));
+                }
+                await process.WaitForExitAsync(timeout.Token);
+                Assert.Equal(action=="interrupt"?42:0,process.ExitCode);
+                Assert.Equal(expected,verdict??"interrupted");
+                auditOutput.WriteLine($"CLIENT {action} {expected} {revision}");
+            }
+            await Probe(left,"pull","upsert",1);
+            await Probe(right,"pull","unchanged",1);
+            await Probe(left,"read","ok",1);

@@ -1,0 +1,586 @@
+{
+  "records": [
+    {
+      "id": "g2",
+      "title": "Chalk reorder alert",
+      "content": "Raise one reorder alert per branch when total usable chalk drops below 2 kg. Suppress repeats until usable stock reaches at least 3 kg. Ignore stock marked damaged.",
+      "aliases": [
+        "chalkLowWater",
+        "supply warning"
+      ]
+    },
+    {
+      "id": "u9",
+      "title": "Rental shoe turnaround",
+      "content": "Move returned rental shoes into drying status for at least 30 minutes. Restore availability only after that interval and a staff-recorded cleaning scan. Require both checks for every pair.",
+      "aliases": [
+        "returnShoes",
+        "shoe quarantine"
+      ]
+    },
+    {
+      "id": "c8",
+      "title": "Chalk refill deduction",
+      "content": "Deduct chalk stock by the positive difference between the filled bag weight and the empty bag weight, rounded up to whole grams. Reject zero or negative differences without changing inventory.",
+      "aliases": [
+        "debitChalk",
+        "refill ledger"
+      ]
+    },
+    {
+      "id": "n1",
+      "title": "First ascent credit",
+      "content": "Give first ascent credit to the earliest verified clean ascent by a non-setter after the climb goes live. Order by server receipt time, never the phone clock.",
+      "aliases": [
+        "awardFA",
+        "first send badge"
+      ]
+    },
+    {
+      "id": "b1",
+      "title": "Partner booking expiry",
+      "content": "Keep an invited partner’s space for 20 minutes after the invitation is created. On expiry, return only the invited space to inventory. The original climber keeps their place.",
+      "aliases": [
+        "holdPartnerSlot",
+        "paired reservation"
+      ]
+    },
+    {
+      "id": "j6",
+      "title": "Gym business day rollover",
+      "content": "Use 04:00 in the branch’s local time zone as the gym day boundary. Map events before 04:00 to the previous calendar date even when a daylight saving change occurs.",
+      "aliases": [
+        "gymDayKey",
+        "session date"
+      ]
+    },
+    {
+      "id": "a2",
+      "title": "Circuit completion stamp",
+      "content": "Stamp a circuit when the member completes every listed climb in any order during one gym business day. Remove retired climbs from the required set, but never stamp an empty circuit.",
+      "aliases": [
+        "sealCircuit",
+        "circuit passport"
+      ]
+    },
+    {
+      "id": "e5",
+      "title": "Training rope retirement",
+      "content": "Permanently retire a training rope at 250 logged uses or immediately on a failed inspection, whichever occurs first. Exclude retired ropes from all future lesson kit assignments.",
+      "aliases": [
+        "retireRope",
+        "rope log"
+      ]
+    },
+    {
+      "id": "d3",
+      "title": "Flash classification",
+      "content": "Label a completed climb a flash only if the member has no earlier attempt on that climb revision. Previewing a video does not count as an attempt. A logged fall counts.",
+      "aliases": [
+        "isFlash",
+        "first go"
+      ]
+    },
+    {
+      "id": "r3",
+      "title": "Guest pass redemption",
+      "content": "Redeem a guest pass only at the issuing branch with the sponsoring member checked in. A failed redemption leaves the pass usable. Mark it spent only after the guest check-in succeeds.",
+      "aliases": [
+        "redeemGuestPass",
+        "buddy voucher"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Strip warning delivery",
+      "content": "Send one last-chance ping to members following a climb 36 hours before its planned removal. If removal moves, keep the original sent flag and update the in-app date silently.",
+      "aliases": [
+        "notifyStripWatchers",
+        "last-chance ping"
+      ]
+    },
+    {
+      "id": "w7",
+      "title": "Reset board publication",
+      "content": "Post next week’s reset board to the lobby display at 18:00 gym time on Friday. Hold a sector back if its lead setter has not signed the strip list.",
+      "aliases": [
+        "releaseResetBoard",
+        "reset calendar"
+      ]
+    },
+    {
+      "id": "h8",
+      "title": "Beta clip spoiler screen",
+      "content": "For a member who has not completed this revision, blur movement videos and mute audio until an explicit reveal tap. A logged completion removes the cover automatically.",
+      "aliases": [
+        "betaCurtain",
+        "spoiler cover"
+      ]
+    },
+    {
+      "id": "k6",
+      "title": "New problem grade reveal",
+      "content": "Keep the setter’s proposed difficulty hidden from members until five different members submit a grade or 72 hours pass after publication, whichever happens first.",
+      "aliases": [
+        "revealGrade",
+        "blind grading"
+      ]
+    },
+    {
+      "id": "m8",
+      "title": "Sector reopening check",
+      "content": "After a reset, allow a sector to reopen only when two distinct staff badges have logged torque checks. At least one badge must belong to a shift supervisor.",
+      "aliases": [
+        "unlockSector",
+        "wall clearance"
+      ]
+    },
+    {
+      "id": "t9",
+      "title": "Community grade calculation",
+      "content": "Use the median of each member’s most recent grade vote. For an even split between two rungs on the gym scale choose the harder rung. Exclude votes from the setting crew.",
+      "aliases": [
+        "crowdGrade",
+        "consensus grade"
+      ]
+    },
+    {
+      "id": "q4",
+      "title": "Loose hold shutdown",
+      "content": "On a loose hold report, immediately hide all climbs using the reported hold ID and open one maintenance ticket per hold. Leave unrelated climbs in the same sector visible.",
+      "aliases": [
+        "flagSpinner",
+        "spinner report"
+      ]
+    },
+    {
+      "id": "v5",
+      "title": "Climb revision boundary",
+      "content": "Create a fresh climb revision whenever a start, finish or intermediate hold is added, removed or moved. Keep the current revision for label corrections and grade-only edits.",
+      "aliases": [
+        "bumpLineRevision",
+        "move change"
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "Class waitlist promotion",
+      "content": "Offer a newly open class place to the earliest waitlist entry meeting that class’s prerequisites. Keep ineligible entries in their current positions. Stop making offers 45 minutes before class.",
+      "aliases": [
+        "promoteStandby",
+        "standby queue"
+      ]
+    },
+    {
+      "id": "f4",
+      "title": "Weekly league scoring",
+      "content": "For each competitor, sum the points of their four highest-value distinct problems completed during the league week. Repeating a problem earns no extra points. Break ties by fewer total attempts on the counted problems.",
+      "aliases": [
+        "scoreWeek",
+        "league tally"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "Someone handed back a pair of size tens. How long do we keep them off the shelf and what else must the counter crew log?",
+      "kind": "paraphrase",
+      "expected": "u9"
+    },
+    {
+      "query": "The weekly board already went out. For someone following a single problem that is about to disappear, what is the push timing and resend behavior?",
+      "kind": "competing",
+      "expected": "p2"
+    },
+    {
+      "query": "What late fee applies when rental shoes come back the next morning?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "This is a sponsored free entry, not a pair booking. Where must both people be and at what point do we burn the voucher?",
+      "kind": "competing",
+      "expected": "r3"
+    },
+    {
+      "query": "Which badge checks must unlockSector enforce?",
+      "kind": "exact",
+      "expected": "m8"
+    },
+    {
+      "query": "Can people who follow a climb opt into email instead of the last-chance ping?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When should the shop nudge us to buy more grip powder, and how much good stuff needs to be back on hand before it can nag again?",
+      "kind": "paraphrase",
+      "expected": "g2"
+    },
+    {
+      "query": "Can a first send badge be transferred to another account after two member accounts merge?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "A hundred people have already topped this line. For my own first-try marker, which history matters and does watching beta count?",
+      "kind": "competing",
+      "expected": "d3"
+    },
+    {
+      "query": "No free guest pass is involved. For a two-person reservation with an unanswered invite, how long do we block capacity and what gets released?",
+      "kind": "competing",
+      "expected": "b1"
+    },
+    {
+      "query": "I’m filling in the competition leaderboard, not checking a circuit stamp. Which sends go into the weekly score and what settles a draw?",
+      "kind": "competing",
+      "expected": "f4"
+    },
+    {
+      "query": "When do we tell folks at the front desk screen which walls are coming down next week, and whose okay are we waiting on?",
+      "kind": "paraphrase",
+      "expected": "w7"
+    },
+    {
+      "query": "For the weekly ladder, how many of my best tops make the cut, can I farm the same one twice and what separates equal totals?",
+      "kind": "paraphrase",
+      "expected": "f4"
+    },
+    {
+      "query": "What thresholds and stock categories should chalkLowWater use for firing and rearming?",
+      "kind": "exact",
+      "expected": "g2"
+    },
+    {
+      "query": "How does scoreWeek select problems, handle repeats and break ties?",
+      "kind": "exact",
+      "expected": "f4"
+    },
+    {
+      "query": "A setter corrected the grade, then repositioned a start jug. Which edit creates a new version for attempt tracking, regardless of grade voting?",
+      "kind": "competing",
+      "expected": "v5"
+    },
+    {
+      "query": "What torque value in newton-metres should we prefill for a large volume during wall clearance?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Who is allowed to change a branch’s configured time zone after it has recorded gym days?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What changes should trigger bumpLineRevision, and which edits keep the old version?",
+      "kind": "exact",
+      "expected": "v5"
+    },
+    {
+      "query": "Does isFlash count a video preview or a logged fall against a completion?",
+      "kind": "exact",
+      "expected": "d3"
+    },
+    {
+      "query": "When does betaCurtain blur and mute a clip, and how is it lifted?",
+      "kind": "exact",
+      "expected": "h8"
+    },
+    {
+      "query": "Forget the league points for now. To mark an entire color circuit done, what happens to removed climbs and do all ticks have to land on one day?",
+      "kind": "competing",
+      "expected": "a2"
+    },
+    {
+      "query": "Which weekday starts a new weekly league scoring period?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Who gets bragging rights for being the first one up a fresh line if a route builder also topped it and two phones disagree on the time?",
+      "kind": "paraphrase",
+      "expected": "n1"
+    },
+    {
+      "query": "When we top up somebody’s powder pouch, how do we avoid charging the store bin for the pouch itself, and what happens if the scales read backwards?",
+      "kind": "paraphrase",
+      "expected": "c8"
+    },
+    {
+      "query": "Ignore the strip-list approval for the calendar. Once setting is done, which staff scans actually let customers back on the wall?",
+      "kind": "competing",
+      "expected": "m8"
+    },
+    {
+      "query": "What is the maximum upload size for a movement video behind the spoiler cover?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "This is a wobbly jug shared by three routes, not a scheduled sector reset. Which routes go offline and what gets filed?",
+      "kind": "competing",
+      "expected": "q4"
+    },
+    {
+      "query": "I’m handling returned footwear rather than a damaged rope. What timer and staff action put this gear back in the available pool?",
+      "kind": "competing",
+      "expected": "u9"
+    },
+    {
+      "query": "How many buddy vouchers does a renewing member receive each month?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "If my climbing buddy never clicks yes, when does their spot go back up for grabs and do I lose mine too?",
+      "kind": "paraphrase",
+      "expected": "b1"
+    },
+    {
+      "query": "Which supplier receives the purchase order after a chalk reorder alert?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "A climber says a grip twists under load. What drops out of the finder right away and how many repair jobs do we make?",
+      "kind": "paraphrase",
+      "expected": "q4"
+    },
+    {
+      "query": "Does watching somebody else do the moves ruin my one-shot tick? What about peeling off on my previous go?",
+      "kind": "paraphrase",
+      "expected": "d3"
+    },
+    {
+      "query": "What branch and sponsor checks must redeemGuestPass enforce and when is the pass consumed?",
+      "kind": "exact",
+      "expected": "r3"
+    },
+    {
+      "query": "How many earlier climb revisions should be accessible from the route detail screen?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long does a promoted class waitlist member get to accept the offer once it arrives?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "The league week and daily circuit both need a date key. What local hour actually changes the gym date for a late-night event?",
+      "kind": "competing",
+      "expected": "j6"
+    },
+    {
+      "query": "How much notice do people who starred a line get before it gets yanked? What if the crew bumps the job back a day?",
+      "kind": "paraphrase",
+      "expected": "p2"
+    },
+    {
+      "query": "Which triggers should retireRope check and how do they affect future assignments?",
+      "kind": "exact",
+      "expected": "e5"
+    },
+    {
+      "query": "After the refill debit has posted, I need the purchasing notification logic. Which bins count and when do we reset the low-stock warning?",
+      "kind": "competing",
+      "expected": "g2"
+    },
+    {
+      "query": "Can I use a friend’s free visit at a different location or arrive ahead of them? What if the front desk can’t finish signing me in?",
+      "kind": "paraphrase",
+      "expected": "r3"
+    },
+    {
+      "query": "How long does holdPartnerSlot reserve the extra space, and whose place expires?",
+      "kind": "exact",
+      "expected": "b1"
+    },
+    {
+      "query": "Which climbs and time window does sealCircuit require, including retired entries?",
+      "kind": "exact",
+      "expected": "a2"
+    },
+    {
+      "query": "If I finish a late session a little after midnight on a clock-change weekend, which date gets my ticks?",
+      "kind": "paraphrase",
+      "expected": "j6"
+    },
+    {
+      "query": "What are the two triggers for revealGrade on a new problem?",
+      "kind": "exact",
+      "expected": "k6"
+    },
+    {
+      "query": "I’m doing the player overlay, not the flash calculation. When do we mask a walkthrough and when can the member see it?",
+      "kind": "competing",
+      "expected": "h8"
+    },
+    {
+      "query": "The original difficulty is already visible. For the separate member consensus badge, how do we reduce repeat votes and break a tie?",
+      "kind": "competing",
+      "expected": "t9"
+    },
+    {
+      "query": "Unlike shoes waiting to dry, when must a class rope disappear from circulation for good and what should the kit picker do?",
+      "kind": "competing",
+      "expected": "e5"
+    },
+    {
+      "query": "How far ahead does notifyStripWatchers fire, and do we send again after a date change?",
+      "kind": "exact",
+      "expected": "p2"
+    },
+    {
+      "query": "Do we fork the line’s history if a foothold shifts a few inches? How about fixing a typo on its tag?",
+      "kind": "paraphrase",
+      "expected": "v5"
+    },
+    {
+      "query": "How should promoteStandby choose a recipient, preserve skipped entries and stop near class time?",
+      "kind": "exact",
+      "expected": "s7"
+    },
+    {
+      "query": "Can the original climber swap the invitee on a pending paired reservation?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Can the member import a flash from an external training log without supplying an attempt history?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "I’m reducing inventory for one refill, not deciding when to reorder. How do I use the two scale readings and handle fractional grams?",
+      "kind": "competing",
+      "expected": "c8"
+    },
+    {
+      "query": "A lesson just got a cancellation. Who gets first dibs if the person at the front lacks the right training, and when is it too late to offer?",
+      "kind": "paraphrase",
+      "expected": "s7"
+    },
+    {
+      "query": "During blind grading, can a member edit their submitted estimate before the setter grade appears?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "I’m coding the calendar tile on the lobby screen, not the push alerts. Which weekly cutoff and signoff do I check?",
+      "kind": "competing",
+      "expected": "w7"
+    },
+    {
+      "query": "How does debitChalk account for tare weight, rounding and non-positive readings?",
+      "kind": "exact",
+      "expected": "c8"
+    },
+    {
+      "query": "How many outings can the teaching line take before we bin it? What if it flunks a gear check sooner?",
+      "kind": "paraphrase",
+      "expected": "e5"
+    },
+    {
+      "query": "How frequently does a training rope need a scheduled inspection?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What scope does flagSpinner hide, and how should it group tickets?",
+      "kind": "exact",
+      "expected": "q4"
+    },
+    {
+      "query": "Before showing the crew’s initial rating, do I wait for a vote count or a timer? I am not calculating the community median here.",
+      "kind": "competing",
+      "expected": "k6"
+    },
+    {
+      "query": "What earns the little collection badge if I work through the list backwards and the gym pulls one of the lines halfway through?",
+      "kind": "paraphrase",
+      "expected": "a2"
+    },
+    {
+      "query": "Who qualifies for awardFA and which clock orders the candidates?",
+      "kind": "exact",
+      "expected": "n1"
+    },
+    {
+      "query": "Does a circuit completion stamp unlock a discount at the café?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Which two conditions must returnShoes enforce before a pair is available?",
+      "kind": "exact",
+      "expected": "u9"
+    },
+    {
+      "query": "How often should the consensus grade be recomputed in the background?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When can folks finally see how hard the person who built the line thought it was, even if hardly anyone weighs in?",
+      "kind": "paraphrase",
+      "expected": "k6"
+    },
+    {
+      "query": "What crew signoffs let us take the cones away after we’ve bolted fresh lines onto a wall?",
+      "kind": "paraphrase",
+      "expected": "m8"
+    },
+    {
+      "query": "What local cutoff and DST behavior should gymDayKey use?",
+      "kind": "exact",
+      "expected": "j6"
+    },
+    {
+      "query": "How many future weeks of resets can the lobby screen cycle through at once?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What price per gram do we charge members for a chalk refill?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "At what time should releaseResetBoard show next week’s schedule, and what can keep a sector off it?",
+      "kind": "exact",
+      "expected": "w7"
+    },
+    {
+      "query": "How do we keep the solution from leaking through pictures or sound to somebody still working the moves? What makes it okay to show?",
+      "kind": "paraphrase",
+      "expected": "h8"
+    },
+    {
+      "query": "Someone changed their mind twice and half the gym says blue while the rest say red. Whose picks count and which way do we round the middle?",
+      "kind": "paraphrase",
+      "expected": "t9"
+    },
+    {
+      "query": "I’m awarding the very first public completion, not a one-try flash. Who is eligible and which timestamp wins?",
+      "kind": "competing",
+      "expected": "n1"
+    },
+    {
+      "query": "How long can a spinner report sit unassigned before we page the maintenance lead?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "For an actual class opening, not a held partner invite, who gets the next offer and how close to the lesson do we stop?",
+      "kind": "competing",
+      "expected": "s7"
+    },
+    {
+      "query": "How does crowdGrade handle repeat voters, crew votes and an even split?",
+      "kind": "exact",
+      "expected": "t9"
+    }
+  ]
+}

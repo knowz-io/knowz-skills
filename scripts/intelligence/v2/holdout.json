@@ -1,0 +1,441 @@
+{
+  "records": [
+    {
+      "id": "r01",
+      "title": "Ripple delete boundaries",
+      "content": "On a single-lane ripple delete, shift only later clips on the edited lane. In project ripple mode shift later clips on every unlocked lane. Locked lanes stay fixed.",
+      "aliases": [
+        "RippleCut::closeGap",
+        "ripple scope"
+      ]
+    },
+    {
+      "id": "r02",
+      "title": "Loop take commitment",
+      "content": "During cycle recording, keep a pass as a take once it contains at least 128 recorded frames. Apply this threshold to interrupted passes too. Discard shorter passes.",
+      "aliases": [
+        "TakeStack::commitPass",
+        "cycle recording"
+      ]
+    },
+    {
+      "id": "r03",
+      "title": "Tempo pin behavior",
+      "content": "On a tempo edit, preserve the start sample for clips pinned to the clock. For clips pinned to beats preserve the start tick and recompute the start sample from the new tempo map.",
+      "aliases": [
+        "TempoMap::retimeClip",
+        "time anchors"
+      ]
+    },
+    {
+      "id": "r04",
+      "title": "Peak cache invalidation",
+      "content": "Invalidate cached waveform peaks when the source revision changes. A clip gain adjustment alone reuses the existing peaks and scales them at draw time.",
+      "aliases": [
+        "PeakStore::isStale",
+        "waveform thumbnails"
+      ]
+    },
+    {
+      "id": "r05",
+      "title": "Stem tail cutoff",
+      "content": "For stem exports, append the longest reported effect tail on that stem, capped at eight seconds. If any effect on that stem reports an infinite tail, append exactly eight seconds.",
+      "aliases": [
+        "StemWriter::tailFrames",
+        "export tails"
+      ]
+    },
+    {
+      "id": "r06",
+      "title": "MIDI sustain release",
+      "content": "When MIDI CC64 drops below 64, send note-offs for sustained notes whose keys are already up. Keep physically held notes sounding. A value of 64 still engages sustain.",
+      "aliases": [
+        "PedalLatch::release",
+        "damper pedal"
+      ]
+    },
+    {
+      "id": "r07",
+      "title": "Automation punch return",
+      "content": "When a fader is released in Touch mode, interpolate back to the existing automation over 40 ms. In Latch mode keep writing the last touched value until transport stops.",
+      "aliases": [
+        "WriteLane::onTouchEnd",
+        "fader write modes"
+      ]
+    },
+    {
+      "id": "r08",
+      "title": "Crossfade curve selection",
+      "content": "For an automatic crossfade between clips from the same source file, select linear ramps. For different source files, select equal-power ramps. Compare source IDs, ignoring clip names.",
+      "aliases": [
+        "OverlapFade::chooseShape",
+        "overlap curves"
+      ]
+    },
+    {
+      "id": "r09",
+      "title": "Sidechain mute routing",
+      "content": "A muted source channel still feeds its pre-fader sidechain sends. Silence its post-fader sidechain sends while the mute is active.",
+      "aliases": [
+        "KeySend::passesMute",
+        "detector feed"
+      ]
+    },
+    {
+      "id": "r10",
+      "title": "Metronome count-in",
+      "content": "For a fresh recording start play two bars of count-in. For a punch-in while playback is already rolling, skip the count-in and enter record at the punch point.",
+      "aliases": [
+        "ClickTrack::leadBars",
+        "record preroll"
+      ]
+    },
+    {
+      "id": "r11",
+      "title": "Offline sample relinking",
+      "content": "Automatically relink an offline sample only if both its stored byte length and its content digest match the candidate. A matching filename alone is insufficient. A renamed exact match is valid.",
+      "aliases": [
+        "MediaPool::acceptCandidate",
+        "missing media"
+      ]
+    },
+    {
+      "id": "r12",
+      "title": "Undo drag grouping",
+      "content": "Group all position changes during one clip drag into one undo entry at pointer release. If the final position equals the initial position, omit the entry entirely.",
+      "aliases": [
+        "EditHistory::finishDrag",
+        "gesture undo"
+      ]
+    },
+    {
+      "id": "r13",
+      "title": "Scrub preview rate",
+      "content": "In the scrub preview, clamp the magnitude of a nonzero requested playback rate to 0.25–3 times normal speed, retaining direction. A zero request stops the preview voice.",
+      "aliases": [
+        "ScrubVoice::signedRate",
+        "shuttle speed"
+      ]
+    },
+    {
+      "id": "r14",
+      "title": "Plugin crash recovery",
+      "content": "If an insert crashes during live playback, bypass that slot and continue transport. During offline rendering, abort the render and report the failed slot instead.",
+      "aliases": [
+        "InsertRack::recoverSlot",
+        "failed insert"
+      ]
+    },
+    {
+      "id": "r15",
+      "title": "Bus meter clipping",
+      "content": "Light the bus overload indicator after three consecutive samples strictly above unity in absolute magnitude on the same channel. Any sample at or below unity resets that channel’s consecutive count.",
+      "aliases": [
+        "BusMeter::markOver",
+        "overload indicator"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "Which interpolation curve should the 40 ms Touch automation return use?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Does PeakStore::isStale return true after only a clip gain change?",
+      "kind": "exact",
+      "expected": "r04"
+    },
+    {
+      "query": "When the pianist lets go of the pedal, which ringing notes should my MIDI handler shut off?",
+      "kind": "paraphrase",
+      "expected": "r06"
+    },
+    {
+      "query": "What checks must MediaPool::acceptCandidate pass for automatic relinking?",
+      "kind": "exact",
+      "expected": "r11"
+    },
+    {
+      "query": "Where should the insert rack persist crash diagnostics after bypassing a failed plugin?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long should I let the echoes ring out when bouncing a track with endless feedback to its own file?",
+      "kind": "paraphrase",
+      "expected": "r05"
+    },
+    {
+      "query": "If I wiggle a region around a bunch and drop it back where it started, does that clutter the undo list?",
+      "kind": "paraphrase",
+      "expected": "r12"
+    },
+    {
+      "query": "If I stop halfway round recording a loop, when does that last bit count as another take?",
+      "kind": "paraphrase",
+      "expected": "r02"
+    },
+    {
+      "query": "Can we hook a missing sound back up by itself if the bytes are identical but somebody renamed the file?",
+      "kind": "paraphrase",
+      "expected": "r11"
+    },
+    {
+      "query": "Can I mute the kick and still have it drive the compressor through a tap ahead of the fader?",
+      "kind": "paraphrase",
+      "expected": "r09"
+    },
+    {
+      "query": "Which click accent pattern should play during a fresh recording count-in in 7/8?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What should the automation writer do on fader release in Touch compared with Latch?",
+      "kind": "competing",
+      "expected": "r07"
+    },
+    {
+      "query": "How many milliseconds should the scrub voice take to ramp between opposite playback directions?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "After a tempo change, which start coordinate stays put for a clock pin versus a beat pin?",
+      "kind": "competing",
+      "expected": "r03"
+    },
+    {
+      "query": "Which requires rebuilding waveform peaks, a new audio source revision or a clip level edit?",
+      "kind": "competing",
+      "expected": "r04"
+    },
+    {
+      "query": "How many source samples should each bucket in the finest waveform peak cache contain?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Which rounding convention converts a fractional sample to an integer when retiming a beat-pinned clip?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What does InsertRack::recoverSlot do for a live playback crash?",
+      "kind": "exact",
+      "expected": "r14"
+    },
+    {
+      "query": "What cap does StemWriter::tailFrames impose?",
+      "kind": "exact",
+      "expected": "r05"
+    },
+    {
+      "query": "For the bus clip counter, does a sample exactly at unity extend an overrun streak like a sample just above unity?",
+      "kind": "competing",
+      "expected": "r15"
+    },
+    {
+      "query": "How long should the bus overload indicator stay lit after the consecutive overs have ended?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How many samples in a row have to go past full scale on one side before the red bus light comes on?",
+      "kind": "paraphrase",
+      "expected": "r15"
+    },
+    {
+      "query": "If I crank up the BPM, how do I keep that beat-anchored riff starting on the same bar?",
+      "kind": "paraphrase",
+      "expected": "r03"
+    },
+    {
+      "query": "Which candidate path wins when two files both match the missing sample’s byte length and digest?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Should punching in during playback get the same metronome lead as starting a new recording from stopped?",
+      "kind": "competing",
+      "expected": "r10"
+    },
+    {
+      "query": "When a source is muted, how should pre-fader and post-fader detector feeds differ?",
+      "kind": "competing",
+      "expected": "r09"
+    },
+    {
+      "query": "What does ClickTrack::leadBars return for a fresh recording start?",
+      "kind": "exact",
+      "expected": "r10"
+    },
+    {
+      "query": "Should zero shuttle speed stop the preview or play at the minimum rate like a request for 0.1x?",
+      "kind": "competing",
+      "expected": "r13"
+    },
+    {
+      "query": "What kind of fade do I draw where two cuts of the same recording overlap, even if I renamed one?",
+      "kind": "paraphrase",
+      "expected": "r08"
+    },
+    {
+      "query": "Should a stopped cycle recording with 127 frames be kept alongside a 128-frame pass?",
+      "kind": "competing",
+      "expected": "r02"
+    },
+    {
+      "query": "How long is the Touch return in WriteLane::onTouchEnd?",
+      "kind": "exact",
+      "expected": "r07"
+    },
+    {
+      "query": "How many tail frames should the stem writer append when an effect fails to report a tail length?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When deleting a gap, how does the set of clips that move differ between lane ripple and project ripple?",
+      "kind": "competing",
+      "expected": "r01"
+    },
+    {
+      "query": "Do we bypass a crashed insert during an offline render as we do during live playback?",
+      "kind": "competing",
+      "expected": "r14"
+    },
+    {
+      "query": "Which source field should OverlapFade::chooseShape compare?",
+      "kind": "exact",
+      "expected": "r08"
+    },
+    {
+      "query": "For a missing sample, which is eligible for automatic relink, a same-name file with a different digest or a renamed file matching size and digest?",
+      "kind": "competing",
+      "expected": "r11"
+    },
+    {
+      "query": "How should a stereo pre-fader sidechain feed be downmixed for a mono detector?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "If I chop out a verse across the whole song, do the tracks I locked slide left too?",
+      "kind": "paraphrase",
+      "expected": "r01"
+    },
+    {
+      "query": "Which sidechain sends pass KeySend::passesMute on a muted channel?",
+      "kind": "exact",
+      "expected": "r09"
+    },
+    {
+      "query": "How many consecutive overs trigger BusMeter::markOver?",
+      "kind": "exact",
+      "expected": "r15"
+    },
+    {
+      "query": "Should dragging through ten intermediate positions create more undo steps than moving directly to the same new position?",
+      "kind": "competing",
+      "expected": "r12"
+    },
+    {
+      "query": "If I let go of a mixer slider in latch while the song runs, when does it quit writing moves?",
+      "kind": "paraphrase",
+      "expected": "r07"
+    },
+    {
+      "query": "Which position does TempoMap::retimeClip preserve for a clock pin?",
+      "kind": "exact",
+      "expected": "r03"
+    },
+    {
+      "query": "Does a sustain controller value of 64 release latched notes the same way 63 does?",
+      "kind": "competing",
+      "expected": "r06"
+    },
+    {
+      "query": "Do I need to crunch the little waveform preview again when someone turns up a region?",
+      "kind": "paraphrase",
+      "expected": "r04"
+    },
+    {
+      "query": "What is the maximum automatic crossfade duration for two clips from different sources?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What is the minimum frame count for TakeStack::commitPass?",
+      "kind": "exact",
+      "expected": "r02"
+    },
+    {
+      "query": "What CC64 transition triggers PedalLatch::release?",
+      "kind": "exact",
+      "expected": "r06"
+    },
+    {
+      "query": "What range does ScrubVoice::signedRate allow for nonzero speed magnitude?",
+      "kind": "exact",
+      "expected": "r13"
+    },
+    {
+      "query": "If I scrub backwards way too fast, how fast can the little preview actually run and which way?",
+      "kind": "paraphrase",
+      "expected": "r13"
+    },
+    {
+      "query": "How should the undo history handle a clip drag interrupted by loss of pointer capture?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "If a plugin blows up while I’m listening to the mix, should the song keep going and what happens to that effect?",
+      "kind": "paraphrase",
+      "expected": "r14"
+    },
+    {
+      "query": "For a stem with two effects reporting three and six seconds of decay, do we add their tails or use the longer one?",
+      "kind": "competing",
+      "expected": "r05"
+    },
+    {
+      "query": "How many bars of clicks should the drummer hear before we start tracking from a standstill?",
+      "kind": "paraphrase",
+      "expected": "r10"
+    },
+    {
+      "query": "When should EditHistory::finishDrag skip creating an undo entry?",
+      "kind": "exact",
+      "expected": "r12"
+    },
+    {
+      "query": "Should auto-crossfades use the same curve for matching clip names with different source IDs as for two cuts sharing a source ID?",
+      "kind": "competing",
+      "expected": "r08"
+    },
+    {
+      "query": "In what order should the MIDI sustain handler emit simultaneous deferred note-offs on pedal release?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How should ripple delete trim a clip that straddles the right edge of the deletion?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What naming pattern should the take stack use for two cycle passes recorded in the same second?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Which lanes can RippleCut::closeGap move in project mode?",
+      "kind": "exact",
+      "expected": "r01"
+    }
+  ]
+}

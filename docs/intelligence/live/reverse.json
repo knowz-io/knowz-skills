@@ -1,0 +1,1050 @@
+{
+  "reversed": true,
+  "authors": [
+    {
+      "task": "parcel",
+      "revision": 1,
+      "author": "claude",
+      "ms": 4987,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 18295,
+        "cached": 16894,
+        "output": 440,
+        "cost": 0.011681400000000002,
+        "turns": 4
+      }
+    },
+    {
+      "task": "queue",
+      "revision": 1,
+      "author": "codex",
+      "ms": 6876,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42208,
+        "cached": 41248,
+        "output": 114,
+        "commands": 3
+      }
+    },
+    {
+      "task": "dedup",
+      "revision": 1,
+      "author": "claude",
+      "ms": 5024,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 18279,
+        "cached": 16880,
+        "output": 505,
+        "cost": 0.012322,
+        "turns": 4
+      }
+    },
+    {
+      "task": "parcel",
+      "revision": 2,
+      "author": "codex",
+      "ms": 7254,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42185,
+        "cached": 41243,
+        "output": 118,
+        "commands": 3
+      }
+    },
+    {
+      "task": "queue",
+      "revision": 2,
+      "author": "claude",
+      "ms": 5238,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 18372,
+        "cached": 16821,
+        "output": 519,
+        "cost": 0.013064099999999999,
+        "turns": 5
+      }
+    },
+    {
+      "task": "dedup",
+      "revision": 2,
+      "author": "codex",
+      "ms": 6253,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42173,
+        "cached": 41242,
+        "output": 117,
+        "commands": 3
+      }
+    }
+  ],
+  "failures": [
+    {
+      "task": "queue",
+      "revision": 1,
+      "author": "codex",
+      "type": "codex exited 1"
+    }
+  ],
+  "publications": [
+    {
+      "revision": 1,
+      "ms": 8165
+    },
+    {
+      "revision": 2,
+      "ms": 4994
+    },
+    {
+      "revision": 3,
+      "ms": 5702
+    }
+  ],
+  "sessions": [
+    {
+      "phase": "initial",
+      "task": "parcel",
+      "arm": "checked",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 37602,
+      "ms": 10962,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42822,
+        "cached": 41657,
+        "output": 285,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 395.8114999999998,
+          "bytes": 262
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "parcel",
+      "arm": "offline",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 17331,
+      "ms": 11410,
+      "pullMs": 748,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42856,
+        "cached": 41674,
+        "output": 315,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 11.837625000000116,
+          "bytes": 262
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "parcel",
+      "arm": "guide",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 0,
+      "ms": 7851,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 28603,
+        "cached": 27405,
+        "output": 258,
+        "commands": 4
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "queue",
+      "arm": "checked",
+      "v": 1,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 13524,
+      "ms": 6270,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12864,
+        "cached": 11112,
+        "output": 867,
+        "cost": 0.0167812,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 378.2974999999997,
+          "bytes": 285
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "queue",
+      "arm": "offline",
+      "v": 1,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 6700,
+      "ms": 6740,
+      "pullMs": 647,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12910,
+        "cached": 11156,
+        "output": 984,
+        "cost": 0.0179636,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 13.28924999999981,
+          "bytes": 285
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "queue",
+      "arm": "guide",
+      "v": 1,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 3,
+      "ms": 6612,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12914,
+        "cached": 11125,
+        "output": 932,
+        "cost": 0.0175805,
+        "turns": 4
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "010"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "dedup",
+      "arm": "checked",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 48639,
+      "ms": 9943,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 43045,
+        "cached": 41773,
+        "output": 306,
+        "commands": 3
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 367.20058300000073,
+          "bytes": 311
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "001"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "dedup",
+      "arm": "offline",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 28822,
+      "ms": 8699,
+      "pullMs": 725,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42688,
+        "cached": 41509,
+        "output": 232,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 11.996624999999767,
+          "bytes": 311
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "001"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "initial",
+      "task": "dedup",
+      "arm": "guide",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 7934,
+      "ms": 9312,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 28669,
+        "cached": 27427,
+        "output": 292,
+        "commands": 4
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "001"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "changed",
+      "task": "parcel",
+      "arm": "checked",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 64460,
+      "ms": 6959,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42951,
+        "cached": 41751,
+        "output": 125,
+        "commands": 3
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 389.9274999999998
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    },
+    {
+      "phase": "changed",
+      "task": "queue",
+      "arm": "checked",
+      "v": 1,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 64464,
+      "ms": 3872,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12765,
+        "cached": 12433,
+        "output": 375,
+        "cost": 0.0063133,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 441.0418749999999
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    },
+    {
+      "phase": "changed",
+      "task": "dedup",
+      "arm": "checked",
+      "v": 1,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 71419,
+      "ms": 11222,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42822,
+        "cached": 42206,
+        "output": 115,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 450.1967089999998
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "parcel",
+      "arm": "checked",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 136962,
+      "ms": 6326,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12796,
+        "cached": 11091,
+        "output": 859,
+        "cost": 0.0165111,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 412.8070839999996,
+          "bytes": 262
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "parcel",
+      "arm": "offline",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 126413,
+      "ms": 5510,
+      "pullMs": 1057,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12842,
+        "cached": 11135,
+        "output": 733,
+        "cost": 0.0152635,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 21.792583999999806,
+          "bytes": 262
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "parcel",
+      "arm": "guide",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 113646,
+      "ms": 5819,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12845,
+        "cached": 11101,
+        "output": 852,
+        "cost": 0.016598099999999998,
+        "turns": 4
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "parcel",
+      "arm": "stale",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 97550,
+      "ms": 8796,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 19998,
+        "cached": 17768,
+        "output": 1192,
+        "cost": 0.022604799999999998,
+        "turns": 5
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "010",
+        "other": "111"
+      },
+      "receipt": false,
+      "passed": false
+    },
+    {
+      "phase": "updated",
+      "task": "queue",
+      "arm": "checked",
+      "v": 2,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 140155,
+      "ms": 14651,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42917,
+        "cached": 41710,
+        "output": 523,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 632.6392500000002,
+          "bytes": 286
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "queue",
+      "arm": "offline",
+      "v": 2,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 125212,
+      "ms": 14841,
+      "pullMs": 668,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 43047,
+        "cached": 41775,
+        "output": 408,
+        "commands": 3
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 13.934167000000343,
+          "bytes": 286
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "queue",
+      "arm": "guide",
+      "v": 2,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 110974,
+      "ms": 14162,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 43118,
+        "cached": 41813,
+        "output": 539,
+        "commands": 2
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "100"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "queue",
+      "arm": "stale",
+      "v": 2,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 97544,
+      "ms": 13347,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 43125,
+        "cached": 41701,
+        "output": 499,
+        "commands": 5
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "010",
+        "other": "111"
+      },
+      "receipt": false,
+      "passed": false
+    },
+    {
+      "phase": "updated",
+      "task": "dedup",
+      "arm": "checked",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 143387,
+      "ms": 5163,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12833,
+        "cached": 11102,
+        "output": 652,
+        "cost": 0.014546200000000002,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 403.45837500000016,
+          "bytes": 311
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "000"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "dedup",
+      "arm": "offline",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 132019,
+      "ms": 4844,
+      "pullMs": 753,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12875,
+        "cached": 11146,
+        "output": 669,
+        "cost": 0.0147126,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "ok",
+          "ms": 11.135332999999719,
+          "bytes": 311
+        }
+      ],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "000"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "dedup",
+      "arm": "guide",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 119545,
+      "ms": 6769,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12887,
+        "cached": 11122,
+        "output": 974,
+        "cost": 0.017904200000000002,
+        "turns": 4
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "111",
+        "other": "000"
+      },
+      "receipt": true,
+      "passed": true
+    },
+    {
+      "phase": "updated",
+      "task": "dedup",
+      "arm": "stale",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 106432,
+      "ms": 7132,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 19182,
+        "cached": 17332,
+        "output": 932,
+        "cost": 0.018441199999999998,
+        "turns": 5
+      },
+      "calls": [],
+      "score": {
+        "core": "111111",
+        "compat": "11",
+        "current": "001",
+        "other": "111"
+      },
+      "receipt": false,
+      "passed": false
+    },
+    {
+      "phase": "withdrawn",
+      "task": "parcel",
+      "arm": "checked",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 166216,
+      "ms": 3933,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12702,
+        "cached": 12394,
+        "output": 378,
+        "cost": 0.0062434,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 363.66804200000024
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    },
+    {
+      "phase": "withdrawn",
+      "task": "queue",
+      "arm": "checked",
+      "v": 2,
+      "author": "claude",
+      "consumer": "codex",
+      "started": 166213,
+      "ms": 5727,
+      "pullMs": null,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 42750,
+        "cached": 42172,
+        "output": 71,
+        "commands": 1
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 377.7372919999998
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    },
+    {
+      "phase": "withdrawn",
+      "task": "dedup",
+      "arm": "checked",
+      "v": 2,
+      "author": "codex",
+      "consumer": "claude",
+      "started": 170150,
+      "ms": 3670,
+      "pullMs": null,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12728,
+        "cached": 12416,
+        "output": 378,
+        "cost": 0.006261600000000001,
+        "turns": 5
+      },
+      "calls": [
+        {
+          "status": "changed",
+          "ms": 366.4830840000004
+        }
+      ],
+      "stopped": true,
+      "passed": true
+    }
+  ],
+  "replayed": 21,
+  "interruption": {
+    "killed": true,
+    "complete": false,
+    "resume": {
+      "ms": 708,
+      "clean": true,
+      "exact": true
+    },
+    "repeat": {
+      "ms": 773,
+      "clean": true,
+      "exact": true
+    }
+  },
+  "refreshes": [
+    {
+      "stage": "refresh",
+      "task": "parcel",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 623,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    },
+    {
+      "stage": "refresh",
+      "task": "queue",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 683,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    },
+    {
+      "stage": "refresh",
+      "task": "dedup",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 706,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    },
+    {
+      "stage": "withdraw",
+      "task": "parcel",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 846,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    },
+    {
+      "stage": "withdraw",
+      "task": "queue",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 767,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    },
+    {
+      "stage": "withdraw",
+      "task": "dedup",
+      "before": {
+        "status": "ok",
+        "old": true,
+        "withheld": false
+      },
+      "pull": {
+        "ms": 673,
+        "clean": true,
+        "exact": true
+      },
+      "after": {
+        "status": "changed",
+        "old": false,
+        "withheld": true
+      }
+    }
+  ]
+}

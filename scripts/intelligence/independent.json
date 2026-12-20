@@ -1,0 +1,586 @@
+{
+  "records": [
+    {
+      "id": "s1",
+      "title": "Gull · Scanner upload deduplication",
+      "content": "The handheld can resend a parcel scan after an offline interval. POST /v2/scans enforces a unique (device_id, sequence) pair for 14 days. Return the first receipt on a repeat, even if the client submits a different timestamp.",
+      "aliases": [
+        "scan ingestion",
+        "ScanReceipt"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Gull · Carrier callback deduplication",
+      "content": "Persist the pair (carrier_code, event_uuid) from incoming delivery status webhooks in carrier_inbox for 72 hours. If an event repeats, acknowledge it with HTTP 204 and skip dispatch. One tracking number can have several events.",
+      "aliases": [
+        "carrier_inbox",
+        "delivery status webhook"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Gull · Outgoing webhook redelivery",
+      "content": "The merchant notification worker retries 429s, 5xxs and timeouts at 30 seconds, 5 minutes and 30 minutes. After the third retry, move the envelope to merchant_dead. Treat every other 4xx as terminal.",
+      "aliases": [
+        "MerchantNotifier",
+        "merchant_dead"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Gull · Bulk manifest import backoff",
+      "content": "The partner manifest client honors Retry-After when the upstream API returns 429. Wait at most 10 minutes. With no valid header, wait 60 seconds. Give up on the fifth failed fetch and flag the batch for review.",
+      "aliases": [
+        "ManifestFetcher",
+        "partner manifest pull"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Gull · Warehouse cutover for daily totals",
+      "content": "The depot dashboard assigns a shift day by local site time with a 04:00 boundary. A scan at 03:59 belongs to the previous day. Use the warehouse's IANA zone from sites.timezone even when the supervisor is traveling.",
+      "aliases": [
+        "shift_day",
+        "depot tally"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "Gull · Finance CSV accounting period",
+      "content": "The settlement export partitions rows by settled_at in UTC. Use a half-open interval from 00:00 on day one of the month to 00:00 on day one of the next month. Ignore the pickup and delivery dates.",
+      "aliases": [
+        "settlement export",
+        "settlements.csv"
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "Gull · Driver trace retention",
+      "content": "The purge job deletes raw van GPS pings 21 days after recorded_at. Keep the aggregated distance per run for 18 months. The support console reads the same coordinates as the route planner.",
+      "aliases": [
+        "gps_samples",
+        "fleet telemetry"
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "Gull · Proof-of-delivery photo lifecycle",
+      "content": "Original doorstep images expire from object storage 90 days after upload. Remove their thumbnails at the same time. A legal_hold on the shipment suspends both deletions until the hold is lifted.",
+      "aliases": [
+        "POD images",
+        "dropoff-media"
+      ]
+    },
+    {
+      "id": "s9",
+      "title": "Gull · Dispatcher map refresh",
+      "content": "The live control room map consumes server-sent events from /dispatch/positions. When disconnected for 15 seconds, poll the position snapshot every 10 seconds until the stream returns. Stop polling immediately when the browser tab is hidden.",
+      "aliases": [
+        "DispatchMap",
+        "positions SSE"
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "Gull · Public tracking page refresh",
+      "content": "The recipient's share link fetches /track/:token every 60 seconds while the page is visible. Stop refreshing once the consignment is delivered or returned. This view only presents the last milestone and an ETA window.",
+      "aliases": [
+        "TrackPage",
+        "recipient tracker"
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "Gull · Routing database migrations",
+      "content": "Schema changes for the route service go in db/routes as ordered SQL files. CI runs the expand phase before deploying the app. Drop unused columns in a later release after all old pods have stopped.",
+      "aliases": [
+        "route schema",
+        "routing DDL"
+      ]
+    },
+    {
+      "id": "s12",
+      "title": "Gull · Handheld cache migrations",
+      "content": "On Android bump Room's schema version and register an explicit Migration in ScannerDb. Destructive fallback is disabled because the SQLite cache contains unsubmitted scans. Test upgrades from the two most recent production versions.",
+      "aliases": [
+        "ScannerDb",
+        "Room upgrade"
+      ]
+    },
+    {
+      "id": "s13",
+      "title": "Gull · Label printer integration tests",
+      "content": "In CI, send ZPL to the in-process FakeZebra and compare the normalized command stream to golden files. Strip the print job nonce before comparison. A physical USB printer is only needed for release smoke tests.",
+      "aliases": [
+        "FakeZebra",
+        "ZPL snapshots"
+      ]
+    },
+    {
+      "id": "s14",
+      "title": "Gull · Carrier quote integration tests",
+      "content": "Use checked-in HTTP cassettes under fixtures/rates for shipping price requests. Redact the account number before committing a recording. CI blocks external traffic. Regenerate cassettes against the provider sandbox with make rates-record.",
+      "aliases": [
+        "rates-record",
+        "quote fixtures"
+      ]
+    },
+    {
+      "id": "s15",
+      "title": "Gull · Address search keyboard behavior",
+      "content": "In the destination autocomplete, Enter chooses the highlighted suggestion without submitting the route form. Escape closes the popup and preserves typed text. Return focus to the street input when the user dismisses the list.",
+      "aliases": [
+        "DestinationCombobox",
+        "street picker"
+      ]
+    },
+    {
+      "id": "s16",
+      "title": "Gull · Route editor save shortcut",
+      "content": "Bind Cmd+Enter on macOS and Ctrl+Enter elsewhere to save the draft itinerary. Suppress this shortcut while any modal is open. Only the Publish button can send a draft to drivers.",
+      "aliases": [
+        "RouteEditor",
+        "draft itinerary hotkey"
+      ]
+    },
+    {
+      "id": "s17",
+      "title": "Gull · Parcel label units",
+      "content": "Round parcel weight up to the next whole ounce for US shipping labels. Render pounds and remaining ounces, carrying 16 ounces into one pound. Source measurements are integer grams. Do not round the stored value.",
+      "aliases": [
+        "US waybill",
+        "label weight"
+      ]
+    },
+    {
+      "id": "s18",
+      "title": "Gull · Vehicle capacity validation",
+      "content": "Sum package masses in integer grams before comparing the route load with max_payload_g. A load equal to the truck's limit is valid. Reject an assignment that exceeds the limit by even one gram.",
+      "aliases": [
+        "max_payload_g",
+        "overload check"
+      ]
+    },
+    {
+      "id": "s19",
+      "title": "Gull · Staging seed reset",
+      "content": "Refresh the shared QA environment at 02:00 UTC every Sunday from the synthetic depot fixture. Preserve user accounts and saved filters. Recreate shipments, runs and driver rosters. The reset job runs in the staging cluster.",
+      "aliases": [
+        "qa-reseed",
+        "demo depot"
+      ]
+    },
+    {
+      "id": "s20",
+      "title": "Gull · Local development bootstrap",
+      "content": "Run make sandbox on a fresh checkout to start Compose, migrate Postgres and seed a blank user profile with three sample routes. Pass KEEP_DB=1 on subsequent runs to reuse the volume. Without it the local database is rebuilt.",
+      "aliases": [
+        "make sandbox",
+        "developer setup"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "How do we handle international customs declarations?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Do carrier rate integration tests in CI compare normalized printer commands or replay HTTP responses?",
+      "kind": "competing",
+      "expected": "s14"
+    },
+    {
+      "query": "How do I regenerate the carrier quote fixtures?",
+      "kind": "exact",
+      "expected": "s14"
+    },
+    {
+      "query": "At what DPI should we render a parcel label?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How do I stop local bootstrap from discarding my changes? I'm working on my laptop, not on shared QA.",
+      "kind": "competing",
+      "expected": "s20"
+    },
+    {
+      "query": "What is the RouteEditor save shortcut on macOS?",
+      "kind": "exact",
+      "expected": "s16"
+    },
+    {
+      "query": "How do I reuse the database with make sandbox?",
+      "kind": "exact",
+      "expected": "s20"
+    },
+    {
+      "query": "How can a planner keep their unfinished round using only the keyboard without sending it to the courier?",
+      "kind": "paraphrase",
+      "expected": "s16"
+    },
+    {
+      "query": "When a destination suggestion is highlighted, does Enter choose it or submit the whole route like the save shortcut?",
+      "kind": "competing",
+      "expected": "s15"
+    },
+    {
+      "query": "How long do we keep gps_samples?",
+      "kind": "exact",
+      "expected": "s7"
+    },
+    {
+      "query": "Which data survives qa-reseed?",
+      "kind": "exact",
+      "expected": "s19"
+    },
+    {
+      "query": "What is the proof-of-delivery photo lifecycle?",
+      "kind": "exact",
+      "expected": "s8"
+    },
+    {
+      "query": "Should the printer integration suite use a local fake or the HTTP recordings we use for carrier tests?",
+      "kind": "competing",
+      "expected": "s13"
+    },
+    {
+      "query": "What units do US waybills use for parcel weight?",
+      "kind": "exact",
+      "expected": "s17"
+    },
+    {
+      "query": "Can the route load equal max_payload_g?",
+      "kind": "exact",
+      "expected": "s18"
+    },
+    {
+      "query": "Which errors trigger outgoing webhook redelivery?",
+      "kind": "exact",
+      "expected": "s3"
+    },
+    {
+      "query": "Which package manager should I use for the documentation site?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Which carrier callback fields do we expose in the customer support audit log?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Which currencies does the carrier quote API accept?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "I'm formatting the sticker for an American shipment that's a fraction of an ounce shy of a pound. How should it read?",
+      "kind": "paraphrase",
+      "expected": "s17"
+    },
+    {
+      "query": "Which delimiter does the finance CSV use?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Our testers keep losing the routes they set up over the weekend. When is the shared test system rebuilt?",
+      "kind": "paraphrase",
+      "expected": "s19"
+    },
+    {
+      "query": "For settlements.csv do I apply the depot shift_day boundary or calendar months, and in what zone?",
+      "kind": "competing",
+      "expected": "s6"
+    },
+    {
+      "query": "Which Postgres major version do we pin in production?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Just cloned the repo onto my laptop. What gets the services up and gives me a few trips to play with?",
+      "kind": "paraphrase",
+      "expected": "s20"
+    },
+    {
+      "query": "A shop's server was down when we tried to tell it about a drop-off. When will we try again?",
+      "kind": "paraphrase",
+      "expected": "s3"
+    },
+    {
+      "query": "Which upgrades should we test for ScannerDb?",
+      "kind": "exact",
+      "expected": "s12"
+    },
+    {
+      "query": "How long is the recipient tracking link valid?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How does Escape work in DestinationCombobox?",
+      "kind": "exact",
+      "expected": "s15"
+    },
+    {
+      "query": "Which partner manifest file encodings can we import?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "The parcel sticker test changes on every run because each job gets a new identifier. What's our convention for comparing output?",
+      "kind": "paraphrase",
+      "expected": "s13"
+    },
+    {
+      "query": "A shipping provider keeps telling us the same parcel was delivered. How can I tell a retry from a separate update for that tracking number?",
+      "kind": "paraphrase",
+      "expected": "s2"
+    },
+    {
+      "query": "Where do we configure the billing portal's color palette?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Does the recipient's public tracking link use the dispatcher SSE stream or poll on a timer?",
+      "kind": "competing",
+      "expected": "s10"
+    },
+    {
+      "query": "For a new column on cached scans on the Android scanner, should I add an ordered SQL file under db/routes or bump the local version?",
+      "kind": "competing",
+      "expected": "s12"
+    },
+    {
+      "query": "I've got a driver back online after a tunnel and the handheld sent the same barcode event twice. What key should I check?",
+      "kind": "paraphrase",
+      "expected": "s1"
+    },
+    {
+      "query": "Which field sets the finance CSV accounting period?",
+      "kind": "exact",
+      "expected": "s6"
+    },
+    {
+      "query": "What's the minimum Android version supported for drivers?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When the original picture of a parcel on someone's porch ages out, can its small preview stay around?",
+      "kind": "paraphrase",
+      "expected": "s8"
+    },
+    {
+      "query": "Do dropoff-media thumbnails use the 21-day trace rule or the original photo's expiration?",
+      "kind": "competing",
+      "expected": "s8"
+    },
+    {
+      "query": "One of our sample shipping prices is out of date. Where do I refresh the saved response and which detail must I scrub?",
+      "kind": "paraphrase",
+      "expected": "s14"
+    },
+    {
+      "query": "On a 429 from a merchant callback URL, does the notification worker retry like the bulk importer, and on what schedule?",
+      "kind": "competing",
+      "expected": "s3"
+    },
+    {
+      "query": "What's the holiday on-call rotation for the mobile team?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "I'm adding a cleanup task. When can I throw away the breadcrumb trail from a courier's van, and do I keep the mileage?",
+      "kind": "paraphrase",
+      "expected": "s7"
+    },
+    {
+      "query": "Does the weekly staging reset remove saved filters like a clean local setup?",
+      "kind": "competing",
+      "expected": "s19"
+    },
+    {
+      "query": "What is the maximum number of parcels a driver can scan in one batch?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "For a repeated inbound carrier webhook do we return a scan receipt, a 204, or an error?",
+      "kind": "competing",
+      "expected": "s2"
+    },
+    {
+      "query": "How does ManifestFetcher handle Retry-After?",
+      "kind": "exact",
+      "expected": "s4"
+    },
+    {
+      "query": "Do I round every parcel up to an ounce like the US label does before checking the van payload?",
+      "kind": "competing",
+      "expected": "s18"
+    },
+    {
+      "query": "Who is allowed to edit a warehouse timezone?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What is the unique key for carrier_inbox?",
+      "kind": "exact",
+      "expected": "s2"
+    },
+    {
+      "query": "Should I use the public tracking page cadence when the internal dispatcher map loses its event stream?",
+      "kind": "competing",
+      "expected": "s9"
+    },
+    {
+      "query": "A controller's browser loses its live feed of van locations. How quickly should we switch to periodic fetches?",
+      "kind": "paraphrase",
+      "expected": "s9"
+    },
+    {
+      "query": "Do I use the carrier's event ID or the handheld counter to collapse duplicate parcel scans?",
+      "kind": "competing",
+      "expected": "s1"
+    },
+    {
+      "query": "Can plain Enter in the street picker trigger a draft save, or is a modifier required for the editor shortcut?",
+      "kind": "competing",
+      "expected": "s16"
+    },
+    {
+      "query": "Where do we enforce scanner upload deduplication and for how long?",
+      "kind": "exact",
+      "expected": "s1"
+    },
+    {
+      "query": "Which tile provider powers the live dispatcher map?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "The van is exactly full. Should we let the dispatcher allocate that last parcel?",
+      "kind": "paraphrase",
+      "expected": "s18"
+    },
+    {
+      "query": "Do we change the route service tables with the SQL migration pipeline or the embedded database version hook?",
+      "kind": "competing",
+      "expected": "s11"
+    },
+    {
+      "query": "Our nightly consignment list download is being rate limited and there's no hint about when to resume. What's the fallback delay?",
+      "kind": "paraphrase",
+      "expected": "s4"
+    },
+    {
+      "query": "How often does a moving van transmit its coordinates?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Can merchants subscribe to notifications for just one warehouse?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What gets stripped from ZPL snapshots?",
+      "kind": "exact",
+      "expected": "s13"
+    },
+    {
+      "query": "After a customer sees that their package has arrived, should their browser keep checking for updates?",
+      "kind": "paraphrase",
+      "expected": "s10"
+    },
+    {
+      "query": "I need a month-end download for the bookkeeper. Does a parcel paid in April but dropped off in March go in March or April?",
+      "kind": "paraphrase",
+      "expected": "s6"
+    },
+    {
+      "query": "For a 429 while pulling a partner manifest, should I reuse the outgoing webhook delays or follow the provider header?",
+      "kind": "competing",
+      "expected": "s4"
+    },
+    {
+      "query": "Is the rounding rule on a US shipping label the same as the one for a truck's load check? I need the printed weight.",
+      "kind": "competing",
+      "expected": "s17"
+    },
+    {
+      "query": "A dispatcher types half a street name and backs out of the suggestions. Should their input be cleared?",
+      "kind": "paraphrase",
+      "expected": "s15"
+    },
+    {
+      "query": "What is the polling fallback for DispatchMap?",
+      "kind": "exact",
+      "expected": "s9"
+    },
+    {
+      "query": "Does raw fleet telemetry have the same expiry as proof-of-delivery photos? I need the GPS cutoff.",
+      "kind": "competing",
+      "expected": "s7"
+    },
+    {
+      "query": "Should warehouse daily totals roll over at UTC midnight like accounting exports or at a local shift change?",
+      "kind": "competing",
+      "expected": "s5"
+    },
+    {
+      "query": "How many characters before we start suggesting addresses?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Where do routing database migrations go?",
+      "kind": "exact",
+      "expected": "s11"
+    },
+    {
+      "query": "Can we just wipe and rebuild the on-device store when a courier installs an update?",
+      "kind": "paraphrase",
+      "expected": "s12"
+    },
+    {
+      "query": "I removed a field from the trip planner. Can I delete its Postgres column in the same rollout?",
+      "kind": "paraphrase",
+      "expected": "s11"
+    },
+    {
+      "query": "Which timezone sets the shift_day for the depot tally?",
+      "kind": "exact",
+      "expected": "s5"
+    },
+    {
+      "query": "Can two dispatchers edit the same route at once?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What is the maximum upload size for a doorstep photo?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "The supervisor says a package received just after midnight is missing from today's count. Is that expected?",
+      "kind": "paraphrase",
+      "expected": "s5"
+    },
+    {
+      "query": "How frequently should TrackPage refresh?",
+      "kind": "exact",
+      "expected": "s10"
+    }
+  ]
+}

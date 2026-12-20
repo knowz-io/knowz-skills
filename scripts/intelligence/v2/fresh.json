@@ -1,0 +1,756 @@
+{
+  "records": [
+    {
+      "id": "q-life",
+      "title": "Unclaimed job expiry",
+      "content": "The Linebird broker drops unclaimed print jobs 18 hours after it accepts them. Time continues to run while a depot is disconnected. A device claim ends this timer. Operators see the terminal code STALE in the console.",
+      "aliases": [
+        "spool TTL",
+        "STALE",
+        "queue lifetime"
+      ]
+    },
+    {
+      "id": "asset-link",
+      "title": "Artwork URL renewal",
+      "content": "A signed artwork URL lasts six minutes. Gateways renew it through the job service using the existing claim. Issuing a new URL does not create another copy or change the job's place in line.",
+      "aliases": [
+        "signed artwork URL",
+        "render link",
+        "asset ticket"
+      ]
+    },
+    {
+      "id": "submit-key",
+      "title": "Submission idempotency",
+      "content": "POST /jobs requires a Request-Token. The service remembers accepted tokens per depot for 36 hours. A repeat with the same payload returns the original job ID. Changed payloads against a live token get 409.",
+      "aliases": [
+        "Request-Token",
+        "submission deduplication",
+        "POST /jobs"
+      ]
+    },
+    {
+      "id": "event-seen",
+      "title": "Webhook replay filter",
+      "content": "At carrier webhook ingress, keep a seen set keyed by carrier account and event UUID for 72 hours. A duplicate gets 204 and causes no further state transition. Shipments can legitimately have many events, so tracking numbers are unsuitable keys.",
+      "aliases": [
+        "webhook dedupe",
+        "carrier event UUID",
+        "replay filter"
+      ]
+    },
+    {
+      "id": "copy",
+      "title": "Reprint lineage",
+      "content": "Use Make Copy when the warehouse needs another physical label for the same shipment. The copy gets a fresh job ID with parent_job pointing to the job being copied. It retains the tracking number. The control requires a floor lead or higher.",
+      "aliases": [
+        "Make Copy",
+        "parent_job",
+        "reprint permissions"
+      ]
+    },
+    {
+      "id": "void",
+      "title": "Postage void cutoff",
+      "content": "A supervisor can use Void Postage until the shipment's first carrier acceptance scan. After that scan the carrier owns the dispute and Linebird rejects a void. A successful void requests a credit from the carrier, with settlement handled separately.",
+      "aliases": [
+        "Void Postage",
+        "postage refund",
+        "acceptance scan"
+      ]
+    },
+    {
+      "id": "cancel",
+      "title": "Print cancellation boundary",
+      "content": "Stop Job cancels a queued job up to the point when a gateway claims it. After a claim the operator must halt output at the device. Stopping the job never voids postage.",
+      "aliases": [
+        "Stop Job",
+        "cancel print",
+        "spool cancellation"
+      ]
+    },
+    {
+      "id": "route",
+      "title": "Automatic printer failover",
+      "content": "On device failure, only unclaimed work can move automatically. The alternate printer must be in the same lane and match the stock code and resolution of the original. Without a match the work stays queued and a lane alert opens.",
+      "aliases": [
+        "automatic rerouting",
+        "printer failover",
+        "lane fallback"
+      ]
+    },
+    {
+      "id": "stock",
+      "title": "Stock change calibration",
+      "content": "After swapping to a different stock code, the operator runs Gap Learn with the lid closed. Two blank labels feed through, then the panel should read READY. Replacing a roll with the same stock code skips this procedure.",
+      "aliases": [
+        "Gap Learn",
+        "stock calibration",
+        "roll change"
+      ]
+    },
+    {
+      "id": "dpi",
+      "title": "Native resolution validation",
+      "content": "At template publication, the renderer accepts 203 dpi and 300 dpi only. A template targeting any other resolution fails with BAD_DENSITY. The renderer never silently rescales the template.",
+      "aliases": [
+        "BAD_DENSITY",
+        "template dpi",
+        "native resolution"
+      ]
+    },
+    {
+      "id": "pulse",
+      "title": "Gateway liveness",
+      "content": "A depot gateway sends a heartbeat every 15 seconds. Four consecutive missed beats mark the gateway offline in Fleet View. A single good beat clears that status. Liveness describes the gateway, not the attached printers.",
+      "aliases": [
+        "Fleet View",
+        "heartbeat threshold",
+        "gateway offline"
+      ]
+    },
+    {
+      "id": "rotate",
+      "title": "Gateway certificate rollover",
+      "content": "A replacement client certificate starts a 12-hour overlap when the gateway first authenticates with it. Both old and new certificates work during that interval. An explicit security revocation cuts off the old credential immediately.",
+      "aliases": [
+        "certificate rollover",
+        "mTLS overlap",
+        "client certificate rotation"
+      ]
+    },
+    {
+      "id": "socket",
+      "title": "Control socket reconnection",
+      "content": "When the control WebSocket drops, a gateway retries after one second, doubling the delay to a ceiling of 32 seconds. Add up to 250 milliseconds of random jitter after capping the delay. A successful handshake resets the backoff.",
+      "aliases": [
+        "control WebSocket",
+        "reconnect backoff",
+        "socket jitter"
+      ]
+    },
+    {
+      "id": "blackout",
+      "title": "Dispatch release freeze",
+      "content": "Production changes to dispatch services are frozen from 16:00 to 20:00 in each depot's local time every weekday. The incident commander may authorize an emergency fix for an active severity-one incident. This rule covers server releases only.",
+      "aliases": [
+        "dispatch freeze",
+        "dispatch change window",
+        "peak freeze"
+      ]
+    },
+    {
+      "id": "wave",
+      "title": "Gateway firmware canary",
+      "content": "The first firmware wave includes 5% of gateways in the region. Observe for 45 minutes before expanding. Pause expansion if more than 2% of upgraded gateways reboot unexpectedly during observation.",
+      "aliases": [
+        "firmware canary",
+        "first wave",
+        "rollout pause"
+      ]
+    },
+    {
+      "id": "logs",
+      "title": "Diagnostic bundle redaction",
+      "content": "Before a gateway uploads a diagnostic bundle, it removes recipient names, street addresses and rendered label images. It retains job IDs and the last four characters of tracking numbers so support can correlate reports.",
+      "aliases": [
+        "diagnostic bundle",
+        "log scrubbing",
+        "support export"
+      ]
+    },
+    {
+      "id": "depth",
+      "title": "Lane queue backpressure",
+      "content": "At 800 pending jobs a lane stops accepting new work. Intake resumes only after the count drops below 600. Rejections from this gate use LANE_FULL and carry no scheduled retry time.",
+      "aliases": [
+        "LANE_FULL",
+        "lane high water mark",
+        "queue backpressure"
+      ]
+    },
+    {
+      "id": "quota",
+      "title": "Tenant submission quota",
+      "content": "The API admits 120 job creation requests per tenant per fixed UTC minute across all depots. Excess requests receive HTTP 429 with Retry-After set to the number of seconds until the next minute starts.",
+      "aliases": [
+        "tenant request limit",
+        "Retry-After",
+        "submission quota"
+      ]
+    },
+    {
+      "id": "seal",
+      "title": "Manifest closing checks",
+      "content": "Close Manifest requires every listed shipment to have a dock scan or an explicit removal from the load. Label printing alone does not count as a dock scan. The console lists missing scans under LOAD_INCOMPLETE.",
+      "aliases": [
+        "Close Manifest",
+        "LOAD_INCOMPLETE",
+        "dock scan"
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Delivery photo retention",
+      "content": "Proof-of-delivery photos are automatically deleted 30 days after the carrier records delivery. Fetching or exporting a photo does not extend its life in Linebird. The deletion leaves the delivery event intact.",
+      "aliases": [
+        "POD photo",
+        "delivery photo retention",
+        "proof-of-delivery"
+      ]
+    },
+    {
+      "id": "printed",
+      "title": "Print completion semantics",
+      "content": "Linebird sets PRINTED only after the printer reports that the last label in the job passed its exit sensor. A successful write to the printer buffer is insufficient. This status makes no claim about application of the label to a parcel.",
+      "aliases": [
+        "PRINTED",
+        "exit sensor",
+        "print completion"
+      ]
+    },
+    {
+      "id": "uncertain",
+      "title": "Unconfirmed output recovery",
+      "content": "A lost device acknowledgment after data transfer puts a job in OUTPUT_UNKNOWN. Automatic retransmission is disabled in this state to prevent duplicate labels. A floor lead inspects the output tray and records the result before deciding whether to make another copy.",
+      "aliases": [
+        "OUTPUT_UNKNOWN",
+        "lost acknowledgment",
+        "unconfirmed print"
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Regional placement of label files",
+      "content": "Rendered labels and every backup of those files stay in the tenant's home region. A gateway in another region streams a label directly from the home region without creating a regional cache.",
+      "aliases": [
+        "label residency",
+        "home region",
+        "regional cache"
+      ]
+    },
+    {
+      "id": "guest",
+      "title": "Vendor support sessions",
+      "content": "A depot administrator can invite a vendor technician into a read-only Fleet View session for one depot. The session ends 90 minutes after the technician accepts the invitation. Vendor access excludes job detail pages.",
+      "aliases": [
+        "vendor session",
+        "technician invitation",
+        "vendor support"
+      ]
+    },
+    {
+      "id": "isolate",
+      "title": "Printer fault quarantine",
+      "content": "Three cutter jams on one printer within ten minutes put that printer in quarantine. The scheduler skips quarantined printers. To return the machine to service, a technician clears the cutter, runs a successful test cut and selects Release in the maintenance panel.",
+      "aliases": [
+        "cutter jam",
+        "printer quarantine",
+        "test cut"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "How many characters can a job submission token contain?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "A designer wants to use a six-inch-wide label at 300 dpi. Is that within the width limit?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Where should the incident commander record an emergency dispatch release approval?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What must match for automatic printer failover?",
+      "kind": "exact",
+      "expected": "route"
+    },
+    {
+      "query": "For firmware expansion, do we count missed heartbeats or unexpected restarts, and where is the pause threshold?",
+      "kind": "competing",
+      "expected": "wave"
+    },
+    {
+      "query": "If I download the picture the driver took on the doorstep today, does that buy me another month to access it here?",
+      "kind": "paraphrase",
+      "expected": "proof"
+    },
+    {
+      "query": "How many seconds of silence from a warehouse controller does it take for the dashboard to flag a lost connection, measured from the last successful check-in?",
+      "kind": "paraphrase",
+      "expected": "pulse"
+    },
+    {
+      "query": "If the proof photo ages out, what happens to the delivery event received over the carrier webhook?",
+      "kind": "competing",
+      "expected": "proof"
+    },
+    {
+      "query": "How long is a signed artwork URL valid?",
+      "kind": "exact",
+      "expected": "asset-link"
+    },
+    {
+      "query": "Do proof photos from international deliveries have to stay in the tenant's home region too?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What does parent_job point to in Make Copy?",
+      "kind": "exact",
+      "expected": "copy"
+    },
+    {
+      "query": "How do we keep a courier sending the same update twice from moving a parcel through the workflow twice?",
+      "kind": "paraphrase",
+      "expected": "event-seen"
+    },
+    {
+      "query": "What is the scope of Request-Token on POST /jobs?",
+      "kind": "exact",
+      "expected": "submit-key"
+    },
+    {
+      "query": "If I cancel a print while it's still queued, will that also trigger a postage refund?",
+      "kind": "competing",
+      "expected": "cancel"
+    },
+    {
+      "query": "Before any printer is selected for routing, which output densities can pass the template check?",
+      "kind": "competing",
+      "expected": "dpi"
+    },
+    {
+      "query": "Do we mark a multi-label job printed as soon as a gateway finishes writing the bytes, even if we're still waiting for confirmation from the machine?",
+      "kind": "competing",
+      "expected": "printed"
+    },
+    {
+      "query": "How frequently does the printer poll its exit sensor during a print run?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Who can issue a technician invitation?",
+      "kind": "exact",
+      "expected": "guest"
+    },
+    {
+      "query": "If the link for fetching a label has timed out, when does the unclaimed print job itself expire?",
+      "kind": "competing",
+      "expected": "q-life"
+    },
+    {
+      "query": "Suppose a warehouse loses its network as soon as we submit a print request. How long does it stay available if no machine picks it up?",
+      "kind": "paraphrase",
+      "expected": "q-life"
+    },
+    {
+      "query": "Can a visiting technician use a read-only Fleet View invitation to open the details of a job with unconfirmed output?",
+      "kind": "competing",
+      "expected": "guest"
+    },
+    {
+      "query": "How long may a control socket handshake take before the gateway abandons the attempt?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Can a gateway tell which key was used to sign the artwork URL by reading the link itself?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When should the credit from a successful postage void appear on the next invoice?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "The request just got picked up by the box on the packing bench. Where can I interrupt it now?",
+      "kind": "paraphrase",
+      "expected": "cancel"
+    },
+    {
+      "query": "Does the dispatch change window restrict gateway firmware rollouts as well as server deployments?",
+      "kind": "competing",
+      "expected": "blackout"
+    },
+    {
+      "query": "After a lost print acknowledgment, can we go straight to Make Copy or is there a check first?",
+      "kind": "competing",
+      "expected": "uncertain"
+    },
+    {
+      "query": "How many cutter jams trigger printer quarantine and over what interval?",
+      "kind": "exact",
+      "expected": "isolate"
+    },
+    {
+      "query": "We're switching to a narrower roll. What is the smallest label gap that Gap Learn can detect?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "What is the spool TTL?",
+      "kind": "exact",
+      "expected": "q-life"
+    },
+    {
+      "query": "Is last month's diagnostic bundle still available for support to download?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How many missed beats mark a gateway offline in Fleet View?",
+      "kind": "exact",
+      "expected": "pulse"
+    },
+    {
+      "query": "Does the gateway wait for four missed heartbeats to retry a dropped control socket, or start sooner?",
+      "kind": "competing",
+      "expected": "socket"
+    },
+    {
+      "query": "Does a warehouse abroad get its own local store of our finished shipping stickers?",
+      "kind": "paraphrase",
+      "expected": "home"
+    },
+    {
+      "query": "When a signed artwork URL is issued for a remote depot, does the gateway download from a nearby regional cache?",
+      "kind": "competing",
+      "expected": "home"
+    },
+    {
+      "query": "If we revoke the old gateway credential during rollover, could it still authenticate on the next control socket reconnect?",
+      "kind": "competing",
+      "expected": "rotate"
+    },
+    {
+      "query": "We submit a job with a payload that fails validation. Did we use up one of our tenant's requests for this minute?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "When is the weekday dispatch freeze?",
+      "kind": "exact",
+      "expected": "blackout"
+    },
+    {
+      "query": "Can two warehouses on the same account each create 120 jobs in the very same minute?",
+      "kind": "paraphrase",
+      "expected": "quota"
+    },
+    {
+      "query": "Can I tell from a completed print in the console whether someone actually stuck the sticker on the box?",
+      "kind": "paraphrase",
+      "expected": "printed"
+    },
+    {
+      "query": "Two idle backups in the same lane both match a failed printer. Do we pick the closest one?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long does an unused vendor invitation stay valid?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "After a failover we need to change stock on the spare. What should its panel show at the end of calibration?",
+      "kind": "competing",
+      "expected": "stock"
+    },
+    {
+      "query": "How do we resolve LOAD_INCOMPLETE?",
+      "kind": "exact",
+      "expected": "seal"
+    },
+    {
+      "query": "Where do backups of rendered labels reside?",
+      "kind": "exact",
+      "expected": "home"
+    },
+    {
+      "query": "When can Stop Job cancel a queued job?",
+      "kind": "exact",
+      "expected": "cancel"
+    },
+    {
+      "query": "How much socket jitter is added to reconnect backoff?",
+      "kind": "exact",
+      "expected": "socket"
+    },
+    {
+      "query": "Who checks the tray for OUTPUT_UNKNOWN?",
+      "kind": "exact",
+      "expected": "uncertain"
+    },
+    {
+      "query": "Our create call timed out and we resent the same body with the same key a few seconds later from the same warehouse. Will we get two tickets?",
+      "kind": "paraphrase",
+      "expected": "submit-key"
+    },
+    {
+      "query": "How are the individual gateways selected for the first firmware wave?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "A request was rejected because the lane filled up. Can I use Retry-After to tell when to try again?",
+      "kind": "competing",
+      "expected": "depth"
+    },
+    {
+      "query": "What fraction of a region is in the firmware canary?",
+      "kind": "exact",
+      "expected": "wave"
+    },
+    {
+      "query": "When a carrier webhook leads us to resubmit the exact same job, how long will the jobs API remember the original token?",
+      "kind": "competing",
+      "expected": "submit-key"
+    },
+    {
+      "query": "Our floor box missed its chance to download a shipping label. Can it fetch the file again without ordering a second print?",
+      "kind": "paraphrase",
+      "expected": "asset-link"
+    },
+    {
+      "query": "Do I need to issue a reprint or a new claim when my render link goes stale?",
+      "kind": "competing",
+      "expected": "asset-link"
+    },
+    {
+      "query": "Which fields are in the webhook replay filter key?",
+      "kind": "exact",
+      "expected": "event-seen"
+    },
+    {
+      "query": "Which image formats can carriers upload for proof of delivery?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "A packing lane had a backlog of 800 and it's down to 620 now. Can we feed it fresh work?",
+      "kind": "paraphrase",
+      "expected": "depth"
+    },
+    {
+      "query": "How often does a carrier retry a webhook after we send a 503?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How far ahead of expiry does a gateway request its replacement certificate?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Who has permission to cancel another packer's queued print?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Should a duplicate incoming carrier event get 409 like a conflicting job token, or something else?",
+      "kind": "competing",
+      "expected": "event-seen"
+    },
+    {
+      "query": "What is the tenant submission quota?",
+      "kind": "exact",
+      "expected": "quota"
+    },
+    {
+      "query": "If a lane has plenty of queue space but the tenant exhausts its per-minute allowance, what response and wait time should the caller expect?",
+      "kind": "competing",
+      "expected": "quota"
+    },
+    {
+      "query": "How many blank labels does Gap Learn feed?",
+      "kind": "exact",
+      "expected": "stock"
+    },
+    {
+      "query": "What survives diagnostic bundle redaction?",
+      "kind": "exact",
+      "expected": "logs"
+    },
+    {
+      "query": "I used the floor lead's copy control after an earlier submission. Does the copy keep the old job ID or just the tracking number?",
+      "kind": "competing",
+      "expected": "copy"
+    },
+    {
+      "query": "In a diagnostic bundle for a reprinted shipment, how much of the tracking number shows up?",
+      "kind": "competing",
+      "expected": "logs"
+    },
+    {
+      "query": "The blade is clear now but the scheduler still ignores this machine. What else must the repair person do?",
+      "kind": "paraphrase",
+      "expected": "isolate"
+    },
+    {
+      "query": "Who can reopen a manifest after the load has been closed?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How much time does an outside repair person get on our equipment dashboard after joining a troubleshooting session?",
+      "kind": "paraphrase",
+      "expected": "guest"
+    },
+    {
+      "query": "Does the gateway need a whole reconnect cycle or just one heartbeat to return to online status?",
+      "kind": "competing",
+      "expected": "pulse"
+    },
+    {
+      "query": "How long does a gateway have to finish a job it already claimed?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long does a warehouse box wait between attempts to get its command channel back once the delay stops growing, before randomness?",
+      "kind": "paraphrase",
+      "expected": "socket"
+    },
+    {
+      "query": "Is a PRINTED status for every label enough to close the manifest?",
+      "kind": "competing",
+      "expected": "seal"
+    },
+    {
+      "query": "The bench printer went quiet just after we sent it the whole sticker and we never got a reply. Will the software send another one by itself?",
+      "kind": "paraphrase",
+      "expected": "uncertain"
+    },
+    {
+      "query": "What physical signal is required for PRINTED?",
+      "kind": "exact",
+      "expected": "printed"
+    },
+    {
+      "query": "Do I need to teach the machine where the stickers end again every time I replace an empty reel with an identical one?",
+      "kind": "paraphrase",
+      "expected": "stock"
+    },
+    {
+      "query": "What starts the delivery photo retention period?",
+      "kind": "exact",
+      "expected": "proof"
+    },
+    {
+      "query": "An entire depot has gone offline. Who is supposed to get the first page?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long do we watch the first few updated warehouse controllers before letting the rest get the update?",
+      "kind": "paraphrase",
+      "expected": "wave"
+    },
+    {
+      "query": "The courier has already scanned this box into their network. Can the shift boss still reverse the charge in our app?",
+      "kind": "paraphrase",
+      "expected": "void"
+    },
+    {
+      "query": "Who can let us push a fix to the live dispatch servers during the weekday evening rush if the top priority incident is still open?",
+      "kind": "paraphrase",
+      "expected": "blackout"
+    },
+    {
+      "query": "Is it the printer claiming the job or the carrier taking the parcel that blocks a postage void?",
+      "kind": "competing",
+      "expected": "void"
+    },
+    {
+      "query": "When does LANE_FULL clear?",
+      "kind": "exact",
+      "expected": "depth"
+    },
+    {
+      "query": "Does someone on the packing line need a lead to run off another sticker if they tore the first one?",
+      "kind": "paraphrase",
+      "expected": "copy"
+    },
+    {
+      "query": "Can a floor lead hit a per-shift limit on reprints?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "If a printer breaks before a claim, does work get quarantined or left in line when there's no compatible spare?",
+      "kind": "competing",
+      "expected": "route"
+    },
+    {
+      "query": "Will a good gateway heartbeat release a printer isolated for repeated cutter faults, or is a maintenance action required?",
+      "kind": "competing",
+      "expected": "isolate"
+    },
+    {
+      "query": "What causes BAD_DENSITY at template publication?",
+      "kind": "exact",
+      "expected": "dpi"
+    },
+    {
+      "query": "Can I publish artwork designed for a 600 dot per inch thermal head and let the system shrink it?",
+      "kind": "paraphrase",
+      "expected": "dpi"
+    },
+    {
+      "query": "We just logged a packing station in with its replacement identity. How much longer can the former identity get in?",
+      "kind": "paraphrase",
+      "expected": "rotate"
+    },
+    {
+      "query": "When does the mTLS overlap start?",
+      "kind": "exact",
+      "expected": "rotate"
+    },
+    {
+      "query": "Can the system send waiting work to an identical machine in another packing lane when our usual one breaks?",
+      "kind": "paraphrase",
+      "expected": "route"
+    },
+    {
+      "query": "We left a parcel behind on purpose. How do we finish the truck paperwork without pretending it made it to the loading bay?",
+      "kind": "paraphrase",
+      "expected": "seal"
+    },
+    {
+      "query": "If we send the troubleshooting archive to support, will they be able to read where the box is going?",
+      "kind": "paraphrase",
+      "expected": "logs"
+    },
+    {
+      "query": "What is the Void Postage cutoff?",
+      "kind": "exact",
+      "expected": "void"
+    },
+    {
+      "query": "We're still waiting for an acknowledgment after data transfer. When will the job switch to OUTPUT_UNKNOWN?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "Does a lane's pending count include jobs waiting for a supervisor to approve them?",
+      "kind": "absent",
+      "expected": null
+    },
+    {
+      "query": "How long is the printer's cutter jam history visible in the maintenance panel?",
+      "kind": "absent",
+      "expected": null
+    }
+  ]
+}

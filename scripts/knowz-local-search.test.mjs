@@ -153,3 +153,15 @@ test('project and approval anchors survive query relaxation without widening the
   db.exec("UPDATE meta SET value='9'");
   assert.equal(lookup('queue',flags,1).status.local,'unavailable');
 });
+
+test('an exact scoped tag can locate a note without exposing unrelated tags', t=>{
+ const {lookup,db}=fixture(t);
+ db.exec(`ALTER TABLE items ADD COLUMN tags TEXT DEFAULT '[]';
+ UPDATE items SET tags='["RebuildQueue","private-label"]' WHERE id='dispatch.md';
+ UPDATE items_fts SET tags='RebuildQueue private-label' WHERE item_id='dispatch.md';`);
+ const result=lookup('RebuildQueue',['--evidence']);
+ assert.equal(result.hits[0]?.id,'dispatch.md');
+ assert.doesNotMatch(JSON.stringify(result),/private-label/);
+ db.exec("UPDATE items SET tags='[]' WHERE id='dispatch.md'");
+ assert.equal(lookup('RebuildQueue',['--evidence']).hits.length,0);
+});

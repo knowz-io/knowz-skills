@@ -1,0 +1,14 @@
+[
+ ["A01","baseline","verified-local","development.json","Baseline at fe9a243. Recheck provenance on any upstream update."],
+ ["A02","retrieval","hold","independent.json","Evaluate retrieval and abstention on a new independent project split. Leave automatic ranking disabled."],
+ ["A03","query interpretation","hold","verification.json","Test answerability without destroying competing-rule recall. Never train on the final holdout."],
+ ["A04","whole decisions","verified-local","managed.json","Use the managed resolver for mandatory data. Revalidate with real policy authority."],
+ ["A05","context limits","verified-local","audit.json","Whole payloads only. Measure full harness context and tool overhead separately."],
+ ["A06","memory","verified-local","memory.md","Review held entries. Keep transfer opt-in."],
+ ["A07","runtime","verified-local","runtime.json","Measure contention, power and multi-host latency before scale claims."],
+ ["A08","caller discovery","pilot","graph.md","Collect compiler-labeled JS/TS and .NET edges beyond these fixtures."],
+ ["A09","harness integration","pilot","clients.jsonl","Test unguided activation, disabled controls and real installer upgrades in disposable homes."],
+ ["A10","cross-agent handoff","pilot","handoff.jsonl","Repeat with independent live identities and physical hosts when managed synchronization is available."],
+ ["A11","competitive evaluation","pilot","audit.json","Pre-register additional tickets and spend. Current-guide controls tied."],
+ ["A12","managed integration","waiting-on-service","managed.json","Compose with K13 change feed and K15 receipts after authority and service readiness. Keep deployment off."]
+]

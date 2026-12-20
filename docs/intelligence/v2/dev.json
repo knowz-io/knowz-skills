@@ -1,0 +1,2773 @@
+{
+  "sha256": "a6f8712f3a6f73ae070d69c0939fbd7b30782e27eb4f2322958959172c346415",
+  "trials": {
+    "compile-codex": {
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 15274,
+        "cached": 11264,
+        "output": 2145,
+        "commands": 0
+      },
+      "ms": 47525,
+      "result": [
+        [
+          1,
+          "handheld scanner parcel scan upload ingestion ScanReceipt offline resend resubmission duplicate device sequence receipt submission",
+          "POST /v2/scans unique device_id sequence pair 14 days first receipt repeat timestamp changes ignored offline retries",
+          [
+            "How does handheld scan upload deduplication work",
+            "Return original ScanReceipt when device sequence repeats",
+            "What happens when a scanner sends a scan twice",
+            "Keep the first receipt when scan time changes",
+            "How long are scanner upload duplicate keys retained"
+          ]
+        ],
+        [
+          2,
+          "carrier inbox carrier_inbox delivery status webhook callback notification incoming event tracking update duplicate replay message",
+          "carrier_code event_uuid pair persisted 72 hours duplicate HTTP 204 acknowledgment skip dispatch multiple events per tracking number",
+          [
+            "Deduplicate incoming carrier webhooks using event UUID",
+            "How long does carrier_inbox retain duplicate event keys",
+            "What happens when a carrier sends an update twice",
+            "Can one tracking number receive several different updates",
+            "Acknowledge repeated carrier callbacks without dispatching them again"
+          ]
+        ],
+        [
+          3,
+          "MerchantNotifier merchant outgoing webhook notification delivery worker redelivery retry sender merchant_dead failed envelope merchant alert",
+          "429 5xx timeouts retry 30 seconds 5 minutes 30 minutes third retry merchant_dead other 4xx terminal",
+          [
+            "What is the outgoing merchant webhook retry schedule",
+            "Which notification response codes trigger another delivery attempt",
+            "Where do merchant messages go after repeated failures",
+            "When should failed merchant notifications stop trying again",
+            "When does MerchantNotifier move envelopes into merchant_dead"
+          ]
+        ],
+        [
+          4,
+          "ManifestFetcher partner manifest bulk import pull fetch client upstream batch retrieval shipment list download backoff",
+          "429 Retry-After honor header maximum 10 minutes invalid missing header 60 seconds fifth failure review batch",
+          [
+            "How does ManifestFetcher handle upstream rate limit responses",
+            "Maximum Retry-After delay for partner manifest downloads",
+            "How long to wait without retry timing instructions",
+            "When should failed bulk downloads require human review",
+            "How many failed fetches flag a manifest batch"
+          ]
+        ],
+        [
+          5,
+          "warehouse depot dashboard tally daily totals shift_day shift date operational day scan accounting site cutover",
+          "04:00 local boundary 03:59 previous day warehouse IANA sites.timezone supervisor travel irrelevant site daily grouping",
+          [
+            "When does a warehouse reporting day start",
+            "How are scans before four morning counted",
+            "Which timezone controls depot totals when supervisors travel",
+            "Calculate shift_day using warehouse IANA timezone settings",
+            "Assign overnight parcel scans to the previous day"
+          ]
+        ],
+        [
+          6,
+          "finance settlement export settlements.csv accounting period monthly report payout rows financial CSV settled transactions reconciliation",
+          "settled_at UTC monthly half-open interval first day 00:00 next month exclusive pickup delivery dates ignored",
+          [
+            "Which date controls monthly finance settlement exports",
+            "When does the monthly accounting period end",
+            "How are payments assigned to their reporting month",
+            "Does pickup date affect settlement CSV inclusion",
+            "Use UTC half-open monthly boundaries for settled_at"
+          ]
+        ],
+        [
+          7,
+          "driver trace van GPS gps_samples fleet telemetry location history coordinates route planner support console tracking pings",
+          "raw pings purge 21 days after recorded_at aggregated distance per run 18 months shared support planner coordinates",
+          [
+            "How long are raw driver GPS traces retained",
+            "When does old vehicle location history get deleted",
+            "How long do trip distance totals remain available",
+            "Do support and routing share vehicle location coordinates",
+            "GPS sample purge age based on recorded_at"
+          ]
+        ],
+        [
+          8,
+          "proof-of-delivery POD doorstep photo images dropoff-media shipment pictures originals thumbnails delivery evidence object storage photographs",
+          "90 days after upload originals expire thumbnails removed simultaneously shipment legal_hold suspends both deletions until lifted",
+          [
+            "How long are proof of delivery photos stored",
+            "When do doorstep pictures and previews get removed",
+            "Can a legal hold protect delivery photographs",
+            "Does shipment legal_hold prevent thumbnail expiration too",
+            "Calculate POD image expiration from original upload date"
+          ]
+        ],
+        [
+          9,
+          "DispatchMap dispatcher map live control room positions SSE vehicle location dashboard stream snapshot fleet tracking",
+          "/dispatch/positions server-sent events disconnected 15 seconds poll snapshot every 10 seconds until stream returns hidden tab stops immediately",
+          [
+            "How does dispatcher map recover lost position stream",
+            "When should DispatchMap start polling position snapshots",
+            "How often does the backup location refresh run",
+            "Stop vehicle map updates when browser tab hidden",
+            "When does dispatcher polling end after stream recovery"
+          ]
+        ],
+        [
+          10,
+          "TrackPage public tracking recipient tracker share link customer parcel status page consignment milestone ETA delivery progress",
+          "/track/:token fetch every 60 seconds visible delivered returned stop refreshing last milestone ETA window only",
+          [
+            "How often does recipient tracking page refresh",
+            "When does customer parcel tracking stop updating",
+            "What information is shown on the shared tracking page",
+            "Does public package tracking refresh in background tabs",
+            "Stop TrackPage polling for delivered or returned consignments"
+          ]
+        ],
+        [
+          11,
+          "route service routing database schema migrations DDL relational tables columns ordered SQL deployment schema evolution",
+          "db/routes ordered SQL CI expand before app deployment drop unused columns later release after old pods stop",
+          [
+            "Where are routing database schema migration files stored",
+            "When does CI run route schema expansion",
+            "When is it safe to remove old database columns",
+            "How are database changes coordinated with running applications",
+            "Which release should drop unused routing table columns"
+          ]
+        ],
+        [
+          12,
+          "ScannerDb handheld Android Room SQLite cache local scanner database schema migration upgrade offline unsubmitted scans",
+          "bump schema version register explicit Migration destructive fallback disabled preserve unsubmitted scans test two recent production versions",
+          [
+            "How do handheld Room database migrations work",
+            "How to preserve pending scans during app upgrades",
+            "Which older phone app versions need upgrade testing",
+            "Why is destructive migration disabled for scanner cache",
+            "Register explicit ScannerDb migration after schema version bump"
+          ]
+        ],
+        [
+          13,
+          "FakeZebra ZPL label printer integration tests print commands golden snapshots USB hardware shipping barcode printing",
+          "CI in-process fake normalized command stream golden files strip print job nonce physical USB release smoke tests only",
+          [
+            "How are label printer commands tested in CI",
+            "When do printer tests require actual physical hardware",
+            "Compare normalized ZPL output against golden snapshots",
+            "Which changing print job value should tests ignore",
+            "Can label printing be tested without a printer"
+          ]
+        ],
+        [
+          14,
+          "carrier quote rates-record shipping price rates integration tests HTTP cassettes quote fixtures recorded provider responses",
+          "fixtures/rates checked-in cassettes redact account number before committing CI external traffic blocked provider sandbox make rates-record regenerate",
+          [
+            "Where are recorded carrier price responses stored",
+            "How to regenerate shipping rate cassettes from sandbox",
+            "Can price integration tests contact external shipping services",
+            "Remove account details before saving recorded quote responses",
+            "How are carrier quote requests tested without internet"
+          ]
+        ],
+        [
+          15,
+          "DestinationCombobox address search destination autocomplete street picker suggestion popup dropdown route form keyboard selection input focus",
+          "Enter chooses highlighted suggestion without submitting form Escape closes popup preserves typed text dismissal restores street input focus",
+          [
+            "What does Enter do in destination autocomplete",
+            "Can users close address suggestions without losing typing",
+            "Where does keyboard focus go after dismissing suggestions",
+            "Prevent route form submission when picking an address",
+            "How does Escape behave in the street picker"
+          ]
+        ],
+        [
+          16,
+          "RouteEditor route editor draft itinerary save shortcut hotkey keyboard commands macOS route planning publish drivers",
+          "Cmd+Enter macOS Ctrl+Enter elsewhere saves draft suppress while any modal open only Publish button sends to drivers",
+          [
+            "Which keyboard shortcut saves a draft route",
+            "Does the save shortcut send routes to drivers",
+            "Should keyboard saving work with a dialog open",
+            "How do Mac route editor save keys differ",
+            "Publish button versus keyboard shortcut for draft itineraries"
+          ]
+        ],
+        [
+          17,
+          "US waybill parcel label shipping weight postage package mass American pounds ounces imperial label formatting",
+          "integer grams source ceiling whole ounce render pounds remaining ounces carry 16 ounces into pound stored weight unchanged",
+          [
+            "How is parcel weight rounded on US labels",
+            "Display grams as pounds and whole ounces",
+            "What happens when rounded package weight reaches sixteen ounces",
+            "Does printing a label alter the saved weight",
+            "Convert shipping label masses without rounding stored grams"
+          ]
+        ],
+        [
+          18,
+          "vehicle capacity max_payload_g truck payload route load assignment overload check shipment package masses weight limit",
+          "sum integer grams compare maximum payload equality accepted reject over limit by one gram exact mass validation",
+          [
+            "How is total vehicle payload calculated for routes",
+            "Can a truck be loaded exactly to capacity",
+            "Reject route assignment one gram above maximum payload",
+            "Should package weight be rounded for capacity checks",
+            "How does max_payload_g enforce truck weight limits"
+          ]
+        ],
+        [
+          19,
+          "staging QA reseed qa-reseed demo depot shared testing environment synthetic fixture shipment run driver roster reset",
+          "Sunday 02:00 UTC staging cluster preserve user accounts saved filters recreate shipments runs driver rosters synthetic depot fixture",
+          [
+            "When does the shared QA depot reset",
+            "Are test user accounts preserved during weekly resets",
+            "Which delivery records are recreated by staging reseeding",
+            "Do saved filters survive the weekly refresh",
+            "Where does the synthetic depot reset job run"
+          ]
+        ],
+        [
+          20,
+          "local development make sandbox developer setup bootstrap fresh checkout Compose Postgres database seed workstation environment",
+          "make sandbox starts Compose migrates Postgres seeds blank user profile three sample routes KEEP_DB=1 reuse volume otherwise rebuild",
+          [
+            "How do I bootstrap a fresh local checkout",
+            "Start Compose and migrate Postgres for local development",
+            "How can I keep my existing local database",
+            "What sample data appears after initial developer setup",
+            "Does running make sandbox again rebuild the database"
+          ]
+        ]
+      ]
+    },
+    "judge-claude": {
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 10133,
+        "cached": 3309,
+        "output": 1842,
+        "cost": 0.0460429,
+        "turns": 1
+      },
+      "ms": 12566,
+      "result": [
+        0,
+        14,
+        14,
+        0,
+        20,
+        16,
+        20,
+        16,
+        15,
+        7,
+        19,
+        8,
+        13,
+        17,
+        18,
+        3,
+        0,
+        0,
+        0,
+        17,
+        0,
+        19,
+        6,
+        0,
+        20,
+        3,
+        12,
+        0,
+        15,
+        0,
+        13,
+        2,
+        0,
+        10,
+        12,
+        1,
+        6,
+        0,
+        8,
+        8,
+        14,
+        3,
+        0,
+        7,
+        19,
+        0,
+        2,
+        4,
+        18,
+        0,
+        2,
+        9,
+        9,
+        1,
+        15,
+        1,
+        0,
+        18,
+        11,
+        4,
+        0,
+        0,
+        13,
+        10,
+        6,
+        4,
+        17,
+        15,
+        9,
+        7,
+        5,
+        0,
+        11,
+        12,
+        11,
+        5,
+        0,
+        0,
+        5,
+        10
+      ]
+    },
+    "judge-codex": {
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 16575,
+        "cached": 11264,
+        "output": 606,
+        "commands": 0
+      },
+      "ms": 14613,
+      "result": [
+        0,
+        14,
+        14,
+        0,
+        20,
+        16,
+        20,
+        16,
+        15,
+        7,
+        19,
+        8,
+        13,
+        17,
+        18,
+        3,
+        0,
+        0,
+        0,
+        17,
+        0,
+        19,
+        6,
+        0,
+        20,
+        3,
+        12,
+        0,
+        15,
+        0,
+        13,
+        2,
+        0,
+        10,
+        12,
+        1,
+        6,
+        0,
+        8,
+        8,
+        14,
+        3,
+        0,
+        7,
+        19,
+        0,
+        2,
+        4,
+        18,
+        0,
+        2,
+        9,
+        9,
+        1,
+        16,
+        1,
+        0,
+        18,
+        11,
+        4,
+        0,
+        0,
+        13,
+        10,
+        6,
+        4,
+        17,
+        15,
+        9,
+        7,
+        5,
+        0,
+        11,
+        12,
+        11,
+        5,
+        0,
+        0,
+        5,
+        10
+      ]
+    },
+    "results": {
+      "buildMs": 1.8554160000000017,
+      "results": {
+        "baseline": {
+          "correct": 45,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 5,
+              "n": 20
+            },
+            "competing": {
+              "correct": 15,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 5,
+              "n": 20
+            }
+          },
+          "recall": [
+            45,
+            60
+          ],
+          "median": 0.30674999999999386,
+          "p95": 0.5091669999999908
+        },
+        "plain": {
+          "correct": 43,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 9,
+              "n": 20
+            },
+            "competing": {
+              "correct": 14,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 0,
+              "n": 20
+            }
+          },
+          "recall": [
+            35,
+            60
+          ],
+          "median": 0.012000000000000455,
+          "p95": 0.031625000000019554
+        },
+        "expanded": {
+          "correct": 44,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 8,
+              "n": 20
+            },
+            "competing": {
+              "correct": 13,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 3,
+              "n": 20
+            }
+          },
+          "recall": [
+            40,
+            60
+          ],
+          "median": 0.021500000000003183,
+          "p95": 0.05187499999999545
+        },
+        "candidates": {
+          "correct": 47,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 2,
+              "n": 20
+            },
+            "competing": {
+              "correct": 14,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 11,
+              "n": 20
+            }
+          },
+          "recall": [
+            55,
+            60
+          ],
+          "median": 0.021917000000030384,
+          "p95": 0.05866600000001654
+        },
+        "codex": {
+          "correct": 80,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 20,
+              "n": 20
+            },
+            "competing": {
+              "correct": 20,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 20,
+              "n": 20
+            }
+          },
+          "recall": [
+            60,
+            60
+          ],
+          "ms": 14613,
+          "usage": {
+            "model": "gpt-6.2-sol",
+            "input": 16575,
+            "cached": 11264,
+            "output": 606,
+            "commands": 0
+          }
+        },
+        "claude": {
+          "correct": 79,
+          "n": 80,
+          "groups": {
+            "absent": {
+              "correct": 20,
+              "n": 20
+            },
+            "competing": {
+              "correct": 19,
+              "n": 20
+            },
+            "exact": {
+              "correct": 20,
+              "n": 20
+            },
+            "paraphrase": {
+              "correct": 20,
+              "n": 20
+            }
+          },
+          "recall": [
+            59,
+            60
+          ],
+          "ms": 12566,
+          "usage": {
+            "model": "claude-sonnet-5-5",
+            "input": 10133,
+            "cached": 3309,
+            "output": 1842,
+            "cost": 0.0460429,
+            "turns": 1
+          }
+        }
+      }
+    },
+    "routed-claude-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 3307,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 11982,
+        "cached": 4975,
+        "output": 351,
+        "cost": 0.0320315,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "result": [
+        null,
+        "s14",
+        "s14",
+        null,
+        "s20",
+        "s16",
+        "s20",
+        "s16",
+        "s15",
+        "s7",
+        "s19",
+        "s8",
+        "s13",
+        "s17",
+        "s18",
+        "s3",
+        null,
+        null,
+        null,
+        "s17"
+      ],
+      "sizes": [
+        2,
+        1203,
+        927,
+        871,
+        1170,
+        264,
+        899,
+        1144,
+        1129,
+        262,
+        287,
+        879,
+        1234,
+        582,
+        274,
+        601,
+        569,
+        902,
+        941,
+        1101
+      ],
+      "candidates": [
+        [],
+        [
+          "s14",
+          "s13",
+          "s2",
+          "s11"
+        ],
+        [
+          "s14",
+          "s2",
+          "s19"
+        ],
+        [
+          "s17",
+          "s13",
+          "s1"
+        ],
+        [
+          "s20",
+          "s11",
+          "s5",
+          "s10"
+        ],
+        [
+          "s16"
+        ],
+        [
+          "s20",
+          "s14",
+          "s11"
+        ],
+        [
+          "s16",
+          "s15",
+          "s7",
+          "s20"
+        ],
+        [
+          "s15",
+          "s16",
+          "s17",
+          "s11"
+        ],
+        [
+          "s7"
+        ],
+        [
+          "s19"
+        ],
+        [
+          "s8",
+          "s2",
+          "s6"
+        ],
+        [
+          "s13",
+          "s14",
+          "s2",
+          "s20"
+        ],
+        [
+          "s17",
+          "s1"
+        ],
+        [
+          "s18"
+        ],
+        [
+          "s3",
+          "s2"
+        ],
+        [
+          "s18",
+          "s5"
+        ],
+        [
+          "s2",
+          "s14",
+          "s7"
+        ],
+        [
+          "s14",
+          "s2",
+          "s4"
+        ],
+        [
+          "s17",
+          "s7",
+          "s19",
+          "s8"
+        ]
+      ]
+    },
+    "routed-claude-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 2957,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12232,
+        "cached": 4975,
+        "output": 349,
+        "cost": 0.0330115,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "s19",
+        null,
+        null,
+        "s20",
+        "s3",
+        "s12",
+        null,
+        "s15",
+        null,
+        "s13",
+        "s2",
+        null,
+        "s10",
+        "s12",
+        "s1",
+        "s6",
+        null,
+        "s8",
+        null
+      ],
+      "sizes": [
+        284,
+        1141,
+        296,
+        882,
+        878,
+        867,
+        305,
+        1190,
+        316,
+        863,
+        1153,
+        1215,
+        2,
+        1218,
+        1186,
+        1154,
+        891,
+        1115,
+        858,
+        2
+      ],
+      "candidates": [
+        [
+          "s6"
+        ],
+        [
+          "s19",
+          "s20",
+          "s7",
+          "s13"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s11",
+          "s12",
+          "s20"
+        ],
+        [
+          "s20",
+          "s11",
+          "s4"
+        ],
+        [
+          "s3",
+          "s11",
+          "s9"
+        ],
+        [
+          "s12"
+        ],
+        [
+          "s10",
+          "s18",
+          "s2",
+          "s4"
+        ],
+        [
+          "s15"
+        ],
+        [
+          "s4",
+          "s11",
+          "s13"
+        ],
+        [
+          "s13",
+          "s19",
+          "s12",
+          "s11"
+        ],
+        [
+          "s2",
+          "s14",
+          "s10",
+          "s17"
+        ],
+        [],
+        [
+          "s10",
+          "s9",
+          "s13",
+          "s2"
+        ],
+        [
+          "s12",
+          "s11",
+          "s20",
+          "s1"
+        ],
+        [
+          "s1",
+          "s7",
+          "s9",
+          "s8"
+        ],
+        [
+          "s6",
+          "s14",
+          "s19"
+        ],
+        [
+          "s12",
+          "s7",
+          "s16",
+          "s19"
+        ],
+        [
+          "s8",
+          "s17",
+          "s1"
+        ],
+        []
+      ]
+    },
+    "routed-claude-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 4941,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12966,
+        "cached": 4975,
+        "output": 662,
+        "cost": 0.0390775,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "s14",
+        "s3",
+        null,
+        "s7",
+        "s19",
+        null,
+        "s2",
+        "s4",
+        "s18",
+        null,
+        "s2",
+        "s9",
+        "s9",
+        "s1",
+        "s16",
+        "s1",
+        null,
+        "s18",
+        "s11",
+        "s4"
+      ],
+      "sizes": [
+        1168,
+        901,
+        2,
+        566,
+        1162,
+        1162,
+        1226,
+        301,
+        1161,
+        296,
+        320,
+        1218,
+        871,
+        1249,
+        579,
+        1204,
+        634,
+        1160,
+        1145,
+        1223
+      ],
+      "candidates": [
+        [
+          "s14",
+          "s19",
+          "s6",
+          "s17"
+        ],
+        [
+          "s3",
+          "s4",
+          "s2"
+        ],
+        [],
+        [
+          "s7",
+          "s20"
+        ],
+        [
+          "s19",
+          "s20",
+          "s8",
+          "s5"
+        ],
+        [
+          "s1",
+          "s17",
+          "s2",
+          "s7"
+        ],
+        [
+          "s2",
+          "s1",
+          "s14",
+          "s3"
+        ],
+        [
+          "s4"
+        ],
+        [
+          "s18",
+          "s17",
+          "s13",
+          "s14"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s2"
+        ],
+        [
+          "s9",
+          "s10",
+          "s2",
+          "s13"
+        ],
+        [
+          "s9",
+          "s10",
+          "s7"
+        ],
+        [
+          "s1",
+          "s2",
+          "s12",
+          "s14"
+        ],
+        [
+          "s15",
+          "s16"
+        ],
+        [
+          "s1",
+          "s12",
+          "s2",
+          "s8"
+        ],
+        [
+          "s9",
+          "s14"
+        ],
+        [
+          "s18",
+          "s9",
+          "s17",
+          "s10"
+        ],
+        [
+          "s11",
+          "s12",
+          "s20",
+          "s16"
+        ],
+        [
+          "s4",
+          "s14",
+          "s10",
+          "s12"
+        ]
+      ]
+    },
+    "routed-claude-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 3371,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 12784,
+        "cached": 4975,
+        "output": 373,
+        "cost": 0.0354595,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        "s13",
+        "s10",
+        "s6",
+        "s4",
+        "s17",
+        "s15",
+        "s9",
+        "s7",
+        "s5",
+        null,
+        "s11",
+        "s12",
+        "s11",
+        "s5",
+        null,
+        null,
+        "s5",
+        "s10"
+      ],
+      "sizes": [
+        262,
+        1127,
+        602,
+        1144,
+        1138,
+        1222,
+        1161,
+        911,
+        313,
+        1140,
+        1169,
+        1182,
+        882,
+        609,
+        1115,
+        296,
+        1134,
+        581,
+        1146,
+        298
+      ],
+      "candidates": [
+        [
+          "s7"
+        ],
+        [
+          "s3",
+          "s5",
+          "s17",
+          "s18"
+        ],
+        [
+          "s13",
+          "s9"
+        ],
+        [
+          "s10",
+          "s18",
+          "s7",
+          "s9"
+        ],
+        [
+          "s6",
+          "s17",
+          "s11",
+          "s1"
+        ],
+        [
+          "s4",
+          "s3",
+          "s2",
+          "s14"
+        ],
+        [
+          "s17",
+          "s18",
+          "s13",
+          "s14"
+        ],
+        [
+          "s15",
+          "s9",
+          "s6"
+        ],
+        [
+          "s9"
+        ],
+        [
+          "s7",
+          "s8",
+          "s2",
+          "s6"
+        ],
+        [
+          "s5",
+          "s6",
+          "s19",
+          "s20"
+        ],
+        [
+          "s15",
+          "s20",
+          "s11",
+          "s13"
+        ],
+        [
+          "s11",
+          "s12",
+          "s20"
+        ],
+        [
+          "s12",
+          "s1"
+        ],
+        [
+          "s11",
+          "s7",
+          "s20",
+          "s8"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s16",
+          "s9",
+          "s7",
+          "s10"
+        ],
+        [
+          "s8",
+          "s1"
+        ],
+        [
+          "s5",
+          "s18",
+          "s1",
+          "s11"
+        ],
+        [
+          "s10"
+        ]
+      ]
+    },
+    "routed-codex-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 5375,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 17571,
+        "cached": 13312,
+        "output": 171,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "result": [
+        null,
+        "s14",
+        "s14",
+        null,
+        "s20",
+        "s16",
+        "s20",
+        "s16",
+        "s15",
+        "s7",
+        "s19",
+        "s8",
+        "s13",
+        "s17",
+        "s18",
+        "s3",
+        null,
+        null,
+        null,
+        "s17"
+      ],
+      "sizes": [
+        2,
+        1203,
+        927,
+        871,
+        1170,
+        264,
+        899,
+        1144,
+        1129,
+        262,
+        287,
+        879,
+        1234,
+        582,
+        274,
+        601,
+        569,
+        902,
+        941,
+        1101
+      ],
+      "candidates": [
+        [],
+        [
+          "s14",
+          "s13",
+          "s2",
+          "s11"
+        ],
+        [
+          "s14",
+          "s2",
+          "s19"
+        ],
+        [
+          "s17",
+          "s13",
+          "s1"
+        ],
+        [
+          "s20",
+          "s11",
+          "s5",
+          "s10"
+        ],
+        [
+          "s16"
+        ],
+        [
+          "s20",
+          "s14",
+          "s11"
+        ],
+        [
+          "s16",
+          "s15",
+          "s7",
+          "s20"
+        ],
+        [
+          "s15",
+          "s16",
+          "s17",
+          "s11"
+        ],
+        [
+          "s7"
+        ],
+        [
+          "s19"
+        ],
+        [
+          "s8",
+          "s2",
+          "s6"
+        ],
+        [
+          "s13",
+          "s14",
+          "s2",
+          "s20"
+        ],
+        [
+          "s17",
+          "s1"
+        ],
+        [
+          "s18"
+        ],
+        [
+          "s3",
+          "s2"
+        ],
+        [
+          "s18",
+          "s5"
+        ],
+        [
+          "s2",
+          "s14",
+          "s7"
+        ],
+        [
+          "s14",
+          "s2",
+          "s4"
+        ],
+        [
+          "s17",
+          "s7",
+          "s19",
+          "s8"
+        ]
+      ]
+    },
+    "routed-codex-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 5647,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 17755,
+        "cached": 13312,
+        "output": 182,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "s19",
+        null,
+        null,
+        "s20",
+        "s3",
+        "s12",
+        null,
+        "s15",
+        null,
+        "s13",
+        "s2",
+        null,
+        "s10",
+        "s12",
+        "s1",
+        "s6",
+        null,
+        "s8",
+        null
+      ],
+      "sizes": [
+        284,
+        1141,
+        296,
+        882,
+        878,
+        867,
+        305,
+        1190,
+        316,
+        863,
+        1153,
+        1215,
+        2,
+        1218,
+        1186,
+        1154,
+        891,
+        1115,
+        858,
+        2
+      ],
+      "candidates": [
+        [
+          "s6"
+        ],
+        [
+          "s19",
+          "s20",
+          "s7",
+          "s13"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s11",
+          "s20",
+          "s12"
+        ],
+        [
+          "s20",
+          "s11",
+          "s4"
+        ],
+        [
+          "s3",
+          "s11",
+          "s9"
+        ],
+        [
+          "s12"
+        ],
+        [
+          "s10",
+          "s18",
+          "s2",
+          "s4"
+        ],
+        [
+          "s15"
+        ],
+        [
+          "s4",
+          "s11",
+          "s13"
+        ],
+        [
+          "s13",
+          "s19",
+          "s12",
+          "s11"
+        ],
+        [
+          "s2",
+          "s14",
+          "s10",
+          "s17"
+        ],
+        [],
+        [
+          "s10",
+          "s9",
+          "s13",
+          "s2"
+        ],
+        [
+          "s12",
+          "s11",
+          "s20",
+          "s1"
+        ],
+        [
+          "s1",
+          "s7",
+          "s9",
+          "s8"
+        ],
+        [
+          "s6",
+          "s14",
+          "s19"
+        ],
+        [
+          "s12",
+          "s7",
+          "s16",
+          "s19"
+        ],
+        [
+          "s8",
+          "s17",
+          "s1"
+        ],
+        []
+      ]
+    },
+    "routed-codex-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 5625,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18147,
+        "cached": 13312,
+        "output": 180,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "s14",
+        "s3",
+        null,
+        "s7",
+        "s19",
+        null,
+        "s2",
+        "s4",
+        "s18",
+        null,
+        "s2",
+        "s9",
+        "s9",
+        "s1",
+        "s16",
+        "s1",
+        null,
+        "s18",
+        "s11",
+        "s4"
+      ],
+      "sizes": [
+        1168,
+        901,
+        2,
+        566,
+        1162,
+        1162,
+        1226,
+        301,
+        1161,
+        296,
+        320,
+        1218,
+        871,
+        1249,
+        579,
+        1204,
+        634,
+        1160,
+        1145,
+        1223
+      ],
+      "candidates": [
+        [
+          "s14",
+          "s19",
+          "s6",
+          "s17"
+        ],
+        [
+          "s3",
+          "s4",
+          "s2"
+        ],
+        [],
+        [
+          "s7",
+          "s20"
+        ],
+        [
+          "s19",
+          "s20",
+          "s8",
+          "s5"
+        ],
+        [
+          "s1",
+          "s17",
+          "s2",
+          "s7"
+        ],
+        [
+          "s2",
+          "s1",
+          "s14",
+          "s3"
+        ],
+        [
+          "s4"
+        ],
+        [
+          "s18",
+          "s17",
+          "s13",
+          "s14"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s2"
+        ],
+        [
+          "s9",
+          "s10",
+          "s2",
+          "s13"
+        ],
+        [
+          "s9",
+          "s10",
+          "s7"
+        ],
+        [
+          "s1",
+          "s2",
+          "s12",
+          "s14"
+        ],
+        [
+          "s16",
+          "s15"
+        ],
+        [
+          "s1",
+          "s12",
+          "s2",
+          "s8"
+        ],
+        [
+          "s9",
+          "s14"
+        ],
+        [
+          "s18",
+          "s9",
+          "s17",
+          "s10"
+        ],
+        [
+          "s11",
+          "s12",
+          "s20",
+          "s16"
+        ],
+        [
+          "s4",
+          "s14",
+          "s10",
+          "s12"
+        ]
+      ]
+    },
+    "routed-codex-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 4666,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18189,
+        "cached": 13312,
+        "output": 139,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        "s13",
+        "s10",
+        "s6",
+        "s4",
+        "s17",
+        "s15",
+        "s9",
+        "s7",
+        "s5",
+        null,
+        "s11",
+        "s12",
+        "s11",
+        "s5",
+        null,
+        null,
+        "s5",
+        "s10"
+      ],
+      "sizes": [
+        574,
+        1127,
+        602,
+        1144,
+        1138,
+        1222,
+        1161,
+        911,
+        313,
+        1140,
+        1169,
+        1182,
+        882,
+        609,
+        1115,
+        296,
+        1134,
+        581,
+        1146,
+        298
+      ],
+      "candidates": [
+        [
+          "s7",
+          "s9"
+        ],
+        [
+          "s3",
+          "s5",
+          "s17",
+          "s18"
+        ],
+        [
+          "s13",
+          "s9"
+        ],
+        [
+          "s10",
+          "s18",
+          "s7",
+          "s9"
+        ],
+        [
+          "s6",
+          "s17",
+          "s11",
+          "s1"
+        ],
+        [
+          "s4",
+          "s3",
+          "s2",
+          "s14"
+        ],
+        [
+          "s17",
+          "s18",
+          "s13",
+          "s14"
+        ],
+        [
+          "s15",
+          "s9",
+          "s6"
+        ],
+        [
+          "s9"
+        ],
+        [
+          "s7",
+          "s8",
+          "s2",
+          "s6"
+        ],
+        [
+          "s5",
+          "s6",
+          "s19",
+          "s20"
+        ],
+        [
+          "s15",
+          "s20",
+          "s11",
+          "s13"
+        ],
+        [
+          "s11",
+          "s12",
+          "s20"
+        ],
+        [
+          "s12",
+          "s1"
+        ],
+        [
+          "s11",
+          "s7",
+          "s20",
+          "s8"
+        ],
+        [
+          "s5"
+        ],
+        [
+          "s16",
+          "s9",
+          "s7",
+          "s10"
+        ],
+        [
+          "s8",
+          "s1"
+        ],
+        [
+          "s5",
+          "s18",
+          "s1",
+          "s11"
+        ],
+        [
+          "s10"
+        ]
+      ]
+    },
+    "routes-claude": {
+      "ms": 7270,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 8540,
+        "cached": 4975,
+        "output": 1126,
+        "cost": 0.026013500000000002,
+        "turns": 1
+      },
+      "routes": [
+        [],
+        [
+          14
+        ],
+        [
+          14
+        ],
+        [
+          17
+        ],
+        [
+          20
+        ],
+        [
+          16
+        ],
+        [
+          20
+        ],
+        [
+          16
+        ],
+        [
+          15
+        ],
+        [
+          7
+        ],
+        [
+          19
+        ],
+        [
+          8
+        ],
+        [
+          13
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ],
+        [
+          3
+        ],
+        [],
+        [
+          2
+        ],
+        [
+          14
+        ],
+        [
+          17
+        ],
+        [
+          6
+        ],
+        [
+          19
+        ],
+        [
+          6
+        ],
+        [
+          11
+        ],
+        [
+          20
+        ],
+        [
+          3
+        ],
+        [
+          12
+        ],
+        [
+          10
+        ],
+        [
+          15
+        ],
+        [
+          4
+        ],
+        [
+          13
+        ],
+        [
+          2
+        ],
+        [],
+        [
+          10
+        ],
+        [
+          12
+        ],
+        [
+          1
+        ],
+        [
+          6
+        ],
+        [
+          12
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          14
+        ],
+        [
+          3
+        ],
+        [],
+        [
+          7
+        ],
+        [
+          19
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          18
+        ],
+        [
+          5
+        ],
+        [
+          2
+        ],
+        [
+          9
+        ],
+        [
+          9
+        ],
+        [
+          1
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          1
+        ],
+        [
+          9
+        ],
+        [
+          18
+        ],
+        [
+          11
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ],
+        [
+          3
+        ],
+        [
+          13
+        ],
+        [
+          10
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          17
+        ],
+        [
+          15
+        ],
+        [
+          9
+        ],
+        [
+          7
+        ],
+        [
+          5
+        ],
+        [
+          15
+        ],
+        [
+          11
+        ],
+        [
+          12
+        ],
+        [
+          11
+        ],
+        [
+          5
+        ],
+        [
+          16
+        ],
+        [
+          8
+        ],
+        [
+          5
+        ],
+        [
+          10
+        ]
+      ],
+      "bytes": 1544
+    },
+    "routes-codex": {
+      "ms": 32118,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 15621,
+        "cached": 13312,
+        "output": 1502,
+        "commands": 0
+      },
+      "routes": [
+        [],
+        [
+          14
+        ],
+        [
+          14
+        ],
+        [
+          17,
+          13
+        ],
+        [
+          20
+        ],
+        [
+          16
+        ],
+        [
+          20
+        ],
+        [
+          16
+        ],
+        [
+          15
+        ],
+        [
+          7
+        ],
+        [
+          19
+        ],
+        [
+          8
+        ],
+        [
+          13
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ],
+        [
+          3
+        ],
+        [],
+        [
+          2
+        ],
+        [
+          14
+        ],
+        [
+          17
+        ],
+        [
+          6
+        ],
+        [
+          19
+        ],
+        [
+          6
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          20
+        ],
+        [
+          3
+        ],
+        [
+          12
+        ],
+        [
+          10
+        ],
+        [
+          15
+        ],
+        [
+          4
+        ],
+        [
+          13
+        ],
+        [
+          2
+        ],
+        [],
+        [
+          10
+        ],
+        [
+          12
+        ],
+        [
+          1
+        ],
+        [
+          6
+        ],
+        [
+          12
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          14
+        ],
+        [
+          3
+        ],
+        [],
+        [
+          7
+        ],
+        [
+          19
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          18
+        ],
+        [
+          5
+        ],
+        [
+          2
+        ],
+        [
+          9
+        ],
+        [
+          9
+        ],
+        [
+          1
+        ],
+        [
+          16,
+          15
+        ],
+        [
+          1
+        ],
+        [
+          9
+        ],
+        [
+          18
+        ],
+        [
+          11
+        ],
+        [
+          4
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          3
+        ],
+        [
+          13
+        ],
+        [
+          10
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          17
+        ],
+        [
+          15
+        ],
+        [
+          9
+        ],
+        [
+          7
+        ],
+        [
+          5
+        ],
+        [
+          15
+        ],
+        [
+          11
+        ],
+        [
+          12
+        ],
+        [
+          11
+        ],
+        [
+          5
+        ],
+        [
+          16
+        ],
+        [
+          8
+        ],
+        [
+          5
+        ],
+        [
+          10
+        ]
+      ],
+      "bytes": 1544
+    },
+    "baseline": [
+      null,
+      "s13",
+      "s14",
+      "s17",
+      "s20",
+      "s16",
+      "s20",
+      "s15",
+      "s15",
+      "s7",
+      "s19",
+      "s8",
+      "s13",
+      "s17",
+      "s18",
+      "s3",
+      null,
+      "s2",
+      "s14",
+      "s17",
+      "s6",
+      "s20",
+      "s5",
+      "s12",
+      null,
+      null,
+      "s12",
+      "s10",
+      "s15",
+      "s4",
+      "s19",
+      "s14",
+      null,
+      "s10",
+      "s12",
+      "s7",
+      "s6",
+      "s12",
+      null,
+      null,
+      "s14",
+      "s3",
+      null,
+      "s7",
+      "s19",
+      "s17",
+      "s2",
+      "s4",
+      "s17",
+      "s5",
+      "s2",
+      "s9",
+      "s9",
+      "s1",
+      "s15",
+      "s1",
+      "s9",
+      null,
+      "s11",
+      null,
+      "s7",
+      "s3",
+      "s13",
+      "s18",
+      null,
+      "s4",
+      "s17",
+      "s15",
+      "s9",
+      "s7",
+      "s5",
+      null,
+      "s11",
+      null,
+      "s7",
+      "s5",
+      "s7",
+      "s8",
+      null,
+      "s10"
+    ]
+  }
+}

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync,
-  readdirSync, readFileSync, realpathSync, watch,
+  readdirSync, readSync, realpathSync, watch,
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
@@ -21,49 +21,76 @@ let db, dir;
 // links or ingest an entire personal memory tree through the index.
 function read(name) {
   const path = join(dir, name);
-  const stat = lstatSync(path);
-  if (!stat.isFile() || stat.nlink !== 1 || stat.size > maxSize) return;
-  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  let fd;
   try {
+    const stat = lstatSync(path);
+    if (!stat.isFile() || stat.nlink !== 1) return { reason: 'unsafe' };
+    if (stat.size > maxSize) return { reason: 'oversized' };
+    if (!(stat.mode & 0o444)) return { reason: 'unreadable' };
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     const before = fstatSync(fd);
     if (stat.ino !== before.ino || stat.dev !== before.dev || !before.isFile() ||
-        before.nlink !== 1 || before.size > maxSize) return;
-    const text = readFileSync(fd, 'utf8');
-    const after = fstatSync(fd);
-    if (before.mtimeMs !== after.mtimeMs || before.size !== after.size) throw Error('File changed during scan');
-    return text.replace(/\r\n/g, '\n');
+        before.nlink !== 1 || before.size > maxSize) return { reason: 'unstable' };
+    // A concurrent append must never turn a bounded read into an unlimited one.
+    const bytes = Buffer.allocUnsafe(before.size);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const count = readSync(fd, bytes, offset, bytes.length - offset);
+      if (!count) return { reason: 'unstable' };
+      offset += count;
+    }
+    const after = lstatSync(path);
+    if (before.ino !== after.ino || before.dev !== after.dev || before.ctimeMs !== after.ctimeMs ||
+        before.mtimeMs !== after.mtimeMs || before.size !== after.size || after.nlink !== 1) {
+      return { reason: 'unstable' };
+    }
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { text: text.replace(/\r\n/g, '\n') };
+  } catch (error) {
+    // The directory entry vanished after enumeration. Confirm on a later pass.
+    return { reason: error.code === 'ENOENT' ? 'missing' : 'unreadable' };
   } finally {
-    closeSync(fd);
+    if (fd !== undefined) closeSync(fd);
   }
 }
 
-function snapshot(changed) {
+function inspect(file, titles, selected) {
+  const { text, reason } = read(file);
+  if (reason) return { reason };
+  const header = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text);
+  if (text.startsWith('---') && !header) return { reason: 'excluded' };
+  if (header) {
+    const types = [...header[1].matchAll(/^[ \t]*type:[ \t]*(.+)$/gm)];
+    if (types.length !== 1 || !['project', 'reference'].includes(types[0][1].trim())) {
+      return { reason: 'excluded' };
+    }
+  }
+  const body = text.slice(header?.[0].length ?? 0).trim();
+  if (!body) return { reason: 'empty' };
+  const title = titles.get(file) || file.slice(0, -3);
+  const note = { content: hash(body), digest: hash(JSON.stringify([title, body])) };
+  // The worker retains only hashes, even during a full 512-file sweep.
+  return file === selected ? { ...note, title, body } : note;
+}
+
+function snapshot(changed, selected) {
   if (realpathSync(dir) !== dir) throw Error('Memory directory changed');
   const files = readdirSync(dir).filter(name => !name.startsWith('.') && name.endsWith('.md'));
   if (files.length > 512) throw Error('Select a smaller project memory folder');
   const titles = new Map();
   if (files.includes('MEMORY.md')) {
-    const index = read('MEMORY.md') ?? '';
-    for (const [, title, file] of index.matchAll(/\[([^\]\n]+)\]\((?:\.\/)?([^/)\n]+\.md)\)/g)) {
+    const { text: index, reason } = read('MEMORY.md');
+    if (reason) throw Error('Memory index unavailable: ' + reason);
+    for (const [, title, file] of index.matchAll(/\[([^\[\]\n]+)\]\((?:\.\/)?([^/)\n]+\.md)\)/g)) {
       titles.set(file, title.trim());
     }
   }
   const notes = new Map();
   for (const file of files) {
     if (file === 'MEMORY.md' || (changed && !changed.has(file))) continue;
-    const text = read(file);
-    if (!text) continue;
-    const header = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text);
-    if (text.startsWith('---') && !header) continue;
-    if (header) {
-      const types = [...header[1].matchAll(/^[ \t]*type:[ \t]*(.+)$/gm)];
-      if (types.length !== 1 || !['project', 'reference'].includes(types[0][1].trim())) continue;
-    }
-    const body = text.slice(header?.[0].length ?? 0).trim();
-    if (!body) continue;
-    const title = titles.get(file) || file.slice(0, -3);
-    notes.set(file, { title, body, content: hash(body), digest: hash(JSON.stringify([title, body])) });
+    notes.set(file, inspect(file, titles, selected));
   }
+  if (realpathSync(dir) !== dir) throw Error('Memory directory changed');
   return notes;
 }
 
@@ -86,7 +113,7 @@ function state() {
 // Diff the last acknowledged baseline against the latest snapshot. This also
 // heals missed events, offline edits, and reversions without an append-only log.
 function pending() {
-  const rows = db.prepare('SELECT * FROM notes WHERE base IS NOT seen ORDER BY file').all();
+  const rows = db.prepare('SELECT * FROM notes WHERE hold IS NULL AND base IS NOT seen ORDER BY file').all();
   const additions = rows.filter(r => !r.base);
   const removals = rows.filter(r => !r.seen);
   const moves = new Map();
@@ -100,31 +127,54 @@ function pending() {
   return rows.filter(r => !moved.has(r)).map(row => {
     const old = moves.get(row.file);
     const change = old ? 'renamed' : !row.base ? 'added' : !row.seen ? 'removed' : 'modified';
-    const revision = hash(JSON.stringify([dir, old?.file, row.file, old?.base ?? row.base, row.seen]));
+    const identity = [dir, old?.file, row.file, old?.base ?? row.base, row.seen];
+    // Preserve pre-upgrade revisions until the next transition. New observations
+    // invalidate an old approval even if identical bytes reappear after a hold.
+    if (old?.generation || row.generation) identity.push(old?.generation, row.generation);
+    const revision = hash(JSON.stringify(identity));
     return { change, file: row.file, from: old?.file, revision };
   });
 }
 
-function scan(action, revision, changed) {
+function scan(action, revision, changed, token) {
   return transaction(() => {
-    const { scanned, failed } = state();
+    const row = state();
+    if (action === 'watch' && (!row.enabled || row.token !== token)) return;
+    const { scanned, failed } = row;
     const first = !scanned;
     // After a failed or missed pass the next successful scan must be complete.
     if (first || failed) changed = undefined;
-    const notes = snapshot(changed);
-    const upsert = db.prepare(`INSERT INTO notes(file, seen, content) VALUES(?, ?, ?)
-      ON CONFLICT(file) DO UPDATE SET seen=excluded.seen, content=excluded.content
-      WHERE seen IS NOT excluded.seen`);
-    const missing = db.prepare('UPDATE notes SET seen=NULL, content=NULL WHERE file=?');
-    const candidates = changed ?? db.prepare('SELECT file FROM notes WHERE seen IS NOT NULL').all().map(row => row.file);
+    const selected = action === 'show' ? pending().find(r => r.revision === revision)?.file : undefined;
+    const notes = snapshot(changed, selected);
+    const upsert = db.prepare(`INSERT INTO notes(file, seen, content, generation) VALUES(?, ?, ?, ?)
+      ON CONFLICT(file) DO UPDATE SET seen=excluded.seen, content=excluded.content,
+        generation=excluded.generation, hold=NULL WHERE seen IS NOT excluded.seen`);
+    // Only already tracked files can be held. Don't record the names of new
+    // personal, excluded or unreadable notes. Leave acknowledged hashes intact.
+    const hold = db.prepare(`UPDATE notes SET hold=?, seen=NULL, content=NULL, generation=?
+      WHERE file=? AND hold IS NOT ?`);
+    const missing = db.prepare(`UPDATE notes SET seen=NULL, content=NULL, hold=NULL, generation=?
+      WHERE file=? AND (seen IS NOT NULL OR hold IS NOT NULL)`);
+    const candidates = changed ?? db.prepare('SELECT file FROM notes WHERE seen IS NOT NULL OR hold IS NOT NULL').all().map(row => row.file);
+    const confirm = [];
     for (const file of candidates) {
-      if (!notes.has(file)) missing.run(file);
+      if (notes.has(file)) continue;
+      // A worker may observe the gap between an editor unlink and replacement.
+      // Defer until a second observation. A manual full scan is itself confirmation.
+      if (action === 'watch' && hold.run('missing', randomUUID(), file, 'missing').changes) {
+        confirm.push(file);
+      } else {
+        missing.run(randomUUID(), file);
+      }
     }
-    for (const [file, note] of notes) upsert.run(file, note.digest, note.content);
+    for (const [file, note] of notes) {
+      if (note.reason) hold.run(note.reason, randomUUID(), file, note.reason);
+      else upsert.run(file, note.digest, note.content, randomUUID());
+    }
     if (first) db.exec('UPDATE notes SET base=seen, original=content');
-    db.exec('DELETE FROM notes WHERE base IS NULL AND seen IS NULL');
+    db.exec('DELETE FROM notes WHERE base IS NULL AND seen IS NULL AND hold IS NULL');
     db.prepare('UPDATE state SET scanned=?, failed=0').run(Date.now());
-    if (action === 'watch') return;
+    if (action === 'watch') return confirm;
     if (action === 'show' || action === 'ack') {
       const item = pending().find(r => r.revision === revision);
       if (!item) return { stale: true };
@@ -137,7 +187,9 @@ function scan(action, revision, changed) {
       if (item.change === 'removed') forget.run(item.file);
       else db.prepare('UPDATE notes SET base=seen, original=content WHERE file=?').run(item.file);
     }
-    return { pending: pending().length, tracked: notes.size };
+    const issues = db.prepare('SELECT file, hold AS reason FROM notes WHERE hold IS NOT NULL ORDER BY file').all();
+    return { pending: pending().length, tracked: db.prepare('SELECT count(*) AS n FROM notes WHERE seen IS NOT NULL').get().n,
+      held: issues.length, issues };
   });
 }
 
@@ -155,7 +207,8 @@ function running(row) {
 function status() {
   const row = state();
   return { enabled: !!row.enabled, running: running(row),
-    lastScan: row.scanned, scanFailed: !!row.failed, pending: pending().length };
+    lastScan: row.scanned, scanFailed: !!row.failed, pending: pending().length,
+    held: db.prepare('SELECT count(*) AS n FROM notes WHERE hold IS NOT NULL').get().n };
 }
 
 function launch(args) {
@@ -183,7 +236,7 @@ function start(hook) {
 
 function worker(token) {
   const renew = db.prepare('UPDATE state SET heartbeat=?, pid=? WHERE token=? AND enabled=1');
-  let watcher, timer, poll, tick, stopped = false;
+  let watcher, timer, poll, tick, confirmation, stopped = false;
   const dirty = new Set();
   let fullScan = true;
   let burstStart;
@@ -203,6 +256,7 @@ function worker(token) {
     if (stopped) return;
     stopped = true;
     clearInterval(poll);
+    clearTimeout(confirmation);
     clearInterval(tick);
     clearTimeout(timer);
     watcher?.close();
@@ -224,9 +278,17 @@ function worker(token) {
     withLedger(() => {
       if (!renew.run(Date.now(), process.pid, token).changes) return stop();
       try {
-        scan('watch', undefined, fullScan ? undefined : dirty);
+        const missing = scan('watch', undefined, fullScan ? undefined : dirty, token);
+        if (!missing) return stop();
         fullScan = false;
         dirty.clear();
+        if (missing.length && !confirmation) {
+          confirmation = setTimeout(() => {
+            confirmation = undefined;
+            fullScan = true;
+            reconcile();
+          }, 500);
+        }
       } catch {
         fullScan = true;
         db.exec('UPDATE state SET failed=1');
@@ -286,14 +348,27 @@ async function main() {
     CREATE TABLE IF NOT EXISTS state(enabled INTEGER DEFAULT 0, token TEXT, claimed INTEGER DEFAULT 0,
       pid INTEGER, heartbeat INTEGER DEFAULT 0, scanned INTEGER, failed INTEGER DEFAULT 0);
     INSERT INTO state(enabled) SELECT 0 WHERE NOT EXISTS(SELECT 1 FROM state);
-    CREATE TABLE IF NOT EXISTS notes(file TEXT PRIMARY KEY, base TEXT, original TEXT, seen TEXT, content TEXT);`);
+    CREATE TABLE IF NOT EXISTS notes(file TEXT PRIMARY KEY, base TEXT, original TEXT, seen TEXT, content TEXT,
+      hold TEXT, generation TEXT);`);
+  // Additive upgrade, serialized with other launchers. Never rebuild a user's queue.
+  transaction(() => {
+    const columns = db.prepare('PRAGMA table_info(notes)').all().map(row => row.name);
+    if (!columns.includes('hold')) db.exec('ALTER TABLE notes ADD COLUMN hold TEXT');
+    if (!columns.includes('generation')) db.exec('ALTER TABLE notes ADD COLUMN generation TEXT');
+  });
   if (command === 'watch') return worker(positionals[0]);
   if (command === 'resume') return void start(true);
   if (command === 'start') return emit(start(false));
   if (command === 'stop') db.exec('UPDATE state SET enabled=0');
   if (command === 'status' || command === 'stop') return emit(status());
   if (command === 'list') return emit(pending());
-  const result = scan(command, positionals[0]);
+  let result;
+  try {
+    result = scan(command, positionals[0]);
+  } catch (error) {
+    db.exec('UPDATE state SET failed=1');
+    throw error;
+  }
   if (result.stale) throw Error('Stale or unknown revision. Review the current list.');
   emit(result);
 }

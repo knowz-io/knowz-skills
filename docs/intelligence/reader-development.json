@@ -1,0 +1,607 @@
+{
+  "model": "1b0befb8bf4c51ea3ce2807543e434db091da960bcde86c615ea684b1ca1400c",
+  "totals": {
+    "paraphrase": {
+      "n": 24,
+      "pass": 19,
+      "empty": 4,
+      "unavailable": 0
+    },
+    "unanswerable": {
+      "n": 24,
+      "pass": 20,
+      "empty": 20,
+      "unavailable": 0
+    },
+    "competing": {
+      "n": 24,
+      "pass": 22,
+      "empty": 1,
+      "unavailable": 0
+    },
+    "exact": {
+      "n": 24,
+      "pass": 23,
+      "empty": 0,
+      "unavailable": 0
+    }
+  },
+  "decisions": [
+    {
+      "qid": "4b236dc050827c862cc83c32",
+      "id": "e42fb5d590e88ddda9050dfc",
+      "available": true,
+      "ms": 965
+    },
+    {
+      "qid": "30a9317e3f8cfa46d44255dc",
+      "id": "19debf4b3504d5ff1b3f4c67",
+      "available": true,
+      "ms": 425
+    },
+    {
+      "qid": "c0704b487e76bace807e1b97",
+      "id": null,
+      "available": true,
+      "ms": 418
+    },
+    {
+      "qid": "decf961b2d5f33d89642fdb2",
+      "id": "20c8a08f7af3abbb93853d42",
+      "available": true,
+      "ms": 415
+    },
+    {
+      "qid": "718ec09ebb30c12e582246df",
+      "id": "dc5b7a192b65898c7a90cb1a",
+      "available": true,
+      "ms": 453
+    },
+    {
+      "qid": "0b35db5185ecb8e3925f86f7",
+      "id": "3856e241e4a430404549bdc4",
+      "available": true,
+      "ms": 425
+    },
+    {
+      "qid": "4fcfed09f98e571391a68aa7",
+      "id": "70490cc5a5b696774420a089",
+      "available": true,
+      "ms": 461
+    },
+    {
+      "qid": "6bf29c28cd56e383b8a62746",
+      "id": "3f3f9897e93b10da14153ee6",
+      "available": true,
+      "ms": 429
+    },
+    {
+      "qid": "199fc83969e81cc820847f03",
+      "id": "8e280eab3a51c0dfd6daa4c8",
+      "available": true,
+      "ms": 426
+    },
+    {
+      "qid": "94a34f6ea99f682fc62674ff",
+      "id": "4b36eb0867532bfaf1a26ba7",
+      "available": true,
+      "ms": 422
+    },
+    {
+      "qid": "ccad3496197fa2b1c83e2422",
+      "id": "04e3de8845fcf51d5477738d",
+      "available": true,
+      "ms": 430
+    },
+    {
+      "qid": "f13f6a3446a749ec8152b7c9",
+      "id": "f8d5e15cbf3f1b4fb16c4e52",
+      "available": true,
+      "ms": 459
+    },
+    {
+      "qid": "bff9a8cbee0e48eb3dcd2d1d",
+      "id": "573cc2ec565e2c3a05708d01",
+      "available": true,
+      "ms": 429
+    },
+    {
+      "qid": "7039490e47dfd24e9c030e2e",
+      "id": null,
+      "available": true,
+      "ms": 426
+    },
+    {
+      "qid": "79a85731ad08d26e549c6631",
+      "id": "5152c8a57318073884bf19e3",
+      "available": true,
+      "ms": 448
+    },
+    {
+      "qid": "5ccf9ef6d41abc81a5c25670",
+      "id": "8ac875378001fd78b471ccb1",
+      "available": true,
+      "ms": 434
+    },
+    {
+      "qid": "826f2502c1025774e2c686c7",
+      "id": "040c177e600bf1050e4fcec3",
+      "available": true,
+      "ms": 406
+    },
+    {
+      "qid": "fb0009d07a7ae0328bb7f1a3",
+      "id": null,
+      "available": true,
+      "ms": 430
+    },
+    {
+      "qid": "4054bd8a072b796078c672dd",
+      "id": null,
+      "available": true,
+      "ms": 420
+    },
+    {
+      "qid": "2b711bd28e35589066c90c91",
+      "id": null,
+      "available": true,
+      "ms": 420
+    },
+    {
+      "qid": "b8f1fdb8b2a5f4a2b7b84ff4",
+      "id": "82b19d3d4ecf764f40647b19",
+      "available": true,
+      "ms": 412
+    },
+    {
+      "qid": "cd9d02ffecffab4635b276e8",
+      "id": null,
+      "available": true,
+      "ms": 410
+    },
+    {
+      "qid": "6dbd114b9d5498ecada0f3f1",
+      "id": "f33fc85682aeb16369751c08",
+      "available": true,
+      "ms": 446
+    },
+    {
+      "qid": "2da29a1b68bc1f32ed241638",
+      "id": "7af141d23bed29078426c202",
+      "available": true,
+      "ms": 443
+    },
+    {
+      "qid": "51e8d245dd90b034fa8a30c9",
+      "id": null,
+      "available": true,
+      "ms": 414
+    },
+    {
+      "qid": "676a3bd72930c5dd70a0efcc",
+      "id": "1e87fea92f27bc96967a0e71",
+      "available": true,
+      "ms": 415
+    },
+    {
+      "qid": "56ac37660ae66d6785f97c99",
+      "id": "40306ecb8e3011b8c876d20c",
+      "available": true,
+      "ms": 413
+    },
+    {
+      "qid": "d6976b8dbd8fd5664e33f048",
+      "id": null,
+      "available": true,
+      "ms": 402
+    },
+    {
+      "qid": "4d536d3c04f4eb1f7d072dd5",
+      "id": "0c0d5a3cbba2dbe33b3317ff",
+      "available": true,
+      "ms": 413
+    },
+    {
+      "qid": "e2de875b4031746fce22472f",
+      "id": "57857ee4dea2e2cf20889b09",
+      "available": true,
+      "ms": 410
+    },
+    {
+      "qid": "1364bde63a1595be0106b837",
+      "id": "fa7248a3bbf4ada66e095ff3",
+      "available": true,
+      "ms": 407
+    },
+    {
+      "qid": "4bb3578a22bb65fd2ffef40e",
+      "id": "4765c2a1e72c5174849cc01d",
+      "available": true,
+      "ms": 446
+    },
+    {
+      "qid": "ca754086989c9251aaecdb1b",
+      "id": null,
+      "available": true,
+      "ms": 417
+    },
+    {
+      "qid": "5ad7295af362790ab8da9ce0",
+      "id": "7ab510efaeebab35b9a494d9",
+      "available": true,
+      "ms": 448
+    },
+    {
+      "qid": "9ab9081247b5d52803bd9e0a",
+      "id": "6ab0ded020660e709c3175a8",
+      "available": true,
+      "ms": 427
+    },
+    {
+      "qid": "f3e262aaa4120a1bdcbd65f7",
+      "id": "b9a9fc26996c9755f05a68ef",
+      "available": true,
+      "ms": 457
+    },
+    {
+      "qid": "32b52318b3ffac816acea7b9",
+      "id": "0bff8c3bcbda6b31293e044d",
+      "available": true,
+      "ms": 455
+    },
+    {
+      "qid": "df3b2a609dfa6ec1ba3ce426",
+      "id": "1f54151ef8bde43e804076cf",
+      "available": true,
+      "ms": 447
+    },
+    {
+      "qid": "258eaa578ee1c8a3615cd7e5",
+      "id": "58db616f1bfead4f2c7aa9e8",
+      "available": true,
+      "ms": 424
+    },
+    {
+      "qid": "390c8a4ae687d12908d72a7d",
+      "id": "4ffab1a496e70f603590c8f7",
+      "available": true,
+      "ms": 435
+    },
+    {
+      "qid": "c99fe9753f14f7cc7a007d1e",
+      "id": null,
+      "available": true,
+      "ms": 418
+    },
+    {
+      "qid": "b021797a6712f1e8f0d01d6c",
+      "id": null,
+      "available": true,
+      "ms": 416
+    },
+    {
+      "qid": "561a9efa0e6c6f7e74a84d0f",
+      "id": null,
+      "available": true,
+      "ms": 415
+    },
+    {
+      "qid": "3b440f06cbbee1a36ea08366",
+      "id": "428995bf31ab0672a8c412a5",
+      "available": true,
+      "ms": 428
+    },
+    {
+      "qid": "bed2923db8e641ab63eb983e",
+      "id": "1868d1343bdd93dffa634c2e",
+      "available": true,
+      "ms": 472
+    },
+    {
+      "qid": "91130c346379f2c970f12df0",
+      "id": "30761cf704f822faa8d017c8",
+      "available": true,
+      "ms": 432
+    },
+    {
+      "qid": "eafad28aa7333a2b77e02c6a",
+      "id": "2dc190bf887daebb60804cf8",
+      "available": true,
+      "ms": 423
+    },
+    {
+      "qid": "5c558ff35dede643e410cf61",
+      "id": null,
+      "available": true,
+      "ms": 430
+    },
+    {
+      "qid": "2a4ee85c0689d87f6cc54e7c",
+      "id": "e5320d4466fd58e64819bed0",
+      "available": true,
+      "ms": 453
+    },
+    {
+      "qid": "8adf95a21ce15255d52043e3",
+      "id": null,
+      "available": true,
+      "ms": 424
+    },
+    {
+      "qid": "1bdbcbb46e92be90000cced5",
+      "id": "91d4b72e1c36c04f66e82776",
+      "available": true,
+      "ms": 429
+    },
+    {
+      "qid": "7164b5862fad01d87426d70a",
+      "id": "668df4d835c4afe54ede5a12",
+      "available": true,
+      "ms": 470
+    },
+    {
+      "qid": "f5036ad09a6cdbfb855a6415",
+      "id": "6c9009a72d6b48caaf3d8b67",
+      "available": true,
+      "ms": 450
+    },
+    {
+      "qid": "7aa9aae1a9f4c3300b9efb1b",
+      "id": "ff809abe72641b9c8609aaad",
+      "available": true,
+      "ms": 433
+    },
+    {
+      "qid": "f55599558fa2ce846b22ebbc",
+      "id": null,
+      "available": true,
+      "ms": 423
+    },
+    {
+      "qid": "ee989e204a4f485a08fc75d6",
+      "id": "0458308627b86e024fa11d9d",
+      "available": true,
+      "ms": 451
+    },
+    {
+      "qid": "147ecd9094ce9a2ab81a3909",
+      "id": null,
+      "available": true,
+      "ms": 426
+    },
+    {
+      "qid": "85c4f767fa3e8a6db2530459",
+      "id": "607eee82493d83f35fd71500",
+      "available": true,
+      "ms": 424
+    },
+    {
+      "qid": "24e828bbef29b27ca4164a71",
+      "id": "144b357b6f25ac16da31f28a",
+      "available": true,
+      "ms": 442
+    },
+    {
+      "qid": "ad54556abaf1234e2cb6b914",
+      "id": null,
+      "available": true,
+      "ms": 402
+    },
+    {
+      "qid": "50f5b0c9363d6f79eac07568",
+      "id": "99b27141261a746130b598b3",
+      "available": true,
+      "ms": 465
+    },
+    {
+      "qid": "964b84fdd2ee9ef40928935f",
+      "id": "d1db278dd90fc1b35ff478e7",
+      "available": true,
+      "ms": 456
+    },
+    {
+      "qid": "af92dd6fe1dc293b3aba0756",
+      "id": "c52e53b8f7a5e0027c4f0d99",
+      "available": true,
+      "ms": 423
+    },
+    {
+      "qid": "ef6c7c67c533d1b72ffb1418",
+      "id": null,
+      "available": true,
+      "ms": 430
+    },
+    {
+      "qid": "1a808ddd8ccc71bda225cba1",
+      "id": null,
+      "available": true,
+      "ms": 424
+    },
+    {
+      "qid": "f5fd1fb71d83b4717c9ad67b",
+      "id": "4974d32b97ecc16c37c720b1",
+      "available": true,
+      "ms": 424
+    },
+    {
+      "qid": "e7111aa1cd1c445d7f21429e",
+      "id": "74467974fd2ba7ef79d9ccd0",
+      "available": true,
+      "ms": 450
+    },
+    {
+      "qid": "d1da3fecd87b9997b5a7c7e6",
+      "id": "06b99818e7e5e92d94630849",
+      "available": true,
+      "ms": 456
+    },
+    {
+      "qid": "485ecae75620519deba7a68b",
+      "id": null,
+      "available": true,
+      "ms": 417
+    },
+    {
+      "qid": "883a962171589a30d9f04e31",
+      "id": "d813871b392ae8e9cbdc481b",
+      "available": true,
+      "ms": 429
+    },
+    {
+      "qid": "66e2babdddf914a7c371e313",
+      "id": null,
+      "available": true,
+      "ms": 398
+    },
+    {
+      "qid": "c0c2b9dd2ec7e84e869230f5",
+      "id": null,
+      "available": true,
+      "ms": 422
+    },
+    {
+      "qid": "55984c33a550d52263ba3b09",
+      "id": "942a86a5b0c384a81d285005",
+      "available": true,
+      "ms": 427
+    },
+    {
+      "qid": "6f54d205d39f55cff40dfb32",
+      "id": "456e1bf96e0a9f97806f613f",
+      "available": true,
+      "ms": 450
+    },
+    {
+      "qid": "c9fd62916c97d00df8ce71de",
+      "id": "b5669d6ab93354538a1eee66",
+      "available": true,
+      "ms": 454
+    },
+    {
+      "qid": "74d3251a05f562a2d7db3d8f",
+      "id": null,
+      "available": true,
+      "ms": 422
+    },
+    {
+      "qid": "f93de4be076ea9393eb102d2",
+      "id": "91d4b72e1c36c04f66e82776",
+      "available": true,
+      "ms": 427
+    },
+    {
+      "qid": "f7de4fd4fa7cb1b29a46d390",
+      "id": "942a86a5b0c384a81d285005",
+      "available": true,
+      "ms": 429
+    },
+    {
+      "qid": "e8af7049dac1a83367a56e93",
+      "id": "3dacd16b23090077cf6ad873",
+      "available": true,
+      "ms": 416
+    },
+    {
+      "qid": "50d7299b69e56147d110dae5",
+      "id": "c9d02010a5964d0aaee440c9",
+      "available": true,
+      "ms": 422
+    },
+    {
+      "qid": "ad35267e1d70afd03b187499",
+      "id": "7ca37280f127ba4e2555c309",
+      "available": true,
+      "ms": 445
+    },
+    {
+      "qid": "61e5965ed07e04938baec687",
+      "id": "53509346f8660c05472aabcc",
+      "available": true,
+      "ms": 412
+    },
+    {
+      "qid": "981f64b1758637f4fcc66af3",
+      "id": "1e496d1e7ab9e59c41b2d067",
+      "available": true,
+      "ms": 444
+    },
+    {
+      "qid": "d61c433fe7441d755ac167fa",
+      "id": "88498c31a402e4bf50ce85ec",
+      "available": true,
+      "ms": 454
+    },
+    {
+      "qid": "12969f1596218a4bd161f2fa",
+      "id": null,
+      "available": true,
+      "ms": 415
+    },
+    {
+      "qid": "4ac77c8178db15131e8cc2a2",
+      "id": "ea9eeb28b28eada1d1bd26dd",
+      "available": true,
+      "ms": 419
+    },
+    {
+      "qid": "033cbc79791a50bbaf45f559",
+      "id": "fe98fbd067567ce12d71159f",
+      "available": true,
+      "ms": 417
+    },
+    {
+      "qid": "55b7f9a45103a95648fcc850",
+      "id": "1915c425629ca73a7dae367c",
+      "available": true,
+      "ms": 449
+    },
+    {
+      "qid": "df415b1f9158a5279115d5b6",
+      "id": "796c7437e98dc5a2dfab99eb",
+      "available": true,
+      "ms": 446
+    },
+    {
+      "qid": "dba8b3a4ce86e2bfd31f4e75",
+      "id": "040c177e600bf1050e4fcec3",
+      "available": true,
+      "ms": 412
+    },
+    {
+      "qid": "14e8f1cac56f5709184b8a39",
+      "id": "56479b5c8710fac3cf7942ee",
+      "available": true,
+      "ms": 414
+    },
+    {
+      "qid": "df1a69fd0a4d51ca84df7ffb",
+      "id": null,
+      "available": true,
+      "ms": 414
+    },
+    {
+      "qid": "f2129c306262eb8163c3c9bd",
+      "id": "1537ae58d5268d712afee7a9",
+      "available": true,
+      "ms": 444
+    },
+    {
+      "qid": "a88d86e0ae9c6bbe4b309c48",
+      "id": "ae2afc98f090f41843e1df5c",
+      "available": true,
+      "ms": 452
+    },
+    {
+      "qid": "51589ada1f305a87771f9458",
+      "id": "f9c76c2ff8e4704742391b3b",
+      "available": true,
+      "ms": 409
+    },
+    {
+      "qid": "8df8d31e11e15d5ff3d0eb71",
+      "id": "457fd80f059949c3afe5e2c2",
+      "available": true,
+      "ms": 416
+    }
+  ]
+}

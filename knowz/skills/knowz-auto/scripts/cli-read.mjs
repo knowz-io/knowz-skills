@@ -2,7 +2,8 @@
 import { spawn } from 'node:child_process';
 
 const maxBytes = 256 * 1024;
-export function runCli(args, deadline, decode, cwd) {
+export function runCli(args, deadline, decode, cwd, signal) {
+  if (signal?.aborted) return Promise.resolve({ status: 'cancelled', hits: [] });
   if (performance.now() >= deadline) return Promise.resolve({ status: 'timeout', hits: [] });
   return new Promise((resolve) => {
     const group = process.platform !== 'win32';
@@ -10,7 +11,13 @@ export function runCli(args, deadline, decode, cwd) {
     const chunks = [];
     let bytes = 0;
     const timer = setTimeout(() => stop('timeout'), Math.max(1, deadline - performance.now()));
+    let stopped = false;
+    const cancel = () => stop('cancelled');
+    signal?.addEventListener('abort', cancel, { once: true });
     function stop(status) {
+      if (stopped) return;
+      stopped = true;
+      signal?.removeEventListener('abort', cancel);
       clearTimeout(timer);
       child.stdout.destroy();
       if (child.pid) {
@@ -29,6 +36,9 @@ export function runCli(args, deadline, decode, cwd) {
     child.stdout.on('error', () => stop('failed'));
     child.on('error', () => stop('unavailable'));
     child.on('close', code => {
+      if (stopped) return;
+      stopped = true;
+      signal?.removeEventListener('abort', cancel);
       clearTimeout(timer);
       if (code !== 0) return resolve({ status: code === 3 ? 'auth' : 'failed', hits: [] });
       try {

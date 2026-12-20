@@ -1,0 +1,8531 @@
+{
+  "sha256": "cb9a9e0aa57b5307904f98337e76636eec2ce97a08fbeba21a7d59493496fa58",
+  "trials": {
+    "batch-claude-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 4170,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14260,
+        "cached": 4975,
+        "output": 467,
+        "cost": 0.0423035,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        0,
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        0,
+        1,
+        2,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        null
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1276,
+        1349,
+        1142,
+        1169,
+        1304,
+        1300,
+        1173,
+        1203,
+        315,
+        1201,
+        1203,
+        1194,
+        1240,
+        1113,
+        1218,
+        656,
+        1128,
+        1231
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "seal"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "asset-link",
+          "home",
+          "proof",
+          "guest"
+        ],
+        [
+          "socket",
+          "uncertain",
+          "pulse",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void",
+          "blackout"
+        ],
+        [
+          "asset-link",
+          "rotate",
+          "dpi",
+          "home"
+        ],
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "submit-key",
+          "proof"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "q-life",
+          "void"
+        ],
+        [
+          "cancel",
+          "void",
+          "q-life",
+          "route"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "cancel",
+          "isolate"
+        ],
+        [
+          "depth",
+          "cancel",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "printed",
+          "stock",
+          "isolate",
+          "cancel"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "printed",
+          "cancel"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "copy"
+        ]
+      ]
+    },
+    "batch-claude-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 5487,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14385,
+        "cached": 4975,
+        "output": 766,
+        "cost": 0.0457935,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        null,
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        null,
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1197,
+        1163,
+        1221,
+        1240,
+        1137,
+        1287,
+        1327,
+        1110,
+        541,
+        1222,
+        1174,
+        1186,
+        1296,
+        1133,
+        1277,
+        1174,
+        627,
+        1177,
+        1287
+      ],
+      "candidates": [
+        [
+          "guest",
+          "pulse",
+          "uncertain",
+          "cancel"
+        ],
+        [
+          "socket",
+          "cancel",
+          "wave",
+          "rotate"
+        ],
+        [
+          "asset-link",
+          "home",
+          "event-seen",
+          "dpi"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "socket",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "printed",
+          "seal"
+        ],
+        [
+          "isolate",
+          "rotate",
+          "route",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "asset-link",
+          "guest",
+          "void"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "depth",
+          "quota"
+        ],
+        [
+          "copy",
+          "void",
+          "printed",
+          "blackout"
+        ],
+        [
+          "asset-link",
+          "home",
+          "wave",
+          "pulse"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "blackout"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout",
+          "seal"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "seal",
+          "copy"
+        ]
+      ]
+    },
+    "batch-claude-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 4600,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13496,
+        "cached": 4975,
+        "output": 602,
+        "cost": 0.0405975,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        null,
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1254,
+        1259,
+        1221,
+        293,
+        1120,
+        1179,
+        324,
+        364,
+        1217,
+        1299,
+        1216,
+        897,
+        1264,
+        1232,
+        1155,
+        646,
+        1277,
+        1182,
+        1246,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "stock",
+          "isolate",
+          "home"
+        ],
+        [
+          "guest",
+          "rotate",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "asset-link",
+          "logs",
+          "cancel"
+        ],
+        [
+          "cancel",
+          "route",
+          "void",
+          "depth"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "asset-link",
+          "copy",
+          "stock",
+          "event-seen"
+        ],
+        [
+          "wave",
+          "rotate",
+          "blackout",
+          "isolate"
+        ],
+        [
+          "quota",
+          "depth",
+          "socket",
+          "void"
+        ],
+        [
+          "wave",
+          "home",
+          "blackout"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "home",
+          "uncertain",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen",
+          "copy"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "q-life",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "socket",
+          "pulse"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "batch-claude-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 3065,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14379,
+        "cached": 4975,
+        "output": 378,
+        "cost": 0.0418895,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1255,
+        1245,
+        871,
+        1172,
+        1110,
+        312,
+        1264,
+        1249,
+        1287,
+        1139,
+        1268,
+        1264,
+        1183,
+        1179,
+        1227,
+        1209,
+        1249,
+        1281,
+        937,
+        1180
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "route"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "proof",
+          "copy"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "depth",
+          "quota",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "seal"
+        ],
+        [
+          "isolate",
+          "event-seen",
+          "pulse",
+          "guest"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "isolate",
+          "logs",
+          "stock"
+        ],
+        [
+          "pulse",
+          "socket",
+          "submit-key",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "printed",
+          "asset-link",
+          "rotate"
+        ],
+        [
+          "socket",
+          "void",
+          "cancel",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "uncertain",
+          "quota",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "isolate",
+          "blackout",
+          "pulse"
+        ],
+        [
+          "proof",
+          "rotate",
+          "quota"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "quota"
+        ]
+      ]
+    },
+    "batch-claude-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 4596,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13451,
+        "cached": 4975,
+        "output": 580,
+        "cost": 0.040197500000000004,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        null,
+        null,
+        null
+      ],
+      "sizes": [
+        1250,
+        946,
+        1245,
+        1206,
+        272,
+        1289,
+        1264,
+        1193,
+        1264,
+        278,
+        1103,
+        1258,
+        342,
+        1235,
+        1184,
+        1245,
+        926,
+        364,
+        1211,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "event-seen",
+          "void",
+          "guest"
+        ],
+        [
+          "void",
+          "seal",
+          "socket"
+        ],
+        [
+          "blackout",
+          "seal",
+          "route",
+          "submit-key"
+        ],
+        [
+          "cancel",
+          "void",
+          "printed",
+          "proof"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "uncertain",
+          "asset-link"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "home"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "depth",
+          "asset-link",
+          "home"
+        ],
+        [
+          "logs",
+          "proof",
+          "rotate",
+          "stock"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "submit-key"
+        ],
+        [
+          "seal",
+          "printed",
+          "proof",
+          "asset-link"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "socket"
+        ],
+        [
+          "void",
+          "cancel",
+          "rotate"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "q-life",
+          "void"
+        ],
+        [
+          "isolate",
+          "stock",
+          "route",
+          "printed"
+        ]
+      ]
+    },
+    "batch-codex-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 6140,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 19048,
+        "cached": 13312,
+        "output": 180,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        0,
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        0,
+        1,
+        2,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        null
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1276,
+        1349,
+        1142,
+        1169,
+        1304,
+        1300,
+        1173,
+        1203,
+        315,
+        1201,
+        1203,
+        1194,
+        1240,
+        1113,
+        1218,
+        656,
+        1128,
+        1231
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "seal"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "asset-link",
+          "home",
+          "proof",
+          "guest"
+        ],
+        [
+          "socket",
+          "uncertain",
+          "pulse",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void",
+          "blackout"
+        ],
+        [
+          "asset-link",
+          "rotate",
+          "dpi",
+          "home"
+        ],
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "submit-key",
+          "proof"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "q-life",
+          "void"
+        ],
+        [
+          "cancel",
+          "void",
+          "q-life",
+          "route"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "cancel",
+          "isolate"
+        ],
+        [
+          "depth",
+          "cancel",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "printed",
+          "stock",
+          "isolate",
+          "cancel"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "printed",
+          "cancel"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "copy"
+        ]
+      ]
+    },
+    "batch-codex-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 5765,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 19064,
+        "cached": 13312,
+        "output": 190,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        null,
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        null,
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1197,
+        1163,
+        1221,
+        1240,
+        1137,
+        1287,
+        1327,
+        1110,
+        541,
+        1222,
+        1174,
+        1186,
+        1296,
+        1133,
+        1277,
+        1174,
+        627,
+        1177,
+        1287
+      ],
+      "candidates": [
+        [
+          "guest",
+          "pulse",
+          "uncertain",
+          "cancel"
+        ],
+        [
+          "socket",
+          "cancel",
+          "wave",
+          "rotate"
+        ],
+        [
+          "asset-link",
+          "home",
+          "event-seen",
+          "dpi"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "socket",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "printed",
+          "seal"
+        ],
+        [
+          "isolate",
+          "rotate",
+          "route",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "asset-link",
+          "guest",
+          "void"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "depth",
+          "quota"
+        ],
+        [
+          "copy",
+          "void",
+          "printed",
+          "blackout"
+        ],
+        [
+          "asset-link",
+          "home",
+          "wave",
+          "pulse"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "blackout"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout",
+          "seal"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "seal",
+          "copy"
+        ]
+      ]
+    },
+    "batch-codex-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 5736,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18607,
+        "cached": 13312,
+        "output": 185,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        null,
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1254,
+        1259,
+        1221,
+        293,
+        1120,
+        1179,
+        324,
+        364,
+        1217,
+        1299,
+        1216,
+        897,
+        1264,
+        1232,
+        1155,
+        646,
+        1277,
+        1182,
+        1246,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "stock",
+          "isolate",
+          "home"
+        ],
+        [
+          "guest",
+          "rotate",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "asset-link",
+          "logs",
+          "cancel"
+        ],
+        [
+          "cancel",
+          "route",
+          "void",
+          "depth"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "asset-link",
+          "copy",
+          "stock",
+          "event-seen"
+        ],
+        [
+          "wave",
+          "rotate",
+          "blackout",
+          "isolate"
+        ],
+        [
+          "quota",
+          "depth",
+          "socket",
+          "void"
+        ],
+        [
+          "wave",
+          "home",
+          "blackout"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "home",
+          "uncertain",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen",
+          "copy"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "q-life",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "socket",
+          "pulse"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "batch-codex-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 4953,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 19018,
+        "cached": 13312,
+        "output": 137,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1255,
+        1245,
+        871,
+        1172,
+        1110,
+        312,
+        1264,
+        1249,
+        1287,
+        1139,
+        1268,
+        1264,
+        1183,
+        1179,
+        1227,
+        1209,
+        1249,
+        1281,
+        937,
+        1180
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "route"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "proof",
+          "copy"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "depth",
+          "quota",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "asset-link",
+          "cancel"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "seal"
+        ],
+        [
+          "isolate",
+          "event-seen",
+          "pulse",
+          "guest"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "isolate",
+          "logs",
+          "stock"
+        ],
+        [
+          "pulse",
+          "socket",
+          "submit-key",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "printed",
+          "asset-link",
+          "rotate"
+        ],
+        [
+          "socket",
+          "void",
+          "cancel",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "uncertain",
+          "quota",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "isolate",
+          "blackout",
+          "pulse"
+        ],
+        [
+          "proof",
+          "rotate",
+          "quota"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "quota"
+        ]
+      ]
+    },
+    "batch-codex-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 9198,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18511,
+        "cached": 13312,
+        "output": 370,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        null,
+        null,
+        null
+      ],
+      "sizes": [
+        1250,
+        946,
+        1245,
+        1206,
+        272,
+        1289,
+        1264,
+        1193,
+        1264,
+        278,
+        1103,
+        1258,
+        342,
+        1235,
+        1184,
+        1245,
+        926,
+        364,
+        1211,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "event-seen",
+          "void",
+          "guest"
+        ],
+        [
+          "void",
+          "seal",
+          "socket"
+        ],
+        [
+          "blackout",
+          "seal",
+          "route",
+          "submit-key"
+        ],
+        [
+          "cancel",
+          "void",
+          "printed",
+          "proof"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "uncertain",
+          "asset-link"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "home"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "depth",
+          "asset-link",
+          "home"
+        ],
+        [
+          "logs",
+          "proof",
+          "rotate",
+          "stock"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "submit-key"
+        ],
+        [
+          "seal",
+          "printed",
+          "proof",
+          "asset-link"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "socket"
+        ],
+        [
+          "void",
+          "cancel",
+          "rotate"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "q-life",
+          "void"
+        ],
+        [
+          "isolate",
+          "stock",
+          "route",
+          "printed"
+        ]
+      ]
+    },
+    "compile-codex": {
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 15570,
+        "cached": 11264,
+        "output": 2188,
+        "commands": 0
+      },
+      "ms": 46114,
+      "result": [
+        [
+          1,
+          "unclaimed print job spool queue pending label work broker backlog waiting request STALE expiry",
+          "18 hours acceptance expiry disconnected depot timer continues device claim stops countdown terminal STALE console",
+          "phrases"
+        ],
+        [
+          2,
+          "signed artwork URL render link asset ticket label image download address temporary gateway access",
+          "six minutes renew job service existing claim same job queue position unchanged no additional copy",
+          [
+            "How long does a signed artwork URL last",
+            "Renew expired render link using existing claim",
+            "Does renewing artwork change the queue position",
+            "Get a fresh download link for waiting artwork",
+            "Replace an expired label link without printing twice"
+          ]
+        ],
+        [
+          3,
+          "Request-Token submission idempotency deduplication POST jobs repeated creation request duplicate retry depot token",
+          "required token 36 hours per depot identical payload original job ID changed payload HTTP 409",
+          [
+            "How long are Request-Token values remembered per depot",
+            "POST jobs retry returns original job ID",
+            "Changed submission payload with existing token returns 409",
+            "What happens when I submit the same job twice",
+            "Retry creating a job without making another one"
+          ]
+        ],
+        [
+          4,
+          "carrier webhook replay filter event UUID dedupe duplicate notification callback shipment update ingress seen set",
+          "72 hours carrier account event UUID composite key duplicate 204 no transition tracking number unsuitable",
+          [
+            "How long should carrier webhook dedupe entries persist",
+            "What key identifies a duplicate carrier event",
+            "Duplicate carrier webhook returns 204 without state changes",
+            "Ignore repeated shipping updates without losing legitimate updates",
+            "Why can one tracking number have several notifications"
+          ]
+        ],
+        [
+          5,
+          "Make Copy reprint lineage parent_job duplicate physical label additional sticker shipment tracking job ancestry",
+          "fresh job ID parent_job references source same tracking number floor lead or higher permission",
+          [
+            "How does Make Copy populate parent_job field",
+            "Does reprinting preserve the original tracking number",
+            "Which role can create a reprint job",
+            "Print another physical label for the same shipment",
+            "Who can make an extra shipping sticker"
+          ]
+        ],
+        [
+          6,
+          "Void Postage refund carrier credit shipping charge cancellation postage dispute acceptance scan supervisor",
+          "supervisor first carrier acceptance scan cutoff reject afterward carrier dispute credit request separate settlement",
+          [
+            "When does Void Postage stop being available",
+            "Who handles disputes after the carrier acceptance scan",
+            "Does successful postage void settle the credit immediately",
+            "Cancel a shipping charge before carrier acceptance",
+            "Can a supervisor request money back for postage"
+          ]
+        ],
+        [
+          7,
+          "Stop Job print cancellation spool abort queued label output halt gateway device operator claim",
+          "queued work cancellable until gateway claim afterward halt device output postage remains unaffected by stopping",
+          [
+            "Can Stop Job cancel a claimed print job",
+            "When does the print cancellation window close",
+            "Does stopping print output also void postage",
+            "Stop a label before the printer takes it",
+            "How to stop printing after work reaches printer"
+          ]
+        ],
+        [
+          8,
+          "automatic printer failover rerouting lane fallback device failure alternate printer reassignment unclaimed queued work",
+          "only unclaimed jobs same lane matching stock code resolution otherwise queued work lane alert opens",
+          [
+            "Which queued jobs qualify for automatic printer failover",
+            "What stock and resolution must replacement printers match",
+            "What happens when no compatible lane printer exists",
+            "Move waiting labels when a printer breaks",
+            "Can waiting work move to a different lane"
+          ]
+        ],
+        [
+          9,
+          "Gap Learn stock calibration roll change label media paper gap sensing printer lid panel",
+          "different stock code requires calibration closed lid two blank labels READY same stock replacement skips",
+          [
+            "When is Gap Learn required after roll replacement",
+            "How many blank labels feed during Gap Learn",
+            "What panel status confirms stock calibration is complete",
+            "Change label paper and teach the printer spacing",
+            "Do identical replacement rolls need recalibration every time"
+          ]
+        ],
+        [
+          10,
+          "native template resolution dpi BAD_DENSITY renderer print density artwork dots layout publication scaling",
+          "publication accepts 203 300 dpi only other resolutions rejected BAD_DENSITY no silent template rescaling",
+          [
+            "Which native resolutions are accepted at template publication",
+            "When does the renderer return BAD_DENSITY during publication",
+            "Does the renderer automatically resize unsupported resolution templates",
+            "What print quality settings are allowed for artwork",
+            "Will the system resize an unsupported label design"
+          ]
+        ],
+        [
+          11,
+          "gateway liveness heartbeat Fleet View depot connection availability online offline status missed health beats",
+          "15 seconds heartbeat four consecutive misses offline one good beat clears gateway status excludes printers",
+          [
+            "How often does a depot gateway send heartbeats",
+            "How many missed heartbeats mark a gateway offline",
+            "Does Fleet View liveness describe attached printer health",
+            "When does the depot connection show as disconnected",
+            "How quickly can the gateway show online again"
+          ]
+        ],
+        [
+          12,
+          "gateway client certificate rollover mTLS rotation authentication credential replacement old new certificate overlap",
+          "12 hours overlap starts first replacement authentication both certificates accepted explicit security revocation immediate old cutoff",
+          [
+            "When does the certificate rollover overlap period start",
+            "How long do both gateway certificates remain valid",
+            "Does explicit revocation override the certificate overlap period",
+            "How long can old and new credentials coexist",
+            "Can the old access credential be disabled immediately"
+          ]
+        ],
+        [
+          13,
+          "control WebSocket reconnection reconnect socket jitter exponential backoff gateway connection handshake retry delay",
+          "one second initial delay doubles 32 seconds ceiling add random 250 milliseconds maximum afterward handshake resets",
+          [
+            "What is the gateway WebSocket reconnect backoff ceiling",
+            "Is socket reconnect jitter added before or after capping",
+            "What resets exponential backoff for control connections",
+            "How often does the gateway try reconnecting",
+            "How long can the box wait between retries"
+          ]
+        ],
+        [
+          14,
+          "dispatch release freeze deployment change window peak production server releases weekday depot local time",
+          "16:00 20:00 weekdays local depot time server releases frozen incident commander emergency active severity-one exception",
+          [
+            "What local hours are covered by dispatch freeze",
+            "Who can authorize a severity-one emergency server release",
+            "Does dispatch release freeze cover gateway firmware updates",
+            "When are dispatch software updates blocked on weekdays",
+            "Can an urgent fix go out during peak hours"
+          ]
+        ],
+        [
+          15,
+          "gateway firmware canary rollout first wave staged upgrade regional deployment gateways reboot expansion pause",
+          "5 percent regional gateways 45 minutes observation pause expansion above 2 percent upgraded gateways unexpected reboots",
+          [
+            "What percentage of gateways enter the firmware canary",
+            "How long must firmware canary observation last",
+            "What unexpected reboot rate pauses firmware rollout expansion",
+            "How many boxes get the first software update",
+            "When should we stop updating more devices"
+          ]
+        ],
+        [
+          16,
+          "diagnostic bundle log scrubbing redaction support export gateway troubleshooting logs private recipient data labels",
+          "before upload remove recipient names street addresses rendered images retain job IDs last four tracking characters",
+          [
+            "What data must diagnostic bundles redact before upload",
+            "Which tracking number characters survive diagnostic log scrubbing",
+            "Are job IDs retained in gateway support exports",
+            "Remove customer names and addresses from troubleshooting files",
+            "Are shipping label pictures included in support uploads"
+          ]
+        ],
+        [
+          17,
+          "lane queue backpressure LANE_FULL high water mark pending job backlog capacity intake congestion admission",
+          "800 pending jobs stops intake below 600 resumes LANE_FULL rejection no scheduled retry time",
+          [
+            "At what pending count does lane backpressure activate",
+            "When does LANE_FULL stop blocking new work",
+            "Does lane queue rejection include scheduled retry timing",
+            "How many waiting jobs fill a printing lane",
+            "How far must the backlog shrink before accepting work"
+          ]
+        ],
+        [
+          18,
+          "tenant submission quota request limit API throttle rate limiting job creation tenant depots Retry-After",
+          "120 requests per tenant fixed UTC minute across depots excess HTTP 429 seconds until next minute",
+          [
+            "What is the tenant job creation request limit",
+            "Is submission quota shared across all tenant depots",
+            "How is Retry-After calculated for HTTP 429 responses",
+            "How many jobs can one customer submit each minute",
+            "When can customers send more requests after limiting"
+          ]
+        ],
+        [
+          19,
+          "Close Manifest LOAD_INCOMPLETE manifest closing dock scan shipment load completion dispatch checklist console",
+          "every listed shipment needs dock scan or explicit removal printed labels insufficient missing scans LOAD_INCOMPLETE",
+          [
+            "What checks run when closing a shipment manifest",
+            "Can printed labels satisfy manifest dock scan requirements",
+            "How are missing scans shown under LOAD_INCOMPLETE",
+            "Why cannot I finish closing this truck load",
+            "Can a shipment be removed instead of scanned"
+          ]
+        ],
+        [
+          20,
+          "delivery photo POD proof-of-delivery picture image evidence retention expiry storage carrier delivery record",
+          "30 days after carrier recorded delivery automatic deletion fetching exporting no extension delivery event remains",
+          [
+            "When are proof-of-delivery photos automatically deleted from Linebird",
+            "Does exporting a POD photo extend its retention",
+            "Does photo expiry remove the underlying delivery event",
+            "How long are delivered parcel pictures kept",
+            "Will downloading a delivery picture keep it longer"
+          ]
+        ],
+        [
+          21,
+          "PRINTED print completion exit sensor finished physical output printer buffer label acknowledgment status success",
+          "last label passes exit sensor printer reports PRINTED buffer write insufficient parcel label application unverified",
+          [
+            "What device report transitions a job to PRINTED",
+            "Does PRINTED require the final label exit sensor",
+            "Does printer buffer acceptance count as completed printing",
+            "How do we know the last label came out",
+            "Does printed mean the sticker is attached to parcel"
+          ]
+        ],
+        [
+          22,
+          "OUTPUT_UNKNOWN lost acknowledgment unconfirmed print missing response uncertain output recovery duplicate label retransmission",
+          "lost device acknowledgment after transfer automatic resend disabled floor lead inspects tray records outcome decides copy",
+          [
+            "When does lost acknowledgment produce OUTPUT_UNKNOWN job status",
+            "Why is automatic retransmission disabled for OUTPUT_UNKNOWN jobs",
+            "What recovery steps must a floor lead perform",
+            "Check whether labels printed before making another copy",
+            "What happens when the printer never confirms output"
+          ]
+        ],
+        [
+          23,
+          "label residency regional placement rendered file storage artwork image backups tenant home region cache gateway",
+          "rendered labels all backups remain home region remote gateway streams directly no regional cache created",
+          [
+            "Where must rendered label files and backups reside",
+            "Does a remote gateway create a regional cache",
+            "How do gateways access artwork across region boundaries",
+            "Where are customer label pictures and copies stored",
+            "Can a printer gateway fetch labels from elsewhere"
+          ]
+        ],
+        [
+          24,
+          "vendor support session technician invitation temporary external access read-only Fleet View depot permissions administrator",
+          "depot administrator invites technician one depot read-only 90 minutes after acceptance job detail pages excluded",
+          [
+            "Who can invite a vendor support technician",
+            "When does a vendor Fleet View session expire",
+            "Can vendor technicians access individual job details",
+            "Let an outside repair technician view one depot",
+            "How long can an invited technician view equipment"
+          ]
+        ],
+        [
+          25,
+          "printer fault quarantine cutter jam scheduler equipment isolation maintenance release test cut disabled machine",
+          "three jams ten minutes same printer quarantine scheduler skips technician clears cutter successful test Release",
+          [
+            "How many cutter jams trigger automatic printer quarantine",
+            "Does the scheduler skip printers currently in quarantine",
+            "What maintenance steps are required to release printers",
+            "When is a repeatedly jamming printer taken offline",
+            "How can a repaired printer accept work again"
+          ]
+        ]
+      ]
+    },
+    "judge-claude": {
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 11229,
+        "cached": 4975,
+        "output": 2048,
+        "cost": 0.0459895,
+        "turns": 1
+      },
+      "ms": 13002,
+      "result": [
+        0,
+        0,
+        0,
+        8,
+        15,
+        20,
+        11,
+        20,
+        2,
+        0,
+        5,
+        4,
+        3,
+        7,
+        10,
+        21,
+        0,
+        24,
+        1,
+        1,
+        24,
+        0,
+        0,
+        0,
+        7,
+        14,
+        22,
+        25,
+        0,
+        1,
+        0,
+        11,
+        13,
+        23,
+        23,
+        12,
+        0,
+        14,
+        18,
+        21,
+        0,
+        0,
+        9,
+        19,
+        23,
+        7,
+        13,
+        22,
+        3,
+        0,
+        17,
+        15,
+        3,
+        2,
+        2,
+        4,
+        0,
+        17,
+        0,
+        0,
+        0,
+        4,
+        18,
+        18,
+        9,
+        16,
+        5,
+        16,
+        25,
+        0,
+        24,
+        11,
+        0,
+        13,
+        19,
+        22,
+        21,
+        9,
+        20,
+        0,
+        15,
+        6,
+        14,
+        6,
+        17,
+        5,
+        0,
+        8,
+        25,
+        10,
+        10,
+        12,
+        12,
+        8,
+        19,
+        16,
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    "judge-codex": {
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 17348,
+        "cached": 13312,
+        "output": 950,
+        "commands": 0
+      },
+      "ms": 21433,
+      "result": [
+        0,
+        0,
+        0,
+        8,
+        15,
+        20,
+        11,
+        20,
+        2,
+        0,
+        5,
+        4,
+        3,
+        7,
+        10,
+        21,
+        0,
+        24,
+        1,
+        1,
+        24,
+        0,
+        0,
+        0,
+        7,
+        14,
+        22,
+        25,
+        0,
+        1,
+        0,
+        11,
+        13,
+        23,
+        23,
+        12,
+        0,
+        14,
+        18,
+        21,
+        0,
+        0,
+        9,
+        19,
+        23,
+        7,
+        13,
+        22,
+        3,
+        0,
+        17,
+        15,
+        3,
+        2,
+        2,
+        4,
+        0,
+        17,
+        0,
+        0,
+        0,
+        4,
+        18,
+        18,
+        9,
+        16,
+        5,
+        16,
+        25,
+        0,
+        24,
+        11,
+        0,
+        13,
+        19,
+        22,
+        21,
+        9,
+        20,
+        0,
+        15,
+        6,
+        14,
+        6,
+        17,
+        5,
+        0,
+        8,
+        25,
+        10,
+        10,
+        12,
+        12,
+        8,
+        19,
+        16,
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    "recheck-claude-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 3615,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14074,
+        "cached": 4975,
+        "output": 404,
+        "cost": 0.040929499999999994,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        "q-life"
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1347,
+        1349,
+        1142,
+        1199,
+        1273,
+        966,
+        271,
+        1203,
+        315,
+        1250,
+        1171,
+        1188,
+        1278,
+        1206,
+        1272,
+        656,
+        1237,
+        1190
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "proof",
+          "guest",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "pulse",
+          "seal",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void"
+        ],
+        [
+          "asset-link"
+        ],
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "event-seen",
+          "stock",
+          "printed",
+          "pulse"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "cancel"
+        ],
+        [
+          "void",
+          "cancel",
+          "q-life",
+          "printed"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "isolate",
+          "seal"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "cancel",
+          "depth"
+        ],
+        [
+          "printed",
+          "isolate",
+          "q-life",
+          "route"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "q-life",
+          "asset-link",
+          "printed",
+          "uncertain"
+        ],
+        [
+          "q-life",
+          "printed",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "recheck-claude-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 3697,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14329,
+        "cached": 4975,
+        "output": 454,
+        "cost": 0.042449499999999994,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        "cancel",
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        "home",
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1227,
+        1213,
+        1221,
+        1171,
+        1184,
+        1287,
+        1327,
+        1211,
+        541,
+        1209,
+        1174,
+        1256,
+        1263,
+        1196,
+        1234,
+        1174,
+        335,
+        1177,
+        1259
+      ],
+      "candidates": [
+        [
+          "guest",
+          "uncertain",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "socket",
+          "wave",
+          "logs",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "guest",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "quota",
+          "submit-key",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "seal",
+          "printed"
+        ],
+        [
+          "isolate",
+          "route",
+          "rotate",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "guest",
+          "asset-link",
+          "printed"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "quota",
+          "rotate"
+        ],
+        [
+          "home",
+          "blackout",
+          "copy",
+          "void"
+        ],
+        [
+          "home",
+          "asset-link",
+          "pulse",
+          "rotate"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "quota"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "q-life",
+          "seal"
+        ]
+      ]
+    },
+    "recheck-claude-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 4460,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13194,
+        "cached": 4975,
+        "output": 569,
+        "cost": 0.0390595,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        "submit-key",
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1241,
+        918,
+        1221,
+        293,
+        1180,
+        1163,
+        324,
+        364,
+        1181,
+        1265,
+        1216,
+        563,
+        1264,
+        1210,
+        1155,
+        332,
+        1277,
+        1210,
+        1198,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "stock",
+          "depth"
+        ],
+        [
+          "guest",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "logs",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "cancel",
+          "depth",
+          "route",
+          "copy"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "submit-key",
+          "asset-link",
+          "copy",
+          "stock"
+        ],
+        [
+          "wave",
+          "rotate",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "depth",
+          "quota",
+          "void",
+          "route"
+        ],
+        [
+          "wave",
+          "home"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "asset-link",
+          "home",
+          "uncertain",
+          "seal"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "copy",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "depth",
+          "proof"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "recheck-claude-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 3293,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14217,
+        "cached": 4975,
+        "output": 340,
+        "cost": 0.0408615,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1249,
+        1294,
+        871,
+        1172,
+        1211,
+        312,
+        1264,
+        1248,
+        646,
+        1139,
+        1202,
+        1286,
+        1128,
+        1163,
+        1194,
+        1263,
+        1249,
+        1267,
+        937,
+        1230
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "event-seen",
+          "submit-key",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "quota",
+          "depth",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "quota"
+        ],
+        [
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "depth",
+          "q-life",
+          "blackout"
+        ],
+        [
+          "pulse",
+          "socket",
+          "isolate",
+          "printed"
+        ],
+        [
+          "q-life",
+          "printed",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "socket",
+          "cancel",
+          "copy",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "pulse",
+          "home"
+        ],
+        [
+          "uncertain",
+          "isolate",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "blackout",
+          "isolate",
+          "q-life"
+        ],
+        [
+          "proof",
+          "quota",
+          "rotate"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "rotate"
+        ]
+      ]
+    },
+    "recheck-claude-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 4297,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13043,
+        "cached": 4975,
+        "output": 547,
+        "cost": 0.0382355,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        null,
+        null,
+        null
+      ],
+      "sizes": [
+        1245,
+        623,
+        1244,
+        1188,
+        272,
+        1289,
+        1264,
+        1256,
+        1303,
+        278,
+        1110,
+        653,
+        342,
+        1240,
+        1217,
+        1223,
+        585,
+        364,
+        1203,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "copy",
+          "logs",
+          "rotate"
+        ],
+        [
+          "void",
+          "seal"
+        ],
+        [
+          "blackout",
+          "route",
+          "submit-key",
+          "quota"
+        ],
+        [
+          "void",
+          "cancel",
+          "printed",
+          "q-life"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "asset-link",
+          "uncertain"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "route"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "asset-link",
+          "depth",
+          "quota"
+        ],
+        [
+          "rotate",
+          "logs"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "printed",
+          "home",
+          "route"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "void",
+          "wave"
+        ],
+        [
+          "isolate",
+          "route",
+          "stock",
+          "printed"
+        ]
+      ]
+    },
+    "recheck-codex-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 6557,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18846,
+        "cached": 13312,
+        "output": 174,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        "q-life"
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1347,
+        1349,
+        1142,
+        1199,
+        1273,
+        966,
+        271,
+        1203,
+        315,
+        1250,
+        1171,
+        1188,
+        1278,
+        1206,
+        1272,
+        656,
+        1237,
+        1190
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "proof",
+          "guest",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "pulse",
+          "seal",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void"
+        ],
+        [
+          "asset-link"
+        ],
+        [
+          "proof",
+          "home",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "event-seen",
+          "stock",
+          "printed",
+          "pulse"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "cancel"
+        ],
+        [
+          "cancel",
+          "void",
+          "q-life",
+          "printed"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "isolate",
+          "seal"
+        ],
+        [
+          "printed",
+          "cancel",
+          "uncertain",
+          "depth"
+        ],
+        [
+          "printed",
+          "isolate",
+          "q-life",
+          "route"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "q-life",
+          "asset-link",
+          "printed",
+          "uncertain"
+        ],
+        [
+          "q-life",
+          "printed",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "recheck-codex-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 5321,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 19014,
+        "cached": 13312,
+        "output": 166,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        "cancel",
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        "home",
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1227,
+        1213,
+        1221,
+        1171,
+        1184,
+        1287,
+        1327,
+        1211,
+        541,
+        1209,
+        1174,
+        1256,
+        1263,
+        1196,
+        1234,
+        1174,
+        335,
+        1177,
+        1259
+      ],
+      "candidates": [
+        [
+          "guest",
+          "uncertain",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "socket",
+          "wave",
+          "logs",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "guest",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "quota",
+          "submit-key",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "seal",
+          "printed"
+        ],
+        [
+          "isolate",
+          "route",
+          "rotate",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "guest",
+          "asset-link",
+          "printed"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "quota",
+          "rotate"
+        ],
+        [
+          "home",
+          "blackout",
+          "copy",
+          "void"
+        ],
+        [
+          "home",
+          "asset-link",
+          "pulse",
+          "rotate"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "quota"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "q-life",
+          "seal"
+        ]
+      ]
+    },
+    "recheck-codex-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 6656,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18421,
+        "cached": 13312,
+        "output": 212,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        "submit-key",
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1241,
+        918,
+        1221,
+        293,
+        1180,
+        1163,
+        324,
+        364,
+        1181,
+        1265,
+        1216,
+        563,
+        1264,
+        1210,
+        1155,
+        332,
+        1277,
+        1210,
+        1198,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "stock",
+          "depth"
+        ],
+        [
+          "guest",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "logs",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "cancel",
+          "depth",
+          "route",
+          "copy"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "submit-key",
+          "asset-link",
+          "copy",
+          "stock"
+        ],
+        [
+          "wave",
+          "rotate",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "depth",
+          "quota",
+          "void",
+          "route"
+        ],
+        [
+          "wave",
+          "home"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "asset-link",
+          "home",
+          "uncertain",
+          "seal"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "copy",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "depth",
+          "proof"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "recheck-codex-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 6339,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18923,
+        "cached": 13312,
+        "output": 210,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1249,
+        1294,
+        871,
+        1172,
+        1211,
+        312,
+        1264,
+        1248,
+        646,
+        1139,
+        1202,
+        1286,
+        1128,
+        1163,
+        1194,
+        1263,
+        1249,
+        1267,
+        937,
+        1230
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "event-seen",
+          "submit-key",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "quota",
+          "depth",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "quota"
+        ],
+        [
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "depth",
+          "q-life",
+          "blackout"
+        ],
+        [
+          "pulse",
+          "socket",
+          "isolate",
+          "printed"
+        ],
+        [
+          "q-life",
+          "printed",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "socket",
+          "cancel",
+          "copy",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "pulse",
+          "home"
+        ],
+        [
+          "uncertain",
+          "isolate",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "blackout",
+          "isolate",
+          "q-life"
+        ],
+        [
+          "proof",
+          "quota",
+          "rotate"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "rotate"
+        ]
+      ]
+    },
+    "recheck-codex-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 11569,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18273,
+        "cached": 13312,
+        "output": 474,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        null,
+        null,
+        null
+      ],
+      "sizes": [
+        1245,
+        623,
+        1244,
+        1188,
+        272,
+        1289,
+        1264,
+        1256,
+        1303,
+        278,
+        1110,
+        653,
+        342,
+        1240,
+        1217,
+        1223,
+        585,
+        364,
+        1203,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "copy",
+          "logs",
+          "rotate"
+        ],
+        [
+          "void",
+          "seal"
+        ],
+        [
+          "blackout",
+          "route",
+          "submit-key",
+          "quota"
+        ],
+        [
+          "void",
+          "cancel",
+          "printed",
+          "q-life"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "asset-link",
+          "uncertain"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "route"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "asset-link",
+          "depth",
+          "quota"
+        ],
+        [
+          "rotate",
+          "logs"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "printed",
+          "home",
+          "route"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "void",
+          "wave"
+        ],
+        [
+          "isolate",
+          "route",
+          "stock",
+          "printed"
+        ]
+      ]
+    },
+    "results": {
+      "buildMs": 1.8397089999999992,
+      "results": {
+        "baseline": {
+          "correct": 46,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 0,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 16,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 5,
+              "n": 25
+            }
+          },
+          "recall": [
+            53,
+            75
+          ],
+          "median": 0.35925000000000296,
+          "p95": 0.4530419999999822
+        },
+        "plain": {
+          "correct": 45,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 5,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 15,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 0,
+              "n": 25
+            }
+          },
+          "recall": [
+            41,
+            75
+          ],
+          "median": 0.017875000000003638,
+          "p95": 0.03937500000000682
+        },
+        "expanded": {
+          "correct": 53,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 3,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 18,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 7,
+              "n": 25
+            }
+          },
+          "recall": [
+            53,
+            75
+          ],
+          "median": 0.035459000000003016,
+          "p95": 0.07641699999999219
+        },
+        "candidates": {
+          "correct": 59,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 0,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 18,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 16,
+              "n": 25
+            }
+          },
+          "recall": [
+            71,
+            75
+          ],
+          "median": 0.03633300000001327,
+          "p95": 0.077083000000016
+        },
+        "codex": {
+          "correct": 100,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 25,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 25,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 25,
+              "n": 25
+            }
+          },
+          "recall": [
+            75,
+            75
+          ],
+          "ms": 21433,
+          "usage": {
+            "model": "gpt-6.2-sol",
+            "input": 17348,
+            "cached": 13312,
+            "output": 950,
+            "commands": 0
+          }
+        },
+        "claude": {
+          "correct": 100,
+          "n": 100,
+          "groups": {
+            "absent": {
+              "correct": 25,
+              "n": 25
+            },
+            "exact": {
+              "correct": 25,
+              "n": 25
+            },
+            "competing": {
+              "correct": 25,
+              "n": 25
+            },
+            "paraphrase": {
+              "correct": 25,
+              "n": 25
+            }
+          },
+          "recall": [
+            75,
+            75
+          ],
+          "ms": 13002,
+          "usage": {
+            "model": "claude-sonnet-5-5",
+            "input": 11229,
+            "cached": 4975,
+            "output": 2048,
+            "cost": 0.0459895,
+            "turns": 1
+          }
+        }
+      }
+    },
+    "routed-claude-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 3536,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14043,
+        "cached": 4975,
+        "output": 404,
+        "cost": 0.040805499999999995,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        "q-life"
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1347,
+        1349,
+        1142,
+        1199,
+        1273,
+        966,
+        271,
+        1203,
+        315,
+        1250,
+        1171,
+        1188,
+        1278,
+        1206,
+        1272,
+        656,
+        1237,
+        1190
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "proof",
+          "guest",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "pulse",
+          "seal",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void"
+        ],
+        [
+          "asset-link"
+        ],
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "event-seen",
+          "stock",
+          "printed",
+          "pulse"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "cancel"
+        ],
+        [
+          "void",
+          "cancel",
+          "q-life",
+          "printed"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "isolate",
+          "seal"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "cancel",
+          "depth"
+        ],
+        [
+          "printed",
+          "isolate",
+          "q-life",
+          "route"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "q-life",
+          "asset-link",
+          "printed",
+          "uncertain"
+        ],
+        [
+          "q-life",
+          "printed",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "routed-claude-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 4839,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14299,
+        "cached": 4975,
+        "output": 583,
+        "cost": 0.0436195,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        "cancel",
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        "home",
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1227,
+        1213,
+        1221,
+        1171,
+        1184,
+        1287,
+        1327,
+        1211,
+        541,
+        1209,
+        1174,
+        1256,
+        1263,
+        1196,
+        1234,
+        1174,
+        335,
+        1177,
+        1259
+      ],
+      "candidates": [
+        [
+          "guest",
+          "uncertain",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "socket",
+          "wave",
+          "logs",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "guest",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "quota",
+          "submit-key",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "seal",
+          "printed"
+        ],
+        [
+          "isolate",
+          "route",
+          "rotate",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "guest",
+          "asset-link",
+          "printed"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "quota",
+          "rotate"
+        ],
+        [
+          "home",
+          "blackout",
+          "copy",
+          "void"
+        ],
+        [
+          "home",
+          "asset-link",
+          "pulse",
+          "rotate"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "quota"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "q-life",
+          "seal"
+        ]
+      ]
+    },
+    "routed-claude-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 4409,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13165,
+        "cached": 4975,
+        "output": 516,
+        "cost": 0.0384135,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        "submit-key",
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1241,
+        918,
+        1221,
+        293,
+        1180,
+        1163,
+        324,
+        364,
+        1181,
+        1265,
+        1216,
+        563,
+        1264,
+        1210,
+        1155,
+        332,
+        1277,
+        1210,
+        1198,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "stock",
+          "depth"
+        ],
+        [
+          "guest",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "logs",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "cancel",
+          "depth",
+          "route",
+          "copy"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "submit-key",
+          "asset-link",
+          "copy",
+          "stock"
+        ],
+        [
+          "wave",
+          "rotate",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "depth",
+          "quota",
+          "void",
+          "route"
+        ],
+        [
+          "wave",
+          "home"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "asset-link",
+          "home",
+          "uncertain",
+          "seal"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "copy",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "depth",
+          "proof"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "routed-claude-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 3227,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 14186,
+        "cached": 4975,
+        "output": 380,
+        "cost": 0.0411375,
+        "turns": 1
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1249,
+        1294,
+        871,
+        1172,
+        1211,
+        312,
+        1264,
+        1248,
+        646,
+        1139,
+        1202,
+        1286,
+        1128,
+        1163,
+        1194,
+        1263,
+        1249,
+        1267,
+        937,
+        1230
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "event-seen",
+          "submit-key",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "quota",
+          "depth",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "quota"
+        ],
+        [
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "depth",
+          "q-life",
+          "blackout"
+        ],
+        [
+          "pulse",
+          "socket",
+          "isolate",
+          "printed"
+        ],
+        [
+          "q-life",
+          "printed",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "socket",
+          "cancel",
+          "copy",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "pulse",
+          "home"
+        ],
+        [
+          "uncertain",
+          "isolate",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "blackout",
+          "isolate",
+          "q-life"
+        ],
+        [
+          "proof",
+          "quota",
+          "rotate"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "rotate"
+        ]
+      ]
+    },
+    "routed-claude-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 4649,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 13013,
+        "cached": 4975,
+        "output": 547,
+        "cost": 0.0381155,
+        "turns": 1
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        null,
+        null,
+        null
+      ],
+      "sizes": [
+        1245,
+        623,
+        1244,
+        1188,
+        272,
+        1289,
+        1264,
+        1256,
+        1303,
+        278,
+        1110,
+        653,
+        342,
+        1240,
+        1217,
+        1223,
+        585,
+        364,
+        1203,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "copy",
+          "logs",
+          "rotate"
+        ],
+        [
+          "void",
+          "seal"
+        ],
+        [
+          "blackout",
+          "route",
+          "submit-key",
+          "quota"
+        ],
+        [
+          "void",
+          "cancel",
+          "printed",
+          "q-life"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "asset-link",
+          "uncertain"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "route"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "asset-link",
+          "depth",
+          "quota"
+        ],
+        [
+          "rotate",
+          "logs"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "printed",
+          "home",
+          "route"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "void",
+          "wave"
+        ],
+        [
+          "isolate",
+          "route",
+          "stock",
+          "printed"
+        ]
+      ]
+    },
+    "routed-codex-0": {
+      "group": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "ms": 5461,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18826,
+        "cached": 13312,
+        "output": 144,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        null,
+        null,
+        null,
+        "route",
+        "wave",
+        "proof",
+        "pulse",
+        "proof",
+        "asset-link",
+        null,
+        "copy",
+        "event-seen",
+        "submit-key",
+        "cancel",
+        "dpi",
+        "printed",
+        null,
+        "guest",
+        "q-life",
+        "q-life"
+      ],
+      "sizes": [
+        1152,
+        1184,
+        1347,
+        1349,
+        1142,
+        1199,
+        1273,
+        966,
+        271,
+        1203,
+        315,
+        1250,
+        1171,
+        1188,
+        1278,
+        1206,
+        1272,
+        656,
+        1237,
+        1190
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ],
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ],
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ],
+        [
+          "proof",
+          "guest",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "pulse",
+          "seal",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "proof",
+          "event-seen",
+          "void"
+        ],
+        [
+          "asset-link"
+        ],
+        [
+          "proof",
+          "home",
+          "quota",
+          "route"
+        ],
+        [
+          "copy"
+        ],
+        [
+          "event-seen",
+          "stock",
+          "printed",
+          "pulse"
+        ],
+        [
+          "submit-key",
+          "quota",
+          "void",
+          "cancel"
+        ],
+        [
+          "cancel",
+          "void",
+          "q-life",
+          "printed"
+        ],
+        [
+          "dpi",
+          "uncertain",
+          "isolate",
+          "seal"
+        ],
+        [
+          "printed",
+          "cancel",
+          "uncertain",
+          "depth"
+        ],
+        [
+          "printed",
+          "isolate",
+          "q-life",
+          "route"
+        ],
+        [
+          "guest",
+          "isolate"
+        ],
+        [
+          "q-life",
+          "asset-link",
+          "printed",
+          "uncertain"
+        ],
+        [
+          "q-life",
+          "printed",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "routed-codex-20": {
+      "group": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "ms": 6286,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18996,
+        "cached": 13312,
+        "output": 204,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "result": [
+        "guest",
+        null,
+        null,
+        null,
+        "cancel",
+        "blackout",
+        "uncertain",
+        "isolate",
+        null,
+        "q-life",
+        null,
+        "pulse",
+        "socket",
+        "home",
+        "home",
+        "rotate",
+        null,
+        "blackout",
+        "quota",
+        "printed"
+      ],
+      "sizes": [
+        1228,
+        1227,
+        1213,
+        1221,
+        1171,
+        1184,
+        1287,
+        1327,
+        1211,
+        541,
+        1209,
+        1174,
+        1256,
+        1263,
+        1196,
+        1234,
+        1174,
+        335,
+        1177,
+        1259
+      ],
+      "candidates": [
+        [
+          "guest",
+          "uncertain",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "socket",
+          "wave",
+          "logs",
+          "copy"
+        ],
+        [
+          "asset-link",
+          "event-seen",
+          "guest",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel",
+          "quota",
+          "isolate"
+        ],
+        [
+          "cancel",
+          "quota",
+          "submit-key",
+          "void"
+        ],
+        [
+          "blackout",
+          "wave",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "uncertain",
+          "copy",
+          "seal",
+          "printed"
+        ],
+        [
+          "isolate",
+          "route",
+          "rotate",
+          "printed"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "q-life",
+          "cancel"
+        ],
+        [
+          "logs",
+          "guest",
+          "asset-link",
+          "printed"
+        ],
+        [
+          "pulse",
+          "guest",
+          "depth",
+          "seal"
+        ],
+        [
+          "socket",
+          "pulse",
+          "quota",
+          "rotate"
+        ],
+        [
+          "home",
+          "blackout",
+          "copy",
+          "void"
+        ],
+        [
+          "home",
+          "asset-link",
+          "pulse",
+          "rotate"
+        ],
+        [
+          "rotate",
+          "socket",
+          "wave",
+          "quota"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "dpi",
+          "guest"
+        ],
+        [
+          "blackout"
+        ],
+        [
+          "quota",
+          "copy",
+          "asset-link",
+          "stock"
+        ],
+        [
+          "printed",
+          "uncertain",
+          "q-life",
+          "seal"
+        ]
+      ]
+    },
+    "routed-codex-40": {
+      "group": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "ms": 6424,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18401,
+        "cached": 13312,
+        "output": 197,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        null,
+        null,
+        "stock",
+        "seal",
+        "home",
+        "cancel",
+        "socket",
+        "uncertain",
+        "submit-key",
+        null,
+        "depth",
+        "wave",
+        "submit-key",
+        "asset-link",
+        "asset-link",
+        "event-seen",
+        null,
+        "depth",
+        null,
+        null
+      ],
+      "sizes": [
+        1241,
+        918,
+        1221,
+        293,
+        1180,
+        1163,
+        324,
+        364,
+        1181,
+        1265,
+        1216,
+        563,
+        1264,
+        1210,
+        1155,
+        332,
+        1277,
+        1210,
+        1198,
+        1214
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "stock",
+          "depth"
+        ],
+        [
+          "guest",
+          "home",
+          "route"
+        ],
+        [
+          "stock",
+          "route",
+          "guest",
+          "q-life"
+        ],
+        [
+          "seal"
+        ],
+        [
+          "home",
+          "logs",
+          "asset-link",
+          "copy"
+        ],
+        [
+          "cancel",
+          "depth",
+          "route",
+          "copy"
+        ],
+        [
+          "socket"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "submit-key",
+          "asset-link",
+          "copy",
+          "stock"
+        ],
+        [
+          "wave",
+          "rotate",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "depth",
+          "quota",
+          "void",
+          "route"
+        ],
+        [
+          "wave",
+          "home"
+        ],
+        [
+          "submit-key",
+          "event-seen",
+          "copy",
+          "route"
+        ],
+        [
+          "asset-link",
+          "home",
+          "uncertain",
+          "seal"
+        ],
+        [
+          "asset-link",
+          "q-life",
+          "copy",
+          "home"
+        ],
+        [
+          "event-seen"
+        ],
+        [
+          "proof",
+          "logs",
+          "event-seen",
+          "void"
+        ],
+        [
+          "depth",
+          "route",
+          "copy",
+          "stock"
+        ],
+        [
+          "event-seen",
+          "quota",
+          "depth",
+          "proof"
+        ],
+        [
+          "rotate",
+          "q-life",
+          "quota",
+          "submit-key"
+        ]
+      ]
+    },
+    "routed-codex-60": {
+      "group": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "ms": 5448,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18907,
+        "cached": 13312,
+        "output": 157,
+        "commands": 0
+      },
+      "picks": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "result": [
+        null,
+        "event-seen",
+        "quota",
+        "quota",
+        "stock",
+        "logs",
+        "copy",
+        "logs",
+        "isolate",
+        null,
+        "guest",
+        "pulse",
+        null,
+        "socket",
+        "seal",
+        "uncertain",
+        "printed",
+        "stock",
+        "proof",
+        null
+      ],
+      "sizes": [
+        1249,
+        1294,
+        871,
+        1172,
+        1211,
+        312,
+        1264,
+        1248,
+        646,
+        1139,
+        1202,
+        1286,
+        1128,
+        1163,
+        1194,
+        1263,
+        1249,
+        1267,
+        937,
+        1230
+      ],
+      "candidates": [
+        [
+          "cancel",
+          "copy",
+          "uncertain",
+          "printed"
+        ],
+        [
+          "event-seen",
+          "submit-key",
+          "proof",
+          "uncertain"
+        ],
+        [
+          "quota",
+          "submit-key",
+          "home"
+        ],
+        [
+          "quota",
+          "depth",
+          "q-life",
+          "route"
+        ],
+        [
+          "stock",
+          "home",
+          "copy",
+          "logs"
+        ],
+        [
+          "logs"
+        ],
+        [
+          "copy",
+          "uncertain",
+          "quota",
+          "submit-key"
+        ],
+        [
+          "logs",
+          "copy",
+          "event-seen",
+          "quota"
+        ],
+        [
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "stock",
+          "quota",
+          "cancel"
+        ],
+        [
+          "guest",
+          "depth",
+          "q-life",
+          "blackout"
+        ],
+        [
+          "pulse",
+          "socket",
+          "isolate",
+          "printed"
+        ],
+        [
+          "q-life",
+          "printed",
+          "cancel",
+          "asset-link"
+        ],
+        [
+          "socket",
+          "cancel",
+          "copy",
+          "depth"
+        ],
+        [
+          "seal",
+          "printed",
+          "pulse",
+          "home"
+        ],
+        [
+          "uncertain",
+          "isolate",
+          "pulse",
+          "cancel"
+        ],
+        [
+          "printed",
+          "copy",
+          "cancel",
+          "uncertain"
+        ],
+        [
+          "stock",
+          "blackout",
+          "isolate",
+          "q-life"
+        ],
+        [
+          "proof",
+          "quota",
+          "rotate"
+        ],
+        [
+          "pulse",
+          "guest",
+          "wave",
+          "rotate"
+        ]
+      ]
+    },
+    "routed-codex-80": {
+      "group": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "ms": 17708,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 18255,
+        "cached": 13312,
+        "output": 774,
+        "commands": 0
+      },
+      "picks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "result": [
+        "wave",
+        "void",
+        "blackout",
+        "void",
+        "depth",
+        "copy",
+        null,
+        "route",
+        "isolate",
+        "dpi",
+        "dpi",
+        "rotate",
+        "rotate",
+        "route",
+        "seal",
+        "logs",
+        "void",
+        "uncertain",
+        null,
+        null
+      ],
+      "sizes": [
+        1245,
+        623,
+        1244,
+        1188,
+        272,
+        1289,
+        1264,
+        1256,
+        1303,
+        278,
+        1110,
+        653,
+        342,
+        1240,
+        1217,
+        1223,
+        585,
+        364,
+        1203,
+        1287
+      ],
+      "candidates": [
+        [
+          "wave",
+          "copy",
+          "logs",
+          "rotate"
+        ],
+        [
+          "void",
+          "seal"
+        ],
+        [
+          "blackout",
+          "route",
+          "submit-key",
+          "quota"
+        ],
+        [
+          "void",
+          "cancel",
+          "printed",
+          "q-life"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "copy",
+          "rotate",
+          "asset-link",
+          "uncertain"
+        ],
+        [
+          "copy",
+          "quota",
+          "uncertain",
+          "submit-key"
+        ],
+        [
+          "route",
+          "isolate",
+          "printed",
+          "asset-link"
+        ],
+        [
+          "isolate",
+          "pulse",
+          "blackout",
+          "route"
+        ],
+        [
+          "dpi"
+        ],
+        [
+          "dpi",
+          "asset-link",
+          "depth",
+          "quota"
+        ],
+        [
+          "rotate",
+          "logs"
+        ],
+        [
+          "rotate"
+        ],
+        [
+          "route",
+          "depth",
+          "isolate",
+          "pulse"
+        ],
+        [
+          "seal",
+          "printed",
+          "home",
+          "route"
+        ],
+        [
+          "logs",
+          "guest",
+          "pulse",
+          "stock"
+        ],
+        [
+          "void",
+          "cancel"
+        ],
+        [
+          "uncertain"
+        ],
+        [
+          "depth",
+          "route",
+          "void",
+          "wave"
+        ],
+        [
+          "isolate",
+          "route",
+          "stock",
+          "printed"
+        ]
+      ]
+    },
+    "routes-claude": {
+      "ms": 14041,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 9385,
+        "cached": 4975,
+        "output": 2360,
+        "cost": 0.04173350000000001,
+        "turns": 1
+      },
+      "routes": [
+        [
+          3
+        ],
+        [
+          10
+        ],
+        [
+          14
+        ],
+        [
+          8
+        ],
+        [
+          15
+        ],
+        [
+          20
+        ],
+        [
+          11
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          23,
+          20
+        ],
+        [
+          5
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          10
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          21
+        ],
+        [
+          24
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          24,
+          22
+        ],
+        [
+          13
+        ],
+        [
+          2
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          25
+        ],
+        [
+          9
+        ],
+        [
+          1
+        ],
+        [
+          16
+        ],
+        [
+          11
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          23
+        ],
+        [
+          23,
+          2
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          18
+        ],
+        [
+          14
+        ],
+        [
+          18
+        ],
+        [
+          21
+        ],
+        [
+          8
+        ],
+        [
+          24
+        ],
+        [
+          9
+        ],
+        [
+          19
+        ],
+        [
+          23
+        ],
+        [
+          7
+        ],
+        [
+          13
+        ],
+        [
+          22
+        ],
+        [
+          3
+        ],
+        [
+          15
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          15
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          20
+        ],
+        [
+          17
+        ],
+        [
+          4
+        ],
+        [
+          12
+        ],
+        [
+          7
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          18
+        ],
+        [
+          18,
+          17
+        ],
+        [
+          9
+        ],
+        [
+          16
+        ],
+        [
+          5
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          25
+        ],
+        [
+          19
+        ],
+        [
+          24
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          13
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          22
+        ],
+        [
+          21
+        ],
+        [
+          9
+        ],
+        [
+          20
+        ],
+        [
+          11
+        ],
+        [
+          15
+        ],
+        [
+          6
+        ],
+        [
+          14
+        ],
+        [
+          6
+        ],
+        [
+          17
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          8,
+          25
+        ],
+        [
+          25
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          12
+        ],
+        [
+          12
+        ],
+        [
+          8
+        ],
+        [
+          19
+        ],
+        [
+          16
+        ],
+        [
+          6
+        ],
+        [
+          22
+        ],
+        [
+          17
+        ],
+        [
+          25
+        ]
+      ],
+      "bytes": 2132
+    },
+    "routes-codex": {
+      "ms": 25666,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 16199,
+        "cached": 13312,
+        "output": 1176,
+        "commands": 0
+      },
+      "routes": [
+        [
+          3
+        ],
+        [
+          10
+        ],
+        [
+          14
+        ],
+        [
+          8
+        ],
+        [
+          15
+        ],
+        [
+          20
+        ],
+        [
+          11
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          20,
+          23
+        ],
+        [
+          5
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          10
+        ],
+        [
+          21
+        ],
+        [
+          21
+        ],
+        [
+          24
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          24,
+          22
+        ],
+        [
+          13
+        ],
+        [
+          2
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          25
+        ],
+        [
+          9
+        ],
+        [
+          1
+        ],
+        [
+          16
+        ],
+        [
+          11
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          23
+        ],
+        [
+          23,
+          2
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          18
+        ],
+        [
+          14
+        ],
+        [
+          18
+        ],
+        [
+          21
+        ],
+        [
+          8
+        ],
+        [
+          24
+        ],
+        [
+          9
+        ],
+        [
+          19
+        ],
+        [
+          23
+        ],
+        [
+          7
+        ],
+        [
+          13
+        ],
+        [
+          22
+        ],
+        [
+          3
+        ],
+        [
+          15
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          15
+        ],
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4
+        ],
+        [
+          20
+        ],
+        [
+          17
+        ],
+        [
+          4
+        ],
+        [
+          12
+        ],
+        [
+          7
+        ],
+        [
+          4
+        ],
+        [
+          18
+        ],
+        [
+          18
+        ],
+        [
+          9
+        ],
+        [
+          16
+        ],
+        [
+          5
+        ],
+        [
+          16
+        ],
+        [
+          25
+        ],
+        [
+          19
+        ],
+        [
+          24
+        ],
+        [
+          11
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          13
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          22
+        ],
+        [
+          21
+        ],
+        [
+          9
+        ],
+        [
+          20
+        ],
+        [
+          11
+        ],
+        [
+          15
+        ],
+        [
+          6
+        ],
+        [
+          14
+        ],
+        [
+          6
+        ],
+        [
+          17
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          8,
+          25
+        ],
+        [
+          25
+        ],
+        [
+          10
+        ],
+        [
+          10
+        ],
+        [
+          12
+        ],
+        [
+          12
+        ],
+        [
+          8
+        ],
+        [
+          19
+        ],
+        [
+          16
+        ],
+        [
+          6
+        ],
+        [
+          22
+        ],
+        [
+          17
+        ],
+        [
+          25
+        ]
+      ],
+      "bytes": 2132
+    },
+    "single-claude-0": {
+      "group": [
+        0
+      ],
+      "ms": 1002,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6195,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0054234999999999995,
+        "turns": 1
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1152
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ]
+      ]
+    },
+    "single-claude-1": {
+      "group": [
+        1
+      ],
+      "ms": 1230,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6224,
+        "cached": 4975,
+        "output": 44,
+        "cost": 0.0059295,
+        "turns": 1
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1184
+      ],
+      "candidates": [
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ]
+      ]
+    },
+    "single-claude-10": {
+      "group": [
+        10
+      ],
+      "ms": 1152,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 5908,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0042755,
+        "turns": 1
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "copy"
+      ],
+      "sizes": [
+        315
+      ],
+      "candidates": [
+        [
+          "copy"
+        ]
+      ]
+    },
+    "single-claude-11": {
+      "group": [
+        11
+      ],
+      "ms": 1282,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6241,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0056075,
+        "turns": 1
+      },
+      "picks": [
+        2
+      ],
+      "result": [
+        "event-seen"
+      ],
+      "sizes": [
+        1201
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "event-seen",
+          "submit-key",
+          "proof"
+        ]
+      ]
+    },
+    "single-claude-2": {
+      "group": [
+        2
+      ],
+      "ms": 1554,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6257,
+        "cached": 4975,
+        "output": 51,
+        "cost": 0.006131500000000001,
+        "turns": 1
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1276
+      ],
+      "candidates": [
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "seal"
+        ]
+      ]
+    },
+    "single-claude-3": {
+      "group": [
+        3
+      ],
+      "ms": 1111,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6254,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0056595,
+        "turns": 1
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "route"
+      ],
+      "sizes": [
+        1349
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ]
+      ]
+    },
+    "single-claude-4": {
+      "group": [
+        4
+      ],
+      "ms": 1824,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6253,
+        "cached": 4975,
+        "output": 62,
+        "cost": 0.0062255,
+        "turns": 1
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "wave"
+      ],
+      "sizes": [
+        1142
+      ],
+      "candidates": [
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ]
+      ]
+    },
+    "single-claude-5": {
+      "group": [
+        5
+      ],
+      "ms": 1345,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6193,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0054155,
+        "turns": 1
+      },
+      "picks": [
+        3
+      ],
+      "result": [
+        "proof"
+      ],
+      "sizes": [
+        1169
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "home",
+          "proof",
+          "guest"
+        ]
+      ]
+    },
+    "single-claude-6": {
+      "group": [
+        6
+      ],
+      "ms": 1946,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6297,
+        "cached": 4975,
+        "output": 130,
+        "cost": 0.0070815,
+        "turns": 1
+      },
+      "picks": [
+        3
+      ],
+      "result": [
+        "pulse"
+      ],
+      "sizes": [
+        1304
+      ],
+      "candidates": [
+        [
+          "socket",
+          "uncertain",
+          "pulse",
+          "printed"
+        ]
+      ]
+    },
+    "single-claude-7": {
+      "group": [
+        7
+      ],
+      "ms": 1174,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6270,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0057235,
+        "turns": 1
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "proof"
+      ],
+      "sizes": [
+        1300
+      ],
+      "candidates": [
+        [
+          "proof",
+          "event-seen",
+          "void",
+          "blackout"
+        ]
+      ]
+    },
+    "single-claude-8": {
+      "group": [
+        8
+      ],
+      "ms": 1159,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6177,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0053514999999999995,
+        "turns": 1
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "asset-link"
+      ],
+      "sizes": [
+        1173
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "rotate",
+          "dpi",
+          "home"
+        ]
+      ]
+    },
+    "single-claude-9": {
+      "group": [
+        9
+      ],
+      "ms": 1097,
+      "usage": {
+        "model": "claude-sonnet-5-5",
+        "input": 6201,
+        "cached": 4975,
+        "output": 5,
+        "cost": 0.0054475,
+        "turns": 1
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1203
+      ],
+      "candidates": [
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ]
+      ]
+    },
+    "single-codex-0": {
+      "group": [
+        0
+      ],
+      "ms": 2184,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14182,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1152
+      ],
+      "candidates": [
+        [
+          "submit-key",
+          "quota",
+          "logs",
+          "cancel"
+        ]
+      ]
+    },
+    "single-codex-1": {
+      "group": [
+        1
+      ],
+      "ms": 2332,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14195,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1184
+      ],
+      "candidates": [
+        [
+          "dpi",
+          "quota",
+          "asset-link",
+          "isolate"
+        ]
+      ]
+    },
+    "single-codex-10": {
+      "group": [
+        10
+      ],
+      "ms": 2288,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14004,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "copy"
+      ],
+      "sizes": [
+        315
+      ],
+      "candidates": [
+        [
+          "copy"
+        ]
+      ]
+    },
+    "single-codex-11": {
+      "group": [
+        11
+      ],
+      "ms": 2144,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14206,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        2
+      ],
+      "result": [
+        "event-seen"
+      ],
+      "sizes": [
+        1201
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "event-seen",
+          "submit-key",
+          "proof"
+        ]
+      ]
+    },
+    "single-codex-2": {
+      "group": [
+        2
+      ],
+      "ms": 2138,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14197,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1276
+      ],
+      "candidates": [
+        [
+          "blackout",
+          "isolate",
+          "proof",
+          "seal"
+        ]
+      ]
+    },
+    "single-codex-3": {
+      "group": [
+        3
+      ],
+      "ms": 2337,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14201,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "route"
+      ],
+      "sizes": [
+        1349
+      ],
+      "candidates": [
+        [
+          "route",
+          "isolate",
+          "uncertain",
+          "printed"
+        ]
+      ]
+    },
+    "single-codex-4": {
+      "group": [
+        4
+      ],
+      "ms": 2566,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14193,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "wave"
+      ],
+      "sizes": [
+        1142
+      ],
+      "candidates": [
+        [
+          "wave",
+          "pulse",
+          "seal",
+          "depth"
+        ]
+      ]
+    },
+    "single-codex-5": {
+      "group": [
+        5
+      ],
+      "ms": 2170,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14188,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        3
+      ],
+      "result": [
+        "proof"
+      ],
+      "sizes": [
+        1169
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "home",
+          "proof",
+          "guest"
+        ]
+      ]
+    },
+    "single-codex-6": {
+      "group": [
+        6
+      ],
+      "ms": 2713,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14218,
+        "cached": 13312,
+        "output": 23,
+        "commands": 0
+      },
+      "picks": [
+        3
+      ],
+      "result": [
+        "pulse"
+      ],
+      "sizes": [
+        1304
+      ],
+      "candidates": [
+        [
+          "socket",
+          "uncertain",
+          "pulse",
+          "printed"
+        ]
+      ]
+    },
+    "single-codex-7": {
+      "group": [
+        7
+      ],
+      "ms": 2466,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14216,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "proof"
+      ],
+      "sizes": [
+        1300
+      ],
+      "candidates": [
+        [
+          "proof",
+          "event-seen",
+          "void",
+          "blackout"
+        ]
+      ]
+    },
+    "single-codex-8": {
+      "group": [
+        8
+      ],
+      "ms": 2237,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14170,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        1
+      ],
+      "result": [
+        "asset-link"
+      ],
+      "sizes": [
+        1173
+      ],
+      "candidates": [
+        [
+          "asset-link",
+          "rotate",
+          "dpi",
+          "home"
+        ]
+      ]
+    },
+    "single-codex-9": {
+      "group": [
+        9
+      ],
+      "ms": 2219,
+      "usage": {
+        "model": "gpt-6.2-sol",
+        "input": 14191,
+        "cached": 13312,
+        "output": 7,
+        "commands": 0
+      },
+      "picks": [
+        0
+      ],
+      "result": [
+        null
+      ],
+      "sizes": [
+        1203
+      ],
+      "candidates": [
+        [
+          "home",
+          "proof",
+          "quota",
+          "route"
+        ]
+      ]
+    },
+    "baseline": [
+      "submit-key",
+      "dpi",
+      "blackout",
+      "route",
+      "wave",
+      null,
+      "printed",
+      "proof",
+      "asset-link",
+      "home",
+      "copy",
+      "stock",
+      "submit-key",
+      "void",
+      "dpi",
+      "printed",
+      "printed",
+      "guest",
+      "q-life",
+      "printed",
+      "pulse",
+      "socket",
+      "asset-link",
+      "void",
+      null,
+      "blackout",
+      "copy",
+      "isolate",
+      "stock",
+      "q-life",
+      "logs",
+      "pulse",
+      "socket",
+      null,
+      "asset-link",
+      "rotate",
+      "quota",
+      "blackout",
+      "copy",
+      "uncertain",
+      "route",
+      "guest",
+      "stock",
+      "seal",
+      "home",
+      "cancel",
+      "socket",
+      "uncertain",
+      "asset-link",
+      "wave",
+      "quota",
+      "wave",
+      "submit-key",
+      "home",
+      "asset-link",
+      "event-seen",
+      "proof",
+      "depth",
+      "event-seen",
+      "rotate",
+      "cancel",
+      "event-seen",
+      "quota",
+      "depth",
+      "stock",
+      "logs",
+      "copy",
+      "logs",
+      "isolate",
+      "seal",
+      "guest",
+      "pulse",
+      "asset-link",
+      null,
+      "printed",
+      "pulse",
+      "printed",
+      "blackout",
+      "proof",
+      "guest",
+      "wave",
+      null,
+      "blackout",
+      "cancel",
+      "depth",
+      "rotate",
+      "copy",
+      "printed",
+      "isolate",
+      "dpi",
+      null,
+      null,
+      "rotate",
+      "depth",
+      null,
+      "guest",
+      "void",
+      "uncertain",
+      "depth",
+      "isolate"
+    ]
+  }
+}

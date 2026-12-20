@@ -1,5 +1,6 @@
 // Session hooks stay offline. Checked reads require an independently reviewed
 // live selection. Neither path replaces an enterprise authorization service.
+import { readStore } from './store.mjs';
 import { runCli } from './cli-read.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -79,27 +80,23 @@ function pack(s, rows) {
 }
 
 async function packet(s, synced = false) {
-  const { DatabaseSync } = await import('node:sqlite');
-  const db = new DatabaseSync(s.db, { readOnly: true });
-  try {
-    db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA busy_timeout=10; BEGIN');
-    requireValid(db.prepare("SELECT value FROM meta WHERE key='schemaVersion'").get()?.value === '8');
+  return readStore(s.db, db => {
+    const hasSync = db.prepare('PRAGMA table_info(items)').all().some(col => col.name === 'sync_state');
     const stmt = db.prepare(
-      'SELECT id, title, content FROM items WHERE id=? AND vault_id=? AND length(CAST(content AS BLOB)) BETWEEN 1 AND 4096 AND length(title)<=160' +
-        (synced ? " AND sync_state='synced'" : ''),
+      'SELECT id, title, content' + (hasSync ? ', sync_state' : '') +
+      ' FROM items WHERE id=? AND vault_id=? AND length(CAST(content AS BLOB)) BETWEEN 1 AND 4096 AND length(title)<=160',
     );
-    return pack(
-      s,
-      s.items.map((id) => stmt.get(id, s.vault)),
-    );
-  } finally {
-    db.close();
-  }
+    const rows = s.items.map(id => stmt.get(id, s.vault));
+    if (rows.some(row => !row)) throw Object.assign(Error('Missing item'), { storeStatus: 'missing-item' });
+    const synchronized = rows.every(row => row.sync_state === 'synced');
+    if (synced && !synchronized) throw Object.assign(Error('Local draft'), { storeStatus: 'unsynced' });
+    return { ...pack(s, rows), synced: synchronized };
+  });
 }
 
 // The query, cwd and local contents never go to the endpoint. Only the
 // preselected record IDs are read. All reads share one wall-clock budget.
-async function livePacket(s, deadline) {
+async function livePacket(s, deadline, signal) {
   const results = await Promise.all(
     s.items.map((id) =>
       runCli(
@@ -110,6 +107,7 @@ async function livePacket(s, deadline) {
           return { status: 'ok', row };
         },
         homedir(),
+        signal,
       ),
     ),
   );
@@ -175,11 +173,12 @@ async function read(cwd, request) {
     return { status: 'scope' };
   const s = scope(p.project, a.profile, a.vault, a.items, checked);
   if (checked) {
+    if (request.single && s.items.length !== 1) return { status: 'scope' };
     if (a.store !== hash(s.db)) return { status: 'scope' };
     // Never emit speculative text. A stale or missing local copy is usable
     // only through a complete live response with the originally approved hash.
     const [live, local] = await Promise.all([
-      livePacket(s, performance.now() + 1500),
+      livePacket(s, performance.now() + 1500, request.signal),
       packet(s, true).catch(() => null),
     ]);
     if (live.status !== 'ok') return { status: live.status };
