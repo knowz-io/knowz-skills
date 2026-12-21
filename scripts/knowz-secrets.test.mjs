@@ -38,3 +38,19 @@ test('general CLI skills put private handoff before normal install and save inst
     assert.doesNotMatch(guard, /--clipboard|--passphrase-file|pbpaste|mcp add|allowed-tools/);
   }
 });
+
+test('managed licenses require an explicit profile and never override vault protection', () => {
+  for (const dir of ['knowz', 'plugins/knowz']) {
+    const skill = read(dir + '/skills/knowz-secrets/SKILL.md');
+    assert.match(skill, /Open managed secrets/);
+    assert.match(skill, /approved app/);
+    assert.match(skill, /reference alone grants no access/);
+    assert.match(skill, /Do not ask for a vault key/);
+    assert.match(skill, /Knowz can decrypt/);
+    assert.match(skill, /Never switch storage automatically/);
+    assert.match(skill, /subcommand help/);
+    for (const command of ['create', 'list', 'use', 'rotate']) {
+      assert.match(skill, new RegExp('knowz secret ' + command + ' (?:REFERENCE )?--managed --profile PROFILE'));
+    }
+  }
+});

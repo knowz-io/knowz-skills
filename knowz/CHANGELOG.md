@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.2 · 20 December 2026
+
+- Guide private licenses and credentials into Managed by Knowz when selected. Preserve client custody for existing encrypted vaults and check CLI support before suggesting commands.
+
 ## 0.19.1 · 20 December 2026
 
 - Update Claude Code, Codex and installer guidance for the released CLI 0.5.20. Use the opt-in SQLite evidence flag for mandatory code identifiers and quoted phrases. Keep live checks for decisions that can change between sessions.

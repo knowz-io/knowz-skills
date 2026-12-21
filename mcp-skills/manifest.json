@@ -5,7 +5,7 @@
     "minRevision": "2024-11-05",
     "preferredRevision": "2026-07-28"
   },
-  "packageVersion": "0.19.1",
+  "packageVersion": "0.19.2",
   "capabilities": {
     "resources": {},
     "extensions": {
