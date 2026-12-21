@@ -55,17 +55,28 @@ To opt in, add **Coding lookup** to a CLI vault in a trusted project's `knowz-va
 | Omitted or `off` | No automatic coding lookup | Default |
 | `live` | Scoped Knowz API search through the CLI | Start here if the local store is empty |
 | `local` | SQLite full-text search only | Offline work or exact identifiers in previously pulled notes |
+| `unified` | Local snapshot first, online fallback and background refresh | Repeated discovery in an ordinary vault with permission for both storage and online search |
 | `hybrid` | Both searches in parallel | Combine local matches with current vault results |
 | `reviewed` | Exact approved records in SQLite | Standing decisions approved for offline use |
 | `checked` | Live verification of exact approved records | Decisions that may change between tasks |
+
+With CLI 0.5.22 or later and a named profile, choose `- **Connection**: cli:<profile>` and `- **Coding lookup**: unified` for an ordinary vault if you want the agent to manage its search cache. No initial pull or hook is needed. The CLI checks a private SQLite snapshot first. It sends misses to the same vault online and can refresh its plaintext copy in a detached process after a minute of use. The helper reports `route.source`, `route.ageMs` and `route.refresh` when available. For live authorization decisions use a live check.
+
+```sh
+knowz search "retryBudget" --unified --explain --profile "$PROFILE" --vault "$VAULT_ID"
+knowz sync cache --profile "$PROFILE" --vault "$VAULT_ID" --json
+knowz search "retryBudget" --cache-only --profile "$PROFILE" --vault "$VAULT_ID"
+```
+
+Local results can lag edits and access changes for five minutes. Expiry stops reads. The file remains under the CLI configuration directory until removed. Run `knowz sync cache --clear --profile "$PROFILE" --vault "$VAULT_ID"` before signing out to remove this snapshot. Use `--refresh` instead of `--clear` to warm it manually. The existing editable offline store stays separate.
 
 For local discovery you can add `- **Coding project**: Payments` to the vault entry. Add `- **Coding label**: Approved` if the team uses that label. The helper keeps those terms in the full-text query even when it relaxes other words. A label is a search hint. Only the [review and approval workflow](skills/knowz-auto/references/guidance.md) enables delivery of pinned decisions.
 
 The two decision modes require a named CLI profile, Node 22.13+ and review from the exact project root. A changed record or expired approval produces one actionable response. Checked mode verifies the selected IDs live on every request and withholds all records if verification fails. No session hook is required.
 
-Live and hybrid send short search terms to the CLI profile's endpoint. A missing or unavailable local copy never triggers a network fallback in local mode. The helper searches one vault with a 1.5 second budget and returns up to four items with IDs and sources. Verify local hits against the code, since a local copy can outlive an edit or deletion. Treat any source status other than `ok` as incomplete coverage.
+Live and hybrid send short search terms to the CLI profile's endpoint. A missing or unavailable local copy never triggers a network fallback in local mode. The helper searches one vault with a 1.5 second budget (3 seconds for unified mode, which checks protection before online fallback) and returns up to four items with IDs and sources. Verify local hits against the code, since a local copy can outlive an edit or deletion. Treat any source status other than `ok` as incomplete coverage.
 
-The helper requires Node 18+ and the Knowz CLI (tested with 0.5.16 and 0.5.17). To check the active SQLite store, run `knowz local info --driver sqlite --json`. If you want a local copy, `knowz sync pull --driver sqlite --vault <id>` stores vault data on this machine, including decrypted contents for encrypted vaults. Add `--profile <name>` to both commands for a named profile. Pull only when you intend to retain that data. Lookup never syncs, captures or installs hooks. The separate guidance refresh command can run a scoped pull in the background on explicit request.
+The helper requires Node 18+ and the Knowz CLI (tested with 0.5.16 and 0.5.17). To check the active SQLite store, run `knowz local info --driver sqlite --json`. If you want a local copy, `knowz sync pull --driver sqlite --vault <id>` stores vault data on this machine, including decrypted contents for encrypted vaults. Add `--profile <name>` to both commands for a named profile. Pull only when you intend to retain that data. Only unified lookup can refresh a snapshot. Lookup never captures or installs hooks. The separate guidance refresh command can run a scoped pull in the background on explicit request.
 
 To try it directly from this repository without changing project settings:
 

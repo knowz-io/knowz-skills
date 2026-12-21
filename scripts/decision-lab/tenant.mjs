@@ -29,7 +29,8 @@ export function connect() {
     state.profile === 'decision-lab-' + root.split('/').at(-1).toLowerCase() && state.tenant,
     'Unbound profile',
   );
-  function cli(...args) {
+  function measure(...args) {
+    const start = performance.now();
     const r = spawnSync('knowz', [...args, '--profile', state.profile, '--api-url', url, '--json'], {
       cwd: home,
       env: {
@@ -51,7 +52,12 @@ export function connect() {
           ') ' +
           (r.stderr || '').replace(/\S{20,}/g, '[redacted]').slice(0, 135),
       );
-    return JSON.parse(r.stdout);
+    const ms = Math.round(performance.now() - start);
+    const source = r.stderr.match(/^source=(cache|cloud) /m)?.[1];
+    return { rows: JSON.parse(r.stdout), ms, source };
+  }
+  function cli(...args) {
+    return measure(...args).rows;
   }
   // A transient identity check must never let an unverified profile through.
   // Do not retry writes, scored lookups, or identity mismatches.
@@ -70,7 +76,7 @@ export function connect() {
     writeFileSync(file + '.tmp', JSON.stringify(state, null, 2), { mode: 0o600 });
     renameSync(file + '.tmp', file);
   }
-  return { cli, state, verify, save };
+  return { cli, state, verify, save, measure };
 }
 async function publish(v) {
   check(v === 1 || v === 2, 'revision');

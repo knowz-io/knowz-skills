@@ -29,6 +29,10 @@ function run(t, flags, responses, term = query) {
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync('calls', JSON.stringify(args) + '\\n');
+if (args[1] === '--unified') {
+  console.error('private details');
+  console.error('source=cache ageMs=700 refresh=idle');
+}
 const value = JSON.parse(process.env.RESPONSES)[args[0] === 'local' ? 'local' : 'live'];
 if (value === 'hang') setTimeout(() => {}, 15000);
 else if (value === 'large') console.log('x'.repeat(300000));
@@ -163,4 +167,31 @@ test('quoted negatives and excluded subjects take different paths', t=>{
  assert.equal(run(t,flags,rows,'retry not backup').hits.length,0);
  assert.equal(run(t,flags,rows,'"do not retry"').hits.length,1);
  assert.equal(run(t,flags,rows,'XMLParser retry').hits.length,0);
+});
+
+test('unified mode makes one scoped call and filters foreign rows', t => {
+  const result = run(t, [...args, '--mode', 'unified'], {
+    live: [live, { ...live, vaultId: 'other', knowledgeId: 'foreign' }],
+  });
+  assert.deepEqual(result.calls, [[
+    'search', '--unified', '--explain', '--profile', 'coding-team', '--vault', vault,
+    '--limit', '8', '--json', '--', query,
+  ]]);
+  assert.deepEqual(result.status, { unified: 'filtered' });
+  assert.deepEqual(result.route, {source: 'cache', ageMs: 700, refresh: 'idle'});
+  assert.equal(result.hits.length, 1);
+  assert.deepEqual(result.hits[0].sources, ['unified']);
+  assert.equal(result.hits[0].id, 'live-id');
+});
+
+test('unified mode requires explicit profile, refuses incompatible modes and never retries auth', t => {
+  for (const flags of [['--vault', vault], [...args, '--stream'], [...args, '--project','project'], [...args, '--cli-local']]) {
+    const r = run(t, [...flags, '--mode', 'unified'], {live: [live]});
+    assert.equal(r.code, 2);
+    assert.deepEqual(r.calls, []);
+  }
+  const r = run(t, [...args, '--mode', 'unified'], {live: 'auth'});
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.status, { unified: 'auth' });
+  assert.equal(r.calls.length, 1);
 });

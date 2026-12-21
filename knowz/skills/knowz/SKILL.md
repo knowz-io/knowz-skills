@@ -175,7 +175,7 @@ Report what is true now, and offer the one next step that helps most.
 1. Resolve the connection (Step 1) and list the vaults.
 2. If `knowz-vaults.md` exists, compare its vault IDs with the server's.
 3. Count the blocks in `knowz-pending.md`.
-4. For a CLI vault with **Coding lookup** enabled, report its mode. For `local` or `hybrid`, check `knowz local info --driver sqlite --json` once per selected profile. Warn if empty. Counts are profile-wide and cannot establish vault coverage or freshness. For `reviewed` or `checked`, report the configured profile and mode. Use the installed sibling `knowz-auto/scripts/guidance.mjs status` from the project root to inspect local approval state without reading previews. A checked selection still needs a task-time live check. Never initiate sync during status.
+4. For a CLI vault with **Coding lookup** enabled, report its mode. For `unified`, inspect `knowz sync cache --profile <profile> --vault <id> --json` and report usability, age and refresh state. Do not start a refresh. For `local` or `hybrid`, check `knowz local info --driver sqlite --json` once per selected profile. Warn if empty. Counts are profile-wide and cannot establish vault coverage or freshness. For `reviewed` or `checked`, report the configured profile and mode. Use the installed sibling `knowz-auto/scripts/guidance.mjs status` from the project root to inspect local approval state without reading previews. A checked selection still needs a task-time live check. Never initiate sync during status.
 
 ```
 Knowz status
@@ -230,6 +230,8 @@ Change part of an existing item without rewriting it.
 5. If Knowz is unreachable, queue it with `Operation: amend` and the item's `KnowledgeId`, as in `save` step 7. Without an ID the item cannot be identified later: say that the change was not saved, and repeat its text so the user can keep it.
 
 ## Action: `search`
+
+For an explicit unified search request, use `knowz search "<query>" --unified --explain --profile <profile> --vault <id> --json` with CLI 0.5.22+ only when the user permits cloud fallback and local plaintext storage of that ordinary vault. For an explicit snapshot-only request use `--cache-only` in place of `--unified` and skip online checks. Report the source. Stay in the selected scope and stop here. Never widen or retry these requests through another account or tool.
 
 1. Honor an explicit vault. Otherwise search every vault whose "When to query" rules match, or all configured vaults when none does. Without a routing file follow Step 2 for online searches.
 2. Search independent scopes concurrently where supported. Use the recorded connection per vault, its ID and limit 10. Preserve exact symbols and error terms. For an offline request, skip online checks and use only `knowz local search "<query>" --vault <id> --limit 10 --json` with the appropriate profile. Add `--mode fts` for identifiers on SQLite. Resolve the ID locally or ask. Never retry offline searches online.
