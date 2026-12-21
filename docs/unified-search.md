@@ -43,3 +43,20 @@ Claude Code and Codex can invoke the same installed helper while inspecting code
 The CLI source contains `cli/scripts/unified-search-smoke.mjs` and `cli/scripts/unified-search-scale.mjs`. Build first. The process test holds a server response open until four foreground clients have exited. It checks a single background download, two subsequent reads with zero HTTP calls, and invalidation after an access denial. The scale script measures the SQLite portion alone with synthetic data, one edit and one withdrawal. It excludes network time and process startup.
 
 For a hosted test, follow the [Decision Lab instructions](../scripts/decision-lab/README.md#unified-search-verification). The script checks IDs on every query, alternates measured modes, times fresh CLI processes and clears only its own lab snapshot. It uses known topic names. It cannot measure how well the agent answers novel questions or repairs code.
+
+### Release verification on 21 December 2026
+
+On one Apple Silicon Mac with the [published CLI 0.5.22](https://github.com/knowz-io/knowz-cli/releases/tag/v0.5.22), the Decision Lab ran 15 pairs of queries against three known topics in one hosted test vault. Each call started a new CLI process. The first result matched the expected item and vault for the cold query and all 30 paired lookups. The separate miss went to the cloud.
+
+| Route | Calls | Observed time |
+| --- | ---: | ---: |
+| Cold unified | 1 | 547 ms |
+| Warm unified | 15 | 239 ms median |
+| Direct cloud | 15 | 361 ms median |
+| Unified miss | 1 | 413 ms |
+
+Warm lookups were faster in all 15 pairs, with a 34% lower median. An unchanged refresh downloaded zero additional bodies. [Raw timings](decision-lab/unified-0.5.22.json) are in milliseconds. The repeated queries are correlated and the sample is small. Treat this as a check of routing and local latency on that machine.
+
+In a separate hosted lifecycle run using the release candidate, a temporary note changed and then was withdrawn. The first eligible lookup served its existing version while a refresh downloaded one revised body. The next refresh removed the withdrawn note without downloading any other bodies.
+
+In three local synthetic runs with 10,000 records the median SQLite build took 422 ms. A refresh with one changed and one withdrawn item took 208 ms. The initial per-item implementation took 13.9 s and 15.0 s in one baseline run. These measurements isolate index work from network latency.

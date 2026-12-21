@@ -1,12 +1,12 @@
 {
-  "version": "0.5.20",
-  "manifest": "2281280e7707f0efe835189471d35da4b855f53efcbead5012bd80e550245144",
+  "version": "0.5.22",
+  "manifest": "b2dac6979d939eea18c6545682aade5e5957fd30a883252def8dc3c9b586620c",
   "claude": {
-    "release": "6f8edd8335a2e08a54092cb907685c4d5471da656356e1cdbdf0ce0b10bc45a1",
-    "plugin": "1283a13fff2b08f0367f0bea50d0afab008793067bdb119098807b0e581dd847"
+    "release": "02ac98ccf585c205121d855d551c040352515afab5481e71cf0fb423c1f6750a",
+    "plugin": "5748cf657e0c4b0f834cab62c3b85c2f5243f90efddfe686176def6f48e15acd"
   },
   "codex": {
-    "release": "a29cca7af85b81d5e4fc358c6c3d2723b92e90b3611991569a4f3622c790f990",
-    "plugin": "afc34d70b132b7a49515f06899f3dfb4a3522282f7aa94eef4a279a2bc6a808f"
+    "release": "fbd639dc4d788a01e75cb99d5d6d7684a2030c266db4a010b2c660945ff0d49d",
+    "plugin": "e8301ecc1d725ade0a22cc87674c2785b7f5c837e34f215a94d4656ad559b99d"
   }
 }

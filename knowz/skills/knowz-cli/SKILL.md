@@ -21,8 +21,11 @@ read, paste or echo values or passphrases in chat, commands, tool output, logs o
 Use only a non-sensitive label and a reference. If a credential appeared in chat, recommend
 revoking or rotating it at the issuer. Never rely on automatic detection to protect a save.
 
-Confirm the intended profile and encrypted vault. Have the user unlock it in their own Knowz
-window and use **Secrets → New secret** (Only me) or **Copy** there. Never inspect the clipboard.
+Confirm the intended profile and protection. For a new private license or secret with Knowz
+custody, use **Secrets → Open managed secrets → New secret** in the user's own browser.
+Knowz can decrypt these values. No vault, key import or personal passphrase is required.
+For client custody, unlock the selected encrypted vault in the user's browser.
+Never switch protection after a failed unlock. Never inspect the clipboard.
 Clipboard history and sync can retain copies. A process running as the same user can read private
 files. For isolation, keep the agent away from the account that handles plaintext.
 
@@ -30,6 +33,9 @@ For Secrets, skip ordinary installation and save instructions below. Check the t
 binary's subcommand help first. If support or authorization is missing, use the human workflow
 above and stop. Never substitute a normal save, another profile or a broader sharing scope.
 
+- For managed storage the user can run
+  `knowz secret create --managed --profile PROFILE --label "License" --reference-only`
+  in a private terminal. Keep the reference and the same explicit profile and protection.
 - To import a protected file in the user's separate terminal, use
   `knowz secret create --profile PROFILE --vault VAULT --label LABEL --file PATH --reference-only`.
   Let the user enter the independent passphrase privately. Return only the reference.
@@ -144,6 +150,8 @@ version. Make the same edit another way:
 
 ## Guidance
 
+- Use `knowz search "<query>" --unified --profile <name> --vault <id> --explain --json` only for an ordinary vault with approval for cloud fallback and a private plaintext SQLite copy. Misses go online. The CLI refreshes in the background on use. Local reads can lag changes for five minutes. Use `--cache-only` instead for the current snapshot without network access. Inspect `knowz sync cache --profile <name> --vault <id> --json`. Add `--refresh` to wait for a pull or `--clear` to remove the snapshot when requested.
+
 - For an approved local SQLite vault, use `knowz search <query> --local --vault <id> --evidence --limit 4 --json` to require quoted phrases and code identifiers. The candidate pool is bounded. Confirm current decisions through an authorized live check.
 
 - Default to `--json` when you will parse the result; show human output when reporting to the user.
@@ -153,7 +161,7 @@ version. Make the same edit another way:
 
 ## Full command inventory (summary)
 
-Written against CLI 0.5.20. A newer CLI is fine. With an older one, or when a command or flag is
+Written against CLI 0.5.22. A newer CLI is fine. With an older one, or when a command or flag is
 rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights
@@ -169,7 +177,7 @@ rejected, trust `knowz <command> --help` over this list and tell the user an upd
 | `knowz login` / `knowz logout` / `knowz whoami` / `knowz auth status` | Authentication |
 | `knowz index scan\|search\|graph` | Local code index |
 | `knowz ingest add` / `knowz local info\|init\|list\|show\|reset` | Local store |
-| `knowz sync status\|pull\|push\|run\|conflicts\|resolve\|recover` | Local ↔ cloud sync |
+| `knowz sync status\|cache\|pull\|push\|run\|conflicts\|resolve\|recover` | Local ↔ cloud sync |
 | `knowz cmek init\|status\|encrypt\|decrypt` | Model-3 CMEK |
 | `knowz repo setup\|index\|search\|graph\|context\|status` | Repo-local binding |
 | `knowz repo agents` | Guide setup, search and verify project updates |
