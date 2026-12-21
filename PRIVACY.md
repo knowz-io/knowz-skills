@@ -8,7 +8,9 @@ This policy covers the Knowz Claude Code plugins in this repository and the Know
 
 The plugins include local instructions and an optional coding lookup helper. They do not collect data on their own and they do not send conversation data anywhere unless a user explicitly configures or invokes a workflow that connects to an external service.
 
-When enabled for a vault, coding lookup uses the Knowz CLI. Local mode searches the profile's SQLite store. Live and hybrid modes send short search terms and the vault ID to the configured Knowz endpoint. The helper returns matching snippets to the coding assistant and does not maintain a separate cache.
+When enabled for a vault, coding lookup uses the Knowz CLI. Local mode searches the profile's SQLite store. Live and hybrid modes send short search terms and the vault ID to the configured Knowz endpoint. The helper returns matching snippets to the coding assistant.
+
+Unified mode is a separate opt-in. The CLI can send a miss to that same vault online and download its text into owner-only plaintext SQLite under the CLI configuration directory. This snapshot can lag edits or revocations by up to five minutes. Expiry stops reads and leaves the file on disk. Remove it before changing credentials with `knowz sync cache --clear --profile <profile> --vault <id>`. Unified lookup never pushes local edits or installs a hook.
 
 For task lookups, reviewed mode reads selected synchronized records offline. Checked mode requests those specific IDs through the configured CLI profile and compares the live records against the approved digest. Successful lookups share the selected titles, IDs and full text with the coding model. The separate refresh command requires explicit permission to store the entire selected vault locally, including decrypted content where applicable. Refresh does not grant approval to share new content.
 

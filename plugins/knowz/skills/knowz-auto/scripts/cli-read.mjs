@@ -7,7 +7,14 @@ export function runCli(args, deadline, decode, cwd, signal) {
   if (performance.now() >= deadline) return Promise.resolve({ status: 'timeout', hits: [] });
   return new Promise((resolve) => {
     const group = process.platform !== 'win32';
-    const child = spawn('knowz', args, { cwd, detached: group, stdio: ['ignore', 'pipe', 'ignore'] });
+    const explain = args[0] === 'search' && args[1] === '--unified' && args[2] === '--explain';
+    const child = spawn('knowz', args, { cwd, detached: group, stdio: ['ignore', 'pipe', explain ? 'pipe' : 'ignore'] });
+    // Discard stderr except for the CLI's bounded, non-content routing fields.
+    let diagnostic = '';
+    child.stderr?.on('data', chunk => {
+      if (diagnostic.length < 1024) diagnostic += chunk.toString().slice(0, 1024 - diagnostic.length);
+    });
+    child.stderr?.on('error', () => { diagnostic = ''; });
     const chunks = [];
     let bytes = 0;
     const timer = setTimeout(() => stop('timeout'), Math.max(1, deadline - performance.now()));
@@ -20,6 +27,7 @@ export function runCli(args, deadline, decode, cwd, signal) {
       signal?.removeEventListener('abort', cancel);
       clearTimeout(timer);
       child.stdout.destroy();
+      child.stderr?.destroy();
       if (child.pid) {
         try {
           if (group) process.kill(-child.pid, 'SIGKILL');
@@ -42,7 +50,9 @@ export function runCli(args, deadline, decode, cwd, signal) {
       clearTimeout(timer);
       if (code !== 0) return resolve({ status: code === 3 ? 'auth' : 'failed', hits: [] });
       try {
-        resolve(decode(JSON.parse(Buffer.concat(chunks).toString())));
+        const match = /^source=(cache|cloud) ageMs=(none|\d{1,9}) refresh=(idle|queued|deferred|unavailable)$/m.exec(diagnostic);
+        const route = match ? { source: match[1], ageMs: match[2] === 'none' ? null : Number(match[2]), refresh: match[3] } : undefined;
+        resolve(decode(JSON.parse(Buffer.concat(chunks).toString()), route));
       } catch {
         resolve({ status: 'invalid', hits: [] });
       }

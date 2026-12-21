@@ -34,12 +34,13 @@ function options() {
   const {mode, profile, vault, project, approved, stream} = values;
   if (!guid.test(vault) || (profile !== undefined && !profilePattern.test(profile))) throw Error('Invalid scope');
   if (values['cli-local'] && (!['local','hybrid'].includes(mode) || project !== undefined || values.evidence)) throw Error('Invalid legacy read');
+  if (mode === 'unified' && (!profile || stream)) throw Error('Invalid unified scope');
   if (mode === 'reviewed' || mode === 'checked') {
     if (!profile || positionals.length || project !== undefined || approved || stream || values.evidence) throw Error('Invalid decision read');
     return values;
   }
   const query = positionals[0]?.trim();
-  if (!['local','live','hybrid'].includes(mode) || positionals.length !== 1 ||
+  if (!['local','live','hybrid','unified'].includes(mode) || positionals.length !== 1 ||
       (mode !== 'local' && (project !== undefined || approved)) || !projectQuery({...values,query})) throw Error('Invalid lookup');
   return { ...values, query };
 }
@@ -100,9 +101,14 @@ function search(source, { vault, profile, query }, deadline) {
   const args = source === 'local'
     ? ['local', 'search', '--driver', 'sqlite', '--mode', 'fts']
     : ['search'];
+  if (source === 'unified') args.push('--unified', '--explain');
   if (profile) args.push('--profile', profile);
   args.push('--vault', vault, '--limit', '8', '--json', '--', query);
-  return runCli(args, deadline, rows => scopedResults(rows, source, vault));
+  return runCli(args, deadline, (rows, route) => {
+    const result = scopedResults(rows, source, vault);
+    if (source === 'unified' && route) result.route = route;
+    return result;
+  });
 }
 
 function compact(text, limit) {
@@ -187,7 +193,8 @@ async function lookup(opts) {
     return;
   }
   const sources = opts.mode === 'hybrid' ? ['live', 'local'] : [opts.mode];
-  const deadline = performance.now() + budgetMs;
+  // A cold unified lookup must check vault protection before disclosing the query.
+  const deadline = performance.now() + (opts.mode === 'unified' ? 3000 : budgetMs);
   // Insertion order breaks rank ties in favor of live results, regardless
   // of which source finishes first. Streaming consumers replace the preview.
   const results = Object.fromEntries(sources.map(source => [source, null]));
@@ -204,7 +211,7 @@ async function lookup(opts) {
   }));
   const status = Object.fromEntries(sources.map(source => [source, results[source].status]));
   const hits = merge(results, opts);
-  console.log(JSON.stringify({ vaultId: opts.vault, status, hits, ...(opts.stream && { final: true }) }));
+  console.log(JSON.stringify({ vaultId: opts.vault, status, hits, ...(results.unified?.route ? { route: results.unified.route } : {}), ...(opts.stream && { final: true }) }));
   if (!hits.length && sources.some(source => status[source] !== 'ok')) process.exitCode = 1;
 }
 
@@ -213,7 +220,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     opts = options();
   } catch {
-    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
+    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid|unified] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
     process.exitCode = 2;
   }
   if (opts) await lookup(opts);

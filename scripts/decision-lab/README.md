@@ -59,3 +59,7 @@ The live path records search rank, validates the selected ID and vault, and read
 ## Verify completeness
 
 After the hosted pass, run `node scripts/decision-lab/audit.mjs "$lab/verified" --write` to generate a summary of the full matrix. To check the archived results, run `node scripts/decision-lab/audit.mjs docs/decision-lab`. This checks unique combinations, direction of handoffs, expected digests and observed timings. Use the two replay commands above to regrade the source. The identity preflight may retry a temporary network failure twice. Each scored lookup runs once. A resumed batch skips saved records and waits for ongoing workers to finish before reporting a failure.
+
+## Unified search verification
+
+With the isolated Decision Lab profile already published, CLI 0.5.22+ on PATH, and no existing unified snapshot for the lab vault, run `node scripts/decision-lab/unified.mjs`. This checks one cold fallback, a detached download, an incremental refresh and 15 alternating pairs of fresh CLI processes for the three known topic names. It also checks the route on a miss and clears the lab snapshot. The timing includes process startup. This measures repeated topic lookup on a small vault. It cannot establish semantic accuracy, coding productivity or a service latency guarantee.

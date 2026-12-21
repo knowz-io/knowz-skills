@@ -36,6 +36,10 @@ flowchart LR
 
 One knowledge base. Every AI tool in your workflow.
 
+## Local-first coding lookup
+
+[Unified search](docs/unified-search.md) lets Claude Code and Codex search one vault locally, send misses online and refresh in the background. It requires CLI 0.5.22+ and explicit permission for a local plaintext copy.
+
 ## Quick Start
 
 ```bash

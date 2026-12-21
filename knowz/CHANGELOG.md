@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 · 21 December 2026
+
+- Add opt-in unified coding lookup for a named CLI profile and ordinary vault. CLI 0.5.22+ searches a private local snapshot, sends misses online and refreshes text in the background.
+- Show the source and cache age when available. Keep local, live, hybrid and approved decision modes intact. No new hook or default permission.
+- Update Claude Code, Codex and installer guidance for the CLI 0.5.22 command inventory.
+
 ## 0.19.2 · 20 December 2026
 
 - Guide private licenses and credentials into Managed by Knowz when selected. Preserve client custody for existing encrypted vaults and check CLI support before suggesting commands.
