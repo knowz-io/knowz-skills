@@ -3,13 +3,30 @@ import { prepare } from './semantic.mjs';
 import { parseQuery, literal, contains } from './intelligence.mjs';
 import { runCli } from './cli-read.mjs';
 import { localStore, readStore, storeStatus } from './store.mjs';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const guid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const profilePattern = /^[\w][\w.-]{0,127}$/;
 const budgetMs = 1500;
+// This hint can only skip a process or select explicit live mode for newer CLIs.
+// The CLI alone resolves the checkout, verifies identity and authorizes agent use.
+function hybridInstalled() {
+  const directory = join(process.env.KNOWZ_CONFIG_DIR ?? join(homedir(), '.knowz'), 'hybrid-v1');
+  if (!existsSync(directory)) return false;
+  const start = realpathSync(process.cwd());
+  let root = start;
+  while (!existsSync(join(root,'.git'))) {
+    if (dirname(root) === root) { root = start; break; }
+    root = dirname(root);
+  }
+  const key = createHash('sha256').update(root).digest('hex');
+  return existsSync(join(directory, key + '.json'));
+}
 // Scope already checked against the item and the FTS row. Keep current tags
 // out of the response, including provisional streaming frames.
 const localTags = new WeakMap();
@@ -32,7 +49,10 @@ function options() {
     allowPositionals: true,
   });
   const {mode, profile, vault, project, approved, stream} = values;
-  if (!guid.test(vault) || (profile !== undefined && !profilePattern.test(profile))) throw Error('Invalid scope');
+  if (mode === 'project') {
+    if (vault !== undefined || profile !== undefined || stream || values['cli-local'])
+      throw Error('Unexpected project override');
+  } else if (!guid.test(vault) || (profile !== undefined && !profilePattern.test(profile))) throw Error('Invalid scope');
   if (values['cli-local'] && (!['local','hybrid'].includes(mode) || project !== undefined || values.evidence)) throw Error('Invalid legacy read');
   if (mode === 'unified' && (!profile || stream)) throw Error('Invalid unified scope');
   if (mode === 'reviewed' || mode === 'checked') {
@@ -40,7 +60,7 @@ function options() {
     return values;
   }
   const query = positionals[0]?.trim();
-  if (!['local','live','hybrid','unified'].includes(mode) || positionals.length !== 1 ||
+  if (!['local','live','hybrid','unified','project'].includes(mode) || positionals.length !== 1 ||
       (mode !== 'local' && (project !== undefined || approved)) || !projectQuery({...values,query})) throw Error('Invalid lookup');
   return { ...values, query };
 }
@@ -101,10 +121,17 @@ function search(source, { vault, profile, query }, deadline) {
   const args = source === 'local'
     ? ['local', 'search', '--driver', 'sqlite', '--mode', 'fts']
     : ['search'];
+  if (source === 'live' && hybridInstalled()) args.push('--cloud');
+  if (source === 'project') args.push('--agent', '--explain');
   if (source === 'unified') args.push('--unified', '--explain');
   if (profile) args.push('--profile', profile);
-  args.push('--vault', vault, '--limit', '8', '--json', '--', query);
-  return runCli(args, deadline, (rows, route) => {
+  if (vault) args.push('--vault', vault);
+  args.push('--limit', '8', '--json', '--', query);
+  return runCli(args, deadline, (rows, route, scope) => {
+    if (source === 'project') {
+      if (!route || !guid.test(scope)) throw Error('Missing project scope');
+      return { ...scopedResults(rows, source, scope), route, vaultId: scope };
+    }
     const result = scopedResults(rows, source, vault);
     if (source === 'unified' && route) result.route = route;
     return result;
@@ -192,9 +219,13 @@ async function lookup(opts) {
     if (result.status !== 'ok') process.exitCode = 1;
     return;
   }
+  if (opts.mode === 'project' && !hybridInstalled()) {
+    console.log(JSON.stringify({status:{project:'off'},hits:[]}));
+    return;
+  }
   const sources = opts.mode === 'hybrid' ? ['live', 'local'] : [opts.mode];
   // A cold unified lookup must check vault protection before disclosing the query.
-  const deadline = performance.now() + (opts.mode === 'unified' ? 3000 : budgetMs);
+  const deadline = performance.now() + (['unified','project'].includes(opts.mode) ? 3000 : budgetMs);
   // Insertion order breaks rank ties in favor of live results, regardless
   // of which source finishes first. Streaming consumers replace the preview.
   const results = Object.fromEntries(sources.map(source => [source, null]));
@@ -211,7 +242,8 @@ async function lookup(opts) {
   }));
   const status = Object.fromEntries(sources.map(source => [source, results[source].status]));
   const hits = merge(results, opts);
-  console.log(JSON.stringify({ vaultId: opts.vault, status, hits, ...(results.unified?.route ? { route: results.unified.route } : {}), ...(opts.stream && { final: true }) }));
+  const route = results.project?.route ?? results.unified?.route;
+  console.log(JSON.stringify({ vaultId: opts.vault ?? results.project?.vaultId, status, hits, ...(route ? { route } : {}), ...(opts.stream && { final: true }) }));
   if (!hits.length && sources.some(source => status[source] !== 'ok')) process.exitCode = 1;
 }
 
@@ -220,7 +252,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     opts = options();
   } catch {
-    console.error('Usage: node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid|unified] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
+    console.error('Usage: node lookup.mjs --mode project [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid|unified] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
     process.exitCode = 2;
   }
   if (opts) await lookup(opts);

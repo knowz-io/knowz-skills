@@ -34,6 +34,30 @@ Knowz fixes this. Ask a question and get an answer grounded in what your team ac
 
 ---
 
+## Hybrid search in one checkout
+
+Use Knowz CLI 0.5.23+ with Knowz skills 0.21.0+. From your project, run the wizard, select an ordinary vault and choose whether queries may go online. Accept automatic lookups only if Claude Code or Codex should use short project terms for discovery.
+
+```sh
+knowz hybrid
+knowz search "retryBudget" --explain
+knowz hybrid status
+```
+
+This sets up one checkout without a routing file, new hooks or a resident process. By default the first download starts in the background. Local results can lag changes by up to five minutes. Titles, tags and text are stored in private plaintext SQLite. Cloud fallback sends missed queries online. `--fallback none` keeps queries local while still syncing data. `--cache-only` makes one search with no network activity. `--cloud` explicitly requests a current live result.
+
+| Task | Command |
+| --- | --- |
+| Preview by name or UUID | `knowz hybrid enable --vault Engineering --dry-run` |
+| Prewarm and approve automatic discovery | `knowz hybrid enable --vault Engineering --agents --wait` |
+| Keep query terms local and refresh on use after 45 seconds | `knowz hybrid enable --vault Engineering --fallback none --refresh-seconds 45` |
+| Require the configured scope in scripts | `knowz search "retryBudget" --configured --explain --json` |
+| Diagnose or retry | `knowz hybrid status --json` or `knowz hybrid refresh` |
+| Revoke skill consent | `knowz hybrid enable --vault Engineering --no-agents` |
+| Disable and delete the shared snapshot | `knowz hybrid disable --clear` |
+
+Agent participation depends on the host invoking the skill. A permission or identity mismatch blocks configured access. Disabling restores ordinary cloud search. Credentials and project settings stay outside the repository. Existing explicit coding routes still apply, including the older parallel `hybrid` helper for combining live search with your editable offline store.
+
 ## Auto-Detection
 
 The standout feature. After you opt in by configuring vault routing, Knowz can perform a lightweight read-only vault lookup when you ask about a past decision and weave relevant results into the conversation. When you share an insight worth keeping, Knowz offers to save it.

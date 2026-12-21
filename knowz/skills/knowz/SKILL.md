@@ -2,7 +2,7 @@
 name: knowz
 description: "Search, save, query, amend, and manage durable knowledge in Knowz vaults. Use when the user wants to find knowledge, save an insight or learning, ask a question, browse vaults, connect or set up Knowz, or interact with the Knowz knowledge base in any way."
 user-invocable: true
-argument-hint: "setup|ask|save|search|amend|browse|status|memory|flush|help [query or content]"
+argument-hint: "setup|hybrid|ask|save|search|amend|browse|status|memory|flush|help [query or content]"
 ---
 
 # Knowz — Frictionless Knowledge Management
@@ -20,6 +20,7 @@ The rules that hold across every action are in [references/rules.md](references/
 
 ```text
 /knowz setup                       Connect Knowz and choose this project's vaults
+/knowz hybrid                      Set up local-first project search
 /knowz ask "question"              Answer from your vaults, with sources
 /knowz save "insight"              Save knowledge to the right vault
 /knowz search "query"              Find items by meaning
@@ -35,6 +36,7 @@ Match the first word of `$ARGUMENTS`:
 
 | First word | Action |
 |---|---|
+| `hybrid` | Follow Hybrid search for one project below and stop. |
 | `ask`, or a bare question | `ask` |
 | `save`, `learn` | `save` |
 | `search`, `find` | `search` |
@@ -47,6 +49,16 @@ Match the first word of `$ARGUMENTS`:
 | `register`, `signup` | Tell the user to create the account at https://app.knowz.io/register and then run `/knowz setup`. If Knowz is already reachable (Step 1), say so instead. |
 | `help`, nothing, or a word or two that matches no action | Show the command list. Do not write anything. |
 | A bare statement | Ask "Save this to {vault}?" and follow `save` on a yes. |
+
+## Hybrid search for one project
+
+When the user asks for hybrid setup or wants to set up local-first discovery, start here before connection or routing-file setup. CLI 0.5.23+ can handle this independently. Run `knowz hybrid status --json` from the intended checkout. An offline status check needs no account switch. If already enabled, show the profile, vault, readiness, fallback, automatic lookup setting and next step. Respect `blocked` or an error. Never infer a different account or send a test query without permission.
+
+For a human at a terminal, `knowz hybrid` guides sign-in, vault choice, query policy and confirmation. For an agent, preview the chosen ordinary vault with `knowz hybrid enable --vault "<name or UUID>" --dry-run --json`. Explain that titles, tags and text are cached in private plaintext SQLite and changes or revocations may take five minutes to reach local reads. Cloud fallback sends missed terms online. With `--fallback none` the vault still syncs, while search terms stay local. Confirm storage, fallback and automatic use separately unless the user already specified them.
+
+Enable only the approved choices. Use `knowz hybrid enable --vault "<name or UUID>" --fallback cloud --no-agents --json` for approved cloud fallback without automatic lookup. Substitute `none` for private queries or `--agents` for approved automatic coding lookup. The download runs in the background. Add `--wait` only when immediate readiness is needed. Check status, explain `knowz hybrid disable --clear` removes the shared snapshot, then stop. This path needs no routing file, hook or MCP change.
+
+For hybrid diagnostics, run only `knowz hybrid status --json` from the intended checkout. Report readiness, vault, fallback, agent consent, age and refresh state. Offer `knowz hybrid refresh` for a failed sync or `knowz hybrid` to set up or review. Do not run a refresh, login or live test during an offline status request. Stop here.
 
 ## Step 1: Resolve the Connection
 
@@ -230,6 +242,8 @@ Change part of an existing item without rewriting it.
 5. If Knowz is unreachable, queue it with `Operation: amend` and the item's `KnowledgeId`, as in `save` step 7. Without an ID the item cannot be identified later: say that the change was not saved, and repeat its text so the user can keep it.
 
 ## Action: `search`
+
+For project hybrid search with CLI 0.5.23+, use `knowz search "<terms>" --configured --explain --json` from that project. Report the source and age. Add `--cache-only` for zero network. Use `--cloud` only for an explicitly authorized live lookup. If configuration or authorization is unavailable, stop this lookup. Never bypass a private miss using MCP or a second profile.
 
 For an explicit unified search request, use `knowz search "<query>" --unified --explain --profile <profile> --vault <id> --json` with CLI 0.5.22+ only when the user permits cloud fallback and local plaintext storage of that ordinary vault. For an explicit snapshot-only request use `--cache-only` in place of `--unified` and skip online checks. Report the source. Stay in the selected scope and stop here. Never widen or retry these requests through another account or tool.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 · 21 December 2026
+
+- Set up project search using `knowz hybrid` in CLI 0.5.23. Choose cloud fallback or private queries and grant automatic coding lookup separately.
+- Claude Code and Codex use the same project preference without editing a routing file. The helper checks the returned vault, reports source and age and stops after three seconds.
+- Keep explicit routing, local-only discovery, reviewed guidance and live verification independent. See the README for diagnosis and removal.
+
 ## 0.20.0 · 21 December 2026
 
 - Add opt-in unified coding lookup for a named CLI profile and ordinary vault. CLI 0.5.22+ searches a private local snapshot, sends misses online and refreshes text in the background.

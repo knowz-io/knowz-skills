@@ -63,3 +63,7 @@ After the hosted pass, run `node scripts/decision-lab/audit.mjs "$lab/verified" 
 ## Unified search verification
 
 With the isolated Decision Lab profile already published, CLI 0.5.22+ on PATH, and no existing unified snapshot for the lab vault, run `node scripts/decision-lab/unified.mjs`. This checks one cold fallback, a detached download, an incremental refresh and 15 alternating pairs of fresh CLI processes for the three known topic names. It also checks the route on a miss and clears the lab snapshot. The timing includes process startup. This measures repeated topic lookup on a small vault. It cannot establish semantic accuracy, coding productivity or a service latency guarantee.
+
+### Project hybrid verification
+
+With the synthetic hosted lab prepared as above and CLI 0.5.23+ on PATH, run `node scripts/decision-lab/hybrid.mjs`. Begin with no preference or snapshot in this lab. It verifies tenant identity and separate working directories before enabling project search. The lab parent stays unconfigured for the direct cloud control. Both routes use the same credential, vault and query limit. The script alternates which route runs first for 15 pairs across three known topics, checks the first record and vault every time, and measures whole processes in milliseconds. It invokes each bundled coding helper once per topic, checks online and private misses and clears its test preference and snapshot on exit. No model, remote writes or user checkout changes are involved. Use the numbers to assess routing and latency only.

@@ -1,0 +1,53 @@
+{
+  "topics": 3,
+  "correct": 33,
+  "live": [
+    559,
+    369,
+    645,
+    485,
+    385,
+    611,
+    403,
+    502,
+    649,
+    481,
+    612,
+    323,
+    545,
+    491,
+    451
+  ],
+  "warm": [
+    239,
+    221,
+    236,
+    218,
+    232,
+    220,
+    232,
+    220,
+    259,
+    228,
+    243,
+    219,
+    239,
+    236,
+    235
+  ],
+  "agent": [
+    217,
+    220,
+    224
+  ],
+  "enableMs": 502,
+  "readyObservedMs": 1887,
+  "fasterPairs": 15,
+  "claude": 3,
+  "codex": 3,
+  "cloudFallback": true,
+  "privateMiss": true,
+  "liveMedianMs": 491,
+  "warmMedianMs": 232,
+  "agentMedianMs": 220
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { realpathSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as nodeTest } from 'node:test';
@@ -25,11 +26,19 @@ function run(t, flags, responses, term = query) {
   const dir = mkdtempSync(join(tmpdir(), 'knowz lookup '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'calls'), '');
+  if (responses.configured) {
+    const folder=join(dir,'.knowz','hybrid-v1');
+    mkdirSync(folder,{recursive:true});
+    const root = responses.otherCheckout ? join(dir,'other') : realpathSync(dir);
+    const id = createHash('sha256').update(root).digest('hex');
+    writeFileSync(join(folder,id+'.json'),'{}');
+  }
   writeFileSync(join(dir, 'knowz'), `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync('calls', JSON.stringify(args) + '\\n');
-if (args[1] === '--unified') {
+if (args[1] === '--agent' && !JSON.parse(process.env.RESPONSES).noScope) console.error('vaultId=${vault}');
+if (args[1] === '--unified' || args[1] === '--agent') {
   console.error('private details');
   console.error('source=cache ageMs=700 refresh=idle');
 }
@@ -194,4 +203,34 @@ test('unified mode requires explicit profile, refuses incompatible modes and nev
   assert.equal(r.code, 1);
   assert.deepEqual(r.status, { unified: 'auth' });
   assert.equal(r.calls.length, 1);
+});
+
+test('project lookup needs no routing file and enforces CLI attestation and bounded disclosure', t => {
+  const flags = ['--mode','project'];
+  const result = run(t,flags,{configured:true,live:[live,{...live,vaultId:'other'}]});
+  assert.deepEqual(result.calls,[['search','--agent','--explain','--limit','8','--json','--',query]]);
+  assert.deepEqual(result.status,{project:'filtered'});
+  assert.equal(result.vaultId,vault);
+  assert.deepEqual(result.route,{source:'cache',ageMs:700,refresh:'idle'});
+  assert.equal(result.hits.length,1);
+  assert.equal(result.hits[0].id,live.knowledgeId);
+  const invalid = run(t,flags,{configured:true,noScope:true,live:[live]});
+  assert.deepEqual(invalid.hits,[]);
+  assert.deepEqual(invalid.status,{project:'invalid'});
+  const absent = run(t,flags,{live:[live]});
+  assert.deepEqual(absent.calls,[]);
+  assert.deepEqual(absent.status,{project:'off'});
+  const other = run(t,flags,{configured:true,otherCheckout:true,live:[live]});
+  assert.deepEqual(other.calls,[]);
+  for (const bad of [args,['--stream'],['--project','repo'],['--cli-local']]) {
+    const blocked = run(t,[...flags,...bad],{configured:true,live:[live]});
+    assert.equal(blocked.code,2);
+    assert.deepEqual(blocked.calls,[]);
+  }
+});
+test('live and parallel modes force cloud when hybrid preferences are installed', t => {
+  for (const mode of ['live','hybrid']) {
+    const r=run(t,[...args,'--mode',mode],{configured:true,live:[live]});
+    assert.equal(r.calls[0][1],'--cloud');
+  }
 });
