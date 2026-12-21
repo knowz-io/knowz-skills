@@ -2,7 +2,31 @@
 
 Use unified search for repeated discovery in a single ordinary vault. Start with a vault whose text may be stored locally and whose search terms may be sent to the profile's service. Use a live check for current instructions, permissions or policy. Use reviewed or checked project guidance for approved decisions.
 
-## Try it with CLI 0.5.22 or later
+## Hybrid search in one checkout
+
+Use Knowz CLI 0.5.23+ with Knowz skills 0.21.0+. From your project, run the wizard, select an ordinary vault and choose whether queries may go online. Accept automatic lookups only if Claude Code or Codex should use short project terms for discovery.
+
+```sh
+knowz hybrid
+knowz search "retryBudget" --explain
+knowz hybrid status
+```
+
+This sets up one checkout without a routing file, new hooks or a resident process. By default the first download starts in the background. Local results can lag changes by up to five minutes. Titles, tags and text are stored in private plaintext SQLite. Cloud fallback sends missed queries online. `--fallback none` keeps queries local while still syncing data. `--cache-only` makes one search with no network activity. `--cloud` explicitly requests a current live result.
+
+| Task | Command |
+| --- | --- |
+| Preview by name or UUID | `knowz hybrid enable --vault Engineering --dry-run` |
+| Prewarm and approve automatic discovery | `knowz hybrid enable --vault Engineering --agents --wait` |
+| Keep query terms local and refresh on use after 45 seconds | `knowz hybrid enable --vault Engineering --fallback none --refresh-seconds 45` |
+| Require the configured scope in scripts | `knowz search "retryBudget" --configured --explain --json` |
+| Diagnose or retry | `knowz hybrid status --json` or `knowz hybrid refresh` |
+| Revoke skill consent | `knowz hybrid enable --vault Engineering --no-agents` |
+| Disable and delete the shared snapshot | `knowz hybrid disable --clear` |
+
+Agent participation depends on the host invoking the skill. A permission or identity mismatch blocks configured access. Disabling restores ordinary cloud search. Credentials and project settings stay outside the repository. Existing explicit coding routes still apply, including the older parallel `hybrid` helper for combining live search with your editable offline store.
+
+## One-off search with CLI 0.5.22 or later
 
 ```sh
 knowz search "retryBudget" --profile "$PROFILE" --vault "$VAULT_ID" --unified --explain --json
@@ -25,7 +49,7 @@ A warm search requires every term in the local full-text index and checks identi
 
 **Data lifetime matters.** Edits, removals and revocations can lag until the next refresh or expiry. Expiry stops reads. It leaves the files on disk. Run `knowz sync cache --clear --profile "$PROFILE" --vault "$VAULT_ID"` before changing credentials to remove that snapshot. Use `--refresh` in place of `--clear` to wait for one refresh. Neither operation pushes local edits. Encrypted vaults and CMEK profiles use the existing explicit pull and offline workflow.
 
-## Enable for a project
+## Optional manual route for a specific topic
 
 In a trusted project's `knowz-vaults.md`, keep the selected vault's ID and rules. Use the actual named profile for the connection. Enable this only with permission for local plaintext storage and online fallback.
 
@@ -60,3 +84,19 @@ Warm lookups were faster in all 15 pairs, with a 34% lower median. An unchanged 
 In a separate hosted lifecycle run using the release candidate, a temporary note changed and then was withdrawn. The first eligible lookup served its existing version while a refresh downloaded one revised body. The next refresh removed the withdrawn note without downloading any other bodies.
 
 In three local synthetic runs with 10,000 records the median SQLite build took 422 ms. A refresh with one changed and one withdrawn item took 208 ms. The initial per-item implementation took 13.9 s and 15.0 s in one baseline run. These measurements isolate index work from network latency.
+
+## Project onboarding results with the released CLI 0.5.23
+
+On 21 December 2026 we ran the [project verification protocol](../scripts/decision-lab/README.md#project-hybrid-verification) on macOS arm64 against a hosted QA tenant. Each call launched a new CLI process. We alternated direct cloud search from an unconfigured directory and plain search from the configured project, using the same profile, ordinary vault, limit and topic. The test asserted the vault and top item ID on every query.
+
+| Measurement | Observed |
+| --- | ---: |
+| Setup returned after queuing the download | 502 ms |
+| First observed ready status from setup start | 1,887 ms |
+| Direct cloud search median, 15 calls | 491 ms |
+| Warm plain search median, 15 calls | 232 ms |
+| CLI agent search median, 3 calls | 220 ms |
+
+The warm path was faster in 15 of 15 pairs. All 33 CLI lookups and six helper lookups returned the expected first item. The agent helpers for Claude Code and Codex each ran against all three topics. We confirmed a cloud miss route, a private miss route, zero unchanged bodies fetched on refresh and successful removal. [Raw measurements](decision-lab/hybrid-0.5.23.json) include all paired timings.
+
+These are repeated known-topic lookups in a small synthetic vault on one machine. The results measure CLI routing and warm latency. They do not establish model accuracy, agent productivity, enterprise-scale speed or cross-machine consistency.

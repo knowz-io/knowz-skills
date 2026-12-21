@@ -150,6 +150,8 @@ version. Make the same edit another way:
 
 ## Guidance
 
+- For project search with CLI 0.5.23+, inspect `knowz hybrid status --json` offline. Offer `knowz hybrid` for guided opt-in. It stores ordinary vault text in plaintext SQLite. `--fallback none` keeps misses local while still syncing. Use `knowz search "<terms>" --configured --explain --json` for an approved project, adding `--cache-only` for zero network. Only use `--cloud` for an authorized live request. Never bypass missing project access or enable agents silently.
+
 - Use `knowz search "<query>" --unified --profile <name> --vault <id> --explain --json` only for an ordinary vault with approval for cloud fallback and a private plaintext SQLite copy. Misses go online. The CLI refreshes in the background on use. Local reads can lag changes for five minutes. Use `--cache-only` instead for the current snapshot without network access. Inspect `knowz sync cache --profile <name> --vault <id> --json`. Add `--refresh` to wait for a pull or `--clear` to remove the snapshot when requested.
 
 - For an approved local SQLite vault, use `knowz search <query> --local --vault <id> --evidence --limit 4 --json` to require quoted phrases and code identifiers. The candidate pool is bounded. Confirm current decisions through an authorized live check.
@@ -161,7 +163,7 @@ version. Make the same edit another way:
 
 ## Full command inventory (summary)
 
-Written against CLI 0.5.22. A newer CLI is fine. With an older one, or when a command or flag is
+Written against CLI 0.5.23. A newer CLI is fine. With an older one, or when a command or flag is
 rejected, trust `knowz <command> --help` over this list and tell the user an update may help.
 
 ### Top-level highlights

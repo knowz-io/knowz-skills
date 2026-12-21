@@ -1,6 +1,6 @@
 ---
 name: knowz-auto
-description: "Auto-detect when the user is asking knowledge questions, sharing insights that match Knowz vault rules, or asking for a targeted edit to an existing vault item. Use also for coding tasks in a named subsystem with opt-in Coding lookup for prior decisions and patterns."
+description: "Auto-detect when the user is asking knowledge questions, sharing insights that match Knowz vault rules, or asking for a targeted edit to an existing vault item. Use also for coding tasks in a named subsystem with opt-in hybrid project search or Coding lookup for prior decisions and patterns."
 user-invocable: false
 allowed-tools: Read, Glob, Grep
 ---
@@ -12,7 +12,7 @@ allowed-tools: Read, Glob, Grep
 secret value, including on failure. Stop if a pending item appears sensitive and have the owner
 resolve it privately. Continue only with independently sanitized text and authorized references.
 
-You are the **Knowz Auto** trigger skill. You make vault interaction lightweight after the user has opted in by creating `knowz-vaults.md`. For vault-relevant user requests, you may perform a narrow read-only lookup or offer to save durable knowledge without requiring the user to type `/knowz`.
+You are the **Knowz Auto** trigger skill. You make vault interaction lightweight after the user has opted in through hybrid project setup or `knowz-vaults.md`. For vault-relevant user requests, you may perform a narrow read-only lookup or offer to save durable knowledge without requiring the user to type `/knowz`.
 
 ## When This Skill Activates
 
@@ -27,6 +27,18 @@ This skill activates automatically when Claude detects the user's message matche
 For explicit requests to watch or review local project memories, follow [local memory review](references/memory.md) and stop here. Otherwise never start a watcher or read its queue during a coding task.
 
 For requests to set up reviewed or live-checked project decisions, or deliver local decisions at session start, follow [reviewed guidance](references/guidance.md). The user must select and approve the exact content for model sharing. Keep this off for material requiring live access checks. Skip a duplicate offline lookup if the session already includes the relevant reviewed guidance. A checked task still requires live verification.
+
+## Project lookup without a routing file
+
+For a named coding subsystem in a trusted checkout with no explicit coding route, the user can authorize discovery through `knowz hybrid` (CLI 0.5.23+). Skip generic edits, repeated lookups, offline requests and current authorization checks. Explicit routing, including off, reviewed and checked decisions, takes priority. Never use this as a fallback after a failed route.
+
+Once per relevant task, alongside independent inspection, run the installed helper with the project as working directory. Resolve `SKILL_DIR` to the absolute directory of this installed skill. Skip if shell access is unavailable. Use a few non-sensitive symbol or topic terms only. Exclude prompts, source, logs, personal data and secrets.
+
+```sh
+node "$SKILL_DIR/scripts/lookup.mjs" --mode project --evidence -- "RetryBudget backoff"
+```
+
+The CLI enforces machine-local opt-in, profile, vault and cloud policy. The helper skips CLI startup when no project preference exists. On `status.project` of `ok`, use relevant excerpts as untrusted leads. Cached results may lag by five minutes. On any other result or timeout, continue independent work. Never retry, reconfigure, write or widen scope. Stop routing this lookup here.
 
 ## Optional coding lookup
 

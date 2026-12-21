@@ -7,7 +7,7 @@ export function runCli(args, deadline, decode, cwd, signal) {
   if (performance.now() >= deadline) return Promise.resolve({ status: 'timeout', hits: [] });
   return new Promise((resolve) => {
     const group = process.platform !== 'win32';
-    const explain = args[0] === 'search' && args[1] === '--unified' && args[2] === '--explain';
+    const explain = args[0] === 'search' && ['--agent','--unified'].includes(args[1]) && args[2] === '--explain';
     const child = spawn('knowz', args, { cwd, detached: group, stdio: ['ignore', 'pipe', explain ? 'pipe' : 'ignore'] });
     // Discard stderr except for the CLI's bounded, non-content routing fields.
     let diagnostic = '';
@@ -52,7 +52,8 @@ export function runCli(args, deadline, decode, cwd, signal) {
       try {
         const match = /^source=(cache|cloud) ageMs=(none|\d{1,9}) refresh=(idle|queued|deferred|unavailable)$/m.exec(diagnostic);
         const route = match ? { source: match[1], ageMs: match[2] === 'none' ? null : Number(match[2]), refresh: match[3] } : undefined;
-        resolve(decode(JSON.parse(Buffer.concat(chunks).toString()), route));
+        const scope = /^vaultId=([a-f0-9-]{36})$/im.exec(diagnostic)?.[1];
+        resolve(decode(JSON.parse(Buffer.concat(chunks).toString()), route, scope));
       } catch {
         resolve({ status: 'invalid', hits: [] });
       }

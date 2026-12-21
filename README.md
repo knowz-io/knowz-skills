@@ -38,7 +38,7 @@ One knowledge base. Every AI tool in your workflow.
 
 ## Local-first coding lookup
 
-[Unified search](docs/unified-search.md) lets Claude Code and Codex search one vault locally, send misses online and refresh in the background. It requires CLI 0.5.22+ and explicit permission for a local plaintext copy.
+Run `knowz hybrid` once in your checkout with CLI 0.5.23+. Choose a vault, cloud fallback or private queries, and optional Claude Code and Codex discovery. Then use `knowz search "retryBudget" --explain`. [Setup, storage, refresh and removal](docs/unified-search.md) explains the private plaintext snapshot, five-minute expiry and live overrides.
 
 ## Quick Start
 

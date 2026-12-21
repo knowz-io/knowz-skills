@@ -83,11 +83,11 @@ knowz_cmd --version
 If it is not installed, use **Node >=22** and install it globally from npm:
 
 ```bash
-npm i -g @knowzai/cli@0.5.22
+npm i -g @knowzai/cli@0.5.23
 ```
 
 That is the whole command — run it on its own. Do not append an alternative to it: npm treats
-every extra word as another package name, so `npm i -g @knowzai/cli@0.5.22 or cd cli` silently installs
+every extra word as another package name, so `npm i -g @knowzai/cli@0.5.23 or cd cli` silently installs
 the unrelated registry packages `or`, `cd`, and `cli` (the last drags in the deprecated
 `glob@7`/`inflight` chain).
 
@@ -227,6 +227,8 @@ Some Knowz servers do not offer the route this command calls, and it fails with 
 
 ## Guidance
 
+- For project search with CLI 0.5.23+, inspect `knowz_cmd hybrid status --json` offline. Offer `knowz_cmd hybrid` for guided opt-in. It stores ordinary vault text in plaintext SQLite. `--fallback none` keeps misses local while still syncing. Use `knowz_cmd search "<terms>" --configured --explain --json` for an approved project, adding `--cache-only` for zero network. Only use `--cloud` for an authorized live request. Never bypass missing project access or enable agents silently.
+
 - Use `knowz_cmd search "<query>" --unified --profile <name> --vault <id> --explain --json` only for an ordinary vault with approval for cloud fallback and a private plaintext SQLite copy. Misses go online. The CLI refreshes in the background on use. Local reads can lag changes for five minutes. Use `--cache-only` instead for the current snapshot without network access. Inspect `knowz_cmd sync cache --profile <name> --vault <id> --json`. Add `--refresh` to wait for a pull or `--clear` to remove the snapshot when requested.
 
 - For an approved local SQLite vault, use `knowz_cmd search <query> --local --vault <id> --evidence --limit 4 --json` to require quoted phrases and code identifiers. The candidate pool is bounded. Confirm current decisions through an authorized live check.
@@ -243,7 +245,7 @@ Some Knowz servers do not offer the route this command calls, and it fails with 
 
 ## Full command inventory
 
-CLI release: `0.5.22`. Manifest SHA-256: `b2dac6979d939eea18c6545682aade5e5957fd30a883252def8dc3c9b586620c`.
+CLI release: `0.5.23`. Manifest SHA-256: `680df16f56ea42895d75446227ec273025987c1ac9ab70a30becf88fe1dcac26`.
 This inventory was generated from that release. A newer CLI is fine. With an older one, or when a command or flag is rejected, trust `knowz_cmd <command> --help` over this list and tell the user they can update with `npm i -g @knowzai/cli`.
 Run `knowz <command> --help` for the flags not listed here.
 
@@ -259,13 +261,14 @@ Run `knowz <command> --help` for the flags not listed here.
 | `knowz doctor [path]` | Check local Knowz CLI setup by indexing a generated or supplied repository, searching it, and reading graph stats. | `--hereforever` `--brand` `--db` `--keep-sample` `--query` |
 | `knowz down` | Stop the selected Knowz runtime while preserving data and credentials. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` |
 | `knowz export` | Export knowledge data to a portable package (Full ZIP with file bytes, or Light JSON). | `--hereforever` `--brand` `--out` `--mode` `--archive-password-file` `--allow-partial` `--items` `--search` _(+5 more)_ |
+| `knowz hybrid [action]` | Set up local-first search for this checkout. Run without arguments for a guided setup or use status for an offline check. | `--hereforever` `--brand` `--agents` `--path` `--fallback` `--refresh-seconds` `--dry-run` `--wait` _(+1 more)_ |
 | `knowz import <file>` | Import a portable export package (JSON or ZIP) into this instance. | `--hereforever` `--brand` `--archive` `--archive-password-file` `--source-fingerprint` `--allow-partial` `--idempotency-key` `--strategy` _(+3 more)_ |
 | `knowz login` | Authenticate: browser SSO, paste an API key, register a new tenant, or use a self-hosted key. Verifies before storing. | `--hereforever` `--brand` `--sso` `--oauth` `--no-open` `--register` `--self-hosted` `--username` _(+12 more)_ |
 | `knowz logout` | Remove stored credentials for the active profile (or all profiles) and clear its tenant binding. | `--hereforever` `--brand` `--all` |
 | `knowz menu` | Interactive menu — browse and run every knowz operation (this is what `knowz` with no command opens). | `--hereforever` `--brand` `--frontend` |
 | `knowz recall` | Recall relevant agent memory (local-first, vault-scoped). SessionStart hook target with --inject. | `--hereforever` `--brand` `--inject` `--local-only` `--deep` `--quiet` `--query` `--limit` _(+4 more)_ |
 | `knowz restore <archive>` | Restore a selfhosted or portable backup after validating edition, integrity and target identity. | `--hereforever` `--brand` `--edition` `--replace-installation` `--clone` `--name` `--config-dir` `--yes` |
-| `knowz search <query>` | Search the cloud, your offline store (--local), or a vault snapshot with cloud fallback (--unified). | `--hereforever` `--brand` `--limit` `--include-children` `--unified` `--cache-only` `--explain` `--local` _(+3 more)_ |
+| `knowz search <query>` | Search using project preferences (knowz hybrid), or the cloud if unset. Use --local for your offline store. | `--hereforever` `--brand` `--limit` `--include-children` `--agent` `--configured` `--cloud` `--unified` _(+6 more)_ |
 | `knowz setup` | Open local browser setup for Knowz; public selfhosted is the default edition. | `--hereforever` `--brand` `--name` `--config-dir` `--edition` `--version` `--api-port` `--web-port` _(+5 more)_ |
 | `knowz stats` | Show aggregate knowledge statistics for the tenant. | `--hereforever` `--brand` |
 | `knowz status` | Show CLI status: active profile, resolved API URL, config path, and version. Works offline. | `--hereforever` `--brand` |

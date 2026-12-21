@@ -30,9 +30,17 @@ export function connect() {
     'Unbound profile',
   );
   function measure(...args) {
+    return execute(home, ...args);
+  }
+  // The private lab parent is outside the enrolled hosted directory. Keep
+  // credentials, host and vault identical for paired ordinary cloud searches.
+  function measureDirect(topic) {
+    return execute(root, 'search', topic, '--limit','1','--explain','--vault',state.vault);
+  }
+  function execute(cwd,...args) {
     const start = performance.now();
     const r = spawnSync('knowz', [...args, '--profile', state.profile, '--api-url', url, '--json'], {
-      cwd: home,
+      cwd,
       env: {
         USER: process.env.USER,
         HOME: home,
@@ -76,7 +84,7 @@ export function connect() {
     writeFileSync(file + '.tmp', JSON.stringify(state, null, 2), { mode: 0o600 });
     renameSync(file + '.tmp', file);
   }
-  return { cli, state, verify, save, measure };
+  return { cli, state, verify, save, measure, measureDirect };
 }
 async function publish(v) {
   check(v === 1 || v === 2, 'revision');
