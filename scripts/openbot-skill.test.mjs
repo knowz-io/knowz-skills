@@ -32,11 +32,12 @@ test('openbot/knowz-lookup follows the Agent Skills specification', () => {
 });
 
 test('openbot/knowz-lookup uses the CLI first and the Knowz app MCP tools otherwise', () => {
-  const cli = body.indexOf('knowz whoami --json');
-  const mcp = body.indexOf('**Knowz app (MCP).**');
+  const cli = body.indexOf('knowz search "<terms>" --research --explain --json');
+  assert.doesNotMatch(body,/run `knowz whoami|switch to the Knowz app/i);
+  const mcp = body.indexOf('With no CLI, use only an authorized same-scope MCP');
   assert.ok(cli > 0 && mcp > cli, 'the CLI check comes before the MCP fallback');
   for (const command of [
-    "knowz search '<query>' --vault <id> --limit 10 --json",
+    "knowz search '<query>' --research --vault <id> --limit 10 --json",
     "knowz ask '<question>' --vault <id> --json",
     'knowz knowledge get <id> --content --json',
     'knowz vault list --json',

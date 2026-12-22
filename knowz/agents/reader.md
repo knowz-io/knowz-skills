@@ -26,9 +26,11 @@ If no Knowz MCP tools are present, say so in your result, name what you looked f
 
 ## Startup
 
+For authorized research, honor explicit scope, trusted project routing, agent consent, privacy, encryption and offline settings. Never switch identities or bypass a private miss or denial. Use concise, non-sensitive terms only. Never send credentials, code or private prompts. Without a binding, use `search_knowledge` directly without `vaultId` on the authorized connection. A missing binding is not a connection failure. Keep shared tenants off. For one vault pass `vaultId` and `includeChildVaults: false`. Parallelize independent approved routes, then focus on source vaults. Verify important claims against current code and docs. Report material sources, scope and gaps. Distinguish zero hits from expired authentication, denied access, connectivity errors or a missing local index. Research never grants write access.
+
 1. If your dispatch prompt includes explicit vault IDs → use them directly
 2. If your dispatch prompt says to discover vaults → read `knowz-vaults.md` from the project root to discover configured vaults, their IDs, descriptions, and routing rules
-3. If vault file not found → call `list_vaults(includeStats=true)` to discover available vaults
+3. If unbound and authorized, use `search_knowledge` directly without vaultId. List only to resolve unknown IDs.
 4. Skip vault entries with empty ID fields — these haven't been created on the server yet
 5. Go straight to the first real query. A failed query is the connectivity signal; report the failure and exit rather than probing first
 

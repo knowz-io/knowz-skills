@@ -31,7 +31,7 @@ That inheritance is wider than this job needs: the session may expose other conn
 
 Knowz can be connected in several ways, and the tool names differ by connection.
 
-Use the connection your dispatch prompt names, or the **Connection** recorded for the vault in `knowz-vaults.md` (`cli:<profile>` means adding `--profile <profile>` to every `knowz` command). If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID. Otherwise try these in order:
+Use the connection your dispatch prompt names, or the **Connection** recorded for the vault in `knowz-vaults.md` (`cli:<profile>` means adding `--profile <profile>` to every `knowz` command). If this connection fails, report the specific failure. Never silently switch identity or tenant. With no specified connection, choose the authorized client once:
 
 1. **The `knowz` CLI through Bash**, when it is installed and authenticated (`knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`, `knowz knowledge create ...`, `knowz knowledge amend <id> "<delta>" --wait`). Run `knowz --help` if a command shape is unclear.
 2. **Knowz MCP tools under any server name.** This plugin's own server exposes `mcp__plugin_knowz_knowz__<tool>`; a server the user added exposes `mcp__<name>__<tool>`, usually `mcp__knowz__<tool>`; a claude.ai connector exposes `mcp__claude_ai_<connector name>__<tool>`. The operation names below (`search_knowledge`, `ask_question`, and so on) are the suffix after the server prefix. If the Knowz tools are listed as deferred, load their schemas with `ToolSearch` (for example a `knowz search_knowledge` query) before calling them.
@@ -42,9 +42,11 @@ If neither is available, say so in your result and name what you looked for. Do 
 
 ## Startup
 
+For authorized research, honor explicit scope, trusted project routing, agent consent, privacy, encryption and offline settings. Never switch identities or bypass a private miss or denial. Use concise, non-sensitive terms only. Never send credentials, code or private prompts. Without a binding, use `search_knowledge` directly without `vaultId` on the authorized connection. A missing binding is not a connection failure. Keep shared tenants off. For one vault pass `vaultId` and `includeChildVaults: false`. Parallelize independent approved routes, then focus on source vaults. Verify important claims against current code and docs. Report material sources, scope and gaps. Distinguish zero hits from expired authentication, denied access, connectivity errors or a missing local index. Research never grants write access.
+
 1. Read `knowz-vaults.md` from the project root to discover configured vaults
 2. Parse each vault's ID, description, query rules, save rules, and content template
-3. If vault file not found → query without vault scoping
+3. Use the authorized research policy in the Knowz skill, including hybrid, offline and identity restrictions. Unbound discovery needs no vault list.
 
 ## Research Operations
 

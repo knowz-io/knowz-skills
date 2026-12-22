@@ -5,6 +5,8 @@ description: Check the Knowz connection and optionally configure vault-scoped pr
 
 # Set up Knowz for this project
 
+For authorized research, honor explicit scope, trusted project routing, agent consent, privacy, encryption and offline settings. Never switch identities or bypass a private miss or denial. Use concise, non-sensitive terms only. Never send credentials, code or private prompts. Without a binding, use `search_knowledge` directly without `vaultId` on the authorized connection. A missing binding is not a connection failure. Keep shared tenants off. For one vault pass `vaultId` and `includeChildVaults: false`. Parallelize independent approved routes, then focus on source vaults. Verify important claims against current code and docs. Report material sources, scope and gaps. Distinguish zero hits from expired authentication, denied access, connectivity errors or a missing local index. Research never grants write access.
+
 Use the Knowz MCP tools bundled with this plugin (server `mcp`; use `list_vaults`). If sign-in is needed, use the client's own browser sign-in. Never ask for a key in chat. Check the selected vault with a read-only search before continuing. Preserve the user's current routing and confirmation settings. A local skill and a server playbook must never perform the same write twice.
 
 ### Optional project memory

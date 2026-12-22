@@ -2,6 +2,14 @@
 
 Use unified search for repeated discovery in a single ordinary vault. Start with a vault whose text may be stored locally and whose search terms may be sent to the profile's service. Use a live check for current instructions, permissions or policy. Use reviewed or checked project guidance for approved decisions.
 
+## Research without project setup
+
+For authorized general research, start with a short topic such as `Knowz App Framework`. Use `knowz search "Knowz App Framework" --research --explain --json` with CLI 0.5.24+ for discovery on the active tenant. In an unbound directory on 0.5.23 use `knowz search "Knowz App Framework" --explain --json`. A profile default can narrow that older search. Follow up with `--vault ID` from a promising hit.
+
+Respect project routes, consent and offline or private settings. Reserve `--configured` for strictly required hybrid scope. Missing setup does not indicate disconnection. Search never authorizes a save.
+
+See the [routing table and verification results](research-defaults.md).
+
 ## Hybrid search in one checkout
 
 Use Knowz CLI 0.5.23+ with Knowz skills 0.21.0+. From your project, run the wizard, select an ordinary vault and choose whether queries may go online. Accept automatic lookups only if Claude Code or Codex should use short project terms for discovery.

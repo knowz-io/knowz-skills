@@ -216,17 +216,17 @@ Run only when `MCP_AGENTS_ENABLED` is true (so never under `--no-mcp`), complian
 
 If `MCP_AGENTS_ENABLED = false` (config, or `--no-mcp`), make no vault calls of any kind in this run: set `VAULT_ACCESS = none` and skip this step.
 
-Otherwise the team's Knowz vault is part of the codebase's context. It holds decisions, conventions, and past gotchas that the code does not show, and a spec grounded in them avoids re-deciding or contradicting what the team already settled.
+Otherwise use Knowz for prior decisions, conventions and gotchas.
 
-**How to reach it.** When `knowz-vaults.md` records a **Connection** for the vault, use that one. If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID. With no record, set `VAULT_ACCESS` to the first that works:
+**How to reach it.** When `knowz-vaults.md` records a **Connection** for the vault, use that one. Keep this connection pinned. Never switch accounts after failure. With no record, set `VAULT_ACCESS` to the authorized client:
 
-1. `cli` — the `knowz` CLI is installed and signed in (`command -v knowz`; exit code `3` from any call means it is not signed in and `4` that it cannot reach the server, so try the next route): `knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`.
+1. `cli` — the `knowz` CLI is installed and signed in (`command -v knowz`; exit `3` means authentication or denial and `4` indicates API or network failure): `knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`.
 2. `mcp` — Knowz MCP tools are available under any server prefix: `mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_<connector name>__*`, or a custom alias. Load deferred schemas with `ToolSearch`. Useful operations: `search_knowledge`, `ask_question`, `get_brief`, `graph_query`, `get_vault_map`.
 3. `none` — neither works. Continue without vault context and say so once, with the remedy: `/knowz setup`, or nothing to do now when Knowz is set up but cannot be reached.
 
 Read `knowz-vaults.md` (project root) when it exists to pick the vaults whose routing rules match the goal, rather than querying every vault. The CLI and an MCP connector can be signed in to different accounts, so write only through a connection whose vault list contains the target vault's ID, with the ID taken from `knowz-vaults.md` or the user. An ID you looked up yourself does not say which account was meant: when several connections work and none is recorded, name the connection next to the vault at the gate, and in autonomous mode queue the capture. For `cli:<profile>`, add `--profile <profile>` to every `knowz` command. Query yourself; no liaison or reader agent is needed for a lookup.
 
-When `knowz-vaults.md` is missing, search without a vault filter. For the Phase 3 capture, use the only vault if there is one; if there are several, propose the one whose name and description fit this project at the gate. In autonomous mode with several vaults and no clear fit, queue the capture instead of guessing. A capture queued without a chosen vault gets `Target Vault: ask`, and `/knowz flush` asks for it. Suggest `/knowz setup` once in the final report.
+When `knowz-vaults.md` is missing, follow knowz-search. For authorized unbound discovery use `knowz search "<terms>" --research --explain --json` on CLI 0.5.24+. Keep explicit restrictions, identity, privacy, offline policy and consent. No binding is not a connection failure. For the Phase 3 capture, use the only vault if there is one; if there are several, propose the one whose name and description fit this project at the gate. In autonomous mode with several vaults and no clear fit, queue the capture instead of guessing. A capture queued without a chosen vault gets `Target Vault: ask`, and `/knowz flush` asks for it.
 
 **When to query, and why:**
 

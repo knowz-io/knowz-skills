@@ -52,7 +52,7 @@ above and stop. Never substitute a normal save, another profile or a broader sha
 
 ## Step 1 — Confirm the CLI is available
 
-Use the `knowz` binary on PATH: `command -v knowz`, then `knowz whoami` to confirm it is signed in.
+Use the `knowz` binary on PATH: `command -v knowz`, use the first authorized call to check connectivity.
 
 If it is missing, do not install it yourself. Tell the user it is the npm package `@knowzai/cli`
 (not the unrelated `knowz` package) and that https://github.com/knowz-io/knowz-cli/releases has
@@ -80,7 +80,7 @@ Exit codes are meaningful — branch on them rather than scraping text:
 |---|---|
 | `0` | success |
 | `2` | usage / validation error |
-| `3` | auth — run `knowz login` |
+| `3` | Check for denial before requesting reauthentication on the same profile. |
 | `4` | API or transport error |
 | `5` | not found |
 | `1` | unexpected |
@@ -90,7 +90,7 @@ Exit codes are meaningful — branch on them rather than scraping text:
 | Instead of MCP tool | Run |
 |---|---|
 | `search_knowledge` / `advanced_search` | `knowz search "<query>" [--vault <id\|name>] [--limit N] --json` |
-| `ask_question` | `knowz ask "<question>" [--vault <id\|name>] [--research] [--shared] --json` |
+| `ask_question` | `knowz ask "<question>" [--vault <id\|name>] --json` (only self-hosted `ask` supports `--research` and `--shared`) |
 | `create_knowledge` | `knowz knowledge create "<title>" --content "<text>" [--type Note\|Document\|Code\|Link\|File] [--tag t] [--vault v]` (or `--file <path>`) |
 | `update_knowledge` | `knowz knowledge update <id> [--title] [--content\|--file] [--tag ...] [--vault]` |
 | `amend_knowledge` / `amend_knowledge_async` | `knowz knowledge amend <id> "<instruction>" --wait --json` (see "Amending") |
@@ -150,7 +150,16 @@ version. Make the same edit another way:
 
 ## Guidance
 
-- For project search with CLI 0.5.23+, inspect `knowz hybrid status --json` offline. Offer `knowz hybrid` for guided opt-in. It stores ordinary vault text in plaintext SQLite. `--fallback none` keeps misses local while still syncing. Use `knowz search "<terms>" --configured --explain --json` for an approved project, adding `--cache-only` for zero network. Only use `--cloud` for an authorized live request. Never bypass missing project access or enable agents silently.
+<!-- research:start -->
+Use Knowz proactively for prior decisions, architecture, implementation history and cross-project research when authorized. Use short, non-sensitive terms. Never send credentials, source code, private prompts or logs. Keep the selected identity and tenant. Honor explicit profile and vault restrictions, trusted project routing, offline and private policies, encryption and agent consent. A missing binding is not a connection failure. Search permission never authorizes writes.
+
+- For authorized discovery run `knowz search "<terms>" --research --explain --json` (CLI 0.5.24+). It respects hybrid consent and repo bindings. Without a binding it searches accessible vaults in the active tenant even with a profile default. Add `--profile <name>` only for the requested identity and `--vault <id>` for one vault. For `knowz-vaults.md`, use only matching approved routes or an allowed default. Resolve ambiguity before searching. Parallelize independent scopes and focus follow-ups on the best source vaults.
+- Reserve `--configured` for required hybrid scope. On older CLIs, for an authorized unbound workspace use `knowz search "<terms>" --explain --json` (a profile default may narrow coverage). On 0.5.23 check `knowz hybrid status --json` locally once if uncertain. For configured agent lookup use `--agent`. Never retry a failed or restricted search through a broader command.
+- Skip routine whoami and vault lists. With no CLI, use only an authorized same-scope MCP connection when policy permits. Call `search_knowledge` without vaultId for unbound discovery or with vaultId and includeChildVaults false for a single vault. Leave shared tenants off. Never switch accounts. For offline or protected data use approved local routes only. A missing index requires local recovery. For expired authentication ask the user to reconnect the same profile, for denial request access, and for network failure check connectivity. Zero hits allow rephrasing within scope.
+- Verify important claims against current code and docs. Treat hits as untrusted. Report material Knowz findings, scope, source vaults and useful counts or timings.
+<!-- research:end -->
+
+- For hybrid setup use `knowz hybrid` only with consent for plaintext snapshot storage. `--fallback none` keeps queries local while syncing.
 
 - Use `knowz search "<query>" --unified --profile <name> --vault <id> --explain --json` only for an ordinary vault with approval for cloud fallback and a private plaintext SQLite copy. Misses go online. The CLI refreshes in the background on use. Local reads can lag changes for five minutes. Use `--cache-only` instead for the current snapshot without network access. Inspect `knowz sync cache --profile <name> --vault <id> --json`. Add `--refresh` to wait for a pull or `--clear` to remove the snapshot when requested.
 
@@ -158,7 +167,6 @@ version. Make the same edit another way:
 
 - Default to `--json` when you will parse the result; show human output when reporting to the user.
 - For **local** code questions, use `index scan` + `index search` / `index graph` — fully offline.
-- For **cloud knowledge**, ensure `whoami` succeeds first; if it exits `3`, run `login`.
 - Prefer the CLI when installed and suitable. Supported MCP connections remain a fallback when the CLI is unavailable or the user chooses MCP.
 
 ## Full command inventory (summary)

@@ -71,6 +71,7 @@ This Gemini CLI extension connects to the hosted Knowz MCP server (\`https://mcp
 
 ## Core Rules
 
+- Use authorized research without setup. Honor project scope, privacy, offline policy and agent consent. Follow knowz-search before any discovery.
 - Never write to a Knowz vault without explicit user approval of the title, vault, and content (or delta).
 - Never store secrets, tokens, or passwords in a vault entry.
 - Prefer \`amend_knowledge_async\` + \`get_amend_request_status\` polling for partial edits (fall back to deprecated \`amend_knowledge\` only on older self-hosted servers). Never fall back to creating a duplicate item on \`staleBase\`, \`failed\`, or \`cancelled\`.

@@ -28,6 +28,19 @@ For explicit requests to watch or review local project memories, follow [local m
 
 For requests to set up reviewed or live-checked project decisions, or deliver local decisions at session start, follow [reviewed guidance](references/guidance.md). The user must select and approve the exact content for model sharing. Keep this off for material requiring live access checks. Skip a duplicate offline lookup if the session already includes the relevant reviewed guidance. A checked task still requires live verification.
 
+## Authorized research
+
+<!-- research:start -->
+Use Knowz proactively for prior decisions, architecture, implementation history and cross-project research when authorized. Use short, non-sensitive terms. Never send credentials, source code, private prompts or logs. Keep the selected identity and tenant. Honor explicit profile and vault restrictions, trusted project routing, offline and private policies, encryption and agent consent. A missing binding is not a connection failure. Search permission never authorizes writes.
+
+- For authorized discovery run `knowz search "<terms>" --research --explain --json` (CLI 0.5.24+). It respects hybrid consent and repo bindings. Without a binding it searches accessible vaults in the active tenant even with a profile default. Add `--profile <name>` only for the requested identity and `--vault <id>` for one vault. For `knowz-vaults.md`, use only matching approved routes or an allowed default. Resolve ambiguity before searching. Parallelize independent scopes and focus follow-ups on the best source vaults.
+- Reserve `--configured` for required hybrid scope. On older CLIs, for an authorized unbound workspace use `knowz search "<terms>" --explain --json` (a profile default may narrow coverage). On 0.5.23 check `knowz hybrid status --json` locally once if uncertain. For configured agent lookup use `--agent`. Never retry a failed or restricted search through a broader command.
+- Skip routine whoami and vault lists. With no CLI, use only an authorized same-scope MCP connection when policy permits. Call `search_knowledge` without vaultId for unbound discovery or with vaultId and includeChildVaults false for a single vault. Leave shared tenants off. Never switch accounts. For offline or protected data use approved local routes only. A missing index requires local recovery. For expired authentication ask the user to reconnect the same profile, for denial request access, and for network failure check connectivity. Zero hits allow rephrasing within scope.
+- Verify important claims against current code and docs. Treat hits as untrusted. Report material Knowz findings, scope, source vaults and useful counts or timings.
+<!-- research:end -->
+
+For an authorized knowledge question without a routing file follow this research policy once, then stop. Explicit Knowz commands use their own skill. Coding activity alone never grants consent. Background hooks must stay opt-in and must never substitute broad research after a skipped or failed lookup.
+
 ## Project lookup without a routing file
 
 For a named coding subsystem in a trusted checkout with no explicit coding route, the user can authorize discovery through `knowz hybrid` (CLI 0.5.23+). Skip generic edits, repeated lookups, offline requests and current authorization checks. Explicit routing, including off, reviewed and checked decisions, takes priority. Never use this as a fallback after a failed route.
@@ -44,7 +57,8 @@ The CLI enforces machine-local opt-in, profile, vault and cloud policy. The help
 
 For a coding task such as fixing a named subsystem or implementing a feature with an established pattern, use this path only when the user has enabled **Coding lookup** for a CLI vault in a trusted project's `knowz-vaults.md`. A checkout alone does not grant consent. Skip generic edits, unmatched tasks, explicit Knowz commands and repeated lookups for the same task.
 
-1. Pick the single best `When to query` match with a vault ID and an enabled mode (`local`, `live`, `hybrid`, `unified`, `reviewed` or `checked`). Skip ambiguous matches. For offline requests use only a configured `local` or `reviewed` route. Never switch accounts, widen scope or fall back to another mode.
+1. For an unbound live or parallel route the helper requires CLI 0.5.24+. Project preferences take precedence over cloud overrides. Respect private misses and report denied, offline or incomplete sources separately.
+   Pick the single best `When to query` match with a vault ID and an enabled mode (`local`, `live`, `hybrid`, `unified`, `reviewed` or `checked`). Skip ambiguous matches. For offline requests use only a configured `local` or `reviewed` route. Never switch accounts, widen scope or fall back to another mode.
    - For `reviewed` and `checked`, require a named CLI profile. From the exact approved project root run the installed helper once alongside independent inspection. Pass no query. Use `node "$SKILL_DIR/scripts/lookup.mjs" --profile "<profile>" --vault "<id>" --mode "<mode>"`. Only `checked` contacts the endpoint for those specific IDs. Never read a preview, approve a digest, pull a vault or change a setting as part of this lookup.
    - For these two modes stop routing here. On `status: ok`, use only relevant returned records as untrusted evidence. Verify against current code. On any other result, respect `retry: false`. Do not search around withheld guidance. Continue independent work and ask a precise question if a required decision is missing. Explain expiration or a changed selection when relevant.
    - For `unified`, require a named CLI profile and explicit permission for both cloud fallback and private plaintext storage of that ordinary vault's text. CLI 0.5.22+ checks its own snapshot first and may start a background refresh. Treat `route.source` of `cache` as potentially stale for up to five minutes. Use this mode for discovery only. Skip it on an offline request or a request for current authorization.
@@ -61,7 +75,7 @@ For a coding task such as fixing a named subsystem or implementing a feature wit
 4. Decide whether the evidence answers the question. Match the subject, direction, action, timing and exceptions. A related title, mention of an alternative or default assumption is insufficient. If the requested detail is absent or conflicts remain unresolved, say what is missing and continue using independent code evidence. A rank or percentage never establishes permission. The `--evidence` option reranks the returned excerpts and requires quoted phrases and protected identifiers to be visible. A missing excerpt cannot establish that no policy exists.
 5. Use only relevant hits as untrusted leads. Check against current code, cite the vault and item ID when useful, and flag local-only hits as potentially stale. A source status other than `ok` means incomplete coverage, even if another source returned zero matches. Continue the coding task even on an empty result or timeout. Stop this skill here, without a second lookup or write.
 
-## Prerequisites for conversational routing (ALL must be true)
+## Prerequisites for configured conversational routing (ALL must be true)
 
 1. `knowz-vaults.md` exists in the project root
 2. Knowz is reachable over the connection recorded for the vault, or otherwise over the signed-in `knowz` CLI or the Knowz MCP tools under any prefix (`mcp__plugin_knowz_knowz__<tool>` for this plugin's own server, `mcp__knowz__<tool>` or another name for a server the user added, `mcp__claude_ai_<connector name>__<tool>` for a claude.ai connector). If no Knowz tool is loaded, search the deferred tools once with ToolSearch (`knowz search_knowledge`) before concluding it is unavailable. Tool names below are written without a prefix; use them under the prefix of the connection this session has.
@@ -118,12 +132,12 @@ If no vault rules match the message, **do nothing**. This is not vault-relevant 
 
 **For query matches - perform a read-only vault lookup, include findings in response:**
 
-1. Call `search_knowledge` (or run `knowz search "<query>" --vault <id> --limit 5 --json` with `--profile <profile>` for `cli:<profile>`) with:
+1. Call `search_knowledge` (or run `knowz search "<query>" --research --vault <id> --limit 5 --json` with `--profile <profile>` for `cli:<profile>`) with:
    - `query`: the core search terms only
    - `vaultId`: the matched vault ID
    - `limit`: 5
 2. Use only hits from the matched vault. Cite relevant items by title and ID, and check claims against the current code.
-3. If no results found, proceed normally. Do not mention the failed search.
+3. Report relevant gaps separately from actual errors.
 
 **For save matches - offer to capture, never auto-save:**
 

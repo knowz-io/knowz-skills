@@ -5,7 +5,7 @@
     "minRevision": "2024-11-05",
     "preferredRevision": "2026-07-28"
   },
-  "packageVersion": "0.21.0",
+  "packageVersion": "0.22.0",
   "capabilities": {
     "resources": {},
     "extensions": {
@@ -76,15 +76,15 @@
           "uri": "skill://knowz-vault-research/SKILL.md",
           "path": "knowz-vault-research/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 4410,
-          "digest": "sha256:9662c93016b61d265a7ca8a0fc07bde43efbd1edd8f4c97426f516a8094aa599"
+          "size": 5101,
+          "digest": "sha256:00c2f0481f0076cfcf0a2e8abc89fb1d5696c9c5242562d187ac2c2d2e63fd1e"
         },
         {
           "uri": "skill://knowz-vault-research/references/tool-selection.md",
           "path": "knowz-vault-research/references/tool-selection.md",
           "mimeType": "text/markdown",
-          "size": 2339,
-          "digest": "sha256:3fe29ee2432051e2cb10f960f4424011f1c4f6cb9c806fbf72b3e7102d03e269"
+          "size": 2401,
+          "digest": "sha256:0ba71b7acc39a7578f3d2e03d83705caf85ef3598bc9c7c62c13b9fce10116d5"
         }
       ]
     }

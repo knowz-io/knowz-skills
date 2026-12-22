@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 const guid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const profilePattern = /^[\w][\w.-]{0,127}$/;
 const budgetMs = 1500;
-// This hint can only skip a process or select explicit live mode for newer CLIs.
+// This hint can skip startup or require a stricter project lookup.
 // The CLI alone resolves the checkout, verifies identity and authorizes agent use.
 function hybridInstalled() {
   const directory = join(process.env.KNOWZ_CONFIG_DIR ?? join(homedir(), '.knowz'), 'hybrid-v1');
@@ -121,9 +121,10 @@ function search(source, { vault, profile, query }, deadline) {
   const args = source === 'local'
     ? ['local', 'search', '--driver', 'sqlite', '--mode', 'fts']
     : ['search'];
-  if (source === 'live' && hybridInstalled()) args.push('--cloud');
-  if (source === 'project') args.push('--agent', '--explain');
-  if (source === 'unified') args.push('--unified', '--explain');
+  if (source !== 'local') {
+    const project = source === 'project' || hybridInstalled();
+    args.push(project ? '--agent' : source === 'live' ? '--research' : '--unified', '--explain');
+  }
   if (profile) args.push('--profile', profile);
   if (vault) args.push('--vault', vault);
   args.push('--limit', '8', '--json', '--', query);
@@ -133,7 +134,7 @@ function search(source, { vault, profile, query }, deadline) {
       return { ...scopedResults(rows, source, scope), route, vaultId: scope };
     }
     const result = scopedResults(rows, source, vault);
-    if (source === 'unified' && route) result.route = route;
+    if (route) result.route = route;
     return result;
   });
 }
@@ -242,7 +243,7 @@ async function lookup(opts) {
   }));
   const status = Object.fromEntries(sources.map(source => [source, results[source].status]));
   const hits = merge(results, opts);
-  const route = results.project?.route ?? results.unified?.route;
+  const route = results.project?.route ?? results.unified?.route ?? results.live?.route;
   console.log(JSON.stringify({ vaultId: opts.vault ?? results.project?.vaultId, status, hits, ...(route ? { route } : {}), ...(opts.stream && { final: true }) }));
   if (!hits.length && sources.some(source => status[source] !== 'ok')) process.exitCode = 1;
 }

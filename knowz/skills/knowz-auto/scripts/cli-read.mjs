@@ -7,7 +7,7 @@ export function runCli(args, deadline, decode, cwd, signal) {
   if (performance.now() >= deadline) return Promise.resolve({ status: 'timeout', hits: [] });
   return new Promise((resolve) => {
     const group = process.platform !== 'win32';
-    const explain = args[0] === 'search' && ['--agent','--unified'].includes(args[1]) && args[2] === '--explain';
+    const explain = args[0] === 'search' && ['--agent','--unified','--research'].includes(args[1]) && args[2] === '--explain';
     const child = spawn('knowz', args, { cwd, detached: group, stdio: ['ignore', 'pipe', explain ? 'pipe' : 'ignore'] });
     // Discard stderr except for the CLI's bounded, non-content routing fields.
     let diagnostic = '';
@@ -48,7 +48,10 @@ export function runCli(args, deadline, decode, cwd, signal) {
       stopped = true;
       signal?.removeEventListener('abort', cancel);
       clearTimeout(timer);
-      if (code !== 0) return resolve({ status: code === 3 ? 'auth' : 'failed', hits: [] });
+      if (code !== 0) {
+        const reason = /^failure=(denied|auth|network|api|not-found|index|policy-or-usage|failed)$/m.exec(diagnostic);
+        return resolve({ status: reason?.[1] ?? (code === 3 ? 'auth' : 'failed'), hits: [] });
+      }
       try {
         const match = /^source=(cache|cloud) ageMs=(none|\d{1,9}) refresh=(idle|queued|deferred|unavailable)$/m.exec(diagnostic);
         const route = match ? { source: match[1], ageMs: match[2] === 'none' ? null : Number(match[2]), refresh: match[3] } : undefined;

@@ -45,6 +45,8 @@ if (args[1] === '--unified' || args[1] === '--agent') {
 const value = JSON.parse(process.env.RESPONSES)[args[0] === 'local' ? 'local' : 'live'];
 if (value === 'hang') setTimeout(() => {}, 15000);
 else if (value === 'large') console.log('x'.repeat(300000));
+else if (value === 'denied') { console.error('failure=denied'); process.exitCode = 3; }
+else if (value === 'network') { console.error('failure=network'); process.exitCode = 4; }
 else if (value === 'auth') { console.error('private details'); process.exitCode = 3; }
 else if (value === 'invalid') console.log('private details');
 else console.log(JSON.stringify(value));
@@ -72,7 +74,7 @@ test('explicit CLI compatibility is SQLite FTS only with literal query, pinned p
 
 test('live-only mode skips SQLite and distinguishes successful empty results', t => {
   const result = run(t, ['--vault', vault, '--mode', 'live'], { live: [] });
-  assert.deepEqual(result.calls, [['search', '--vault', vault, '--limit', '8', '--json', '--', query]]);
+  assert.deepEqual(result.calls, [['search', '--research', '--explain', '--vault', vault, '--limit', '8', '--json', '--', query]]);
   assert.deepEqual(result.status, { live: 'ok' });
   assert.deepEqual(result.hits, []);
   assert.equal(result.code, 0);
@@ -228,9 +230,24 @@ test('project lookup needs no routing file and enforces CLI attestation and boun
     assert.deepEqual(blocked.calls,[]);
   }
 });
-test('live and parallel modes force cloud when hybrid preferences are installed', t => {
-  for (const mode of ['live','hybrid']) {
+test('live, unified and parallel modes respect hybrid consent and never force cloud', t => {
+  for (const mode of ['live','hybrid','unified']) {
     const r=run(t,[...args,'--mode',mode],{configured:true,live:[live]});
-    assert.equal(r.calls[0][1],'--cloud');
+    assert.equal(r.calls[0][1],'--agent');
+    assert.ok(!r.calls[0].includes('--cloud'));
+    assert.equal(r.route.source,'cache');
+    const denied=run(t,[...args,'--mode',mode],{configured:true,live:'auth'});
+    assert.equal(denied.calls.length,1);
+    assert.equal(denied.code,1);
+  }
+});
+
+test('reports denial and transport failure separately without retry or diagnostic text', t => {
+  for (const live of ['denied', 'network']) {
+    const result = run(t, [...args,'--mode','live'], { live });
+    assert.equal(result.code, 1);
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.status.live, live);
+    assert.deepEqual(result.hits, []);
   }
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 · unreleased
+
+- Start authorized research in an unbound workspace without installing project preferences. Use explicit discovery on CLI 0.5.24+ or ordinary search on 0.5.23 with its profile default.
+- Remove automatic cloud overrides and identity fallback. Update Claude, Codex, Gemini and MCP routing. Use CLI 0.5.24+ for live coding routes without hybrid settings.
+
 ## 0.21.0 · 21 December 2026
 
 - Set up project search using `knowz hybrid` in CLI 0.5.23. Choose cloud fallback or private queries and grant automatic coding lookup separately.
