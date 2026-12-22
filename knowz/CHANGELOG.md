@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.22.0 · unreleased
+## 0.23.0 · 22 December 2026
+
+- Share small project parameters between Claude Code and Codex after local owner review. The optional prompt hook supports seven-day approvals, corrections, withdrawal and offline export. No hook is installed automatically.
+- See [Portable project decisions](skills/knowz-auto/references/portable.md) for setup, limits and removal.
+
+### Also included from the 0.22.0 development cycle
 
 - Default new private secrets to managed storage in the selected workspace and preserve owner-held vaults.
 - Support one-use creation, rotation and delivery through an isolated host using the Knowz API and crypto SDKs.

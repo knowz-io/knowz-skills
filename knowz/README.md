@@ -126,6 +126,10 @@ If your project relies on a few standing decisions, you can explicitly approve u
 
 Only use this for records you may retain offline and share with the model. Local copies may survive server-side revocation. See [review, opt in and remove guidance](skills/knowz-auto/references/guidance.md) for the commands and the optional SessionStart hook.
 
+### Portable project decisions (opt-in preview)
+
+Share a small rule such as a reporting cutoff across selected Claude Code and Codex checkouts on one machine. The owner reviews the values and recipients before a matching prompt can receive them. Approvals expire after seven days. No hook runs until you configure it. See [setup, correction, export and removal](skills/knowz-auto/references/portable.md). Requires POSIX and Node 22.13+ with SQLite.
+
 ### Optional background memory review
 
 Ask Codex to “watch this project's memory folder for Knowz review” or use `/knowz memory start` in Claude Code. Choose one project memory directory. The helper runs independently of coding and never calls the cloud. Use `/knowz memory review` to choose which changes to save and `/knowz memory stop` to disable it. The watcher needs Node 22.13+ and the bundled scripts.
