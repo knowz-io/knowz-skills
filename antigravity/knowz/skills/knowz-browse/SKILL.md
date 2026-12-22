@@ -6,8 +6,10 @@ description: >-
 
 # Browse Knowz vaults
 
-1. Call `list_vaults` (set `includeStats` to true when the user wants item counts). Show vault name, description, and parent vault so the hierarchy is clear.
-2. To look inside one vault, call `list_vault_contents` or `list_topics` for structure, or `search_knowledge` with that `vaultId` and a broad query; for recent activity, sort by what the tool returns as most recently updated.
+For authorized research, honor explicit scope, trusted project routing, agent consent, privacy, encryption and offline settings. Never switch identities or bypass a private miss or denial. Use concise, non-sensitive terms only. Never send credentials, code or private prompts. Without a binding, use `search_knowledge` directly without `vaultId` on the authorized connection. A missing binding is not a connection failure. Keep shared tenants off. For one vault pass `vaultId` and `includeChildVaults: false`. Parallelize independent approved routes, then focus on source vaults. Verify important claims against current code and docs. Report material sources, scope and gaps. Distinguish zero hits from expired authentication, denied access, connectivity errors or a missing local index. Research never grants write access. Skip account-wide topics and vault listings when restricted to one vault.
+
+1. For authorized account-wide browsing call `list_vaults` (set `includeStats` to true when the user wants item counts). Show vault name, description, and parent vault so the hierarchy is clear.
+2. To look inside one vault, call `list_vault_contents` for structure, or `search_knowledge` with that `vaultId` and a broad query; for recent activity, sort by what the tool returns as most recently updated.
 3. Report vaults the connection can see. Do not mix results from different vaults into one summary without labeling each one.
 
 This skill is read-only.

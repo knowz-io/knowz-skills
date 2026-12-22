@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node scripts/sync-research-guidance.mjs --check
       - name: Verify MCP skills manifest freshness
         run: node scripts/build-mcp-skills-manifest.mjs --check
       - name: Verify Codex mirrors and generated adapters

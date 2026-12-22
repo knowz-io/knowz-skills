@@ -4,7 +4,7 @@ Used by `/knowz setup` step 3, by `/knowz status` when it offers to create the r
 
 ## 1. List the vaults
 
-Run the list-vaults operation on the resolved connection. When several Knowz connections are present, list the vaults of each one and label them with the connection, because they may be different accounts.
+Run the list-vaults operation on the resolved connection. Stay on the authorized account. Do not probe other accounts. Setup is optional for authorized research.
 
 ## 2. Create `knowz-vaults.md`
 

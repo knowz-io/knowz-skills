@@ -5,7 +5,7 @@
 ## Connections
 
 - The `knowz` CLI, a claude.ai connector, and an MCP server are equal. Nothing may assume a server named `knowz`, and nothing may stop because only one of the three is present.
-- Two connections can be two accounts. Never retry a write on another connection unless it reaches the same vault ID.
+- Two connections can be two accounts. Never retry a write on another connection without separate authorization for the same identity, tenant and vault.
 - Never ask for a password or an API key in chat. Accounts are created on the sign-up page.
 - The plugin declares its MCP server in `.mcp.json`, and the user signs in to it with `/mcp`. No text in this plugin may tell Claude or the user to add an MCP server, by command or by address. The Claude plugin directory refuses a plugin whose text adds a server that it does not declare.
 

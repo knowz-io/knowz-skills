@@ -36,6 +36,14 @@ flowchart LR
 
 One knowledge base. Every AI tool in your workflow.
 
+## Research without project setup
+
+For authorized general research, start with a short topic such as `Knowz App Framework`. Use `knowz search "Knowz App Framework" --research --explain --json` with CLI 0.5.24+ for discovery on the active tenant. In an unbound directory on 0.5.23 use `knowz search "Knowz App Framework" --explain --json`. A profile default can narrow that older search. Follow up with `--vault ID` from a promising hit.
+
+Respect project routes, consent and offline or private settings. Reserve `--configured` for strictly required hybrid scope. Missing setup does not indicate disconnection. Search never authorizes a save.
+
+See the [routing table and verification results](docs/research-defaults.md).
+
 ## Local-first coding lookup
 
 Run `knowz hybrid` once in your checkout with CLI 0.5.23+. Choose a vault, cloud fallback or private queries, and optional Claude Code and Codex discovery. Then use `knowz search "retryBudget" --explain`. [Setup, storage, refresh and removal](docs/unified-search.md) explains the private plaintext snapshot, five-minute expiry and live overrides.

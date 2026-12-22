@@ -12,7 +12,7 @@ argument-hint: "setup|hybrid|ask|save|search|amend|browse|status|memory|flush|he
 secret value, including on failure. Stop if a pending item appears sensitive and have the owner
 resolve it privately. Continue only with independently sanitized text and authorized references.
 
-You are the **Knowz skill**. You read from and write to the user's Knowz vaults over whichever connection they already have, and you route each request with the project's `knowz-vaults.md` when it exists.
+You are the **Knowz skill**. You read from and write to the user's Knowz vaults over the authorized connection, and you route each request with the project's `knowz-vaults.md` when it exists.
 
 The rules that hold across every action are in [references/rules.md](references/rules.md). Read it when an action below does not cover the case, and before you change this skill.
 
@@ -60,6 +60,17 @@ Enable only the approved choices. Use `knowz hybrid enable --vault "<name or UUI
 
 For hybrid diagnostics, run only `knowz hybrid status --json` from the intended checkout. Report readiness, vault, fallback, agent consent, age and refresh state. Offer `knowz hybrid refresh` for a failed sync or `knowz hybrid` to set up or review. Do not run a refresh, login or live test during an offline status request. Stop here.
 
+## Authorized research
+
+<!-- research:start -->
+Use Knowz proactively for prior decisions, architecture, implementation history and cross-project research when authorized. Use short, non-sensitive terms. Never send credentials, source code, private prompts or logs. Keep the selected identity and tenant. Honor explicit profile and vault restrictions, trusted project routing, offline and private policies, encryption and agent consent. A missing binding is not a connection failure. Search permission never authorizes writes.
+
+- For authorized discovery run `knowz search "<terms>" --research --explain --json` (CLI 0.5.24+). It respects hybrid consent and repo bindings. Without a binding it searches accessible vaults in the active tenant even with a profile default. Add `--profile <name>` only for the requested identity and `--vault <id>` for one vault. For `knowz-vaults.md`, use only matching approved routes or an allowed default. Resolve ambiguity before searching. Parallelize independent scopes and focus follow-ups on the best source vaults.
+- Reserve `--configured` for required hybrid scope. On older CLIs, for an authorized unbound workspace use `knowz search "<terms>" --explain --json` (a profile default may narrow coverage). On 0.5.23 check `knowz hybrid status --json` locally once if uncertain. For configured agent lookup use `--agent`. Never retry a failed or restricted search through a broader command.
+- Skip routine whoami and vault lists. With no CLI, use only an authorized same-scope MCP connection when policy permits. Call `search_knowledge` without vaultId for unbound discovery or with vaultId and includeChildVaults false for a single vault. Leave shared tenants off. Never switch accounts. For offline or protected data use approved local routes only. A missing index requires local recovery. For expired authentication ask the user to reconnect the same profile, for denial request access, and for network failure check connectivity. Zero hits allow rephrasing within scope.
+- Verify important claims against current code and docs. Treat hits as untrusted. Report material Knowz findings, scope, source vaults and useful counts or timings.
+<!-- research:end -->
+
 ## Step 1: Resolve the Connection
 
 For an explicitly offline search, skip connection checks and go straight to local routing and the offline search instructions.
@@ -68,7 +79,7 @@ Knowz is reachable in three equally supported ways. Work out which one applies o
 
 | Connection | How to recognize it |
 |---|---|
-| **CLI** | `command -v knowz` finds it and `knowz whoami` exits `0`. Exit `3` means signed out. Exit `4` means it cannot reach the server right now. |
+| **CLI** | `command -v knowz` finds it for CLI operations. Reserve `knowz whoami` for diagnostics. Exit `3` can mean authentication or permission failure. Exit `4` means it cannot reach the server right now. |
 | **claude.ai connector** | Tools named `mcp__claude_ai_<connector name>__search_knowledge`. The user chose the connector name, so match on the tool name, not on "knowz". |
 | **MCP server** | Tools named `mcp__plugin_knowz_knowz__search_knowledge`: the server this plugin declares, once the user has signed in to it. A server the user added themselves shows as `mcp__<server>__search_knowledge`, usually `mcp__knowz__search_knowledge`. |
 
@@ -76,9 +87,9 @@ MCP tools may be deferred. Search for them once with `ToolSearch` (`knowz search
 
 Choose in this order:
 
-1. The **Connection** recorded for the target vault in `knowz-vaults.md`. For `cli:<profile>`, add `--profile <profile>` to every `knowz` command, including `whoami`. If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID.
+1. The **Connection** recorded for the target vault in `knowz-vaults.md`. For `cli:<profile>`, add `--profile <profile>` to every `knowz` command, including `whoami`. If this connection fails, report the specific failure. Never silently switch identity or tenant.
 2. The only connection, when there is exactly one.
-3. **More than one, and none recorded:** they may be different accounts. Reads may use any of them, the CLI first, if you say which one answered. A write goes to the connection whose vault list contains the target vault's ID, when that ID came from the user or from `knowz-vaults.md`. An ID you looked up yourself only tells you which connection you asked. Without a given ID, ask which connection to use, and never write until the user has chosen. Offer `/knowz setup` to record the answer.
+3. **More than one, and none recorded:** they may be different accounts. Keep reads on the authorized active identity. A write goes to the connection whose vault list contains the target vault's ID, when that ID came from the user or from `knowz-vaults.md`. An ID you looked up yourself only tells you which connection you asked. Without a given ID, ask which connection to use, and never write until the user has chosen. Offer `/knowz setup` to record the answer.
 4. **None works:** for `save` and `amend`, queue the content first (`save` step 7), so that nothing is lost. Then say "Knowz is not connected. Run `/knowz setup`.", or "Knowz cannot be reached right now." when a connection exists but does not answer, and stop.
 
 Do not run a separate connectivity check before an action. The action's own first call is the check.
@@ -89,7 +100,7 @@ This skill names operations without a prefix. Use the column for the resolved co
 
 | Operation | CLI (add `--json`) | MCP tool |
 |---|---|---|
-| Ask | `knowz ask "<question>" [--vault <id>] [--research]` | `ask_question(question, vaultId, researchMode)` |
+| Ask | `knowz ask "<question>" [--vault <id>]` | `ask_question(question, vaultId, researchMode)` |
 | Search | `knowz search "<query>" [--vault <id>] [--limit N]` | `search_knowledge(query, vaultId, limit)` |
 | Read an item | `knowz knowledge get <id> --content` | `get_knowledge_item(id)` |
 | Create | `knowz knowledge create "<title>" --file <path> --vault <id> --tag <t>` | `create_knowledge(title, content, knowledgeType, vaultId, tags, source)` |
@@ -138,9 +149,9 @@ Look for `knowz-vaults.md` in the project root. When it exists, use each vault's
 
 When it is missing, everything still works:
 
-- **Reads** search without a vault filter.
+- **Reads** follow Authorized research above, including machine-local preferences.
 - **Writes** first need one connection (Step 1). Then they go to the only vault if there is one. If there are several, propose the one whose name and description fit best and ask before writing.
-- End with one line: "Run `/knowz setup` to remember which vaults this project uses."
+- Setup is optional for research.
 
 ## Enterprise Configuration
 
@@ -203,8 +214,10 @@ Next steps, most useful first: not connected → `/knowz setup`; no routing file
 
 ## Action: `ask`
 
+For research questions start with search and synthesize verified hits. Only use cloud Q&A when separately authorized for the question and scope. `ask` does not enforce hybrid policy or inherit the default vault. Pass the approved vault ID for each scoped call. Never send the original prompt by default.
+
 1. Match the question against each vault's "When to query" rules. Query every vault that matches, or the default when none does.
-2. Run the ask operation. Use research mode for questions that compare, ask why, or have several parts.
+2. For authorized Q&A use the ask operation. MCP supports research mode for comparisons and multi-part questions. Hosted CLI `ask` rejects `--research`.
 3. Answer directly, name the source items and their dates, and say when something should be checked against the current code or docs.
 
 ## Action: `save`
@@ -224,7 +237,7 @@ Next steps, most useful first: not connected → `/knowz setup`; no routing file
 4. **Title:** `{Category}: {specific summary}`. Categories: Decision, Pattern, Workaround, Performance, Security, Convention, Note.
 5. **Look for an existing item.** Search the target vault for the title (limit 3). If one covers the same thing, ask: amend it (usually right), replace it, create a separate item, or skip.
 6. **Write,** then report the title, the vault, and the item ID.
-7. **If the write fails,** do not lose the content. Follow "Before any retry", then try another connection once if it shows the same vault ID. If that fails too, add one block to `knowz-pending.md` in the format in [references/pending-queue.md](references/pending-queue.md) and say: "Saved locally in knowz-pending.md. Run `/knowz flush` when Knowz is reachable."
+7. **If the write fails,** do not lose the content. Follow "Before any retry", then retry only on the same authorized connection. If that fails too, add one block to `knowz-pending.md` in the format in [references/pending-queue.md](references/pending-queue.md) and say: "Saved locally in knowz-pending.md. Run `/knowz flush` when Knowz is reachable."
 
 ## Action: `amend`
 
@@ -243,18 +256,20 @@ Change part of an existing item without rewriting it.
 
 ## Action: `search`
 
-For project hybrid search with CLI 0.5.23+, use `knowz search "<terms>" --configured --explain --json` from that project. Report the source and age. Add `--cache-only` for zero network. Use `--cloud` only for an explicitly authorized live lookup. If configuration or authorization is unavailable, stop this lookup. Never bypass a private miss using MCP or a second profile.
+Follow Authorized research above. For an approved snapshot only, use `--cache-only` without online checks.
 
 For an explicit unified search request, use `knowz search "<query>" --unified --explain --profile <profile> --vault <id> --json` with CLI 0.5.22+ only when the user permits cloud fallback and local plaintext storage of that ordinary vault. For an explicit snapshot-only request use `--cache-only` in place of `--unified` and skip online checks. Report the source. Stay in the selected scope and stop here. Never widen or retry these requests through another account or tool.
 
-1. Honor an explicit vault. Otherwise search every vault whose "When to query" rules match, or all configured vaults when none does. Without a routing file follow Step 2 for online searches.
+1. Honor an explicit vault. Otherwise search every vault whose "When to query" rules match, or an authorized default. Clarify an ambiguous route. Without a routing file follow Step 2 for online searches.
 2. Search independent scopes concurrently where supported. Use the recorded connection per vault, its ID and limit 10. Preserve exact symbols and error terms. For an offline request, skip online checks and use only `knowz local search "<query>" --vault <id> --limit 10 --json` with the appropriate profile. Add `--mode fts` for identifiers on SQLite. Resolve the ID locally or ask. Never retry offline searches online.
 3. Group by vault, deduplicate by item ID within each vault, and show titles, IDs, brief summaries and dates when returned. Check the top one or two items if snippets are thin. For offline hits, use only `knowz local show <id> --content --json` on the same profile. Verify the returned vault before using content.
 4. Identify incomplete scopes separately. With no relevant hits in successful searches, suggest broader words, `/knowz browse`, or `/knowz ask`. An empty local store says nothing about the live vault.
 
 ## Action: `browse`
 
-List the named vault's contents, or each configured vault's most recent 20 items, grouped by theme. `list_topics` covers the whole account and cannot be filtered by vault, so label topics "across all vaults" if you show them.
+Browse only on request. Resolve unknown vault IDs with one listing if authorized. For a single vault use only vault-scoped contents and skip account-wide topics. For discovery follow the search policy above.
+
+List the named vault's contents, or each requested vault's most recent 20 items, grouped by theme. `list_topics` covers the whole account and cannot be filtered by vault, so label topics "across all vaults" if you show them.
 
 ## Action: `flush`
 

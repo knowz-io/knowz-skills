@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "knowz",
   "displayName": "Knowz",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Search, ask, and save to your Knowz knowledge vaults from Antigravity. The knowledge stays, whichever model you use. Sign in once with your browser.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [

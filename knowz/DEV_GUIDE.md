@@ -74,7 +74,7 @@ When the knowz plugin is used alongside the KnowzCode plugin (`knowzcode`):
 ## Conventions
 
 - The CLI, a claude.ai connector, and an MCP server are equal. Skills name operations without a prefix and resolve the connection once; never assume the server is called `knowz`.
-- Never write through a second connection unless it shows the same vault ID. Two connections can be two accounts.
+- Never write through a second connection without separate authorization for the same identity, tenant and vault. Two connections can be two accounts.
 - Server-served MCP playbooks in `../mcp-skills/` stay host-agnostic (bare tool names, `knowz-vault-*` names) so they never collide with this local plugin.
 - The vault file format uses plain English routing rules ("when to query", "when to save") - no phase/workstream references.
 - Content templates are per-vault, not per-category.
@@ -91,6 +91,10 @@ When the knowz plugin is used alongside the KnowzCode plugin (`knowzcode`):
 - Keep `knowz-auto` lightweight - it should never do multi-step research.
 - Keep `knowz` comprehensive - it is the workhorse.
 - Do not hand-edit `skills/knowz-cli/SKILL.md` - it is generated and will be overwritten.
+
+## Research policy
+
+The skills repository owns `scripts/research-guidance.md`. After reviewing CLI release assets, keep the policy markers in both directory variants. Run `node scripts/sync-research-guidance.mjs` before updating the reviewed plugin hashes. Check the release files independently. Preserve the verified release inventory, Secrets and setup sections. Run the standalone sync and lifecycle validator against a packed build.
 
 ## Regenerating knowz-cli
 

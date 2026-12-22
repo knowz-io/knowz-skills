@@ -118,27 +118,19 @@ If `MCP_AGENTS_ENABLED = false` (from Step 3.5, e.g. `--no-mcp`), make no vault 
 
 The lead queries Knowz directly; no intermediary agent is required.
 
-- **Recorded connection**: when `knowz-vaults.md` has a **Connection** line for the vault, use that one. If the recorded connection does not work on this machine (a missing profile exits `3`), use another one whose vault list contains the recorded ID. `cli:<profile>` means adding `--profile <profile>` to every `knowz` command.
-- **CLI first otherwise**: if the `knowz` CLI is installed (`command -v knowz`), use it through Bash. Exit code `3` means it is signed out and `4` that it cannot reach the server; try MCP then: `knowz vault list --json`, `knowz search "<query>" --vault <id> --json`, `knowz ask "<question>" --vault <id> --json`.
+- **Recorded connection**: when `knowz-vaults.md` has a **Connection** line for the vault, use that one. Keep this connection pinned. Never switch accounts after failure. `cli:<profile>` means adding `--profile <profile>` to every `knowz` command.
+- **CLI first otherwise**: if the `knowz` CLI is installed (`command -v knowz`), use it through Bash. Check failures on the same authorized connection. Examples include `knowz vault list --json`, `knowz search "<query>" --vault <id> --json`, `knowz ask "<question>" --vault <id> --json`.
 - **MCP otherwise**: use the Knowz MCP tools under whatever server prefix is active (`mcp__knowz__*`, a claude.ai connector such as `mcp__claude_ai_<connector name>__*`, or a custom alias): `list_vaults`, `search_knowledge`, `ask_question`, `get_knowledge_item`. Load deferred tool schemas with `ToolSearch` before the first call.
 
 **When to query**: at the start, whenever the topic touches an unfamiliar area, prior decisions, conventions, security or compliance policy, or a past incident. The vault holds the team's decisions and gotchas that the code alone does not show, so a plan or answer that ignores it can contradict an agreed direction. Make targeted follow-ups when a specific boundary or convention is still unclear. Treat results as prior knowledge to verify against live code, and flag any vault entry that the current code contradicts. Local code and current project files are authoritative for what the system does now.
 
-Determine vault availability:
-0. Reuse a timestamped availability result/baseline inside `mcp_health_ttl_minutes` (default 15) unless vault/connectivity configuration changed.
-1. Otherwise read `knowz-vaults.md` from project root — parse vault IDs and routing descriptions. If the file is not found, list vaults (`knowz vault list --json` or `list_vaults(includeStats=true)`).
-2. If listing fails AND no `knowz-vaults.md` exists -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = false`. Announce: `**Knowz: not connected** — run /knowz setup to use team knowledge`
-3. If listing fails BUT `knowz-vaults.md` has vault IDs -> `MCP_ACTIVE = false`, `VAULTS_CONFIGURED = true`. Announce: `**Knowz: could not reach the configured vaults** — anything you save from this run will be queued`.
-4. If vaults are discovered but no `knowz-vaults.md` exists -> suggest `"Run /knowz setup to configure vault routing."` Set `VAULTS_CONFIGURED = true` (use discovered IDs for the baseline).
-5. Set `MCP_ACTIVE` and `VAULTS_CONFIGURED` based on results. Announce: `**Knowz: connected — N vault(s) available**`
-
-If no vaults are configured, suggest `/knowz setup`.
+Read trusted `knowz-vaults.md` routes when present. Reuse a fresh baseline only for the same topic and scope. Use the first authorized lookup as the connectivity check. No matching project is not a connection failure. Keep `VAULTS_CONFIGURED` false for unbound discovery and set `MCP_ACTIVE` from actual client availability.
 
 ### Step 4.1: Baseline Vault Query (Lead-Direct)
 
-If `VAULTS_CONFIGURED = true` and `MCP_ACTIVE = true` and no fresh baseline for this topic was reused, the lead runs a baseline before any agent dispatch:
+If research is authorized and `MCP_ACTIVE = true` and no fresh baseline for this topic was reused, the lead runs a baseline before any agent dispatch:
 
-1. Use `knowz-vaults.md` routing to pick the vaults whose descriptions fit the topic (for example the code/architecture vault for a design question, the policy vault for a compliance question), rather than every configured vault.
+1. Follow knowz-search. With no binding use `knowz search "<terms>" --research --explain --json` on CLI 0.5.24+ for authorized tenant discovery. Respect privacy, offline rules, agent consent and identity. Otherwise use `knowz-vaults.md` routing to pick the vaults whose descriptions fit the topic (for example the code/architecture vault for a design question, the policy vault for a compliance question), rather than every configured vault.
 2. Run one topic-specific search per selected vault; use `ask` when a synthesized answer to a specific question is more useful than a result list.
 3. Store all results as `VAULT_BASELINE`:
    ```

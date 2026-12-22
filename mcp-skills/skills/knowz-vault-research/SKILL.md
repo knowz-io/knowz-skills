@@ -22,12 +22,10 @@ Use this playbook to query Knowz vaults accurately, scope searches cleanly, and 
 
 ### 1. Establish Vault Scope First
 
-Never query across all vaults blindly when the task belongs to a specific project or domain — unscoped queries blend unrelated projects.
-
-1. Check `knowz-vaults.md` in the workspace if accessible, OR call `list_vaults(includeStats: true)` to discover available vaults and their IDs/descriptions.
-2. Match the user's question to the relevant vault(s).
-3. Pass `vaultId` on every scoped search, Q&A, browse, or page lookup.
-4. Only set `includeSharedVaults: true` when the user explicitly asks to search vaults shared from other tenants.
+1. Honor explicit identity and vault restrictions, trusted project routing, privacy, offline and agent consent settings. Never switch account or bypass a denial, private miss or unavailable index through MCP. If policy is unclear, clarify first.
+2. For authorized general or cross-product research without a project binding, call `search_knowledge` directly with short, non-sensitive terms and no `vaultId`. No setup or vault list is required. The active tenant's accessible scope may be narrowed by server defaults or a sandbox. Keep `includeSharedVaults` off. Never send source code or private prompts without permission.
+3. For a single vault pass `vaultId` and `includeChildVaults: false`. Use only matching routes, parallelize independent reads where useful, and focus follow-ups on the source vaults. Use `list_vaults` only to resolve unknown IDs or browse. Verify scope on returned items. Read permission never grants write access.
+4. Report when Knowz contributed, including scope, source vaults, count and latency when useful. Zero matches can warrant rephrasing within scope. For expired access ask the user to reconnect the same account, for denial request access, and for network errors check connectivity.
 
 ### 2. Pick the Right Read Tool
 
@@ -44,7 +42,7 @@ Read `references/tool-selection.md` for the full decision matrix. At a glance:
 
 ### 3. Cost-Aware Guardrails
 
-- Read-only queries are safe by default.
+- Use read tools only within the authorized scope.
 - Never call `compile_page` or start paid `git_hub_summaries` passes without explicit user confirmation — those spend tenant AI budget.
 
 ### 4. Present Findings With Verify-First Safety

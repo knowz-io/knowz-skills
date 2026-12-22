@@ -4,8 +4,8 @@ Choose the narrowest tool that answers the user's question without flooding cont
 
 | Goal | Preferred MCP Tool(s) | Notes |
 |---|---|---|
-| Discover vaults and IDs | `list_vaults(includeStats: true)` | Run once per session unless `knowz-vaults.md` already maps vault IDs. |
-| Semantic/hybrid search | `search_knowledge` | Always pass `vaultId` when scope is known. Use `tags` + `requireAllTags` for tag filtering. |
+| Discover vaults and IDs | `list_vaults(includeStats: true)` | Only for browsing or unresolved IDs. Skip for general discovery. |
+| Semantic/hybrid search | `search_knowledge` | Omit `vaultId` for authorized unbound discovery. For one vault set `vaultId` and `includeChildVaults: false`. Use `tags` + `requireAllTags` for tag filtering. |
 | Synthesized Q&A | `ask_question` | Use `researchMode: true` for architectural, comparative, or multi-part questions; pass `conversationId` for follow-ups. |
 | Evidence-backed agentic search | `advanced_search`, `list_matching_items` | Use when deterministic source summaries or collection matching are needed. |
 | High-level vault subject map | `get_vault_map` | Returns overview, pinned/active/suggested subjects, freshness, links, and finding counts (paginated via `cursor`). |

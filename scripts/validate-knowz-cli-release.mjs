@@ -208,6 +208,15 @@ try {
           platform + " installed helper drift in " + file,
         );
       }
+      for (const name of platform === 'claude' ? ['knowz', 'knowz-auto'] :
+        ['knowz-search', 'knowz-ask', 'knowz-browse', 'knowz-auto', 'knowz-setup']) {
+        const guidance = readFileSync(join(dirname(skill), '..', name, 'SKILL.md'), 'utf8');
+        assert.match(guidance, /--research --explain --json/);
+        assert.match(guidance, /missing binding is not a connection failure/i);
+        assert.doesNotMatch(guidance, /use another one whose vault list/);
+      }
+      if (platform === 'gemini')
+        assert.match(readFileSync(join(project, '.gemini/commands/knowz/search.toml'), 'utf8'), /discovery without setup/);
       // Exercise the installed module graph, including the CLI runner. An
       // unconfigured project must never try a remote lookup or return text.
       const lookup = join(dirname(skill), "../knowz-auto/scripts/lookup.mjs");

@@ -34,6 +34,12 @@ Knowz fixes this. Ask a question and get an answer grounded in what your team ac
 
 ---
 
+## Research without project setup
+
+For authorized general research, start with a short topic such as `Knowz App Framework`. Use `knowz search "Knowz App Framework" --research --explain --json` with CLI 0.5.24+ for discovery on the active tenant. In an unbound directory on 0.5.23 use `knowz search "Knowz App Framework" --explain --json`. A profile default can narrow that older search. Follow up with `--vault ID` from a promising hit.
+
+Respect project routes, consent and offline or private settings. Reserve `--configured` for strictly required hybrid scope. Missing setup does not indicate disconnection. Search never authorizes a save.
+
 ## Hybrid search in one checkout
 
 Use Knowz CLI 0.5.23+ with Knowz skills 0.21.0+. From your project, run the wizard, select an ordinary vault and choose whether queries may go online. Accept automatic lookups only if Claude Code or Codex should use short project terms for discovery.
@@ -60,11 +66,13 @@ Agent participation depends on the host invoking the skill. A permission or iden
 
 ## Auto-Detection
 
-The standout feature. After you opt in by configuring vault routing, Knowz can perform a lightweight read-only vault lookup when you ask about a past decision and weave relevant results into the conversation. When you share an insight worth keeping, Knowz offers to save it.
+An authorized research question needs no routing file. After you opt in by configuring vault routing, Knowz can perform a lightweight read-only vault lookup when you ask about a past decision and weave relevant results into the conversation. When you share an insight worth keeping, Knowz offers to save it.
 
 ### Coding lookup in Claude Code and Codex
 
 For example, when you ask to fix retries in a worker, the assistant can look up a previous backoff decision while it inspects the code. The host decides when to load `knowz-auto` and whether it can overlap commands. There is no always-on process.
+
+For an explicit live or parallel coding route without hybrid settings, use CLI 0.5.24+. On 0.5.23 project lookups retain `--agent` and consent checks. When project settings exist, the CLI decides whether a hit comes from cache or cloud. A private miss stays private.
 
 To opt in, add **Coding lookup** to a CLI vault in a trusted project's `knowz-vaults.md` after setup. Keep its existing ID and connection. Make the query rule specific, for example:
 
