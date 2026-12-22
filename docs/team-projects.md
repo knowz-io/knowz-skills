@@ -24,6 +24,19 @@ and work without an account or CLI.
   eight projects need a guide. Any sample setup line you copy is a comment
   with a fictional vault ID.
 
+## When to use a handoff
+
+If you already report progress on a feature or session, keep doing that.
+A report tells the owner how that work is going. Add a handoff only when
+someone in another project needs a next step. For example, the feature
+can record that the timeout fix passed. The handoff can ask the API team
+to check payment status before allowing another attempt.
+
+The preview reads up to five recent handoff notes from the selected vault.
+It does not import activity reports or turn a handoff into an approval.
+If the original record already has the detail, point your teammate to that
+record instead of copying its history. Check the audience before sharing.
+
 ## Get connected once
 
 Sign in with your own Knowz account. You and your teammate each need access
