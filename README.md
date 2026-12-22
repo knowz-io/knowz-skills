@@ -106,6 +106,10 @@ Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Windo
 
 See the [fresh checkout walkthrough](knowz/README.md#try-it-in-a-fresh-checkout) for a read-only test and proof of an authorized save.
 
+### Portable project decisions (opt-in preview)
+
+Share a small rule such as a reporting cutoff across selected Claude Code and Codex checkouts on one machine. The owner reviews the values and recipients before a matching prompt can receive them. Approvals expire after seven days. No hook runs until you configure it. See [setup, correction, export and removal](knowz/skills/knowz-auto/references/portable.md). Requires POSIX and Node 22.13+ with SQLite.
+
 ### Optional coding context
 
 Knowz 0.16 adds vault-scoped local, live and hybrid search, reviewed session guidance and a local queue for Markdown memory changes. Each feature is opt-in. The installer leaves hooks disabled. [Set up coding context](knowz/README.md#coding-lookup-in-claude-code-and-codex) or [inspect the coding challenge results](docs/knowz-builders/README.md).
