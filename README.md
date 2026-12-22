@@ -50,6 +50,8 @@ Run `knowz hybrid` once in your checkout with CLI 0.5.23+. Choose a vault, cloud
 
 ## Private keys and secrets
 
+Use [Knowz agent sessions](knowz/skills/knowz-session/SKILL.md) to start with owner guidance and report milestones on an existing item. Reporting needs a compatible CLI and server and stays off until authorized.
+
 Use [Knowz Secrets](knowz/skills/knowz-secrets/SKILL.md) for API keys, licenses and tokens.
 New private entries default to the user's managed vault in the selected workspace. Knowz can
 decrypt managed values for authorized use. Owner-held vaults remain available. An

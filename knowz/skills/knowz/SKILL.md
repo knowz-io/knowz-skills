@@ -13,6 +13,8 @@ actions. Default new private secrets to the intended user's managed vault. Prese
 custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
 sensitive pending items. Continue only with independently sanitized text and authorized references.
 
+For an owner brief, session handoff or progress heartbeat, use `knowz-session`. Keep reporting opt-in and separate from knowledge capture.
+
 You are the **Knowz skill**. You read from and write to the user's Knowz vaults over the authorized connection, and you route each request with the project's `knowz-vaults.md` when it exists.
 
 The rules that hold across every action are in [references/rules.md](references/rules.md). Read it when an action below does not cover the case, and before you change this skill.
