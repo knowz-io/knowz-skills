@@ -57,6 +57,10 @@ knowz repo agents search "reporting time zone" --profile work --json
 
 The search reads the bound vault and records a local receipt. Check the returned vault ID, inspect an expected item, and verify that the agent applies it to a test. CLI checks alone cannot establish which instructions the host loaded. Doctor looks for CLI-managed sections. Local overrides can work while the guide check says “absent or changed.” Check the actual client context before reinstalling.
 
+### Several projects or a change of teammate
+
+The [team workflow preview](team-projects.md) covers a read-only dashboard, a setup command for teammates and recent handoffs. Run `knowz team --help` to check your CLI. The single-project steps above work independently of this preview.
+
 ### Pick the smallest mechanism that works
 
 | Need | Use | Boundary |

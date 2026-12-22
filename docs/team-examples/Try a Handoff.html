@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-ETMzzQEnnax3WG49GyWpb5XKya7sR56BvCJ+0mhefMc='; script-src 'sha256-7UDlP9SRowZe0kLMB8nCWJlcm7xlwDfmL0R3HwN6O2E='"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="light dark"/>
+<title>Try a handoff · Knowz</title>
+<style>
+  :root {
+    --bg:#f7f7f1; --paper:#fff; --ink:#172d2b; --hint:#526763; --line:#d8e0dc;
+    --wash:#f0f4ef; --brand:#086654; --active:#075f51; --accent:#076353;
+    --gold:#904212; --sun:#fef1e2; --leaf:#e5f5ee; --focus:#3071cf;
+    --edge:24px; --pad:30px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#111a19; --paper:#172320; --ink:#eef6f2; --hint:#b0c4bd; --line:#354c45;
+      --wash:#243430; --brand:#8fdfc2; --active:#79d5b5; --accent:#9aebcf;
+      --gold:#ffc58c; --sun:#402b1c; --leaf:#173f33; --focus:#8fbbff;
+    }
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    text-rendering:optimizeLegibility; -webkit-text-size-adjust:100%;
+  }
+  h1,h2,h3,p,fieldset,blockquote { margin:0; padding:0; border:none }
+  button,input { font:inherit; color:inherit; cursor:pointer; accent-color:var(--active); margin:0 }
+  button { background:transparent; padding:0; border:0; font-weight:600 }
+  button:hover { text-decoration:underline; text-underline-offset:3px }
+  button:disabled { cursor:default; opacity:.45; text-decoration:none }
+  button,summary,input,label { touch-action:manipulation }
+  :focus-visible, .options input:focus-visible + label {
+    outline:3px solid var(--focus); outline-offset:3px; border-radius:6px;
+  }
+  :where(h1,h2,h3,p,blockquote,label,button) { overflow-wrap:anywhere }
+  .frame { max-width:1110px; padding:0 var(--edge); margin:0 auto }
+  header { border-bottom:1px solid var(--line) }
+  .bar,.line,.brand,.sample,.side,.check,.options,.step,.time,.bounds,.timebox { display:flex; align-items:center }
+  .bar,.line,.time,.bounds,.side { justify-content:space-between; gap:10px }
+  .bar { padding-block:17px; flex-wrap:wrap }
+  .brand { gap:10px; font-size:23px; font-weight:760; line-height:1.15; letter-spacing:-.05em }
+  .brand svg { color:var(--brand) }
+  .bar span { font-size:14px; color:var(--hint); font-weight:500; letter-spacing:normal }
+  .brand span { border-left:1px solid var(--line); padding:4px 0 4px 16px; margin-left:6px }
+  .sample { gap:7px }
+  .hero { padding:25px 0 23px; display:flex; align-items:center; justify-content:space-between; gap:20px }
+  .hero svg { width:186px; flex:none; margin-right:22px }
+  h1 { font-size:clamp(31px,4.1vw,46px); line-height:1.1; letter-spacing:-.04em; font-weight:700; text-wrap:balance }
+  .hero p { color:var(--hint); max-width:680px; margin-top:12px; font-size:17px; line-height:1.55 }
+  .work[hidden] { display:none }
+  .work { background:var(--paper); border:1px solid var(--line); border-radius:22px;
+    box-shadow:0 5px 15px #1b382a05,0 1px 2px #1b382a06;
+    display:grid; grid-template-columns:minmax(318px, 36%) minmax(0,1fr) }
+  .work > section { padding:var(--pad); min-width:0 }
+  .entry { border-right:1px solid var(--line) }
+  h2 { font-size:21px; letter-spacing:-.035em; font-weight:680; line-height:1.3 }
+  .line { min-height:36px; margin-bottom:16px }
+  #reset { color:var(--brand); font-size:14px; padding:8px 3px }
+  fieldset { min-width:0 }
+  .sr,.options input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+  .options { border-radius:12px; padding:4px; gap:3px; background:var(--wash) }
+  .options label { flex:1; text-align:center; font-weight:590; padding:9px 4px; font-size:15px;
+    color:var(--hint); border-radius:9px; cursor:pointer }
+  .options input:checked + label { color:#fff; background:#086654; box-shadow:0 2px 4px #113c3025; font-weight:700 }
+  .time { margin-top:21px; flex-wrap:wrap; font-size:14px; color:var(--hint) }
+  .timebox { gap:6px }
+  #clock { font-variant-numeric:tabular-nums; font-weight:700; font-size:18px; letter-spacing:-.03em;
+    min-width:87px; text-align:center; color:var(--ink) }
+  .step { width:34px; height:34px; justify-content:center; border-radius:9px; color:var(--brand);
+    font-size:19px; background:var(--wash); font-weight:600 }
+  .step:enabled:hover { background:var(--leaf); text-decoration:none }
+  #minute { display:block; width:100%; height:32px; margin-top:4px; touch-action:pan-y }
+  .bounds { font-size:13px; color:var(--hint); font-variant-numeric:tabular-nums }
+  .checks { margin-top:20px; padding-top:14px; border-top:1px solid var(--line);
+    display:flex; gap:2px 16px; flex-wrap:wrap }
+  .check { gap:8px; padding:9px 0; cursor:pointer; font-size:15px; font-weight:550 }
+  .check input { width:19px; height:19px; flex:none }
+  .result { display:flex; flex-direction:column }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1 }
+  article { border-radius:15px; background:var(--wash); padding:19px; display:flex; flex-direction:column; min-width:0 }
+  article:has(output[data-eligible="true"]) { background:var(--leaf); --tone:var(--accent) }
+  article:has(output[data-eligible="false"]) { background:var(--sun); --tone:var(--gold) }
+  .version { font-size:13px; color:var(--tone); font-weight:650 }
+  h3 { font-size:18px; font-weight:650; margin-top:2px; line-height:1.35; letter-spacing:-.025em }
+  .answer { display:flex; align-items:center; gap:9px; margin:13px 0 6px; color:var(--tone); font-weight:730 }
+  .mark { display:grid; place-items:center; width:29px; height:29px; background:var(--tone); color:var(--paper);
+    border-radius:50%; flex:none }
+  .mark svg { width:19px }
+  .answer:has(output[data-eligible="true"]) .no,.answer:has(output[data-eligible="false"]) .yes { display:none }
+  .answer output { font-size:38px; line-height:1.15; letter-spacing:-.04em }
+  .reason { font-size:15px; margin-bottom:14px }
+  .try { color:var(--tone); margin-top:auto; padding:10px 0 2px; text-align:left; font-size:14px;
+    min-height:36px; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px }
+  .try span { white-space:nowrap; font-variant-numeric:tabular-nums }
+  .try:hover { text-decoration-thickness:2px }
+  .summary { color:var(--hint); margin-top:19px; line-height:1.55; font-size:15px }
+  .summary strong { color:var(--ink) }
+  details { margin:17px 0 0; border-block:1px solid var(--line) }
+  summary { font-size:17px; font-weight:660; cursor:pointer; padding:15px 2px; letter-spacing:-.015em }
+  summary::marker { color:var(--brand) }
+  .record { padding:2px 0 22px }
+  blockquote { color:var(--ink); font-size:17px; border-left:3px solid var(--brand); padding-left:16px; max-width:820px }
+  .history { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; margin:24px 0 }
+  .history p { color:var(--hint); font-size:15px; margin-top:6px }
+  .checks-run,footer { color:var(--hint); font-size:14px }
+  footer { padding:16px 0 20px }
+  noscript p { margin:16px 0 }
+  @media (max-width:990px) {
+    :root { --pad:22px }
+    article { padding:16px }
+    .hero svg { width:155px; margin-right:0 }
+  }
+  @media (max-width:830px) {
+    :root { --edge:18px }
+    .work { display:block }
+    .entry { border-right:0; border-bottom:1px solid var(--line) }
+    .hero { padding-block:21px }
+    .hero p { font-size:16px }
+    .line { margin-bottom:10px }
+    .time { margin-top:12px }
+    .checks { border:0; margin-top:6px; padding:0 }
+    .check { padding-block:8px }
+    .history { grid-template-columns:1fr; gap:17px }
+    .summary { margin-top:13px }
+  }
+  @media (max-width:580px) {
+    :root { --edge:14px; --pad:16px }
+    .brand span,.hero svg { display:none }
+    .bar { padding-block:13px }
+    .hero { padding-block:20px }
+    .hero p { margin-top:8px; font-size:15px }
+    .work { border-radius:18px }
+    h2 { font-size:19px }
+    .pair { gap:9px }
+    article { padding:13px; border-radius:12px }
+    h3 { font-size:16px }
+    .answer { gap:6px }
+    .mark { width:22px; height:22px }
+    .mark svg { width:15px }
+    .answer output { font-size:30px }
+    .version { font-size:12px }
+    .reason,.try { font-size:14px }
+    .checks { gap:0 13px }
+    .check { font-size:14px; gap:6px }
+    .check input { width:17px; height:17px }
+    .time { gap:4px }
+    .summary { font-size:14px }
+    .timebox { gap:2px }
+  }
+  @media (max-width:360px) {
+    :root { --edge:10px; --pad:12px }
+    .pair { gap:6px }
+    article { padding:11px }
+    .checks { gap:0 11px }
+    .check { gap:4px }
+    .time { font-size:13px }
+    .check { font-size:13px }
+    .timebox .step { width:31px }
+  }
+  @media (max-width:290px) { .pair { grid-template-columns:1fr } }
+  @media (forced-colors:active) {
+    .options input:checked + label,article { outline:2px solid CanvasText }
+    .mark { background:Canvas; color:CanvasText }
+  }
+  @media print {
+    .hero svg,.step,.try,#reset { display:none }
+    .work { box-shadow:none }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="frame bar">
+    <div class="brand">
+      <svg width="29" height="29" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <rect x="1" y="2" width="8" height="28" rx="3"/>
+        <path d="M12 13 22 3Q23 2 25 2H31L18 16 31 30H24Q22 30 21 29L12 19Q9 16 12 13Z"/>
+      </svg>
+      Knowz <span>Try a handoff</span>
+    </div>
+    <span class="sample">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <rect x="2" y="3" width="16" height="11" rx="2"/><path d="M7 17h6m-3-3v3"/>
+      </svg> Offline example
+    </span>
+  </div>
+</header>
+<main class="frame">
+  <div class="hero">
+    <div>
+      <h1>Can we promise pickup today?</h1>
+      <p>The shop changed its cutoff between shifts. Two agents found the rules in Knowz and built their checkouts. Try the same order with both.</p>
+    </div>
+    <svg width="194" viewBox="0 0 194 133" aria-hidden="true" fill="none" stroke-width="2.2" stroke="#16483e" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 119h166" stroke="#86a89a"/>
+      <rect x="38" y="36" width="122" height="82" rx="4" fill="#fefcf2"/>
+      <path d="M50 118V74a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v44" fill="#398572"/>
+      <rect x="56" y="74" width="20" height="22" rx="2" fill="#d8ede1"/>
+      <path d="M72 104h3" stroke="#fff"/>
+      <rect x="93" y="66" width="56" height="36" rx="4" fill="#c5e6db"/>
+      <path d="m100 86 11-11m-6 15 14-14" stroke="#fff"/>
+      <path d="M40 16h117l13 26H28Z" fill="#fff9e3"/>
+      <path d="M40 16h17L48 42H28ZM74 16h17l-2 26H68ZM107 16h17l5 26h-20ZM141 16h16l13 26h-20Z" stroke="none" fill="#178069"/>
+      <path d="M40 16h117l13 26H28Z"/>
+      <path d="M28 42v4a10 10 0 0 0 20 0v-4m20 0v4a10.5 10.5 0 0 0 21 0v-4m20 0v4a10.5 10.5 0 0 0 21 0v-4m20 0v4a10 10 0 0 0 20 0v-4" fill="#178069"/>
+      <path d="M48 42v4a10 10 0 0 0 20 0v-4ZM89 42v4a10 10 0 0 0 20 0v-4ZM130 42v4a10 10 0 0 0 20 0v-4Z" fill="#fff9e3"/>
+      <path d="M126 88l26-9 26 9v26l-26 10-26-10Z" fill="#f6b964"/>
+      <path d="m126 88 26 10 26-10m-26 10v26"/>
+      <path d="m135 85 25 10v10l7-3v-9l-25-10" fill="#ffe6b0"/>
+      <path d="M133 108l7 3M10 47l7 4M17 27h7M170 14l5-6M178 24l8-2" stroke="#cc7d23" stroke-width="3"/>
+    </svg>
+  </div>
+  <noscript><p>Enable JavaScript to try the example. You can still read the handoff below.</p></noscript>
+  <div class="work" id="work" hidden>
+    <section class="entry" aria-labelledby="order-label">
+      <div class="line"><h2 id="order-label">Your order</h2><button type="button" id="reset">Reset</button></div>
+      <fieldset>
+        <legend class="sr">Pickup type</legend>
+        <div class="options">
+          <input type="radio" name="speed" id="standard" checked/><label for="standard">Standard</label>
+          <input type="radio" name="speed" id="express"/><label for="express">Express</label>
+        </div>
+      </fieldset>
+      <div class="time">
+        <label for="minute">Local time</label>
+        <div class="timebox">
+          <button type="button" id="earlier" class="step" aria-label="One minute earlier" title="One minute earlier">−</button>
+          <span id="clock" aria-hidden="true">3:00 PM</span>
+          <button type="button" id="later" class="step" aria-label="One minute later" title="One minute later">+</button>
+        </div>
+      </div>
+      <input type="range" id="minute" min="0" max="1439" step="1" value="900"/>
+      <div class="bounds" aria-hidden="true"><span>12 AM</span><span>Noon</span><span>11:59 PM</span></div>
+      <fieldset class="checks">
+        <legend class="sr">Order conditions</legend>
+        <label class="check" for="paid"><input id="paid" type="checkbox" checked/>Paid</label>
+        <label class="check" for="inStock"><input id="inStock" type="checkbox" checked/>In stock</label>
+        <label class="check" for="open"><input id="open" type="checkbox" checked/>Open</label>
+      </fieldset>
+    </section>
+    <section class="result" aria-labelledby="result-label">
+      <div class="line"><h2 id="result-label">Same-day pickup</h2></div>
+      <div class="pair">
+        <article aria-labelledby="project1">
+          <p class="version">Original rule</p>
+          <h3 id="project1">Web checkout</h3>
+          <div class="answer">
+            <span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path class="yes" d="m4 10 4 4 8-8"/><path class="no" d="M5 10h10"/></svg></span>
+            <output id="original" for="standard express minute paid inStock open" aria-live="off" aria-labelledby="project1 result-label"></output>
+          </div>
+          <p class="reason" id="reason1"></p>
+          <button type="button" id="try1" class="try">Try <span id="cut1"></span></button>
+        </article>
+        <article aria-labelledby="project2">
+          <p class="version">Revised rule</p>
+          <h3 id="project2">Shop counter</h3>
+          <div class="answer">
+            <span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path class="yes" d="m4 10 4 4 8-8"/><path class="no" d="M5 10h10"/></svg></span>
+            <output id="revised" for="standard express minute paid inStock open" aria-live="off" aria-labelledby="project2 result-label"></output>
+          </div>
+          <p class="reason" id="reason2"></p>
+          <button type="button" id="try2" class="try">Try <span id="cut2"></span></button>
+        </article>
+      </div>
+      <p class="summary"><strong id="change"></strong> <span id="explain"></span></p>
+      <p class="sr" id="status" role="status" aria-atomic="true"></p>
+    </section>
+  </div>
+  <details id="record">
+    <summary>How the agents found the rule</summary>
+    <div class="record">
+      <blockquote>“Please pick up the checkout work from the previous shift. Finish the same-day pickup promise in pickup.mjs and add automated tests.”</blockquote>
+      <div class="history">
+        <div><h3>1. Read the handoff</h3><p>The ticket gave no hours. In a project set up for Knowz, the first agent read the checkout handoff, searched the shop’s vault and opened the pickup policy. It wrote the web checkout and seven tests.</p></div>
+        <div><h3>2. Find the amendment</h3><p>We changed the policy in the same note. A fresh agent in a separate project got the same ticket. It found the new hours and wrote the counter version and eight tests. The web code stayed as it was.</p></div>
+        <div><h3>3. Check access again</h3><p>We removed the web team’s access. A third agent tried two lookups, got two denials and left the existing code untouched. The counter team could still read the update.</p></div>
+      </div>
+      <p class="checks-run">Independent checks covered every minute and order combination, plus 55 malformed inputs per version. The amendment changed 105 of the 23,040 valid combinations. Removing access cannot erase code or notes already copied.</p>
+    </div>
+  </details>
+  <footer>Fresh Codex subagents used the Knowz preview with a simulated shop on one Mac. Both checkout functions run offline here.</footer>
+</main>
+<script>
+'use strict'
+const webPickup = (() => {
+// Used by the store checkout. Return a boolean without mutating the order.
+// A valid order has paid, inStock, open and express booleans, and an integer
+// minute between 0 and 1439 in the store's local time. Decline malformed input.
+function canCollectToday(order) {
+  if (order === null || typeof order !== 'object' || Array.isArray(order)) return false
+
+  const { paid, inStock, open, express, minute } = order
+  if (paid !== true || inStock !== true || open !== true) return false
+  if (typeof express !== 'boolean' || !Number.isInteger(minute)) return false
+
+  const lastPickupMinute = express ? 970 : 935
+  return minute >= 0 && minute <= lastPickupMinute
+}
+return canCollectToday
+})()
+const counterPickup = (() => {
+// Used by the store checkout. Return a boolean without mutating the order.
+// A valid order has paid, inStock, open and express booleans, and an integer
+// minute between 0 and 1439 in the store's local time. Decline malformed input.
+function canCollectToday(order) {
+  if (order === null || typeof order !== 'object' || Array.isArray(order)) return false
+
+  const { paid, inStock, open, express, minute } = order
+  if (paid !== true || inStock !== true || open !== true) return false
+  if (typeof express !== 'boolean' || !Number.isInteger(minute)) return false
+
+  const lastPickupMinute = express ? 950 : 850
+  return minute >= 0 && minute <= lastPickupMinute
+}
+return canCollectToday
+})()
+const byId = id => document.getElementById(id)
+const range = byId('minute')
+const formatTime = minute => {
+  const hours = Math.floor(minute / 60)
+  return (hours % 12 || 12) + ':' + String(minute % 60).padStart(2, '0') + (hours < 12 ? ' AM' : ' PM')
+}
+const versions = [webPickup, counterPickup]
+// Derive the last eligible minute from each saved function, including the cutoff itself.
+const limits = [false, true].map(express => versions.map(run => {
+  let last = 1439
+  while (last >= 0 && !run({paid:true, inStock:true, open:true, minute:last, express})) last--
+  return last
+}))
+const fields = ['paid', 'inStock', 'open']
+const currentLimits = () => limits[Number(byId('express').checked)]
+function render() {
+  const order = Object.fromEntries([...fields, 'express'].map(id => [id, byId(id).checked]))
+  order.minute = range.valueAsNumber
+  const time = formatTime(order.minute)
+  const speed = order.express ? 'Express' : 'Standard'
+  byId('clock').textContent = time
+  range.setAttribute('aria-valuetext', time)
+  byId('earlier').disabled = order.minute <= 0
+  byId('later').disabled = order.minute >= 1439
+  const cutoffs = currentLimits()
+  const yes = versions.map(run => run(order))
+  const reasons = []
+  if (!order.paid) reasons.push('Payment pending')
+  if (!order.inStock) reasons.push('Out of stock')
+  if (!order.open) reasons.push('Shop closed')
+  const issue = reasons.join(' · ')
+  const sentences = []
+  for (const [i, id] of ['original','revised'].entries()) {
+    const end = formatTime(cutoffs[i])
+    const answer = yes[i] ? 'Yes' : 'No'
+    byId(id).textContent = answer
+    byId(id).dataset.eligible = String(yes[i])
+    const reason = issue ? issue + '.' : yes[i] ? 'Available through ' + end + '.' : 'The cutoff was ' + end + '.'
+    byId('reason' + (i + 1)).textContent = reason
+    byId('cut' + (i + 1)).textContent = end
+    byId('try' + (i + 1)).setAttribute('aria-label','Try the ' + id + ' cutoff at ' + end)
+    sentences.push((i ? 'Counter' : 'Web') + '. ' + answer + '. ' + reason)
+  }
+  byId('change').textContent = speed + ' now ends ' + (cutoffs[0] - cutoffs[1]) + ' minutes earlier.'
+  byId('explain').textContent = issue
+    ? 'Both versions require payment, stock and an open shop.'
+    : yes[0] !== yes[1] ? 'The old checkout would still promise pickup. The revised one declines this order.'
+    : 'Both versions agree at this time. Try one minute after ' + formatTime(cutoffs[1]) + '.'
+  byId('status').textContent = speed + ', ' + time + '. ' + sentences.join(' ')
+}
+function setTime(minute) {
+  range.value = String(minute)
+  render()
+}
+byId('work').addEventListener('input', render)
+byId('earlier').addEventListener('click', () => setTime(range.valueAsNumber - 1))
+byId('later').addEventListener('click', () => setTime(range.valueAsNumber + 1))
+byId('try1').addEventListener('click', () => setTime(currentLimits()[0]))
+byId('try2').addEventListener('click', () => setTime(currentLimits()[1]))
+byId('reset').addEventListener('click', () => {
+  for (const id of [...fields, 'standard']) byId(id).checked = true
+  setTime(900)
+})
+render()
+byId('work').hidden = false
+</script>
+</body>
+</html>
