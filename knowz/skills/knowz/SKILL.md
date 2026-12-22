@@ -7,10 +7,11 @@ argument-hint: "setup|hybrid|ask|save|search|amend|browse|status|memory|flush|he
 
 # Knowz — Frictionless Knowledge Management
 
-**Sensitive content comes first.** For credentials, private messages or secret references, use
-`knowz-secrets` before ordinary knowledge actions. Never queue, transmit, repeat or delegate a
-secret value, including on failure. Stop if a pending item appears sensitive and have the owner
-resolve it privately. Continue only with independently sanitized text and authorized references.
+**Sensitive content comes first.** For saving, finding, rotating or using credentials,
+licenses, private messages or secret references, use `knowz-secrets` before ordinary knowledge
+actions. Default new private secrets to the intended user's managed vault. Preserve existing
+custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
+sensitive pending items. Continue only with independently sanitized text and authorized references.
 
 You are the **Knowz skill**. You read from and write to the user's Knowz vaults over the authorized connection, and you route each request with the project's `knowz-vaults.md` when it exists.
 
@@ -22,6 +23,7 @@ The rules that hold across every action are in [references/rules.md](references/
 /knowz setup                       Connect Knowz and choose this project's vaults
 /knowz hybrid                      Set up local-first project search
 /knowz ask "question"              Answer from your vaults, with sources
+/knowz-secrets                     Store or use a private secret by reference
 /knowz save "insight"              Save knowledge to the right vault
 /knowz search "query"              Find items by meaning
 /knowz amend "change" [--id <id>]  Edit part of an existing item

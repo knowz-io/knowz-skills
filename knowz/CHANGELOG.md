@@ -2,6 +2,8 @@
 
 ## 0.22.0 · unreleased
 
+- Default new private secrets to managed storage in the selected workspace and preserve owner-held vaults.
+- Support one-use creation, rotation and delivery through an isolated host using the Knowz API and crypto SDKs.
 - Start authorized research in an unbound workspace without installing project preferences. Use explicit discovery on CLI 0.5.24+ or ordinary search on 0.5.23 with its profile default.
 - Remove automatic cloud overrides and identity fallback. Update Claude, Codex, Gemini and MCP routing. Use CLI 0.5.24+ for live coding routes without hybrid settings.
 

@@ -6,8 +6,10 @@ description: "Apply targeted server-side edits to existing Knowz vault items usi
 # Knowz Vault Amend
 
 **Protect credentials before continuing.** Never send secret values, private keys, passphrases
-or sensitive messages to Knowledge, search, model tools, logs or an offline queue. Have the
-owner use encrypted **Secrets** privately. Resume only with sanitized text and an authorized
+or sensitive messages to Knowledge, search, model tools, logs or an offline queue. Route requests
+to store or use credentials to the local `knowz-secrets` skill when available. Otherwise direct
+the owner to **Secrets** privately. Default new private secrets to managed storage in the intended
+workspace and preserve existing custody. Resume only with sanitized text and an authorized
 reference. Never expand a reference to plaintext.
 
 Use this playbook whenever the user asks for a **targeted delta** on an existing Knowz knowledge item (fix a typo, append a caveat, add a section, remove outdated details) without replacing the full body.

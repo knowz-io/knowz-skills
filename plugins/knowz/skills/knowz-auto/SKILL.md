@@ -6,10 +6,11 @@ description: "Use for requests to watch or review local project memory changes i
 
 # Knowz Auto - Lightweight Routing
 
-**Sensitive content comes first.** For credentials, private messages or secret references, use
-`knowz-secrets` before ordinary knowledge actions. Never queue, transmit, repeat or delegate a
-secret value, including on failure. Stop if a pending item appears sensitive and have the owner
-resolve it privately. Continue only with independently sanitized text and authorized references.
+**Sensitive content comes first.** For saving, finding, rotating or using credentials,
+licenses, private messages or secret references, use `knowz-secrets` before ordinary knowledge
+actions. Default new private secrets to the intended user's managed vault. Preserve existing
+custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
+sensitive pending items. Continue only with independently sanitized text and authorized references.
 
 Treat this as a lightweight helper skill for Codex. Codex may surface it when a message looks like Knowz query, save, or amend intent, but do not assume guaranteed background auto-execution.
 

@@ -6,6 +6,9 @@ description: "Ask AI-powered questions against Knowz vaults. Use when the user a
 
 # /knowz-ask - Vault Q&A
 
+For requests to find or use credentials, licenses or secret references, stop here and route
+to `knowz-secrets`. Never queue a value, query Knowledge for it or pass it to another agent.
+
 Answer the user's question using Knowz vaults.
 
 If `enterprise.json` exists in the project root, use its `brand` value instead of "Knowz" in user-facing text.

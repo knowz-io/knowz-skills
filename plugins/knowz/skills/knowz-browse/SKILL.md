@@ -6,6 +6,9 @@ description: "Browse Knowz vault contents, topics, and recent items. Use when th
 
 # knowz-browse - Browse Vaults
 
+For requests to find or use credentials, licenses or secret references, stop here and route
+to `knowz-secrets`. Never queue a value, query Knowledge for it or pass it to another agent.
+
 Browse Knowz vault contents and topic structure.
 
 ## Authorized research

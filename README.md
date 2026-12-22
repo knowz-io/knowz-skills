@@ -48,6 +48,14 @@ See the [routing table and verification results](docs/research-defaults.md).
 
 Run `knowz hybrid` once in your checkout with CLI 0.5.23+. Choose a vault, cloud fallback or private queries, and optional Claude Code and Codex discovery. Then use `knowz search "retryBudget" --explain`. [Setup, storage, refresh and removal](docs/unified-search.md) explains the private plaintext snapshot, five-minute expiry and live overrides.
 
+## Private keys and secrets
+
+Use [Knowz Secrets](knowz/skills/knowz-secrets/SKILL.md) for API keys, licenses and tokens.
+New private entries default to the user's managed vault in the selected workspace. Knowz can
+decrypt managed values for authorized use. Owner-held vaults remain available. An
+[isolated host](knowz/skills/knowz-secrets/references/managed-api.md) can let an agent request
+a single write or delivery to a trusted app while keeping the value out of chat and team memory.
+
 ## Quick Start
 
 ```bash

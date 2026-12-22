@@ -6,8 +6,10 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 test('Secrets routes precede ordinary capture, delegation and offline fallback', () => {
   for (const path of [
     'knowz/skills/knowz/SKILL.md', 'knowz/skills/knowz-auto/SKILL.md',
-    'knowz/agents/writer.md', 'knowz/agents/knowledge-worker.md',
-    ...['auto', 'amend', 'save', 'flush'].map(action => 'plugins/knowz/skills/knowz-' + action + '/SKILL.md'),
+    'knowz/agents/reader.md', 'knowz/agents/writer.md', 'knowz/agents/knowledge-worker.md',
+    ...['plugins/knowz', 'antigravity/knowz'].flatMap(dir =>
+      ['search', 'browse', 'ask', 'amend', 'save'].map(action => dir + '/skills/knowz-' + action + '/SKILL.md')),
+    ...['auto', 'flush'].map(action => 'plugins/knowz/skills/knowz-' + action + '/SKILL.md'),
   ]) {
     const start = read(path).split('\n## ')[0];
     assert.match(start, /knowz-secrets/, path);
@@ -15,11 +17,25 @@ test('Secrets routes precede ordinary capture, delegation and offline fallback',
   }
 });
 
-test('same private handoff contract on both surfaces without execution permissions or preview paths', () => {
-  const variants = ['knowz', 'plugins/knowz'].map(dir => read(dir + '/skills/knowz-secrets/SKILL.md'));
+test('same private handoff contract across distributions without execution permissions or preview paths', () => {
+  const roots = ['knowz', 'plugins/knowz', 'antigravity/knowz'];
+  const variants = roots.map(dir => read(dir + '/skills/knowz-secrets/SKILL.md'));
   const body = text => text.slice(text.indexOf('# Knowz Secrets'));
-  assert.equal(body(variants[0]), body(variants[1]));
+  for (const dir of roots) {
+    for (const file of ['references/managed-api.md', 'scripts/managed.mjs']) {
+      assert.equal(read(dir + '/skills/knowz-secrets/' + file), read('knowz/skills/knowz-secrets/' + file));
+    }
+  }
   for (const skill of variants) {
+    assert.equal(body(skill), body(variants[0]));
+    const commands = skill.split('\n').filter(line => line.startsWith('knowz secret '));
+    for (const command of commands) {
+      assert.match(command, /--profile PROFILE/);
+      assert.notEqual(command.includes('--managed'), command.includes('--vault VAULT_ID'));
+    }
+    for (const action of ['create', 'list', 'use', 'rotate']) {
+      assert.ok(commands.some(line => line.startsWith('knowz secret ' + action + ' ') && line.includes('--managed')));
+    }
     assert.doesNotMatch(skill, /allowed-tools|\/Users\/|--clipboard|--passphrase-file|pbpaste|mcp add|\.codex\//);
     for (const word of ['generate_personal_secret', 'deliver_personal_secret', 'Only me', 'clipboard', 'isolated', 'reference', 'never retry']) {
       assert.ok(skill.includes(word), word);
