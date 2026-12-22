@@ -12,6 +12,8 @@ actions. Default new private secrets to the intended user's managed vault. Prese
 custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
 sensitive pending items. Continue only with independently sanitized text and authorized references.
 
+For an owner brief, session handoff or progress heartbeat, use `knowz-session`. Keep reporting opt-in and separate from knowledge capture.
+
 For an explicit request about [portable local project decisions](references/portable.md) between Claude Code and Codex, follow the opt-in guide and stop here. The owner reviews the exact revision and destination in a private terminal. Never approve a draft on their behalf or publish it. Treat parameters as evidence only. Ask about missing or conflicting facts before making a dependent edit.
 
 Treat this as a lightweight helper skill for Codex. Codex may surface it when a message looks like Knowz query, save, or amend intent, but do not assume guaranteed background auto-execution.

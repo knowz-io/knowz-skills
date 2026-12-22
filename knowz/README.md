@@ -240,6 +240,7 @@ Host-agnostic tool playbooks (`knowz-vault-research`, `knowz-vault-capture`, `kn
 |-------|-----------|----------------|-------------|
 | `knowz` | `/knowz <action>` | Yes | Search, save, query, amend, and manage durable knowledge in Knowz vaults. Handles setup, ask, save, amend, search, browse, status, flush, and help. |
 | `knowz-auto` | Automatic | No | Auto-detects vault-relevant conversations — silently searches vaults on knowledge questions, and offers to save or amend insights without an explicit command. |
+| [`knowz-session`](skills/knowz-session/SKILL.md) | Owner brief, handoff or progress request | Yes | Read owner instructions and report activity separately from the item body |
 | [`knowz-secrets`](skills/knowz-secrets/SKILL.md) | Automatic or `/knowz-secrets` | Yes | Store and use keys in managed Secrets or an owner-held vault. The [API guide](skills/knowz-secrets/references/managed-api.md) covers authorized one-use operations. |
 | `knowz-cli` | Automatic | No | Drives the `knowz` CLI (`npm i -g @knowzai/cli`) instead of the MCP server — knowledge, vaults, search, chat, local code indexing, agent memory, sync, backup, and the portable platform. Generated from the CLI's own command manifest. |
 
