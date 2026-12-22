@@ -6,6 +6,12 @@ description: >-
 
 # Amend a Knowz item
 
+**Sensitive content comes first.** For saving, finding, rotating or using credentials,
+licenses, private messages or secret references, use `knowz-secrets` before ordinary knowledge
+actions. Default new private secrets to the intended user's managed vault. Preserve existing
+custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
+sensitive pending items. Continue only with independently sanitized text and authorized references.
+
 1. Find the item: use the ID if the user gave one, otherwise `search_knowledge` and confirm the right match with the user. Read it with `get_knowledge_item` before editing.
 2. Write the instruction as the delta only (for example "add a note that this does not apply to the EU region"), not a rewritten full body.
 3. Show the user the instruction and target item, and wait for a clear yes.

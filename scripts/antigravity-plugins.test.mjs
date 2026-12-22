@@ -101,6 +101,11 @@ test('Gemini CLI extension builders emit separate valid Knowz and KnowzCode exte
     const knowzSearch = readFileSync(join(knowzOut, 'skills', 'knowz-search', 'SKILL.md'), 'utf8');
     assert.match(knowzSearch, /server `knowz`/);
 
+    for (const file of ['SKILL.md', 'references/managed-api.md', 'scripts/managed.mjs']) {
+      const path = join('skills', 'knowz-secrets', file);
+      assert.equal(readFileSync(join(knowzOut, path), 'utf8'), readFileSync(join(ROOT, 'antigravity', 'knowz', path), 'utf8'));
+    }
+
     const kcExt = JSON.parse(readFileSync(join(kcOut, 'gemini-extension.json'), 'utf8'));
     assert.equal(kcExt.name, 'knowzcode');
     assert.equal(kcExt.contextFileName, 'GEMINI.md');

@@ -51,6 +51,11 @@ for (const name of readdirSync(skillsSrc)) {
     .replace(/\r\n/g, '\n')
     .replace('bundled with this plugin (server `mcp`;', 'bundled with this extension (server `knowz`;');
   writeFileSync(join(to, 'SKILL.md'), body);
+  if (name === 'knowz-secrets') {
+    for (const resource of ['references/managed-api.md', 'scripts/managed.mjs']) {
+      cpSync(join(from, resource), join(to, resource));
+    }
+  }
 }
 
 writeFileSync(
@@ -66,14 +71,15 @@ This Gemini CLI extension connects to the hosted Knowz MCP server (\`https://mcp
 - \`knowz-search\` — Semantic search across your Knowz vaults (read-only)
 - \`knowz-ask\` — Grounded Q&A with citations against your vaults (read-only)
 - \`knowz-browse\` — Explore vaults, topics, contents, and recent activity (read-only)
+- \`knowz-secrets\` — Private storage and authorized one-use handoffs outside Knowledge
 - \`knowz-save\` — Capture a decision, pattern, or learning after showing the exact entry for user approval
 - \`knowz-amend\` — Apply a targeted edit via \`amend_knowledge_async\` (deterministic GUID \`amendRequestId\`) + \`get_amend_request_status\` polling after user approval
 
 ## Core Rules
 
 - Use authorized research without setup. Honor project scope, privacy, offline policy and agent consent. Follow knowz-search before any discovery.
-- Never write to a Knowz vault without explicit user approval of the title, vault, and content (or delta).
-- Never store secrets, tokens, or passwords in a vault entry.
+- For Knowledge writes, obtain explicit user approval of the title, vault, and content (or delta).
+- Route credentials to \`knowz-secrets\` before search or capture. Never send values to Knowledge.
 - Prefer \`amend_knowledge_async\` + \`get_amend_request_status\` polling for partial edits (fall back to deprecated \`amend_knowledge\` only on older self-hosted servers). Never fall back to creating a duplicate item on \`staleBase\`, \`failed\`, or \`cancelled\`.
 - If the connected server also exposes SEP-2640 playbooks (\`knowz-vault-*\` via \`io.modelcontextprotocol/skills\`), execute each read or write once — never duplicate vault writes across local skills and server playbooks.
 - KnowzCode (structured TDD workflow) is a separate extension (\`knowz-io/gemini-knowzcode-extension\`).
@@ -103,6 +109,7 @@ On first use, Gemini CLI opens your browser to sign in to Knowz (OAuth 2.1 with 
   - \`knowz-search\` — semantic search across vaults
   - \`knowz-ask\` — grounded Q&A with cited sources
   - \`knowz-browse\` — inspect vaults, contents, and topics
+  - \`knowz-secrets\` — private storage and authorized one-use handoffs outside Knowledge
   - \`knowz-save\` — user-confirmed knowledge capture with duplicate check
   - \`knowz-amend\` — user-confirmed targeted edit via \`amend_knowledge_async\`
 

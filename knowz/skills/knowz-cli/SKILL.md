@@ -16,7 +16,10 @@ repo, ingest files, or sync — **prefer this CLI over MCP tools** when the CLI 
 
 ## Secrets and credentials — handle before ordinary knowledge work
 
-For API keys, passwords, private keys or sensitive messages, use encrypted Secrets. Never ask for,
+For API keys, passwords, licenses, private keys or sensitive messages, use encrypted Secrets.
+Route to `knowz-secrets` before search, capture or offline fallback. Default new private entries
+to the intended user's managed vault. Preserve existing custody. For a preconfigured API host,
+use only the one-use operation authorized for the fixed source, record and destination. Never ask for,
 read, paste or echo values or passphrases in chat, commands, tool output, logs or Knowledge.
 Use only a non-sensitive label and a reference. If a credential appeared in chat, recommend
 revoking or rotating it at the issuer. Never rely on automatic detection to protect a save.
@@ -36,6 +39,9 @@ above and stop. Never substitute a normal save, another profile or a broader sha
 - For managed storage the user can run
   `knowz secret create --managed --profile PROFILE --label "License" --reference-only`
   in a private terminal. Keep the reference and the same explicit profile and protection.
+- For a managed lookup, the owner runs `knowz secret list --managed --profile PROFILE --references`.
+  For private delivery use `knowz secret use REF --managed --profile PROFILE --temp --ttl 30`
+  in the owner's separate terminal. Give the path directly to the trusted app.
 - To import a protected file in the user's separate terminal, use
   `knowz secret create --profile PROFILE --vault VAULT --label LABEL --file PATH --reference-only`.
   Let the user enter the independent passphrase privately. Return only the reference.

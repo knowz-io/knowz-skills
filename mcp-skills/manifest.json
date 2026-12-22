@@ -30,8 +30,8 @@
           "uri": "skill://knowz-vault-amend/SKILL.md",
           "path": "knowz-vault-amend/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 3802,
-          "digest": "sha256:2dd71e04162840c9ca7537eea6fdc003cafc3552203a0addfb2c6d2a480de6e6"
+          "size": 4001,
+          "digest": "sha256:4fa526fddf5c563767004ccf5b322e07e8e8a1cc3537d75b396c7ee28a411649"
         },
         {
           "uri": "skill://knowz-vault-amend/references/async-amend.md",
@@ -53,8 +53,8 @@
           "uri": "skill://knowz-vault-capture/SKILL.md",
           "path": "knowz-vault-capture/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 4037,
-          "digest": "sha256:1276ee137119837a3072255ebd386a94612d9547e12b187413a6f64889b45905"
+          "size": 4236,
+          "digest": "sha256:5f8be2b4aa0d73769bd092a9c450eeeca6441cef827d7524942d17ee91a283f8"
         },
         {
           "uri": "skill://knowz-vault-capture/references/content-templates.md",
@@ -76,8 +76,8 @@
           "uri": "skill://knowz-vault-research/SKILL.md",
           "path": "knowz-vault-research/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 5101,
-          "digest": "sha256:00c2f0481f0076cfcf0a2e8abc89fb1d5696c9c5242562d187ac2c2d2e63fd1e"
+          "size": 5300,
+          "digest": "sha256:fe2e02be965f5a0d98fd08bfaea7fe9f58389e6c675d508e75f996ff1729f45a"
         },
         {
           "uri": "skill://knowz-vault-research/references/tool-selection.md",

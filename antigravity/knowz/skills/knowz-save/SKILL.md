@@ -6,6 +6,12 @@ description: >-
 
 # Save to Knowz
 
+**Sensitive content comes first.** For saving, finding, rotating or using credentials,
+licenses, private messages or secret references, use `knowz-secrets` before ordinary knowledge
+actions. Default new private secrets to the intended user's managed vault. Preserve existing
+custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
+sensitive pending items. Continue only with independently sanitized text and authorized references.
+
 Saving is always user-directed. Never save in the background, and never save conversation content the user did not ask to keep.
 
 1. Draft the entry from what the user wants kept. Make it self-contained, because it will be found later by semantic search:

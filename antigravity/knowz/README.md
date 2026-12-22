@@ -12,6 +12,7 @@ Knowz is an AI knowledge-management platform: the context layer you own. This pl
   - `knowz-search`: semantic search across your vaults
   - `knowz-ask`: grounded Q&A with sources
   - `knowz-browse`: explore vaults, topics, and recent items
+  - `knowz-secrets` guides private storage and authorized one-use handoffs outside Knowledge
   - `knowz-save`: capture a decision or learning after you approve the exact entry
   - `knowz-amend`: apply a targeted edit to an existing item after you approve it
 
