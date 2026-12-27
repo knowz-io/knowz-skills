@@ -192,6 +192,25 @@ test('an exhausted budget pauses before Gate #3 instead of finalizing unreviewed
   assert.match(text, /\*\*Paused\*\*: budget/);
 });
 
+test('finish ships the same next-session instructions in the plugin and project adapters', () => {
+  const source = 'knowzcode/skills/finish/SKILL.md';
+  const codex = 'plugins/knowzcode/skills/finish/SKILL.md';
+  const gemini = 'knowzcode/.gemini/skills/knowzcode-finish/SKILL.md';
+  const command = 'knowzcode/.gemini/commands/knowzcode/finish.toml';
+  const adapters = read('knowzcode/knowzcode/platform_adapters.md');
+  assert.equal(frontmatter(source).name, 'finish');
+  assert.equal(frontmatter(codex).name, 'finish');
+  assert.equal(frontmatter(gemini).name, 'knowzcode-finish');
+  assert.equal(body(codex), body(source));
+  assert.equal(body(gemini), body(source));
+  for (const path of ['.agents/skills/knowzcode-finish/SKILL.md', gemini.slice('knowzcode/'.length)]) {
+    assert.ok(adapters.includes(`#### ${path}\n\n\`\`\`markdown\n${read(gemini)}\`\`\``), path);
+    assert.ok(read(SETUP).includes(path), path);
+  }
+  assert.ok(adapters.includes(read(command)));
+  assert.ok(read(SETUP).includes('.gemini/commands/knowzcode/finish.toml'));
+});
+
 test('continue restores a run budget and can find a budget-paused Workstream', () => {
   const text = read(CONTINUE);
   assert.match(text, /\*\*Run Budget\*\*/, 'continue reads the Run Budget line');

@@ -39,6 +39,7 @@ Follow **exactly one** mode. Do not silently promote `quick → full` or degrade
 You cannot see the parent conversation. The lead supplies a session brief carrying conversational context:
 - `mode` (`quick` or `full`, optional)
 - `goal` and active `WorkstreamID` / Workstream path (or `none`)
+- Acceptance criteria, behavior to preserve, user conditions, verification results and release scope from the brief. Mark missing evidence or permissions unknown.
 - `current_phase` and `autonomous_mode` (`Active` | `Inactive` | `Unspecified`)
 - `completed_work` and `blockers` / unresolved questions
 - `verbal_decisions` (user choices not yet reflected in specs) and `pending_approvals` (proposed but not approved)
@@ -78,13 +79,13 @@ Ensure `knowzcode/handoffs/` exists, then write `knowzcode/handoffs/{YYYYMMDD-HH
 **Status:** Active
 
 ## Goal
-{exact goal to resume}
+{original outcome, acceptance criteria, behavior to preserve and user conditions}
 
 ## Session Summary
 {<=100 words}
 
 ## Current State
-{completed work, verified status, verbal decisions vs pending approvals, blockers; <=180 words}
+{completed work, verification evidence, release state, decisions vs pending approvals and blockers, <=180 words}
 
 ## Next Step
 {immediate next actions; <=80 words}

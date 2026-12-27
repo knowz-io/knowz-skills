@@ -16,6 +16,7 @@ Each skill is invoked by name. Claude Code and Gemini CLI use the `/knowzcode:<n
 | `status` | Framework health, agent availability, MCP and vault summary |
 | `continue` | Resume an active Workstream or the latest handoff |
 | `regroup` | Write a local handoff before clearing context |
+| `finish` | Finish a handoff autonomously through authorized deployment and verification |
 | `relay` | Delegate implementation to the other supported coding agent |
 | `telemetry` | Investigate production telemetry |
 | `telemetry-setup` | Configure telemetry sources |

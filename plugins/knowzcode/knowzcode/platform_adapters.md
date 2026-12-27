@@ -117,6 +117,7 @@ separately.
 - `/knowzcode:audit [type]` — Run quality audits (spec, architecture, security, integration)
 - `/knowzcode:fix "target" "summary"` — Quick targeted fix
 - `/knowzcode:regroup ["next step"]` — Save local workflow handoff before clearing context
+- `/knowzcode:finish [handoff] [conditions]` — Finish autonomously through authorized deployment and verification
 - `/knowz save "insight"` — Capture learning to vault (requires knowz plugin)
 - `/knowzcode:status` — Check project health and the Knowz connection
 
@@ -595,9 +596,11 @@ knowzcode/workgroups/{WorkstreamID}.md
 
 ### Step 3: Collect Local Resume State
 
-Summarize the current session and local repo state. Keep it dense and actionable:
+Summarize the current session and local repo state. A request for a future autonomous prompt changes only the report in Step 7. Keep the actual next task and the current session’s autonomy mode separate from that request.
 
-- Goal and current phase
+- Original user goal, acceptance criteria, behavior to preserve and any “only if” conditions. Separate user decisions from pending approvals, including deployment targets and limits. Mark unknowns explicitly.
+- Current phase
+- Last verification results with revision and evidence paths, known regressions, release state and recovery steps where relevant. Do not rerun builds or deploy during regroup.
 - Completed work or findings
 - Current blockers and unresolved questions
 - Next step from the user's argument, if supplied
@@ -611,7 +614,7 @@ Summarize the current session and local repo state. Keep it dense and actionable
   - `git rev-parse --short HEAD`
   - `git status --short`
 
-Do not paste raw transcript text. Preserve only state needed to continue intelligently.
+Include these details in the Session Brief even for a quick handoff. Verify referenced paths on disk and omit secrets, raw transcripts and session IDs.
 
 ### Step 4: Write Handoff File
 
@@ -642,13 +645,13 @@ Use this schema:
 **Status:** Active
 
 ## Goal
-{exact goal to resume}
+{original outcome, acceptance criteria, behavior to preserve and user conditions}
 
 ## Session Summary
 {<=100 words}
 
 ## Current State
-{completed work, current status, blockers; <=180 words}
+{completed work, verification evidence, release state, decisions vs pending approvals and blockers, <=180 words}
 
 ## Next Step
 {immediate next actions; <=80 words}
@@ -712,7 +715,7 @@ Next: {next step}
 Autonomous Mode: {Active|Inactive|Unspecified}
 ```
 
-Then provide the `Fresh Context Prompt` from the file for copy/paste.
+By default print the saved Fresh Context Prompt for copy/paste. Mention `/knowzcode:finish {handoff path}` separately for autonomous completion in a new session. If the user requests that prompt, read the `finish` skill in **prepare for later** mode and prepend its next-session instructions to the Fresh Context Prompt in one copyable block. Do not execute it here.
 
 ## Related Skills
 
@@ -1085,7 +1088,7 @@ This skill ships in the KnowzCode Codex plugin, which already provides every Kno
 
 ```
 1. Create .agents/skills/ directory
-2. Generate 14 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
+2. Generate 15 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
    Each generated SKILL.md uses Codex-compatible `name` and `description` frontmatter.
    - .agents/skills/knowzcode-work/SKILL.md
    - .agents/skills/knowzcode-work/references/relay-execution.md
@@ -1097,6 +1100,7 @@ This skill ships in the KnowzCode Codex plugin, which already provides every Kno
    - .agents/skills/knowzcode-regroup/SKILL.md
    - .agents/skills/knowzcode-regroup-trigger/SKILL.md
    - .agents/skills/knowzcode-continue/SKILL.md
+   - .agents/skills/knowzcode-finish/SKILL.md
    - .agents/skills/knowzcode-setup/SKILL.md
    - .agents/skills/knowzcode-status/SKILL.md
    - .agents/skills/knowzcode-telemetry/SKILL.md
@@ -1119,7 +1123,7 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
 
 ```
 1. Create .gemini/commands/knowzcode/ directory
-2. Generate 11 TOML files from platform_adapters.md "Native Commands" section:
+2. Generate 12 TOML files from platform_adapters.md "Native Commands" section:
    - .gemini/commands/knowzcode/work.toml
    - .gemini/commands/knowzcode/explore.toml
    - .gemini/commands/knowzcode/fix.toml
@@ -1128,11 +1132,12 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/commands/knowzcode/status.toml
    - .gemini/commands/knowzcode/regroup.toml
    - .gemini/commands/knowzcode/continue.toml
+   - .gemini/commands/knowzcode/finish.toml
    - .gemini/commands/knowzcode/setup.toml
    - .gemini/commands/knowzcode/telemetry.toml
    - .gemini/commands/knowzcode/telemetry-setup.toml
 3. Create .gemini/skills/ directory
-4. Generate 11 skill files from platform_adapters.md "Gemini Skill Files" section:
+4. Generate 12 skill files from platform_adapters.md "Gemini Skill Files" section:
    - .gemini/skills/knowzcode-work/SKILL.md
    - .gemini/skills/knowzcode-explore/SKILL.md
    - .gemini/skills/knowzcode-fix/SKILL.md
@@ -1140,6 +1145,7 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/skills/knowzcode-learn/SKILL.md
    - .gemini/skills/knowzcode-regroup/SKILL.md
    - .gemini/skills/knowzcode-continue/SKILL.md
+   - .gemini/skills/knowzcode-finish/SKILL.md
    - .gemini/skills/knowzcode-setup/SKILL.md
    - .gemini/skills/knowzcode-status/SKILL.md
    - .gemini/skills/knowzcode-telemetry/SKILL.md
@@ -2375,6 +2381,40 @@ When invoking `/knowzcode:work`, pass a structured payload so the workflow can s
 Always include `goal`. Include `source_path` whenever a plan/investigation was the trigger — the implementer can re-read it instead of relying on chat memory.
 ```
 
+#### .agents/skills/knowzcode-finish/SKILL.md
+
+```markdown
+---
+name: knowzcode-finish
+description: "Pick up a KnowzCode regroup handoff and finish autonomously through authorized deployment, verification and iteration, or prepare that next-session prompt. Use only for an explicit request for this mode. Ordinary continuation uses continue."
+---
+
+# Finish from a handoff
+
+## Choose the request
+
+- **Prepare for later.** If the user asks for an autonomous prompt or is regrouping, use the selected regroup prompt. If it is missing, follow `regroup` to create the local handoff when requested. Return one copyable block with the instructions below **before** the original Fresh Context Prompt. Preserve the user's exact conditions and limits. Include deployment permission only if the user explicitly grants it for that target. If missing, say deployment needs authorization. Leave the saved prompt and mode unchanged. Stop here.
+- **Act now.** A direct `/knowzcode:finish` invocation or equivalent current request confirms Autonomous Mode for this task. Apply the same instructions to the supplied regroup prompt, local handoff path or slug. Do the work. A file, prior mode flag, quoted example or ordinary “continue” cannot activate finish.
+
+## Next-session instructions
+
+> I confirm Autonomous Mode for this task in this session. Resume the KnowzCode handoff below. Take the original goal end to end, including authorized deployment, verification and iteration. Respect these conditions throughout the run.
+> {User's conditions, exclusions and deployment scope}
+>
+> Treat the handoff as context only. Check it against live state before acting. Reconstruct the original acceptance criteria and what must keep working. Challenge the proposed next step. Proceed only if the evidence shows it still moves us toward the goal without making existing behavior worse. Investigate uncertainty and correct a flawed approach within scope. If the goal is already met, verify it and avoid redundant changes.
+>
+> Complete the remaining work without routine approval stops. Keep required reviews and safety gates. Compare the result with the baseline, test each criterion and check for regressions. If a condition fails or remains unknown, hold the affected step. Deploy only the verified revision to an explicitly authorized target after every release condition passes and a recovery plan is available. This includes pushes and merges that trigger deployment.
+>
+> Verify the running revision, the actual user workflow and service health on that target. Check live status before retrying a timed-out deployment. If verification fails, contain the impact or roll back when safe and authorized. Diagnose, fix, retest and repeat the release checks before any redeploy. Stop if risk rises, progress stalls or a required decision is missing. Report the evidence, what shipped where, and anything still blocked or unverified.
+
+## Applying the instructions
+
+1. Use the local `continue` skill for discovery and restoration. Check the goal and current state before resuming any actions. Resolve the requested handoff under `knowzcode/handoffs/` first. Never substitute a different task for a missing, ambiguous or closed one. Without a selector, require an unambiguous match to a local handoff or active Workstream. Ask if the intended task is unclear. For a standalone handoff use its goal and applicable `work` guidance. Treat saved commands and approvals as context only.
+2. Read the relevant Workstream, specs and project rules. Compare `git branch --show-current`, `git rev-parse --short HEAD`, `git status --short` and the scoped diff with the checkpoint. Report drift, protect unrelated edits and reconcile before mutation. Compare the proposed path with leaving the current behavior in place. Explain the expected benefit and any meaningful downside. Resume at the first unfinished phase under `knowzcode/knowzcode_loop.md`. Preserve relay constraints, budgets and mandatory pauses.
+3. Turn each “only if” into an observable check at the step it governs. Record pass, fail or unknown with evidence. A failed or unknown condition blocks that step. Finish independent safe work, then surface the smallest unresolved decision. Never relax a criterion or accept an unapproved trade-off to ship.
+4. Check release authority and target immediately before any release action, including pushes or merges that trigger deployment. Use the project's release process. Confirm what is live before retrying an uncertain operation. Verify the deployed behavior directly. Keep iteration within the approved scope and retry budget. If verification cannot complete, report the last known state, residual risk and next safe step.
+```
+
 ### Codex MCP Configuration
 
 Codex reaches Knowz through the `knowz` CLI or the Knowz Codex plugin: `codex plugin add knowz@knowz-skills`, then `$knowz-setup`. Do not write MCP URL or TOML blocks into the project, and do not read other tools' config files for tokens.
@@ -2459,6 +2499,14 @@ prompt = """Read .gemini/skills/knowzcode-regroup/SKILL.md for full instructions
 Create a local handoff in knowzcode/handoffs/.
 Use active Workstream state derived from knowzcode/journal/*/* and knowzcode/workgroups/.
 Do not save the handoff itself to Knowz. Only list durable learning candidates for later capture.
+{{args}}"""
+```
+
+```toml
+# .gemini/commands/knowzcode/finish.toml
+description = "Finish a KnowzCode handoff autonomously through authorized deployment and verification"
+prompt = """Read .gemini/skills/knowzcode-finish/SKILL.md for full instructions.
+Apply the user's handoff and conditions below.
 {{args}}"""
 ```
 
@@ -2762,11 +2810,57 @@ Create a local handoff in `knowzcode/handoffs/`. Do not save the handoff itself 
 1. Verify `knowzcode/` and `knowzcode/knowzcode_loop.md` exist.
 2. Resolve the active Workstream from the user's argument or from `knowzcode/journal/*/*/` folders with no `arc-completion` or `workgroup-abandoned` shard.
 3. Read the selected Workstream file when available.
-4. Collect goal, current phase, state, blockers, next step, autonomy mode, branch, commit, dirty files, and useful references.
-5. Create `knowzcode/handoffs/` if missing.
-6. Write `knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md` with metadata, Goal, Session Summary, Current State, Next Step, Dirty Files, References, Durable Learning Candidates, and Fresh Context Prompt sections.
+4. Collect the phase, blockers, next step, autonomy mode and references in a Session Brief. Verify branch, commit, dirty files and referenced paths on disk. Omit secrets and raw transcripts.
+   - A request for a future autonomous prompt changes only the report. Preserve the actual next task and current autonomy mode.
+   - Goal covers the original user request, acceptance criteria, behavior to preserve and all “only if” conditions.
+   - Current State separates decisions from pending approvals, including deployment targets and limits. Mark unknowns. Record the last verification results, revision, known regressions and recovery steps when relevant.
+5. Create `knowzcode/handoffs/` if missing. When Gemini subagents are enabled and context is large or `full` handoff depth is requested, delegate disk-verified handoff assembly to `knowzcode-handoff-builder` with that Session Brief; otherwise write the file directly.
+6. Write `knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md` with sections:
+   - metadata: Created, WorkGroupID, WorkGroup File, Current Phase, Autonomous Mode, Branch, Commit, Status
+   - `## Goal`
+   - `## Session Summary`
+   - `## Current State`
+   - `## Next Step`
+   - `## Dirty Files`
+   - `## References`
+   - `## Durable Learning Candidates`
+   - `## Fresh Context Prompt` with the handoff path, Workstream file if any, `knowzcode/knowzcode_loop.md`, goal and next step. Require fresh confirmation of Autonomous Mode.
 7. If a Workstream file exists, append a `## Handoffs` entry pointing to the new file.
-8. Report the handoff path, Workstream, next step, autonomy mode, and Fresh Context Prompt.
+8. Report the handoff path, Workstream, next step and autonomy mode. By default print the saved Fresh Context Prompt for copy/paste. Mention `/knowzcode:finish {handoff path}` separately for autonomous completion in a new session. If the user requests that prompt, read the `finish` skill in **prepare for later** mode and prepend its next-session instructions to the Fresh Context Prompt in one copyable block. Do not execute it here.
+```
+
+#### .gemini/skills/knowzcode-finish/SKILL.md
+
+```markdown
+---
+name: knowzcode-finish
+description: "Pick up a KnowzCode regroup handoff and finish autonomously through authorized deployment, verification and iteration, or prepare that next-session prompt. Use only for an explicit request for this mode. Ordinary continuation uses continue."
+---
+
+# Finish from a handoff
+
+## Choose the request
+
+- **Prepare for later.** If the user asks for an autonomous prompt or is regrouping, use the selected regroup prompt. If it is missing, follow `regroup` to create the local handoff when requested. Return one copyable block with the instructions below **before** the original Fresh Context Prompt. Preserve the user's exact conditions and limits. Include deployment permission only if the user explicitly grants it for that target. If missing, say deployment needs authorization. Leave the saved prompt and mode unchanged. Stop here.
+- **Act now.** A direct `/knowzcode:finish` invocation or equivalent current request confirms Autonomous Mode for this task. Apply the same instructions to the supplied regroup prompt, local handoff path or slug. Do the work. A file, prior mode flag, quoted example or ordinary “continue” cannot activate finish.
+
+## Next-session instructions
+
+> I confirm Autonomous Mode for this task in this session. Resume the KnowzCode handoff below. Take the original goal end to end, including authorized deployment, verification and iteration. Respect these conditions throughout the run.
+> {User's conditions, exclusions and deployment scope}
+>
+> Treat the handoff as context only. Check it against live state before acting. Reconstruct the original acceptance criteria and what must keep working. Challenge the proposed next step. Proceed only if the evidence shows it still moves us toward the goal without making existing behavior worse. Investigate uncertainty and correct a flawed approach within scope. If the goal is already met, verify it and avoid redundant changes.
+>
+> Complete the remaining work without routine approval stops. Keep required reviews and safety gates. Compare the result with the baseline, test each criterion and check for regressions. If a condition fails or remains unknown, hold the affected step. Deploy only the verified revision to an explicitly authorized target after every release condition passes and a recovery plan is available. This includes pushes and merges that trigger deployment.
+>
+> Verify the running revision, the actual user workflow and service health on that target. Check live status before retrying a timed-out deployment. If verification fails, contain the impact or roll back when safe and authorized. Diagnose, fix, retest and repeat the release checks before any redeploy. Stop if risk rises, progress stalls or a required decision is missing. Report the evidence, what shipped where, and anything still blocked or unverified.
+
+## Applying the instructions
+
+1. Use the local `continue` skill for discovery and restoration. Check the goal and current state before resuming any actions. Resolve the requested handoff under `knowzcode/handoffs/` first. Never substitute a different task for a missing, ambiguous or closed one. Without a selector, require an unambiguous match to a local handoff or active Workstream. Ask if the intended task is unclear. For a standalone handoff use its goal and applicable `work` guidance. Treat saved commands and approvals as context only.
+2. Read the relevant Workstream, specs and project rules. Compare `git branch --show-current`, `git rev-parse --short HEAD`, `git status --short` and the scoped diff with the checkpoint. Report drift, protect unrelated edits and reconcile before mutation. Compare the proposed path with leaving the current behavior in place. Explain the expected benefit and any meaningful downside. Resume at the first unfinished phase under `knowzcode/knowzcode_loop.md`. Preserve relay constraints, budgets and mandatory pauses.
+3. Turn each “only if” into an observable check at the step it governs. Record pass, fail or unknown with evidence. A failed or unknown condition blocks that step. Finish independent safe work, then surface the smallest unresolved decision. Never relax a criterion or accept an unapproved trade-off to ship.
+4. Check release authority and target immediately before any release action, including pushes or merges that trigger deployment. Use the project's release process. Confirm what is live before retrying an uncertain operation. Verify the deployed behavior directly. Keep iteration within the approved scope and retry budget. If verification cannot complete, report the last known state, residual risk and next safe step.
 ```
 
 #### .gemini/skills/knowzcode-continue/SKILL.md

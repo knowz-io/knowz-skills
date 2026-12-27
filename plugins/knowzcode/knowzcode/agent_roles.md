@@ -163,6 +163,7 @@ After implementation completes (or at audit start), inspect `git diff --name-sta
   4. **Excess tests:** Flag newly added/changed redundant tests ONLY when naming all three: (a) the test `file:line`, (b) kept assertions `file:line` that already catch every regression, and (c) the smaller set to keep. Never drop data/security/money guards without naming their exact replacement assertion.
 
 ### `handoff-builder`
+- **Both depths** preserve the original goal, acceptance criteria, behavior to protect and user conditions in Goal. Record verification evidence, release state, authorized targets vs pending decisions and blockers in Current State. Mark unknowns and keep the Fresh Context Prompt neutral.
 - **Role:** Build a disk-verified local session handoff in `knowzcode/handoffs/{YYYYMMDD-HHMM}-{slug}.md` for `/knowzcode:regroup`. Never saves workflow handoffs to Knowz vaults.
 - **Requires:** A session brief from the lead containing conversational context (goal, Workstream, verbal decisions, pending approvals, blockers, next step, autonomy mode, durable learning candidates). Refuses if no brief is supplied.
 - **Two depths:** `quick` (fast, compact KnowzCode handoff schema) vs `full` (thorough handoff + explicit trap/gotcha trigger rows + 5–8 cold-start readiness check questions). Follow exactly one mode — never silently promote or degrade.

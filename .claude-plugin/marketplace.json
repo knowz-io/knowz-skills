@@ -12,8 +12,8 @@
     {
       "name": "knowzcode",
       "source": "./knowzcode",
-      "description": "Platform-agnostic AI development methodology with TDD, quality gates, and optional enterprise compliance. Commands: /knowzcode:work, /knowzcode:explore, /knowzcode:fix, /knowzcode:audit, /knowzcode:setup, /knowzcode:regroup, /knowzcode:relay, /knowzcode:status, /knowzcode:telemetry, /knowzcode:telemetry-setup, and /knowzcode:continue, plus automatic regroup-trigger and start-work routing.",
-      "version": "0.28.0",
+      "description": "Platform-agnostic AI development methodology with TDD, quality gates, and optional enterprise compliance. Commands: /knowzcode:work, /knowzcode:explore, /knowzcode:fix, /knowzcode:audit, /knowzcode:setup, /knowzcode:regroup, /knowzcode:finish, /knowzcode:relay, /knowzcode:status, /knowzcode:telemetry, /knowzcode:telemetry-setup, and /knowzcode:continue, plus automatic regroup-trigger and start-work routing.",
+      "version": "0.29.0",
       "author": {
         "name": "Alex Headscarf"
       },

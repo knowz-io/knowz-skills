@@ -148,6 +148,7 @@ Structured AI development: specs first, TDD, and quality gates where you approve
 | \`knowzcode-fix\` | small targeted fixes using the micro-fix protocol |
 | \`knowzcode-audit\` | read-only audit of the implementation against its specs |
 | \`knowzcode-continue\` / \`knowzcode-regroup\` | resume or pause a workstream with a local handoff file |
+| \`knowzcode-finish\` | finish a handoff autonomously through authorized deployment and verification |
 | \`knowzcode-status\` | check framework health and active workstreams |
 | \`knowzcode-telemetry\` / \`knowzcode-telemetry-setup\` | investigate production errors from your own Sentry or Application Insights |
 

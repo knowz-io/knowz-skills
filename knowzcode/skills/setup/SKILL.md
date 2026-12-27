@@ -225,7 +225,7 @@ When Codex is selected, generate `AGENTS.md`. **If the KnowzCode Codex plugin is
 
 ```
 1. Create .agents/skills/ directory
-2. Generate 14 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
+2. Generate 15 skill files plus the nested relay execution reference from platform_adapters.md "Codex Skill Files" section.
    Each generated SKILL.md uses Codex-compatible `name` and `description` frontmatter.
    - .agents/skills/knowzcode-work/SKILL.md
    - .agents/skills/knowzcode-work/references/relay-execution.md
@@ -237,6 +237,7 @@ When Codex is selected, generate `AGENTS.md`. **If the KnowzCode Codex plugin is
    - .agents/skills/knowzcode-regroup/SKILL.md
    - .agents/skills/knowzcode-regroup-trigger/SKILL.md
    - .agents/skills/knowzcode-continue/SKILL.md
+   - .agents/skills/knowzcode-finish/SKILL.md
    - .agents/skills/knowzcode-setup/SKILL.md
    - .agents/skills/knowzcode-status/SKILL.md
    - .agents/skills/knowzcode-telemetry/SKILL.md
@@ -259,7 +260,7 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
 
 ```
 1. Create .gemini/commands/knowzcode/ directory
-2. Generate 11 TOML files from platform_adapters.md "Native Commands" section:
+2. Generate 12 TOML files from platform_adapters.md "Native Commands" section:
    - .gemini/commands/knowzcode/work.toml
    - .gemini/commands/knowzcode/explore.toml
    - .gemini/commands/knowzcode/fix.toml
@@ -268,11 +269,12 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/commands/knowzcode/status.toml
    - .gemini/commands/knowzcode/regroup.toml
    - .gemini/commands/knowzcode/continue.toml
+   - .gemini/commands/knowzcode/finish.toml
    - .gemini/commands/knowzcode/setup.toml
    - .gemini/commands/knowzcode/telemetry.toml
    - .gemini/commands/knowzcode/telemetry-setup.toml
 3. Create .gemini/skills/ directory
-4. Generate 11 skill files from platform_adapters.md "Gemini Skill Files" section:
+4. Generate 12 skill files from platform_adapters.md "Gemini Skill Files" section:
    - .gemini/skills/knowzcode-work/SKILL.md
    - .gemini/skills/knowzcode-explore/SKILL.md
    - .gemini/skills/knowzcode-fix/SKILL.md
@@ -280,6 +282,7 @@ Gemini remains native-only for relay in this version. Do not generate `knowzcode
    - .gemini/skills/knowzcode-learn/SKILL.md
    - .gemini/skills/knowzcode-regroup/SKILL.md
    - .gemini/skills/knowzcode-continue/SKILL.md
+   - .gemini/skills/knowzcode-finish/SKILL.md
    - .gemini/skills/knowzcode-setup/SKILL.md
    - .gemini/skills/knowzcode-status/SKILL.md
    - .gemini/skills/knowzcode-telemetry/SKILL.md

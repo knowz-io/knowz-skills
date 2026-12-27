@@ -58,7 +58,7 @@ node scripts/live-acceptance.mjs budget --model haiku   # a declared dollar ceil
 │   └── plugin.json              # Plugin manifest
 ├── .cursor-plugin/plugin.json   # Cursor manifest
 ├── .gemini/                     # Gemini commands, skills, and agents
-├── skills/                      # 13 skills: 10 commands + 3 that respond to plain words
+├── skills/                      # 14 skills: 11 commands + 3 that respond to plain words
 │   ├── work/SKILL.md
 │   ├── explore/SKILL.md
 │   ├── fix/SKILL.md
@@ -68,6 +68,7 @@ node scripts/live-acceptance.mjs budget --model haiku   # a declared dollar ceil
 │   ├── status/SKILL.md
 │   ├── telemetry/SKILL.md
 │   ├── telemetry-setup/SKILL.md
+│   ├── finish/SKILL.md          # Command: autonomous completion from a handoff
 │   ├── regroup/SKILL.md         # Command: local context handoff
 │   ├── regroup-trigger/SKILL.md # Plain words: offers regroup before clearing context
 │   ├── continue/SKILL.md        # Plain words: resumes work
@@ -120,7 +121,7 @@ node scripts/live-acceptance.mjs budget --model haiku   # a declared dollar ceil
 - **`skills/`** has one folder for each skill, with a `SKILL.md`. The vault commands (`/knowz ...`) are in the separate knowz plugin: `/plugin install knowz@knowz-skills`
 - **`skills/regroup/SKILL.md`** owns local context-clearing handoffs. It writes workflow state to `knowzcode/handoffs/`; Knowz only receives durable learnings extracted from that work.
 - **`skills/regroup-trigger/SKILL.md`** is the non-writing pause/handoff detector. It only offers `/knowzcode:regroup`; it never writes directly.
-- **Gemini regroup trigger decision:** Gemini has no passive trigger-skill surface here, so Gemini gets explicit `/knowzcode:regroup` and `/knowzcode:continue` only.
+- **Gemini regroup trigger decision:** Gemini has no passive trigger-skill surface here, so Gemini gets explicit `/knowzcode:regroup`, `/knowzcode:continue` and `/knowzcode:finish`.
 - **Source-of-truth rule:** source skills under `knowzcode/skills/` are canonical. Packaged Codex skills under `plugins/knowzcode/skills/` and templates in both `platform_adapters.md` files must stay behaviorally aligned; platform-specific frontmatter may differ.
 - Run `node scripts/sync-codex-relay-surfaces.mjs` from the repository root after changing packaged Codex skill surfaces or canonical framework/contracts; it refreshes generated-adapter blocks and byte-coupled plugin mirrors. CI/read-only checks use `--check`.
 - **`agents/`** has one `.md` file for each agent

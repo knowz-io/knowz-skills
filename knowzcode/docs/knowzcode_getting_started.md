@@ -124,6 +124,22 @@ This writes `knowzcode/handoffs/{date}-{slug}.md` and prints a prompt to paste i
 
 **KnowzCode says it is not set up.** Run `/knowzcode:setup`, then check with `/knowzcode:status`.
 
+### Finish a handoff autonomously
+
+When you pause, you can ask for the next session's instructions in the same command.
+
+```text
+/knowzcode:regroup Give me an autonomous finish prompt. Deploy to staging only if retries produce one invoice and the old CSV still imports. Leave production alone.
+```
+
+Regroup prints the instructions above the usual handoff prompt in one block. It stops there. Paste the block in a fresh session, or invoke the skill directly with the handoff path or slug.
+
+```text
+/knowzcode:finish export-retry Deploy to staging only if retries produce one invoice and the old CSV still imports. Leave production alone.
+```
+
+The agent checks the goal against the current checkout, tests both conditions and keeps the required reviews. If a check fails, it can fix the problem within scope and retest. If a condition remains uncertain, it holds the affected step and explains why. Deployment needs explicit permission for the target. After deploying, the agent checks the running revision, exercises the workflow and reports what it verified.
+
 ## Upgrading
 
 Update the plugin through your tool's plugin manager. Behavior changes arrive with the plugin, and settings you left on `auto` pick up the new meaning.
