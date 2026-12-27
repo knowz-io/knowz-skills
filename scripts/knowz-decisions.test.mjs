@@ -173,6 +173,11 @@ test('new scope flags cannot silently choose a different lookup route', (t) => {
   const { run, log } = fixture(t);
   for (const flags of [
     ['--approved', '--', 'topic'],
+    ['--mode', 'browse'],
+    ['--mode', 'browse', '--project', 'A', '--', 'query'],
+    ['--mode', 'browse', '--project', 'A', '--evidence'],
+    ['--mode', 'browse', '--project', 'A', '--stream'],
+    ['--mode', 'browse', '--project', 'A', '--cli-local'],
     ['--project', 'P" OR 1', '--', 'topic'],
     ['--project', 'A', '--mode', 'live', '--', 'topic'],
     ['--mode', 'checked', '--', 'query'],

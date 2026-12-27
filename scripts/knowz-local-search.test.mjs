@@ -148,7 +148,10 @@ test('project and approval anchors survive query relaxation without widening the
     db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
   }
   const flags=['--project','Acme','--approved'];
-  assert.deepEqual(lookup('queue',flags).hits.map(x=>x.id),['active']);
+  assert.deepEqual(lookup('queue',flags).hits,[]);
+  assert.deepEqual(lookup('rule queue',flags).hits.map(x=>x.id),['active']);
+  assert.deepEqual(lookup('current rule',flags).hits.map(x=>x.id),['active']);
+  assert.deepEqual(lookup('!!!',flags).hits,[]);
   assert.deepEqual(lookup('UnknownWorker queue',flags).hits,[]);
   db.exec("UPDATE meta SET value='9'");
   assert.equal(lookup('queue',flags,1).status.local,'unavailable');
@@ -164,4 +167,120 @@ test('an exact scoped tag can locate a note without exposing unrelated tags', t=
  assert.doesNotMatch(JSON.stringify(result),/private-label/);
  db.exec("UPDATE items SET tags='[]' WHERE id='dispatch.md'");
  assert.equal(lookup('RebuildQueue',['--evidence']).hits.length,0);
+});
+
+test('scoped search keeps topic evidence, phrases and every required symbol separate from browsing', t => {
+  const { db, lookup, home, env } = fixture(t);
+  for (const [id,text] of [
+    ['queue','Acme Approved queue retention policy, café support and 資料保護'],
+    ['billing','Acme Approved invoice rounding uses whole cents'],
+    ['other','Other Approved queue limits'],
+    ['pending','Acme pending queue limits'],
+    ['negative','Acme rejected batch deletion is not approved'],
+    ['rival','Acme Approved invoice signatures are required'],
+    ['long','Acme Approved ' + 'v'.repeat(100)],
+  ]) {
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id,id,vault,'2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
+  }
+  const flags = ['--project','Acme','--approved'];
+  const ids = query => lookup(query,flags).hits.map(row => row.id);
+  for (const query of ['the and is', 'the is absent', '!!!', 'Acme Approved', 'batch deletion',
+    'queue "no policy"', 'queue "unterminated', 'queue UnknownActor', 'queue ' + 'the '.repeat(17) + 'UnknownActor',
+    'queue ' + 'item '.repeat(17) + '"missing phrase"', 'retentionZ'.repeat(18)]) {
+    assert.deepEqual(ids(query), [], query);
+  }
+  assert.deepEqual(ids('invoice rounding'), ['billing']);
+  assert.deepEqual(ids('invoice "whole cents" missing'), ['billing']);
+  assert.deepEqual(ids('queue absent'), ['queue']);
+  assert.deepEqual(ids('café'), ['queue']);
+  assert.deepEqual(ids('資料保護'), ['queue']);
+  assert.deepEqual(ids('v'.repeat(100)), ['long']);
+  const browse = spawnSync(process.execPath, [helper,'--vault',vault,...flags,'--mode','browse'], {
+    cwd: home, env, encoding: 'utf8', timeout: 4000,
+  });
+  assert.equal(browse.status, 0);
+  assert.deepEqual(JSON.parse(browse.stdout).hits.map(r => r.id).sort(), ['billing','long','queue','rival']);
+});
+
+test('Porter stemming cannot widen a project, label, phrase, symbol or topic', t => {
+  const { db, lookup } = fixture(t);
+  for (const [id, text] of [
+    ['wrong-project','Acme Lab Approved queue'],
+    ['wrong-label','Acme Labs Approve queue'],
+    ['scope-only','Acme Labs Approved current rule'],
+    ['valid','Acme Labs Approved billing RecordsHandler "customer invoices"'],
+  ]) {
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id,id,vault,'2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
+  }
+  const flags = ['--project','Acme Labs','--approved'];
+  for (const query of ['queue','approve queue','approving queue','"approve" queue','lab queue','labs queue',
+    'billing "customer invoice"','billing RecordsHandlers']) {
+    assert.deepEqual(lookup(query,flags).hits,[],query);
+  }
+  db.prepare('INSERT INTO items VALUES (?,?,?,?)').run('oversize','oversize',vault,'2026-01-01');
+  db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run('oversize',vault,'oversize',
+    'Acme Labs Approved oversized ' + 'x'.repeat(262145),'');
+  for (const term of ['oversized', 'approve queue']) {
+    const result = lookup(term,flags,1);
+    assert.equal(result.status.local,'filtered');
+    assert.deepEqual(result.hits,[]);
+  }
+  assert.deepEqual(lookup('billing RecordsHandler "customer invoices"',flags).hits.map(r=>r.id),['valid']);
+});
+
+test('expanded identifiers must match informative words outside project, label and stop words', t => {
+  const { db, lookup } = fixture(t);
+  for (const [id,text] of [['one','Acme Approved current rule'],['multi','Acme Labs Approved current rule']]) {
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id,id,vault,'2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
+  }
+  const failures = [];
+  for (const [project, query] of [['Acme Labs','AcmeLabs queue'],['Acme','AcmeApproved queue'],
+    ['Acme','ApprovedCurrent queue'],['Acme Labs','Acme_Labs queue'],['Acme','"Approved current" queue']]) {
+    const hits = lookup(query,['--project',project,'--approved']).hits;
+    if (hits.length) failures.push({query,ids:hits.map(h=>h.id)});
+  }
+  assert.deepEqual(failures,[]);
+  assert.deepEqual(lookup('AcmeLabs rule',['--project','Acme Labs','--approved']).hits.map(h=>h.id),['multi']);
+});
+
+test('mandatory identifiers include Unicode case transitions and underscores at any position', t => {
+  const { db, lookup } = fixture(t);
+  for (const [id,text] of [['active','Acme Approved current rule'],['target','Acme Approved 資料_保護 ΔοκιμήΕργασία _internal cache_ missing_worker_more']]) {
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id,id,vault,'2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id,vault,id,text,'');
+  }
+  const search = term => lookup(term + ' rule',['--project','Acme','--approved']).hits.map(h=>h.id);
+  for (const term of ['資料_不存在','_missing','missing_','ΔοκιμήΆγνωστη','ÉquipeProjet','worker2','_current','rule_', 'missing_worker', 'MissingWorker', '"_current"']) {
+    assert.deepEqual(search(term),[],term);
+  }
+  for (const term of ['資料_保護','ΔοκιμήΕργασία','_internal','cache_']) assert.deepEqual(search(term),['target'],term);
+});
+
+test('scoped evidence preserves current tags and never emits raw search fields', t => {
+  const { db, lookup } = fixture(t);
+  db.exec(`ALTER TABLE items ADD COLUMN tags TEXT DEFAULT '[]';
+    UPDATE items SET tags='["RebuildQueue","private-label"]' WHERE id='dispatch.md';
+    UPDATE items_fts SET tags='RebuildQueue private-label', content='Acme Approved retry policy'
+    WHERE item_id='dispatch.md';`);
+  const flags = ['--project', 'Acme', '--approved', '--evidence'];
+  const result = lookup('RebuildQueue', flags);
+  assert.deepEqual(result.hits.map(h => h.id), ['dispatch.md']);
+  assert.doesNotMatch(JSON.stringify(result), /private-label|indexTags|tagData|"body"/);
+  db.exec("UPDATE items SET tags='[]' WHERE id='dispatch.md'");
+  assert.deepEqual(lookup('RebuildQueue', flags).hits, []);
+});
+
+test('a bounded scan of stemmed candidates reports incomplete coverage', t => {
+  const { db, lookup } = fixture(t);
+  for (let i = 0; i < 33; i++) {
+    const id = 'candidate' + i;
+    db.prepare('INSERT INTO items VALUES (?,?,?,?)').run(id, id, vault, '2026-01-01');
+    db.prepare('INSERT INTO items_fts VALUES (?,?,?,?,?)').run(id, vault, id, 'Acme Lab Approved queue', '');
+  }
+  const result = lookup('queue', ['--project', 'Acme Labs', '--approved'], 1);
+  assert.equal(result.status.local, 'filtered');
+  assert.deepEqual(result.hits, []);
 });

@@ -72,7 +72,7 @@ For a coding task such as fixing a named subsystem or implementing a feature wit
    ```sh
    node "$SKILL_DIR/scripts/lookup.mjs" --vault "<id>" --profile "<profile>" --mode "<mode>" --evidence -- "RetryBudget backoff"
    ```
-   For `local` only, when a trusted routing entry specifies **Coding project**, add `--project "<name>"` before `--`. If that entry also has **Coding label** set to `Approved`, add `--approved`. Do not infer these values from the checkout name or a retrieved note. These terms narrow discovery and confer no authority.
+   For `local` only, when a trusted routing entry specifies **Coding project**, add `--project "<name>"` before `--`. If that entry also has **Coding label** set to `Approved`, add `--approved`. Do not infer these values from the checkout name or a retrieved note. These terms narrow discovery and confer no authority. Keep a specific topic in the query. Only on an explicit request to browse local project notes, use `--mode browse` with the same vault, profile, project and label, omitting the query and `--evidence`. Never broaden an empty search into a browse.
 
    For hybrid lookups in hosts that can consume incremental stdout, add `--stream` before `--`. Use the provisional local hits while inspecting code. Replace them with the `final: true` JSON line when available. Never pause independent work to wait for live results.
 
