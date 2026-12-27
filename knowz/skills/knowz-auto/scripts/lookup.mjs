@@ -59,6 +59,11 @@ function options() {
     if (!profile || positionals.length || project !== undefined || approved || stream || values.evidence) throw Error('Invalid decision read');
     return values;
   }
+  if (mode === 'browse') {
+    if (!project || positionals.length || stream || values.evidence ||
+        !projectQuery({ ...values, query: '*' })) throw Error('Invalid local browse');
+    return { ...values, mode: 'local', browse: true, query: '*' };
+  }
   const query = positionals[0]?.trim();
   if (!['local','live','hybrid','unified','project'].includes(mode) || positionals.length !== 1 ||
       (mode !== 'local' && (project !== undefined || approved)) || !projectQuery({...values,query})) throw Error('Invalid lookup');
@@ -91,25 +96,131 @@ function termsFor(query) {
   return [...new Set([terms.join(' AND '), anchors.length ? anchors.join(' AND ') : terms.join(' OR ')])].filter(Boolean);
 }
 
-export async function localIndex({ vault, profile, query, project, approved }) {
-  query = projectQuery({query, project, approved});
-  if (!guid.test(vault) || typeof query !== 'string' || !query.trim() || query.length > 240 || /[\x00-\x1f]/.test(query)) return;
+const common = new Set(('a an and are as at be by can do does for from has have how i in is it its me my of on ' +
+  'or our please should show that the their then there these this to was we what when where which who why will with you your ' +
+  'current latest project approved approval').split(' '));
+
+// FTS uses Porter stemming. Use it to find candidates, then check literal
+// scope, required phrases and identifiers against the unstemmed fields.
+const wordsOf = text => (text ?? '').normalize('NFC').toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+const phrase = words => ' ' + words.join(' ') + ' ';
+
+function scopedTerms(query, project, approved, browse) {
+  const scope = ['"' + project + '"'];
+  if (approved) {
+    // A lexical filter only. Exact reviewed approvals are checked independently.
+    scope.push('("Approved" NOT ("not approved" OR "never approved" OR "not yet approved" OR "approval rejected"))');
+  }
+  const projectWords = wordsOf(project);
+  const reserved = new Set(projectWords);
+  if (approved) reserved.add('approved');
+  const informative = word => !reserved.has(word) && !common.has(word);
+  const required = [];
+  const terms = [];
+  if (!browse && query.split('"').length % 2 === 0) return [];
+  for (const [raw] of (browse ? '' : query.normalize('NFC')).matchAll(/"[^"]*"|[\p{L}\p{N}\p{M}_]+/gu)) {
+    const words = wordsOf(raw);
+    const quoted = raw.startsWith('"');
+    if (!words.length) {
+      if (quoted || raw.includes('_')) return [];
+      continue;
+    }
+    const symbol = !quoted && (/_|[\p{Ll}\p{N}]\p{Lu}|\p{Lu}{2}\p{Ll}|\p{L}\p{N}|\p{N}\p{L}|^\p{Lu}{2,}$/u.test(raw));
+    const useful = words.some(informative);
+    if (!useful && !symbol && !quoted) continue;
+    const exact = quoted || symbol;
+    const parts = symbol ? wordsOf(raw.replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+      .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')) : words;
+    const forms = symbol && parts.length > 1 ? [[parts.join('')], parts] : [words];
+    const match = forms.map(form => '"' + form.join(' ') + '"' + (exact ? '' : '*'));
+    const boundary = /^_|_$/.test(raw) || (quoted && raw.includes('_'))
+      ? raw.replaceAll('"', '').toLowerCase() : null;
+    const term = { expression: '(' + match.join(' OR ') + ')', forms, exact, symbol, boundary };
+    if (exact) required.push(term);
+    if (useful) terms.push(term);
+  }
+  if (!browse && (!terms.length || terms.length + required.length > 64)) return [];
+  const strict = [...new Set([...required, ...terms])].map(t => t.expression).join(' AND ');
+  const arms = [strict];
+  if (terms.length > 1 && terms.some(term => !term.exact)) {
+    const relaxed = required.map(t => t.expression);
+    if (!terms.some(term => term.exact)) relaxed.push('(' + terms.map(t => t.expression).join(' OR ') + ')');
+    arms.push(relaxed.join(' AND '));
+  }
+  return arms.map((arm, index) => ({
+    expression: [...scope, arm].filter(Boolean).join(' AND '),
+    accepts(row) {
+      const values = [row.title, row.body, row.indexTags];
+      const fields = values.map(wordsOf);
+      const text = fields.map(phrase);
+      const hasPhrase = form => text.some(field => field.includes(phrase(form)));
+      if (!hasPhrase(projectWords)) return false;
+      if (approved && !hasPhrase(['approved'])) return false;
+      if (browse) return true;
+      const topic = fields.flat().filter(informative);
+      const matches = term => term.exact ? term.forms.some(hasPhrase)
+        : topic.some(word => word.startsWith(term.forms[0][0]));
+      // FTS folds underscores into token breaks. Do not accept a prefix
+      // of a longer identifier, or silently drop leading/trailing underscores.
+      if (required.some(term => term.symbol || term.boundary)) {
+        const identifiers = values.map(value => phrase(
+          (value ?? '').normalize('NFC').toLowerCase().match(/[\p{L}\p{N}\p{M}_]+/gu) ?? []));
+        for (const term of required) {
+          if (!term.symbol && !term.boundary) continue;
+          const names = term.boundary ? [term.boundary]
+            : term.forms.flatMap(form => [form.join(' '), form.join('_')]);
+          if (!names.some(name => identifiers.some(field => field.includes(' ' + name + ' ')))) return false;
+        }
+      }
+      if (!required.every(matches) || (index === 0 && !terms.every(matches))) return false;
+      // The matching spelling must contribute evidence. A compound identifier
+      // can expand entirely into the project name or the label and stop words.
+      return terms.some(term => term.exact
+        ? term.forms.some(form => form.some(informative) && hasPhrase(form))
+        : matches(term));
+    },
+  }));
+}
+
+export async function localIndex({ vault, profile, query, project, approved, browse = false }) {
+  if (!guid.test(vault) || !projectQuery({query, project, approved}) || (browse && !project)) return;
   try {
     return await readStore(localStore(profile), db => {
       // Verify the item row too. An old FTS row may refer to an item that
       // has since moved out of the requested vault.
       const tags = db.prepare('PRAGMA table_info(items)').all().some(c => c.name === 'tags')
         ? 'substr(i.tags, 1, 8192)' : 'NULL';
-      const select = db.prepare(`SELECT i.id, i.vault_id AS vaultId, i.title, i.updated_at AS updatedAt, ${tags} AS tagData,
+      // Only scoped lookups need the unstemmed fields. Keep them out of hits
+      // and cap candidate count and body size.
+      const fields = project ? `
+          items_fts.tags AS indexTags,
+          CASE WHEN length(CAST(coalesce(items_fts.content,'') AS BLOB)) <= 262144
+            THEN coalesce(items_fts.content,'') END AS body,` : '';
+      const select = db.prepare(`SELECT i.id, i.vault_id AS vaultId, i.title, i.updated_at AS updatedAt, ${tags} AS tagData,${fields}
           snippet(items_fts, 3, '', '', '…', 24) AS snippet
         FROM items_fts JOIN items i ON i.id=items_fts.item_id
         WHERE items_fts MATCH ? AND items_fts.vault_id=? COLLATE NOCASE AND i.vault_id=? COLLATE NOCASE
-        ORDER BY bm25(items_fts, 0, 0, 5, 1, 3), i.id LIMIT 8`);
-      for (const expression of termsFor(query)) {
-        const rows = select.all(expression, vault, vault);
-        if (rows.length) return scopedResults(rows, 'local', vault);
+        ORDER BY bm25(items_fts, 0, 0, 5, 1, 3), i.id LIMIT ${project ? 33 : 8}`);
+      const plans = project ? scopedTerms(query, project, approved, browse)
+        : termsFor(query).map(expression => ({ expression }));
+      let partial = false;
+      for (const { expression, accepts } of plans) {
+        const rows = [];
+        let examined = 0;
+        for (const row of select.iterate(expression, vault, vault)) {
+          if (++examined > 32 || row.body === null) {
+            partial = true;
+            continue;
+          }
+          if (!accepts || accepts(row)) rows.push(row);
+          if (rows.length === 8) break;
+        }
+        if (rows.length) {
+          const result = scopedResults(rows, 'local', vault);
+          return partial ? { ...result, status: 'filtered' } : result;
+        }
       }
-      return { status: 'ok', hits: [] };
+      return { status: partial ? 'filtered' : 'ok', hits: [] };
     });
   } catch (error) {
     if (storeStatus(error) === 'busy') return { status: 'busy', hits: [] };
@@ -253,7 +364,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     opts = options();
   } catch {
-    console.error('Usage: node lookup.mjs --mode project [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid|unified] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
+    console.error('Usage: node lookup.mjs --mode browse --vault <guid> --project NAME [--approved] [--profile <name>]\n       node lookup.mjs --mode project [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> [--profile <name>] [--mode local|live|hybrid|unified] [--project NAME [--approved]] [--stream] [--evidence] -- "short query"\n       node lookup.mjs --vault <guid> --profile <name> --mode reviewed|checked');
     process.exitCode = 2;
   }
   if (opts) await lookup(opts);

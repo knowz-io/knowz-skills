@@ -108,6 +108,10 @@ Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Windo
 
 See the [fresh checkout walkthrough](knowz/README.md#try-it-in-a-fresh-checkout) for a read-only test and proof of an authorized save.
 
+### Project search and session handoffs
+
+[Scoped local search](knowz/README.md#coding-lookup-in-claude-code-and-codex) checks both the project and the topic. Use explicit browse mode to list candidates without a topic. For owner briefs, returning to an existing item and optional progress reports, see [Knowz sessions](knowz/skills/knowz-session/SKILL.md). Reporting requires your permission and a CLI that supports it.
+
 ### Portable project decisions (opt-in preview)
 
 Share a small rule such as a reporting cutoff across selected Claude Code and Codex checkouts on one machine. The owner reviews the values and recipients before a matching prompt can receive them. Approvals expire after seven days. No hook runs until you configure it. See [setup, correction, export and removal](knowz/skills/knowz-auto/references/portable.md). Requires POSIX and Node 22.13+ with SQLite.

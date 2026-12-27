@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0 · 27 December 2026
+
+- Keep project names, approval labels, quoted phrases and code identifiers intact during scoped local search. Require evidence for the topic even when relaxing a query.
+- Use `--mode browse` with an explicit project to list local candidates without a search term. A label alone grants no permission.
+- Use `knowz-session` for owner briefs, returning to an existing item and opt-in progress reports on supported CLI versions. Installing the skill starts no reporting.
+
 ## 0.23.0 · 22 December 2026
 
 - Share small project parameters between Claude Code and Codex after local owner review. The optional prompt hook supports seven-day approvals, corrections, withdrawal and offline export. No hook is installed automatically.
