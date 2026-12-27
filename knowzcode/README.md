@@ -104,6 +104,7 @@ KnowzCode adds steps. For a change you can check at a glance, use `/knowzcode:fi
 | `/knowzcode:fix <target> <summary>` | Makes a small fix in one file |
 | `/knowzcode:audit [type]` | Runs a read-only audit: `spec`, `architecture`, `security`, `integration`, or `compliance`. With no type, runs them all. On Claude Code, `harness` audits your agent instructions (`CLAUDE.md`, `AGENTS.md`, skills, preferences) for contradictions, stale references, and needless cost |
 | `/knowzcode:regroup [next step]` | Saves a handoff file so you can clear the context and resume later |
+| [`/knowzcode:finish [handoff] [conditions]`](./docs/knowzcode_getting_started.md#finish-a-handoff-autonomously) | Resumes the goal, checks for regressions and verifies an authorized deployment |
 | `/knowzcode:relay <goal>` | Plans and reviews here while another coding agent implements |
 | `/knowzcode:status` | Reports project setup, work in flight, and connections |
 | `/knowzcode:setup` | Sets up KnowzCode in a project. On Claude Code, `--refresh` updates the framework files of a project set up on an older version |

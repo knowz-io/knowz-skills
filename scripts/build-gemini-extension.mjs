@@ -104,6 +104,7 @@ Then run \`/knowzcode:setup\` inside your project repository to initialize \`kno
 - \`/knowzcode:fix\` — quick single-file micro-fix protocol
 - \`/knowzcode:audit\` — read-only audit against specs, security, and review lenses
 - \`/knowzcode:regroup\` / \`/knowzcode:continue\` — save or resume local workflow handoffs
+- \`/knowzcode:finish\` — finish a handoff autonomously through authorized deployment and verification
 - \`/knowzcode:status\` — check framework health and active workstreams
 - \`/knowzcode:telemetry\` / \`/knowzcode:telemetry-setup\` — investigate production telemetry
 

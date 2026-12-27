@@ -54,9 +54,11 @@ knowzcode/workgroups/{WorkstreamID}.md
 
 ### Step 3: Collect Local Resume State
 
-Summarize the current session and local repo state. Keep it dense and actionable:
+Summarize the current session and local repo state. A request for a future autonomous prompt changes only the report in Step 7. Keep the actual next task and the current session’s autonomy mode separate from that request.
 
-- Goal and current phase
+- Original user goal, acceptance criteria, behavior to preserve and any “only if” conditions. Separate user decisions from pending approvals, including deployment targets and limits. Mark unknowns explicitly.
+- Current phase
+- Last verification results with revision and evidence paths, known regressions, release state and recovery steps where relevant. Do not rerun builds or deploy during regroup.
 - Completed work or findings
 - Current blockers and unresolved questions
 - Next step from `$ARGUMENTS`, if supplied
@@ -70,7 +72,7 @@ Summarize the current session and local repo state. Keep it dense and actionable
   - `git rev-parse --short HEAD`
   - `git status --short`
 
-Do not paste raw transcript text. Preserve only state needed to continue intelligently.
+Include these details in the Session Brief even for a quick handoff. Verify referenced paths on disk and omit secrets, raw transcripts and session IDs.
 
 ### Step 4: Write Handoff File (Delegate to `knowzcode:handoff-builder` or Local Fallback)
 
@@ -80,7 +82,7 @@ Prefer delegating disk-verified handoff assembly to the included `knowzcode:hand
 Agent(
   subagent_type="knowzcode:handoff-builder",
   description="Build disk-verified session handoff",
-  prompt=<Session Brief: mode (quick|full), goal, WorkstreamID, Workstream file, current phase, autonomous mode, completed work, verbal decisions, pending approvals, blockers, next step, trap candidates, durable learning candidates, target output path>
+  prompt=<Session Brief: mode (quick|full), goal, criteria and user conditions, verification and release evidence, WorkstreamID, Workstream file, current phase, autonomous mode, completed work, verbal decisions, pending approvals, blockers, next step, trap candidates, durable learning candidates, target output path>
 )
 ```
 
@@ -111,13 +113,13 @@ Use this schema:
 **Status:** Active
 
 ## Goal
-{exact goal to resume}
+{original outcome, acceptance criteria, behavior to preserve and user conditions}
 
 ## Session Summary
 {<=100 words}
 
 ## Current State
-{completed work, current status, blockers; <=180 words}
+{completed work, verification evidence, release state, decisions vs pending approvals and blockers, <=180 words}
 
 ## Next Step
 {immediate next actions; <=80 words}
@@ -181,7 +183,7 @@ Next: {next step}
 Autonomous Mode: {Active|Inactive|Unspecified}
 ```
 
-Then provide the `Fresh Context Prompt` from the file for copy/paste.
+By default print the saved Fresh Context Prompt for copy/paste. Mention `/knowzcode:finish {handoff path}` separately for autonomous completion in a new session. If the user requests that prompt, read the `finish` skill in **prepare for later** mode and prepend its next-session instructions to the Fresh Context Prompt in one copyable block. Do not execute it here.
 
 ## Related Skills
 

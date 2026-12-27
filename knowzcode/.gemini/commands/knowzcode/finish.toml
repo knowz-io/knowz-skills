@@ -1,0 +1,5 @@
+# .gemini/commands/knowzcode/finish.toml
+description = "Finish a KnowzCode handoff autonomously through authorized deployment and verification"
+prompt = """Read .gemini/skills/knowzcode-finish/SKILL.md for full instructions.
+Apply the user's handoff and conditions below.
+{{args}}"""
