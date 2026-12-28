@@ -39,6 +39,14 @@ export function problems(src = SRC) {
   }
   const prompts = ui.defaultPrompt ?? [];
   bad(prompts.length <= 3 && new Set(prompts).size === prompts.length && prompts.every((p) => p.length <= 128), 'defaultPrompt: at most 3 different prompts of 128 characters');
+  for (const [kind, count, keys] of [
+    ['positive', 5, ['description', 'prompt', 'tools_triggered', 'expected_behavior']],
+    ['negative', 3, ['description', 'prompt', 'expected_behavior']],
+  ]) {
+    const cases = openai.review?.test_cases?.[kind] ?? [];
+    bad(cases.length === count, `test_cases.${kind}: exactly ${count}`);
+    cases.forEach((c, i) => keys.forEach((key) => bad(typeof c[key] === 'string' && c[key].trim(), `test_cases.${kind}[${i}].${key}: required`)));
+  }
   for (const key of ['logo', 'composerIcon']) {
     const path = join(src, ui[key] ?? 'missing');
     if (!existsSync(path)) { out.push(`${key}: file missing`); continue; }

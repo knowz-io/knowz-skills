@@ -23,6 +23,8 @@ test('the check refuses what OpenAI refuses', () => {
     ['plugin.json', '"name": "app-6aaf06f249cc81919ddf79aaee4b660c"', '"name": "knowz"', /existing listing/],
     ['plugin.json', '"shortDescription": "Search', '"shortDescription": "Always search', /shortDescription/],
     ['plugin.json', 'https://knowz.io/support', 'http://knowz.io/support', /supportURL/],
+    ['plugin.json', '"tools_triggered": "list_vaults"', '"tools_triggered": ""', /positive\[0\]\.tools_triggered/],
+    ['plugin.json', '"negative": [', '"negative": [], "unused": [', /negative: exactly 3/],
     ['mcp.json', '/mcp"', '/mcp", "extensions": {}', /sign-in settings/],
     ['skills/knowz-save/SKILL.md', '# Save to Knowz', '# Save to knowz-secrets', /does not have/],
   ];
