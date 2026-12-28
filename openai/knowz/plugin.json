@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "knowz",
+  "version": "1.1.0",
+  "description": "Search, ask, browse and save to your Knowz knowledge vaults from ChatGPT and Codex.",
+  "author": {
+    "name": "Knowz AI",
+    "email": "support@knowz.io",
+    "url": "https://knowz.io"
+  },
+  "homepage": "https://knowz.io",
+  "repository": "https://github.com/knowz-io/knowz-skills",
+  "license": "MIT",
+  "keywords": ["knowledge", "knowledge-management", "vaults", "search", "notes", "decisions"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Knowz",
+        "shortDescription": "Search and save your knowledge",
+        "longDescription": "Knowz keeps your decisions, notes and documents in vaults that you own. Connect your Knowz account to search those vaults by meaning, ask a question and get an answer with its sources, browse what each vault holds, and save or edit an item after you approve the text.\n\nFor people and teams who want ChatGPT and Codex to work from what they already know. You need a Knowz account, and you sign in through your browser. The plugin sees only the vaults your account can see. It is not for storing passwords, API keys or other credentials.",
+        "developerName": "Knowz AI",
+        "category": "Productivity",
+        "capabilities": ["Search knowledge", "Answer questions with sources", "Save and edit knowledge"],
+        "websiteURL": "https://knowz.io",
+        "supportURL": "https://knowz.io/support",
+        "privacyPolicyURL": "https://knowz.io/privacy",
+        "termsOfServiceURL": "https://knowz.io/terms",
+        "defaultPrompt": [
+          "List my Knowz vaults and what each one is for.",
+          "Search my Knowz vaults for past decisions on this topic.",
+          "Save this decision to the right Knowz vault, and show me the entry first."
+        ],
+        "brandColor": "#0F766E",
+        "brandColorDark": "#5EE4D0",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "publication": {
+        "release_notes": "Fixes sign-in from ChatGPT to the Knowz server. Adds five skills: search, ask, browse, save and amend."
+      }
+    }
+  }
+}
