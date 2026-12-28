@@ -54,7 +54,7 @@ Match the first word of `$ARGUMENTS`:
 
 ## Hybrid search for one project
 
-When the user asks for hybrid setup or wants to set up local-first discovery, start here before connection or routing-file setup. CLI 0.5.23+ can handle this independently. Run `knowz hybrid status --json` from the intended checkout. An offline status check needs no account switch. If already enabled, show the profile, vault, readiness, fallback, automatic lookup setting and next step. Respect `blocked` or an error. Never infer a different account or send a test query without permission.
+When the user asks for hybrid setup or wants to set up local-first discovery, start here before connection or routing-file setup. CLI 0.5.23+ can handle this independently. Run `knowz hybrid status --json` from the intended checkout. An offline status check needs no account switch. If already enabled, show the profile, readiness, vault, fallback, automatic lookup setting and next step. Respect `blocked` or an error. Never infer a different account or send a test query without permission.
 
 For a human at a terminal, `knowz hybrid` guides sign-in, vault choice, query policy and confirmation. For an agent, preview the chosen ordinary vault with `knowz hybrid enable --vault "<name or UUID>" --dry-run --json`. Explain that titles, tags and text are cached in private plaintext SQLite and changes or revocations may take five minutes to reach local reads. Cloud fallback sends missed terms online. With `--fallback none` the vault still syncs, while search terms stay local. Confirm storage, fallback and automatic use separately unless the user already specified them.
 
@@ -108,9 +108,9 @@ This skill names operations without a prefix. Use the column for the resolved co
 | Create | `knowz knowledge create "<title>" --file <path> --vault <id> --tag <t>` | `create_knowledge(title, content, knowledgeType, vaultId, tags, source)` |
 | Amend | `knowz knowledge amend <id> "<change>" --wait --json` | `amend_knowledge_async(id, instruction, amendRequestId)`, then `get_amend_request_status` |
 | Replace | `knowz knowledge update <id> --file <path>` (`--title`, `--tag` for those fields) | `update_knowledge(id, …)` |
-| List vaults | the list command in `knowz vault --help` | `list_vaults(includeStats)` |
-| Vault contents | the contents command in `knowz vault --help` | `list_vault_contents(vaultId, limit)` |
-| Create a vault | the create command in `knowz vault --help` | `create_vault(name, description)` |
+| List vaults | `knowz vault list --json` | `list_vaults(includeStats)` |
+| Vault contents | `knowz vault contents <id>` | `list_vault_contents(vaultId, limit)` |
+| Create a vault | `knowz vault create "<name>" --description "<text>"` | `create_vault(name, description)` |
 
 Write multi-line content to a temporary file and pass `--file`; quoting it on the command line breaks on backticks and `$`.
 
