@@ -99,6 +99,8 @@ const EDITS = {
     t = dropLine(t, '/knowz memory <action>', f);
     t = dropLine(t, '| `memory` | Follow [local memory review]', f);
     t = dropSection(t, '### Optional project memory', f);
+    // The directory's check reads "vault, readiness" as HashiCorp's `vault read` and reports a credential.
+    t = once(t, 'show the profile, vault, readiness, fallback', 'show the profile, readiness, vault, fallback', f);
     return once(t, ' For `reviewed` or `checked`, report the configured profile and mode. Use the installed sibling `knowz-auto/scripts/guidance.mjs status` from the project root to inspect local approval state without reading previews. A checked selection still needs a task-time live check.', ' For `reviewed` or `checked`, report the configured profile and mode.', f);
   },
 };

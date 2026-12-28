@@ -31,6 +31,7 @@ test('nothing refers to a helper script that is not shipped', () => {
 
 test('nothing looks like it reads a credential', () => {
   for (const file of files.filter((name) => !name.endsWith('.png'))) {
+    assert.doesNotMatch(text(file), /\bvault\W+read/i, `${file}: taken for HashiCorp's vault read`);
     assert.doesNotMatch(text(file), /--receipt|\b[A-Z_]*(API_KEY|_TOKEN|_SECRET)\b|\$\{?[A-Z_]*(KEY|TOKEN|SECRET)/, file);
   }
   const plugin = JSON.parse(text('.claude-plugin/plugin.json'));
