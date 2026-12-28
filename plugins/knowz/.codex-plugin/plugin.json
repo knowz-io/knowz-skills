@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Knowz",
     "shortDescription": "Query and capture durable knowledge across Knowz vaults",
-    "longDescription": "Bring Knowz knowledge management into Codex with vault-aware skills that query, save, amend durable knowledge, and configure shared Codex Knowz access. Workflow continuity is handled by KnowzCode.",
+    "longDescription": "Bring Knowz knowledge management into Codex with vault-aware skills that query, save, amend durable knowledge, and configure shared Codex Knowz access.",
     "developerName": "Knowz",
     "category": "Productivity",
     "capabilities": [

@@ -1,0 +1,55 @@
+name: Publish Claude directory branch
+
+# Anthropic's plugin directory reads the `knowz` folder of the branch `claude-directory`. It refuses
+# scripts, so that branch holds the instruction-only package built from ./knowz, and nothing else.
+# The directory notices the push by itself, checks the version and publishes it when it passes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'knowz/**'
+      - 'scripts/build-claude-directory.mjs'
+      - 'scripts/claude-directory/**'
+      - '.github/workflows/claude-directory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: claude-directory
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/claude-directory.test.mjs
+      - name: Build and push the package when it changed
+        run: |
+          set -euo pipefail
+          tree="$RUNNER_TEMP/claude-directory"
+          if git rev-parse --verify --quiet refs/remotes/origin/claude-directory >/dev/null; then
+            git worktree add "$tree" -B claude-directory refs/remotes/origin/claude-directory
+          else
+            git worktree add --orphan -b claude-directory "$tree"
+          fi
+          node scripts/build-claude-directory.mjs --out "$tree"
+          cd "$tree"
+          git add -A knowz
+          if git diff --cached --quiet; then
+            echo "Package unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          version="$(node -p "require('./knowz/.claude-plugin/plugin.json').version")"
+          git commit -m "Knowz ${version} for the Claude plugin directory (${GITHUB_SHA::7})"
+          git push origin claude-directory
