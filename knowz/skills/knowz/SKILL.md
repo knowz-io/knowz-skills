@@ -108,9 +108,9 @@ This skill names operations without a prefix. Use the column for the resolved co
 | Create | `knowz knowledge create "<title>" --file <path> --vault <id> --tag <t>` | `create_knowledge(title, content, knowledgeType, vaultId, tags, source)` |
 | Amend | `knowz knowledge amend <id> "<change>" --wait --json` | `amend_knowledge_async(id, instruction, amendRequestId)`, then `get_amend_request_status` |
 | Replace | `knowz knowledge update <id> --file <path>` (`--title`, `--tag` for those fields) | `update_knowledge(id, …)` |
-| List vaults | `knowz vault list --json` | `list_vaults(includeStats)` |
-| Vault contents | `knowz vault contents <id>` | `list_vault_contents(vaultId, limit)` |
-| Create a vault | `knowz vault create "<name>" --description "<text>"` | `create_vault(name, description)` |
+| List vaults | the list command in `knowz vault --help` | `list_vaults(includeStats)` |
+| Vault contents | the contents command in `knowz vault --help` | `list_vault_contents(vaultId, limit)` |
+| Create a vault | the create command in `knowz vault --help` | `create_vault(name, description)` |
 
 Write multi-line content to a temporary file and pass `--file`; quoting it on the command line breaks on backticks and `$`.
 
