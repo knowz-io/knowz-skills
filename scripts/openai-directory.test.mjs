@@ -20,9 +20,10 @@ test('the OpenAI package meets the submission limits', () => assert.deepEqual(pr
 
 test('the check refuses what OpenAI refuses', () => {
   const cases = [
+    ['plugin.json', '"name": "app-6aaf06f249cc81919ddf79aaee4b660c"', '"name": "knowz"', /existing listing/],
     ['plugin.json', '"shortDescription": "Search', '"shortDescription": "Always search', /shortDescription/],
     ['plugin.json', 'https://knowz.io/support', 'http://knowz.io/support', /supportURL/],
-    ['mcp.json', '"type": "oauth"', '"type": "none"', /OAuth/],
+    ['mcp.json', '/mcp"', '/mcp", "extensions": {}', /sign-in settings/],
     ['skills/knowz-save/SKILL.md', '# Save to Knowz', '# Save to knowz-secrets', /does not have/],
   ];
   for (const [file, from, to, expected] of cases) {

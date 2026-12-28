@@ -3,18 +3,7 @@
   "mcpServers": {
     "knowz": {
       "type": "streamable-http",
-      "url": "https://mcp.knowz.io/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "authorizationUrl": "https://mcp.knowz.io/oauth/authorize",
-            "tokenUrl": "https://mcp.knowz.io/oauth/token",
-            "registrationUrl": "https://mcp.knowz.io/oauth/register",
-            "client": { "mode": "dcr" }
-          }
-        }
-      }
+      "url": "https://mcp.knowz.io/mcp"
     }
   }
 }

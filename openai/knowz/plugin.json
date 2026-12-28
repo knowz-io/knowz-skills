@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "knowz",
+  "name": "app-6aaf06f249cc81919ddf79aaee4b660c",
   "version": "1.1.0",
   "description": "Search, ask, browse and save to your Knowz knowledge vaults from ChatGPT and Codex.",
   "author": {

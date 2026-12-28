@@ -10,4 +10,6 @@ node scripts/build-openai-directory.mjs --out dist/knowz-openai.zip
 
 - No scripts, hooks, API keys or secrets skill. OpenAI does not accept fixed tokens for a public server or plugins that handle credentials.
 - Test cases and the demo video are kept in the portal. Reviewer credentials go in the portal under Review details, never here.
+- Keep `name` as it is. OpenAI refuses an upload whose name differs from the existing listing; users see `displayName`.
+- No `auth` block in `mcp.json`. The listing already has its sign-in settings, and OpenAI refuses a ZIP that repeats them. Change them in the portal.
 - Raise `version` in `plugin.json` for every upload.

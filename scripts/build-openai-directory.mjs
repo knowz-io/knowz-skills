@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = join(ROOT, 'openai', 'knowz');
+const LISTING = 'app-6aaf06f249cc81919ddf79aaee4b660c';
 
 const walk = (dir, base = '') =>
   readdirSync(dir, { withFileTypes: true })
@@ -27,6 +28,7 @@ export function problems(src = SRC) {
   const plugin = JSON.parse(readFileSync(join(src, 'plugin.json'), 'utf8'));
   const openai = plugin.extensions?.['com.openai'] ?? {};
   const ui = openai.interface ?? {};
+  bad(plugin.name === LISTING, `name: must stay ${LISTING}, the name OpenAI gave the existing listing`);
   bad(/^\d+\.\d+\.\d+$/.test(plugin.version ?? ''), 'version: must be x.y.z');
   bad((plugin.keywords ?? []).length <= 25, 'keywords: at most 25');
   for (const [key, max] of [['displayName', 30], ['shortDescription', 30], ['longDescription', 4000], ['developerName', 80], ['category', 80]]) {
@@ -49,9 +51,8 @@ export function problems(src = SRC) {
   const servers = Object.values(JSON.parse(readFileSync(join(src, 'mcp.json'), 'utf8')).mcpServers);
   bad(servers.length === 1, 'mcp.json: exactly one server');
   for (const server of servers) {
-    const auth = server.extensions?.['com.openai']?.auth ?? {};
-    bad(auth.type === 'oauth' && auth.client?.mode === 'dcr' && !server.headers, 'mcp.json: OAuth with dynamic registration and no headers');
-    for (const url of [server.url, auth.authorizationUrl, auth.tokenUrl, auth.registrationUrl]) bad(/^https:\/\//.test(url ?? ''), `mcp.json: not https: ${url}`);
+    bad(server.url === 'https://mcp.knowz.io/mcp' && !server.headers, 'mcp.json: the Knowz server, with no headers');
+    bad(!server.extensions, 'mcp.json: no sign-in settings, the listing already has them');
   }
 
   for (const file of files.filter((f) => f.endsWith('/SKILL.md'))) {
