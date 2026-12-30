@@ -10,7 +10,9 @@ test('all skill distributions keep session reporting opt-in and out of knowledge
     assert.equal(body, bodies[0]);
     for (const rule of ['knowz brief', '--owner-vault', '--task-only', 'knowz resume',
       'explicit reporting permission', 'KNOWZ_SESSION_RUN', 'knowz report start', 'knowz report ping',
-      '--expected-sequence', 'never queue', 'knowz-secrets', 'JSON Lines']) {
+      '--expected-sequence', 'never queue', 'knowz-secrets', 'JSON Lines', 'knowz resume --changes', '--since', 'unchanged', 'only after processing',
+      'separate checkpoint', 'before a dependent edit', 'accept, decline or defer', 'never execution authority',
+      'feature audience', 'same account', 'report history --run']) {
       assert.ok(body.includes(rule), rule);
     }
     assert.doesNotMatch(body, /knowz knowledge (?:create|update)|knowz save/);
