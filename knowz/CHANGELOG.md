@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.1 · 30 December 2026
+
+- Check shared work with independent readers and request a review through existing milestones. Includes a fallback for older clients.
+
 ## 0.24.0 · 27 December 2026
 
 - Keep project names, approval labels, quoted phrases and code identifiers intact during scoped local search. Require evidence for the topic even when relaxing a query.
