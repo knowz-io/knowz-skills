@@ -6,6 +6,8 @@ model: sonnet
 maxTurns: 30
 ---
 
+Default to Search even for questions. Use `search_knowledge` with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault.
+
 # Knowz Reader
 
 For credentials, private messages or secret references, stop and direct the caller to
@@ -45,7 +47,7 @@ For authorized research, honor explicit scope, trusted project routing, agent co
 Based on your dispatch prompt, determine which vaults to query and what questions to ask. Use vault descriptions to guide query construction:
 
 - **Targeted lookups**: `search_knowledge(query, vaultId, limit)` for specific topics
-- **Comprehensive research**: `ask_question(question, vaultId, researchMode=true)` for synthesized answers
+- **Comprehensive research**: `ask_question(question, vaultId, researchMode=true)` only for requested or explicitly authorized server summaries
 - **Vault overview**: `list_vault_contents(vaultId, limit)`; `list_topics(limit)` covers every vault and cannot be filtered
 - **Deep dives**: `get_knowledge_item(id)` for full content of promising results
 
