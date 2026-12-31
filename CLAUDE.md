@@ -1,3 +1,7 @@
+## Knowz research
+
+Default to Search even for questions. Use `search_knowledge` or CLI Search with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault. Honor project scope, privacy, offline settings and agent consent.
+
 <!-- knowz:parallel-work -->
 ## Parallel work with Knowz
 

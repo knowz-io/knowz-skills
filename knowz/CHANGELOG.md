@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.4 · 31 December 2026
+
+- Answer ordinary questions from Search results. Reserve Ask and Chat for requested or efficient server summaries. Keep the selected scope and skip duplicate synthesis calls.
+
 ## 0.24.3 · 31 December 2026
 
 - Offer reusable parallel reporting instructions for Codex and Claude Code. Include a shared Feature example, scoped run IDs and guidance for handling overlapping changes.

@@ -35,3 +35,15 @@ for (const name of ['ask', 'search', 'browse', 'setup']) {
     assert.match(text, /offline/);
   });
 }
+
+test('bare questions use search and hosted synthesis stays deliberate', () => {
+  for (const path of ['knowz/skills/knowz', 'knowz/skills/knowz-auto', 'knowz/skills/knowz-cli',
+    'openbot/knowz-lookup', ...['ask','search','auto','cli','setup','browse'].map(name => 'plugins/knowz/skills/knowz-' + name),
+    'antigravity/knowz/skills/knowz-ask','antigravity/knowz/skills/knowz-search']) {
+    const text = read(path + '/SKILL.md');
+    assert.match(text, /Default to Search even for questions/, path);
+    assert.match(text, /server-side synthesis/, path);
+    assert.match(text, /round trips/, path);
+    assert.doesNotMatch(text, /one .*ask_question.* per vault|bare question.*\| `ask`|with the user's question\. Pass/);
+  }
+});

@@ -93,7 +93,8 @@ OpenBot: copy the read-only `knowz-lookup` skill to `~/.agents/skills/`. It uses
 Search, save, and query your knowledge base without leaving your editor. Knowz auto-detects when a conversation is relevant and surfaces the right context — or offers to capture new insights — without being asked.
 
 ```bash
-/knowz ask "What's our convention for error handling?"
+/knowz search "error handling convention"
+/knowz ask "Summarize the decision records for the migration"
 /knowz save "We chose Redis over Memcached for pub/sub support"
 /knowz search "authentication patterns"
 ```

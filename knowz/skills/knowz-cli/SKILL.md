@@ -14,12 +14,20 @@ need no auth.
 When the user asks to search/ask/create/list knowledge, browse vaults, chat, attach a file, index a
 repo, ingest files, or sync — **prefer this CLI over MCP tools** when the CLI is already available.
 
-## Secrets and credentials — handle before ordinary knowledge work
+## Managed secrets and licenses
 
 For API keys, passwords, licenses, private keys or sensitive messages, use encrypted Secrets.
 Route to `knowz-secrets` before search, capture or offline fallback. Default new private entries
 to the intended user's managed vault. Preserve existing custody. For a preconfigured API host,
-use only the one-use operation authorized for the fixed source, record and destination. Never ask for,
+use only the one-use operation authorized for the fixed source, record and destination.
+
+- For a managed lookup, the owner runs `knowz secret list --managed --profile PROFILE --references`.
+  For private delivery use `knowz secret use REF --managed --profile PROFILE --temp --ttl 30`
+  in the owner's separate terminal. Give the path directly to the trusted app.
+
+## Secrets and credentials — handle before ordinary knowledge work
+
+For API keys, passwords, private keys or sensitive messages, use encrypted Secrets. Never ask for,
 read, paste or echo values or passphrases in chat, commands, tool output, logs or Knowledge.
 Use only a non-sensitive label and a reference. If a credential appeared in chat, recommend
 revoking or rotating it at the issuer. Never rely on automatic detection to protect a save.
@@ -39,9 +47,6 @@ above and stop. Never substitute a normal save, another profile or a broader sha
 - For managed storage the user can run
   `knowz secret create --managed --profile PROFILE --label "License" --reference-only`
   in a private terminal. Keep the reference and the same explicit profile and protection.
-- For a managed lookup, the owner runs `knowz secret list --managed --profile PROFILE --references`.
-  For private delivery use `knowz secret use REF --managed --profile PROFILE --temp --ttl 30`
-  in the owner's separate terminal. Give the path directly to the trusted app.
 - To import a protected file in the user's separate terminal, use
   `knowz secret create --profile PROFILE --vault VAULT --label LABEL --file PATH --reference-only`.
   Let the user enter the independent passphrase privately. Return only the reference.
@@ -158,6 +163,8 @@ version. Make the same edit another way:
 
 <!-- research:start -->
 Use Knowz proactively for prior decisions, architecture, implementation history and cross-project research when authorized. Use short, non-sensitive terms. Never send credentials, source code, private prompts or logs. Keep the selected identity and tenant. Honor explicit profile and vault restrictions, trusted project routing, offline and private policies, encryption and agent consent. A missing binding is not a connection failure. Search permission never authorizes writes.
+
+Default to Search even for questions. Use `search_knowledge` or CLI Search with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault.
 
 - For authorized discovery run `knowz search "<terms>" --research --explain --json` (CLI 0.5.24+). It respects hybrid consent and repo bindings. Without a binding it searches accessible vaults in the active tenant even with a profile default. Add `--profile <name>` only for the requested identity and `--vault <id>` for one vault. For `knowz-vaults.md`, use only matching approved routes or an allowed default. Resolve ambiguity before searching. Parallelize independent scopes and focus follow-ups on the best source vaults.
 - Reserve `--configured` for required hybrid scope. On older CLIs, for an authorized unbound workspace use `knowz search "<terms>" --explain --json` (a profile default may narrow coverage). On 0.5.23 check `knowz hybrid status --json` locally once if uncertain. For configured agent lookup use `--agent`. Never retry a failed or restricted search through a broader command.

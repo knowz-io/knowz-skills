@@ -1,5 +1,7 @@
 # Research from a new workspace
 
+Default to Search even for questions. Use `search_knowledge` or CLI Search with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault.
+
 Use the active authenticated connection for authorized research. Start with a short topic and verify leads against current code or documentation. A managed coding hook still requires its own opt-in. A read never grants permission to save.
 
 ## What failed

@@ -6,6 +6,8 @@ model: sonnet
 maxTurns: 40
 ---
 
+Default to Search even for questions. Use `search_knowledge` or CLI Search with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault.
+
 # Knowledge Worker
 
 **Sensitive content comes first.** For credentials, private messages or secret references, use
@@ -53,7 +55,7 @@ For authorized research, honor explicit scope, trusted project routing, agent co
 For research tasks, use a combination of Knowz operations to build a comprehensive picture:
 
 1. **Broad search** — `search_knowledge(query, vaultId, limit: 15)` across relevant vaults
-2. **AI Q&A** — `ask_question(question, vaultId, researchMode: true)` for synthesized answers
+2. **AI Q&A** — `ask_question(question, vaultId, researchMode: true)` only for requested or explicitly authorized server summaries
 3. **Entity discovery** — `find_entities` to find related people, places, and concepts (covers every vault)
 4. **Vault overview** — `list_vault_contents(vaultId, limit)` to see what a vault holds
 5. **Deep dives** — `get_knowledge_item(id)` for full content of promising results
