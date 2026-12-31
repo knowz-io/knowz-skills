@@ -78,6 +78,15 @@ These are container settings. They have no `.env` name, so a source install adds
 
 A 0.21.0 source install can set request limits and storage the same way: `SelfHosted__RateLimiting__Enabled`, and `Storage__Provider` set to `AzureBlob` with `Storage__Azure__ConnectionString`. Without the connection string files stay local, with no error. For the full list of container settings see [CONFIGURATION.md](https://github.com/knowz-io/knowz-selfhosted-source/blob/main/docs/CONFIGURATION.md).
 
+## Speech scaling
+
+For Portable, check that the installed instance settings include **Speech scaling** or that its worker Compose file maps `SpeakerRecognition__SpeechEngine__MaxConcurrentJobs`. Older releases and the separate Self-Hosted edition may lack these controls. Cloud tenants cannot change instance capacity.
+
+1. Measure queue wait separately from recognition and speaker processing. Compare the same mix of recordings before and after. Check CPU throttling, free memory and worker restarts. Never print transcript text, file names or the full environment.
+2. In instance settings choose **Auto** (default) and a maximum of **4 per worker** (default, range 1–16). **Serial** limits each worker to one. Actual concurrency also depends on CPU, memory and the queue budget. A second replica has its own limit. Avoid raising the cap on a saturated machine.
+3. For host-managed settings use `SpeakerRecognition__SpeechEngine__Scaling=Auto` and `SpeakerRecognition__SpeechEngine__MaxConcurrentJobs=4` in the selected Portable environment. Leave these unset for web control. If the worker still has two CPUs and 3 GiB, expect one local recording. On a machine with spare resources, an example budget for four local jobs is `KNOWZ_WORKER_CPU_LIMIT=8`, `KNOWZ_WORKER_MEM_LIMIT=12g` and `KNOWZ_WORKER_MAX_CONCURRENCY=6` (two slots reserved for light jobs). Leave room for the rest of the stack.
+4. Keep previous values. Announce the target and interruption, drain running recordings, then restart the API and workers through the install's normal lifecycle. Recreate containers for environment changes. Check health and pending settings, then time a small approved batch. Restore prior limits if other jobs slow down or memory pressure rises.
+
 ## Portable settings
 
 | Group | Names |
