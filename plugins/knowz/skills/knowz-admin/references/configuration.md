@@ -21,7 +21,7 @@ A setting must reach the container to work. If a name is not in the compose file
 | `openai-compatible` | Both | Any `/v1` endpoint, local or hosted | Endpoint, chat model, embedding model, often a key |
 | `azure` | Both | Their Azure OpenAI resource | Endpoint, key, deployment names |
 | `knowz-cloud` | Both | Knowz Cloud AI | A Knowz account. Uses metered credits |
-| `ollama`, `lmstudio`, `vllm`, `openai` | Portable | Shortcuts for `openai-compatible` with the address filled in | See [local-ai.md](local-ai.md) |
+| `ollama`, `lmstudio`, `vllm`, `openai` | Both. Self-Hosted needs a CLI newer than 0.5.36 | Shortcuts for `openai-compatible` with the address filled in | See [local-ai.md](local-ai.md) |
 | `gcp` | Portable | Their Google Cloud project | Project and Application Default Credentials |
 | `bedrock` | Portable | Their AWS account | Region and AWS credentials with model access |
 
@@ -56,19 +56,27 @@ These optional names work from `.env`, because the compose file passes them on:
 | `KNOWZ_BIND_ADDRESS` | `127.0.0.1` | Interface the ports listen on |
 | `PORTABLE_LOCAL_AI_ENABLED`, `PORTABLE_LOCAL_AI_ADDRESS` | off | Local AI drafts for unlocked encrypted documents |
 
+These names work from `.env` only in newer versions: a CLI newer than 0.5.36 for an install made with `knowz up`, a source newer than 0.21.0 for a source install. Older compose files ignore them. Look for the name in the install's `docker-compose.yml` first:
+
+| Name | Default | Purpose |
+|------|---------|---------|
+| `ALLOWED_ORIGIN` | local web address | Web origin that may call the API directly: scheme, host and port, no path |
+| `RATE_LIMITING_ENABLED` | `true` | Request limits. Leave on |
+| `ENABLE_SWAGGER` | `false` | API explorer, for local debugging. A 0.21.0 source install reads it already |
+| `AZURE_AI_VISION_ENDPOINT`, `AZURE_AI_VISION_APIKEY` | empty | Image analysis with their Azure resource |
+| `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_APIKEY` | empty | PDF and Office extraction with their Azure resource |
+| `STORAGE_PROVIDER`, `AZURE_STORAGE_CONNECTION_STRING`, `AZURE_STORAGE_CONTAINER` | `LocalFileSystem` | Source install only. `AzureBlob` keeps files in their Azure storage. Any other value, or no connection string, means local files. Existing files are not moved |
+
 These are container settings. They have no `.env` name, so a source install adds them under `environment:` of the `api` service, in `docker-compose.override.yml`. An install made with `knowz up` rewrites its compose file, so it has no lasting place for them. If they are needed, use a source install:
 
 | Container setting | Default | Purpose |
 |-------------------|---------|---------|
-| `SelfHosted__AllowedOrigins__1` | local web address | Another web origin that may call the API directly |
-| `SelfHosted__RateLimiting__Enabled` | `true` | Request limits. Leave on |
+| `SelfHosted__AllowedOrigins__1` | none | A second web origin that may call the API directly |
 | `SelfHosted__JwtExpirationMinutes` | `1440` | Length of a sign-in |
-| `SelfHosted__EnableSwagger` | `false` | API explorer, for local debugging. A source install also accepts `ENABLE_SWAGGER=true` in `.env` |
-| `Storage__Provider` | `LocalFileSystem` | Or `AzureBlobStorage`, with `Storage__Azure__ConnectionString` |
 | `FileCleanup__Mode` | `PromptUser` | `AutoCleanup` deletes detached files at once, with no undo |
 | `Sync__AllowedPlatformHosts__0` | Knowz Cloud only | Other instances this one may sync with |
 
-`CONFIGURATION.md` in the 0.21.0 source also names `STORAGE_PROVIDER`, `ALLOWED_ORIGIN`, `RATE_LIMITING_ENABLED` and `AZURE_OPENAI_API_KEY` for `.env`. The 0.21.0 compose files do not read them. For the full list of container settings see [CONFIGURATION.md](https://github.com/knowz-io/knowz-selfhosted-source/blob/main/docs/CONFIGURATION.md).
+A 0.21.0 source install can set request limits and storage the same way: `SelfHosted__RateLimiting__Enabled`, and `Storage__Provider` set to `AzureBlob` with `Storage__Azure__ConnectionString`. Without the connection string files stay local, with no error. For the full list of container settings see [CONFIGURATION.md](https://github.com/knowz-io/knowz-selfhosted-source/blob/main/docs/CONFIGURATION.md).
 
 ## Portable settings
 

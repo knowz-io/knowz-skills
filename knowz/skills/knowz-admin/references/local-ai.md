@@ -63,7 +63,7 @@ knowz up --ai openai-compatible \
   --embedding-dimensions 1024
 ```
 
-This works for both editions: add `--edition portable` for Portable. The shortcuts `--ai ollama`, `--ai lmstudio` and `--ai vllm` fill in the address, but a Self-Hosted install refuses them in CLI 0.5.35. Use `openai-compatible` there.
+This works for both editions: add `--edition portable` for Portable. The shortcuts `--ai ollama`, `--ai lmstudio` and `--ai vllm` fill in the address. For Self-Hosted they need a CLI newer than 0.5.36. With an older one use `openai-compatible`.
 
 ## Embedding size is fixed
 
