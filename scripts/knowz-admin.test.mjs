@@ -61,3 +61,11 @@ test('the skill is text only and stays out of the Claude directory package until
   assert.deepEqual(readdirSync(SOURCE).sort(), ['SKILL.md', 'references']);
   assert.ok(!FILES.some(file => file.includes('knowz-admin')));
 });
+
+test('admin can size and verify automatic transcription on supported installations', () => {
+  assert.match(read(SOURCE, 'SKILL.md'), /transcription/i);
+  const config = read(SOURCE, 'references/configuration.md');
+  for (const term of ['Speech scaling', 'MaxConcurrentJobs', 'Auto', 'Serial', 'per worker',
+    'KNOWZ_WORKER_MAX_CONCURRENCY', 'KNOWZ_WORKER_CPU_LIMIT', 'KNOWZ_WORKER_MEM_LIMIT',
+    'restart', 'queue wait']) assert.ok(config.includes(term), term);
+});
