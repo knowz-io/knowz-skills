@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.2 · 30 December 2026
+
+- Read parallel work returned by a report and coordinate overlapping changes across approved project features. Older CLIs can still check activity separately.
+
 ## 0.24.1 · 30 December 2026
 
 - Check shared work with independent readers and request a review through existing milestones. Includes a fallback for older clients.
