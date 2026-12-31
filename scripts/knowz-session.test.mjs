@@ -12,6 +12,7 @@ test('all skill distributions keep session reporting opt-in and out of knowledge
       'explicit reporting permission', 'KNOWZ_SESSION_RUN', 'knowz report start', 'knowz report ping',
       '--expected-sequence', 'never queue', 'knowz-secrets', 'JSON Lines', 'knowz resume --changes', '--since', 'unchanged', 'only after processing',
       'separate checkpoint', 'before a dependent edit', 'accept, decline or defer', 'never execution authority',
+      'parallel.runs', 'KNOWZ_SESSION_RELATED', 'parallel.partial', 'do not resend',
       'feature audience', 'same account', 'report history --run']) {
       assert.ok(body.includes(rule), rule);
     }
