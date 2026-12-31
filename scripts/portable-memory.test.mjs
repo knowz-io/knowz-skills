@@ -109,6 +109,13 @@ function setup(t, n = 0, options = {}) {
 const line = 'Project decision: retry stepMs=730 capMs=5010';
 const revised = line.replace('730', '1170');
 const get = (r) => r?.hookSpecificOutput?.additionalContext;
+// Clock readings can contain a private value's digits. Drop only those, so any other field still counts as a leak.
+const withoutClock = (snapshot) =>
+  JSON.stringify(snapshot, (key, value) =>
+    ['exportedAt', 'at', 'expires'].includes(key) && Number.isSafeInteger(value) && value > 1e9
+      ? undefined
+      : value,
+  );
 for (const [n, script] of paths.entries()) {
   test(script + ' two directions, approval, correction, withdrawal, recovery and removal', (t) => {
     const { a, b, call, state, approve, withdraw, recover, invoke, enable } = setup(t, n);
@@ -116,7 +123,7 @@ for (const [n, script] of paths.entries()) {
     assert.equal(call('claude', line).systemMessage.includes('private'), true);
     assert.equal(state().drafts.length, 1);
     assert.equal(call('claude', line), null);
-    assert.doesNotMatch(JSON.stringify(invoke('export')), /730/);
+    assert.doesNotMatch(withoutClock(invoke('export')), /730/);
     assert.doesNotMatch(get(call('codex', 'Fix retry', {}, b)), /730/);
     const first = approve();
     assert.equal(first.source.client, 'claude');
@@ -132,7 +139,7 @@ for (const [n, script] of paths.entries()) {
     for (const c of ['claude', 'codex']) assert.match(get(call(c, 'retry')), /Disregard/);
     assert.equal(call('codex', revised), null);
     assert.equal(state().drafts.length, 0);
-    assert.doesNotMatch(JSON.stringify(invoke('export')), /1170|730|5010/);
+    assert.doesNotMatch(withoutClock(invoke('export')), /1170|730|5010/);
     invoke('disable');
     assert.equal(call('codex', 'retry'), null);
     assert.equal(call('claude', line), null);
@@ -429,7 +436,7 @@ test('interactive approval shows the selection, accepts an exact response and pe
       },
     );
     assert.equal(r.status, 0, r.stdout);
-    assert.match(r.stdout, /730/);
+    assert.match(r.stdout, /"stepMs": 730\b/);
     assert.match(r.stdout, /offline/);
     assert.equal(state().records.length, reply === 'approve' ? 1 : 0);
   }
