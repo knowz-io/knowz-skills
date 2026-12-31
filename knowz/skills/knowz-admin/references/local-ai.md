@@ -4,7 +4,7 @@ Run chat, embeddings, vision and speech on the person's own hardware. No text le
 
 ## Let setup do it
 
-The setup page has a **Local AI Assistant**. It finds servers running on the computer, suggests models for the memory it has, can download a short list of Ollama models, and fills in the endpoint:
+The setup page has a **Local AI Assistant** (**On this computer** in a CLI newer than 0.5.36). It finds servers running on the computer, suggests models for the memory it has, can download a short list of Ollama models, and fills in the endpoint:
 
 ```sh
 knowz setup                  # or: knowz runtime configure, for an existing install

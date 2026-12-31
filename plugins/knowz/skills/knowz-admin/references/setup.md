@@ -43,6 +43,8 @@ knowz setup --edition portable
 
 It opens a page on this computer only. The page checks Docker, then walks through edition, AI provider, services, ports, administrator and review. `knowz up` in a terminal opens the same page. `knowz up --no-ui` uses the text wizard.
 
+In a CLI newer than 0.5.36 the AI step shows three choices: Knowz Cloud AI (metered, sends AI content to Knowz), On this computer, and Not now. Other providers are under **Use my own provider**. It installs the latest production release unless another version is chosen.
+
 Without a terminal, for example in a script, `knowz up` installs Self-Hosted unless `--edition` is given:
 
 ```sh

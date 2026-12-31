@@ -30,7 +30,8 @@ All take `--name` and `--config-dir`. All but `up` with no install yet accept `-
 | `knowz runtime doctor` | `--cloud-catalog` | Read |
 | `knowz runtime logs` | `--tail` | Read |
 | `knowz runtime configure` | `--console-port`, `--open`, `--reembed` | Change |
-| `knowz runtime upgrade` | `--version` (required) | Change |
+| `knowz upgrade` (newer than CLI 0.5.36) | `--check`, `--version`, `--yes`, `--no-backup` | Change. Read with `--check` |
+| `knowz runtime upgrade` | `--version` (required up to CLI 0.5.36) | Change |
 | `knowz runtime destroy` | `--yes`, `--purge-profile` | **Destroy** |
 | `knowz backup [PATH]` | `--out` | Change |
 | `knowz restore ARCHIVE` | `--replace-installation`, `--clone`, `--yes` | Change, or **Destroy** with `--replace-installation` |

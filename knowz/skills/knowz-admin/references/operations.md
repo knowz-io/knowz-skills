@@ -12,7 +12,7 @@ Every command here takes `--name NAME` for a named install and `--edition selfho
 | Start or reconnect | `knowz up` | Starts the existing install and keeps its settings |
 | Stop | `knowz down` | Stops containers. Data and credentials stay |
 | Change settings | `knowz runtime configure` | Opens a local page, then restarts with the installed images |
-| Upgrade | `knowz runtime upgrade --version X.Y.Z` | Keeps data. Back up first |
+| Upgrade | `knowz upgrade`, or `knowz runtime upgrade --version X.Y.Z` up to CLI 0.5.36 | Keeps data. See [Upgrade](#upgrade) |
 | Remove | `knowz runtime destroy` | **Deletes the install and its data volumes** |
 
 `knowz doctor` without `runtime` checks only the CLI's own local index. It says nothing about the running platform.
@@ -58,16 +58,34 @@ knowz transfer --from local --to local-notes
 
 ## Upgrade
 
-The CLI and the platform have separate versions. Nothing upgrades by itself.
+The CLI and the platform have separate versions, and nothing upgrades by itself. Update the CLI first with `npm i -g @knowzai/cli`, then look at `knowz --version`.
+
+### CLI newer than 0.5.36
+
+```sh
+knowz upgrade --check                    # installed, latest approved and what is new. Changes nothing
+knowz upgrade                            # asks, backs up, upgrades and checks health
+```
+
+- Without a terminal it changes nothing unless `--yes` is added. `--version X.Y.Z` picks one release, `--name` one install.
+- The backup goes to the `backups` folder in `~/.knowz`. It is locked with `KNOWZ_BACKUP_PASSPHRASE`, or else with a passphrase the CLI writes to a private file beside it. Ask the person to keep a copy of both on another machine. Do not open or print that file.
+- Use `--no-backup` only when the person asks for it.
+- `knowz runtime upgrade --version X.Y.Z` in a script skips the questions **and the backup**. Run `knowz backup` first.
+- If it stops before the new version starts, the old settings are put back. If the new version started but did not become ready, `knowz runtime doctor` shows why, and `knowz upgrade` offers to finish that same version.
+
+`knowz status` and the menu mention available updates. `KNOWZ_NO_UPDATE_CHECK=1` turns that off.
+
+### CLI 0.5.36 and older
 
 1. Find a version. Self-Hosted: the tags at https://github.com/knowz-io/knowz-selfhosted-source/tags. Portable: https://api.knowz.io/api/v1/platform-releases.
-2. Read the release notes for every version in between. Self-Hosted notes are in `docs/UPGRADE_NOTES.md` in the public source.
-3. Update the CLI: `npm i -g @knowzai/cli`.
-4. `knowz backup --out ~/knowz-backups`
-5. `knowz runtime upgrade --version X.Y.Z`
-6. `knowz runtime status`, then sign in, search and open a known file.
+2. `knowz backup --out ~/knowz-backups`
+3. `knowz runtime upgrade --version X.Y.Z`
 
-Database changes run at startup. A failed upgrade puts the configuration files back, **not the database**. Never start an older version on a database a newer one has touched: restore the backup under a new name instead.
+### Either way
+
+Read the release notes for every version in between. Self-Hosted notes are in `docs/UPGRADE_NOTES.md` in the public source. Afterwards run `knowz runtime status`, then sign in, search and open a known file.
+
+Database changes run at startup, and no failed upgrade rolls **the database** back. Never start an older version on a database a newer one has touched: restore the backup under a new name instead.
 
 ## Remove
 

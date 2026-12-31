@@ -49,7 +49,7 @@ These files were checked against CLI 0.5.35, Self-Hosted 0.21.0 and Portable 0.5
 | Level | Examples | Rule |
 |-------|----------|------|
 | Read | `status`, `runtime status`, `runtime doctor`, `runtime logs`, `capabilities --local`, `--help` | Run when useful |
-| Change | `up`, `setup`, `down`, `backup`, `runtime configure`, `runtime upgrade` | Say what will change and which install it touches. Run it when the person asked for that change, otherwise ask |
+| Change | `up`, `setup`, `down`, `backup`, `runtime configure`, `upgrade`, `runtime upgrade` | Say what will change and which install it touches. Run it when the person asked for that change, otherwise ask |
 | Destroy | `runtime destroy`, `restore --replace-installation`, `--reembed`, `docker compose down -v`, removing a volume, `FileCleanup__Mode=AutoCleanup` | Name the install and the data that will be lost, check for a recent backup, and get a clear yes to that exact action. Never pass `-y` before that yes |
 
 A failed start or sign-in is not a reason to destroy or reinstall. Read the status and logs, then retry the same install.
