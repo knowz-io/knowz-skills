@@ -24,7 +24,7 @@ The rules that hold across every action are in [references/rules.md](references/
 ```text
 /knowz setup                       Connect Knowz and choose this project's vaults
 /knowz hybrid                      Set up local-first project search
-/knowz ask "question"              Answer from your vaults, with sources
+/knowz ask "question"              Request a compiled answer with sources
 /knowz-secrets                     Store or use a private secret by reference
 /knowz save "insight"              Save knowledge to the right vault
 /knowz search "query"              Find items by meaning
@@ -41,7 +41,8 @@ Match the first word of `$ARGUMENTS`:
 | First word | Action |
 |---|---|
 | `hybrid` | Follow Hybrid search for one project below and stop. |
-| `ask`, or a bare question | `ask` |
+| A bare question | `search`, then answer from verified hits |
+| `ask` | `ask` |
 | `save`, `learn` | `save` |
 | `search`, `find` | `search` |
 | `amend`, `edit` | `amend` |
@@ -68,6 +69,8 @@ For hybrid diagnostics, run only `knowz hybrid status --json` from the intended 
 
 <!-- research:start -->
 Use Knowz proactively for prior decisions, architecture, implementation history and cross-project research when authorized. Use short, non-sensitive terms. Never send credentials, source code, private prompts or logs. Keep the selected identity and tenant. Honor explicit profile and vault restrictions, trusted project routing, offline and private policies, encryption and agent consent. A missing binding is not a connection failure. Search permission never authorizes writes.
+
+Default to Search even for questions. Use `search_knowledge` or CLI Search with a few safe terms, open only the best hits if needed, then answer and cite them yourself. Reserve Ask or Chat for authorized server-side synthesis when explicitly requested or when compiling and summarizing many sources would save substantial context or round trips. Skip duplicate calls. Never automatically escalate a miss to Ask or run Ask once per vault.
 
 - For authorized discovery run `knowz search "<terms>" --research --explain --json` (CLI 0.5.24+). It respects hybrid consent and repo bindings. Without a binding it searches accessible vaults in the active tenant even with a profile default. Add `--profile <name>` only for the requested identity and `--vault <id>` for one vault. For `knowz-vaults.md`, use only matching approved routes or an allowed default. Resolve ambiguity before searching. Parallelize independent scopes and focus follow-ups on the best source vaults.
 - Reserve `--configured` for required hybrid scope. On older CLIs, for an authorized unbound workspace use `knowz search "<terms>" --explain --json` (a profile default may narrow coverage). On 0.5.23 check `knowz hybrid status --json` locally once if uncertain. For configured agent lookup use `--agent`. Never retry a failed or restricted search through a broader command.
@@ -183,7 +186,7 @@ Connect Knowz if needed, then write `knowz-vaults.md`. Details and file format: 
    Vaults:     {names}; default: {name}
    Test:       {search worked, N items found | problem}
 
-   Try: /knowz ask "what have we decided about …?"
+   Try: /knowz search "prior decisions"
    ```
 
 ### Optional project memory
@@ -219,10 +222,8 @@ Next steps, most useful first: not connected → `/knowz setup`; no routing file
 
 ## Action: `ask`
 
-For research questions start with search and synthesize verified hits. Only use cloud Q&A when separately authorized for the question and scope. `ask` does not enforce hybrid policy or inherit the default vault. Pass the approved vault ID for each scoped call. Never send the original prompt by default.
-
-1. Match the question against each vault's "When to query" rules. Query every vault that matches, or the default when none does.
-2. For authorized Q&A use the ask operation. MCP supports research mode for comparisons and multi-part questions. Hosted CLI `ask` rejects `--research`.
+1. Use Search for everyday questions. For an explicit Ask request or authorized synthesis, match the approved scope using the vault routing rules. With several matches, combine search hits yourself unless separate summaries were requested.
+2. Send only a concise, safe question in the approved scope. Pass the vault ID explicitly because unscoped Ask can span vaults. Honor offline restrictions and never forward a private prompt. Hosted CLI `ask` rejects `--research`.
 3. Answer directly, name the source items and their dates, and say when something should be checked against the current code or docs.
 
 ## Action: `save`
@@ -268,7 +269,7 @@ For an explicit unified search request, use `knowz search "<query>" --unified --
 1. Honor an explicit vault. Otherwise search every vault whose "When to query" rules match, or an authorized default. Clarify an ambiguous route. Without a routing file follow Step 2 for online searches.
 2. Search independent scopes concurrently where supported. Use the recorded connection per vault, its ID and limit 10. Preserve exact symbols and error terms. For an offline request, skip online checks and use only `knowz local search "<query>" --vault <id> --limit 10 --json` with the appropriate profile. Add `--mode fts` for identifiers on SQLite. Resolve the ID locally or ask. Never retry offline searches online.
 3. Group by vault, deduplicate by item ID within each vault, and show titles, IDs, brief summaries and dates when returned. Check the top one or two items if snippets are thin. For offline hits, use only `knowz local show <id> --content --json` on the same profile. Verify the returned vault before using content.
-4. Identify incomplete scopes separately. With no relevant hits in successful searches, suggest broader words, `/knowz browse`, or `/knowz ask`. An empty local store says nothing about the live vault.
+4. Identify incomplete scopes separately. With no relevant hits in successful searches, suggest other words in scope or `/knowz browse`. An empty local store says nothing about the live vault.
 
 ## Action: `browse`
 

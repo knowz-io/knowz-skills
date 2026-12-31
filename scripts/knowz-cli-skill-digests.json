@@ -3,10 +3,10 @@
   "manifest": "680df16f56ea42895d75446227ec273025987c1ac9ab70a30becf88fe1dcac26",
   "claude": {
     "release": "406488382d2927975750dea10a8ad71027969d81d990923e44909a063ee95d6c",
-    "plugin": "bcb115b92686d598cd47a6ddcdb5928b8a7812319d1ddc1c10853476de3f1648"
+    "plugin": "dec41459411e7edd86f6dc3763a71b7be4f181d5fab9f6a7351a43ffe0db0aba"
   },
   "codex": {
     "release": "12a25b03c2bbf6bbf9ff7b517eb3e56eabb6a8350fbf7fce760d561ed2aaa119",
-    "plugin": "52ee92444af31369cf9196132b62c8bd843f40e0c5be68ffe51500483a92c92c"
+    "plugin": "1be02756fccecddcc356571bcec2e67add3ffb8ac24d13e282aabd47808e8f72"
   }
 }
