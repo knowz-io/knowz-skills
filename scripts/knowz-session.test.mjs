@@ -19,3 +19,26 @@ test('all skill distributions keep session reporting opt-in and out of knowledge
     assert.doesNotMatch(body, /knowz knowledge (?:create|update)|knowz save/);
   }
 });
+
+test('Codex and Claude get the same optional project reporting guide', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  function section(path) {
+    const blocks = read(path).match(/<!-- knowz:parallel-work -->[\s\S]*?<!-- \/knowz:parallel-work -->/g);
+    assert.equal(blocks?.length, 1, path);
+    return blocks[0];
+  }
+  const guide = section('AGENTS.md');
+  assert.equal(section('CLAUDE.md'), guide);
+  for (const part of ['explicit permission', 'KNOWZ_SESSION_VAULT', 'KNOWZ_SESSION_ITEM',
+    'KNOWZ_SESSION_RUN', 'runId', 'knowz report start', 'knowz report progress',
+    'knowz report blocked', 'knowz report ping', 'knowz report done',
+    'parallel.runs', 'parallel.partial', 'sequence', 'before merging']) {
+    assert.ok(guide.includes(part), part);
+  }
+  assert.doesNotMatch(guide, /[a-f0-9]{8}-[a-f0-9]{4}-|--profile |--run [a-f0-9]/i);
+  for (const root of ['knowz', 'plugins/knowz', 'antigravity/knowz']) {
+    assert.equal(section(root + '/skills/knowz-session/SKILL.md'), guide, root);
+    const setup = root === 'knowz' ? 'knowz' : 'knowz-setup';
+    assert.match(read(root + '/skills/' + setup + '/SKILL.md'), /knowz-session.*AGENTS\.md.*CLAUDE\.md/);
+  }
+});

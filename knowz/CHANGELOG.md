@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.3 · 31 December 2026
+
+- Offer reusable parallel reporting instructions for Codex and Claude Code. Include a shared Feature example, scoped run IDs and guidance for handling overlapping changes.
+
 ## 0.24.2 · 30 December 2026
 
 - Read parallel work returned by a report and coordinate overlapping changes across approved project features. Older CLIs can still check activity separately.
