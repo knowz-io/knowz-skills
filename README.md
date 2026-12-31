@@ -100,6 +100,14 @@ Search, save, and query your knowledge base without leaving your editor. Knowz a
 
 **[Knowz documentation →](./knowz/)**
 
+## Parallel agent reporting
+
+Paste this into a trusted project session with Knowz CLI 0.5.37 or later.
+
+> Set up parallel reporting in this project for Codex and Claude Code. Add the Knowz parallel work section to AGENTS.md and CLAUDE.md, preserving everything else. Show the diff. Skip hooks. For this task I authorize short progress updates to the shared Session or Feature I provide. Start a separate run for each agent. Report what you own, flag changes others need to act on, and check replies before overlapping edits or merges. If the destination is missing, ask me once. Finish with test evidence or a clear handoff.
+
+Give agents the same vault and existing item, with a separate run per agent. Each report or ping returns recent activity. [See the example exchange and setup instructions](knowz/skills/knowz-session/SKILL.md#set-up-parallel-reporting-for-a-project). The project memory wizard below manages a separate section.
+
 ## Project memory for coding clients
 
 From a trusted project root run `knowz repo agents` with Knowz CLI 0.5.17 or later. Select the exact vault and clients, review the affected files, then choose whether to apply. Guidance and optional reminders are separate from tool activity capture. Existing MCP users can skip this setup.
