@@ -42,18 +42,14 @@ test('destructive and secret-handling rules stay in the entry file', () => {
   }
 });
 
-test('bug reports use the public tracker, and the unreleased route stays a stub', () => {
-  const [today, stub] = read(SOURCE, 'references/bug-reports.md').split('## Stub: reporting from Knowz itself');
-  assert.ok(stub, 'stub section');
-  for (const rule of ['knowz-io/knowz-issues', 'security@knowz.io', 'Approval first.', 'home folder paths']) {
-    assert.ok(today.includes(rule), rule);
+test('an issue goes to Knowz in private or to the public tracker, and only after a yes', () => {
+  const page = read(SOURCE, 'references/bug-reports.md');
+  for (const rule of ['knowz issue create', '"issue:create"', '--dry-run', '0.5.39', 'knowz-io/knowz-issues', 'security@knowz.io',
+    'Approval first.', 'Never add `--yes` before that yes', 'home folder paths']) {
+    assert.ok(page.includes(rule), rule);
   }
-  assert.match(stub, /Not available yet/);
-  assert.match(stub, /Do not run or call anything in it/);
-  for (const file of list(SOURCE)) {
-    const text = file.endsWith('bug-reports.md') ? today : read(SOURCE, file);
-    assert.doesNotMatch(text, /knowz bug|support\/reports/, file);
-  }
+  assert.ok(page.indexOf('### In private to Knowz') < page.indexOf('### On the public tracker'), 'private comes first');
+  for (const file of list(SOURCE)) assert.doesNotMatch(read(SOURCE, file), /knowz bug|support\/reports|Not available yet/, file);
 });
 
 test('the skill is text only and stays out of the Claude directory package until it is listed there', () => {

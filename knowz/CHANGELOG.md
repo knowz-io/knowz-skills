@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.5 · 1 January 2027
+
+- In `knowz-admin`, report a problem or an idea to Knowz in private with `knowz issue` (CLI 0.5.39 and newer), then follow and answer it. The exact text is shown first and nothing is sent without a yes. The public tracker stays the second way.
+
 ## 0.24.4 · 31 December 2026
 
 - Answer ordinary questions from Search results. Reserve Ask and Chat for requested or efficient server summaries. Keep the selected scope and skip duplicate synthesis calls.

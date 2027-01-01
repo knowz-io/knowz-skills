@@ -95,6 +95,7 @@ Look these up with `--help` before use:
 | `knowz cmek` | Customer-managed encryption keys. Losing the key loses the data |
 | `knowz pg` | A local PostgreSQL for the CLI's own index |
 | `knowz node` | Enrolling a machine in a managed fleet, with a token from its administrator |
+| `knowz issue` (CLI 0.5.39 and newer) | Reporting a problem or an idea to Knowz and following the answers. See [bug-reports.md](bug-reports.md#send) |
 | `knowz web`, `knowz tui` | The CLI's own local dashboard and terminal browser |
 
 ## Exit codes
