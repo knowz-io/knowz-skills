@@ -45,6 +45,10 @@ When writing through the CLI, the same rules below apply: `knowz knowledge get <
 3. If vault file not found → call `list_vaults()` to discover available vaults
 4. Skip vault entries with empty ID fields — these haven't been created on the server yet
 
+## Personal follow-ups
+
+Only when authorized, follow `knowz-followup` to schedule a dated check on an ordinary item with `knowz followup create` or `create_follow_up`. Record verified outcomes with `check_follow_up` and `by` set to your agent name. Report inaccessible sources to the caller. Keep `lookFor` and notes private and out of the capture queue. Share a sanitized item comment only with approval for the vault audience.
+
 ## Write Process
 
 ### Idempotency Identity
@@ -125,7 +129,7 @@ Prefer `bulk_rename_knowledge` (or `knowz knowledge:bulk-rename` CLI) instead of
 
 ## MCP Graceful Degradation
 
-If the Knowz calls fail, or neither the MCP tools nor the `knowz` CLI is reachable:
+For knowledge captures only, if the Knowz calls fail, or neither the MCP tools nor the `knowz` CLI is reachable:
 
 1. **Queue locally exactly once per mutation**: You are the sole queue owner after an MCP mutation attempt starts. Read `knowz-pending.md` first. For each failed mutation, use its distinct mutation key. If that key is already present with the same operation, canonical target vault, `KnowledgeId` or semantic identity, normalized title/intent/source, and exact payload, do not append a duplicate. If the key exists with any different mutation content, stop with `IDEMPOTENCY_KEY_COLLISION` and preserve both facts for the caller. Otherwise append one operation block to `knowz-pending.md` in the project root using the canonical format. Every block MUST be wrapped in `---` delimiters — the flush parser splits on them. Never queue amend/update without its exact `KnowledgeId`.
 

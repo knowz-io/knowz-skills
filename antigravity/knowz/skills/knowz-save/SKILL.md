@@ -12,6 +12,8 @@ actions. Default new private secrets to the intended user's managed vault. Prese
 custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
 sensitive pending items. Continue only with independently sanitized text and authorized references.
 
+For pending applications, vendor threads, deadlines or holds, offer a dated personal check-back via `knowz-followup` once the item ID is known. Schedule it only on request.
+
 ### Related files
 
 For related files such as one project's logo variants, prefer one knowledge item with multiple attachments. Search the chosen vault for the collection before upload. Propose updating the matching item in place with a stable title, project and asset tags, and a short index of filenames and uses. Keep separate items for different access rules, vaults, or independent lifecycles.

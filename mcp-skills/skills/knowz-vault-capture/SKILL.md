@@ -1,6 +1,6 @@
 ---
 name: knowz-vault-capture
-description: "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, adding comments, or attaching files via Knowz MCP tools."
+description: "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, managing personal follow-ups, adding comments, or attaching files via Knowz MCP tools."
 ---
 
 # Knowz Vault Capture
@@ -27,7 +27,8 @@ Use this playbook whenever capturing new durable knowledge into Knowz so entries
 
 - **Durable vault entry (new):** `create_knowledge` (default `knowledgeType: "Note"`, `enrichment: true`; set `enrichment: false` only for bulk/low-cost ingest when the user asks to skip AI summarization and entity extraction).
 - **Unvetted draft / staging item:** `create_inbox_item` when content should be reviewed before entering a vault.
-- **Discussion or follow-up on an existing item:** `add_comment` when adding commentary without rewriting the item body.
+- **Private personal follow-up** — Use `get_attention_summary` and `list_follow_ups` to see what is due. With approval, schedule a dated check on an existing ordinary item with `create_follow_up` or record the outcome with `check_follow_up` and `by` set to the agent name. Keep `lookFor` and check notes private, free of secrets and out of offline queues. Stop here unless the owner also requested a vault write.
+- **Shared item discussion** — Use `add_comment` for commentary without rewriting the item. For a separately approved follow-up comment, summarize the evidence and next human action for the vault audience with `includeInParentSearch: false`. Never automatically copy personal follow-up text into a comment.
 - **Targeted delta to an existing item:** `amend_knowledge_async` (see `knowz-vault-amend`).
 - **Full replacement or metadata move (title/tags/vault):** `update_knowledge` only when overwriting with a complete new payload or changing metadata fields.
 - **Binary/file attachment:** `upload_file` (`contentBase64`) followed by `attach_files`.

@@ -51,6 +51,7 @@ test('every relative link resolves inside the package', () => {
 test('keeps the plugin version and offers only commands that exist', () => {
   const source = JSON.parse(readFileSync(join(ROOT, 'knowz/.claude-plugin/plugin.json'), 'utf8'));
   assert.equal(JSON.parse(text('.claude-plugin/plugin.json')).version, source.version);
+  assert.match(text('skills/knowz-followup/SKILL.md'), /^name: knowz-followup$/m);
   assert.doesNotMatch(text('skills/knowz/SKILL.md'), /\/knowz memory|`memory`/);
 });
 

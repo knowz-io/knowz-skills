@@ -1295,23 +1295,16 @@ for (const agentName of ['reader.md', 'writer.md', 'knowledge-worker.md']) {
   const readerFile = join(ROOT, 'knowz', 'agents', 'reader.md');
   const readerText = readFileSync(readerFile, 'utf8');
   const readerFrontmatter = readerText.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  for (const denied of [
-    'Bash',
-    'mcp__knowz__create_knowledge',
-    'mcp__knowz__update_knowledge',
-    'mcp__knowz__amend_knowledge',
-    'mcp__knowz__amend_knowledge_async',
-    'mcp__knowz__bulk_rename_knowledge',
-    'mcp__knowz__consolidate_knowledge_items',
-    'mcp__plugin_knowz_knowz__create_knowledge',
-    'mcp__plugin_knowz_knowz__update_knowledge',
-    'mcp__plugin_knowz_knowz__amend_knowledge',
-    'mcp__plugin_knowz_knowz__amend_knowledge_async',
-    'mcp__plugin_knowz_knowz__bulk_rename_knowledge',
-    'mcp__plugin_knowz_knowz__consolidate_knowledge_items',
-  ]) {
+  const disallowed = new Set(readerFrontmatter.match(/^disallowedTools: (.+)$/m)?.[1].split(/,\s*/));
+  const writes = [
+    'create_knowledge', 'update_knowledge', 'amend_knowledge', 'amend_knowledge_async',
+    'bulk_rename_knowledge', 'consolidate_knowledge_items',
+    'create_follow_up', 'update_follow_up', 'check_follow_up', 'delete_follow_up',
+  ];
+  const prefixes = ['mcp__knowz__', 'mcp__plugin_knowz_knowz__'];
+  for (const denied of ['Bash', ...prefixes.flatMap(prefix => writes.map(tool => prefix + tool))]) {
     expect(
-      new RegExp(`^disallowedTools:[^\\r\\n]*\\b${denied}\\b`, 'm').test(readerFrontmatter),
+      disallowed.has(denied),
       `Knowz reader is read-only and must deny ${denied}: ${readerFile}`
     );
   }
@@ -2017,7 +2010,7 @@ for (const file of [
 }
 
 // Codex setup accepts a CLI-only connection, so every Codex skill has to work with one.
-for (const skill of ['amend', 'ask', 'auto', 'browse', 'flush', 'save', 'search', 'status']) {
+for (const skill of ['amend', 'ask', 'auto', 'browse', 'flush', 'followup', 'save', 'search', 'status']) {
   const file = join(ROOT, 'plugins', 'knowz', 'skills', `knowz-${skill}`, 'SKILL.md');
   expectFileContainsAll(
     file,
@@ -2025,6 +2018,22 @@ for (const skill of ['amend', 'ask', 'auto', 'browse', 'flush', 'save', 'search'
     `Codex Knowz skill must support the CLI: ${skill}`
   );
   expectFileNotContains(file, /MCP not connected/, `Codex Knowz skill must not require MCP: ${file}`);
+}
+for (const root of ['knowz', 'plugins/knowz', 'antigravity/knowz']) {
+  const file = join(ROOT, root, 'skills', 'knowz-followup', 'SKILL.md');
+  expectFileContainsAll(file, [
+    ['skill name', /^name: knowz-followup$/m],
+    ['attention summary', /get_attention_summary.*knowz attention/],
+    ['follow-up list', /list_follow_ups.*knowz followup list/],
+    ...['create', 'update', 'check', 'delete'].map(action => [
+      action, new RegExp(`${action}_follow_up.*knowz followup ${action}\\b`),
+    ]),
+    ['credential routing', /knowz-secrets/],
+    ['private check instructions', /lookFor/],
+    ['check attribution', /--by\b/],
+    ['shared comment visibility', /includeInParentSearch: false/],
+    ['lost access', /itemAvailable=false/],
+  ], `Knowz personal follow-ups: ${file}`);
 }
 expectFileContainsAll(
   join(ROOT, 'plugins', 'knowzcode', 'skills', 'work', 'SKILL.md'),

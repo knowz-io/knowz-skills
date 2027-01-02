@@ -34,6 +34,7 @@ Never sign in or install software for the user and never ask for or handle a pas
 | --- | --- | --- |
 | Find items | `knowz search '<query>' --research --vault <id> --limit 10 --json` returns a list of `knowledgeId`, `title`, `snippet`, `relevance`, `vaultId` | `search_knowledge` with `query`, `vaultId`, `limit` |
 | Authorized server synthesis only | `knowz ask '<question>' --vault <id> --json` returns `answer` and `sources` (`knowledgeId`, `title`, `relevance`); do not add `--research`, which the hosted service refuses | `ask_question` with `question`, `vaultId`, and `researchMode: true` for multi-part, comparison or "why" questions |
+| Owner-requested due follow-ups (private, read-only) | `knowz attention` or `knowz followup list --status due` | `get_attention_summary` or `list_follow_ups` |
 | One item in full | `knowz knowledge get <id> --content --json` | `get_knowledge_item` with `id` |
 
 For research questions start with search and synthesize verified hits. Only use cloud Q&A when separately authorized for the question and scope. `ask` does not enforce hybrid policy or inherit the default vault. Pass the approved vault ID for each scoped call. Never send the original prompt by default.

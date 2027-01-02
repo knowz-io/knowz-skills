@@ -2,7 +2,7 @@
 name: knowz
 description: "Search, save, query, amend, bulk-rename, consolidate, and manage durable knowledge in Knowz vaults. Use when the user wants to find knowledge, save an insight or learning, ask a question, browse vaults, rename or consolidate entries, connect or set up Knowz, or interact with the Knowz knowledge base in any way."
 user-invocable: true
-argument-hint: "setup|hybrid|ask|save|search|amend|browse|status|memory|flush|help [query or content]"
+argument-hint: "setup|hybrid|ask|save|followup|search|amend|browse|status|memory|flush|help [query or content]"
 ---
 
 # Knowz — Frictionless Knowledge Management
@@ -27,6 +27,7 @@ The rules that hold across every action are in [references/rules.md](references/
 /knowz ask "question"              Request a compiled answer with sources
 /knowz-secrets                     Store or use a private secret by reference
 /knowz save "insight"              Save knowledge to the right vault
+/knowz followup                    Schedule a personal check-back or see what is due
 /knowz search "query"              Find items by meaning
 /knowz amend "change" [--id <id>]  Edit part of an existing item
 /knowz browse [vault]              See what a vault holds
@@ -44,6 +45,7 @@ Match the first word of `$ARGUMENTS`:
 | A bare question | `search`, then answer from verified hits |
 | `ask` | `ask` |
 | `save`, `learn` | `save` |
+| `followup`, `attention` | Follow [knowz-followup](../knowz-followup/SKILL.md) for dated reminders, due items and check outcomes. |
 | `search`, `find` | `search` |
 | `amend`, `edit`, `rename`, `bulk-rename`, `consolidate` | `amend` |
 | `browse`, `list` | `browse` |
@@ -255,6 +257,8 @@ Next steps, most useful first: not connected → `/knowz setup`; no routing file
 5. **Look for an existing item.** Search the target vault for the title (limit 3). If one covers the same thing, ask: amend it (usually right), replace it, create a separate item, or skip.
 6. **Write,** then report the title, the vault, and the item ID.
 7. **If the write fails,** do not lose the content. Follow "Before any retry", then retry only on the same authorized connection. If that fails too, add one block to `knowz-pending.md` in the format in [references/pending-queue.md](references/pending-queue.md) and say: "Saved locally in knowz-pending.md. Run `/knowz flush` when Knowz is reachable."
+
+For pending applications, vendor threads, deadlines or holds, offer a dated personal check-back via `knowz-followup` once the item ID is known. Schedule it only on request.
 
 ### Related files
 

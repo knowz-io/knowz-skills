@@ -28,6 +28,7 @@ export const FILES = [
   'knowz-vaults.example.md',
   'skills/knowz-auto/SKILL.md',
   'skills/knowz-cli/SKILL.md',
+  'skills/knowz-followup/SKILL.md',
   'skills/knowz-secrets/SKILL.md',
   'skills/knowz-session/SKILL.md',
   'skills/knowz/SKILL.md',

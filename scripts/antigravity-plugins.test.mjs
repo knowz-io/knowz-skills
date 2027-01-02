@@ -95,8 +95,12 @@ test('Gemini CLI extension builders emit separate valid Knowz and KnowzCode exte
     assert.equal(knowzExt.mcpServers?.knowz?.url, 'https://mcp.knowz.io/mcp');
     assert.equal(knowzExt.mcpServers?.knowz?.type, 'http');
     assert.ok(!('headers' in knowzExt.mcpServers.knowz));
-    assert.ok(existsSync(join(knowzOut, 'GEMINI.md')));
-    assert.ok(existsSync(join(knowzOut, 'README.md')));
+    for (const doc of ['GEMINI.md', 'README.md']) {
+      assert.match(readFileSync(join(knowzOut, doc), 'utf8'), /`knowz-followup`/);
+    }
+    const followup = readFileSync(join(knowzOut, 'skills', 'knowz-followup', 'SKILL.md'), 'utf8');
+    assert.match(followup, /^name: knowz-followup$/m);
+    assert.match(followup, /knowz-vault-capture/);
     assert.ok(existsSync(join(knowzOut, 'LICENSE')));
     const knowzSearch = readFileSync(join(knowzOut, 'skills', 'knowz-search', 'SKILL.md'), 'utf8');
     assert.match(knowzSearch, /server `knowz`/);

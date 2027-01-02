@@ -123,6 +123,16 @@ test('provider serves skills/get, resources/read, and resources/directory/read w
   );
 });
 
+test('served capture playbook separates personal checks from shared comments', () => {
+  const provider = createMcpSkillsProvider();
+  const uri = 'skill://knowz-vault-capture/SKILL.md';
+  const { text } = provider.handleResourceRead({ uri }).contents[0];
+  assert.match(text, /private personal follow-up.*get_attention_summary.*list_follow_ups/i);
+  assert.match(text, /create_follow_up.*check_follow_up.*`by`/);
+  assert.match(text, /add_comment.*includeInParentSearch: false/);
+  assert.match(text, /never automatically copy personal follow-up text/i);
+});
+
 test('provider fails closed on tampered skill file, unknown URI, and path traversal attempts', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'knowz-mcp-skills-test-'));
   try {
