@@ -233,6 +233,12 @@ Next steps, most useful first: not connected → `/knowz setup`; no routing file
 6. **Write,** then report the title, the vault, and the item ID.
 7. **If the write fails,** do not lose the content. Follow "Before any retry", then retry only on the same authorized connection. If that fails too, add one block to `knowz-pending.md` in the format in [references/pending-queue.md](references/pending-queue.md) and say: "Saved locally in knowz-pending.md. Run `/knowz flush` when Knowz is reachable."
 
+### Related files
+
+For related files such as one project's logo variants, prefer one knowledge item with multiple attachments. Search the chosen vault for the collection before upload. Propose updating the matching item in place with a stable title, project and asset tags, and a short index of filenames and uses. Keep separate items for different access rules, vaults, or independent lifecycles.
+
+After confirmation, use the existing ID or create the collection once. Inspect current attachment metadata (name, type, size and ID) before downloading only the needed files. Upload only missing files with `upload_file`, then call `attach_files` with `targetType: "knowledge"`, the same `targetId` and batches of up to 100 `fileRecordIds`. Re-read the item to verify the links before retrying any partial failure. Report gaps without creating fallback notes or deleting originals. With the CLI, use `knowz knowledge attach <id> <files...>` for an ordinary item.
+
 ## Action: `amend`
 
 Change part of an existing item without rewriting it.
