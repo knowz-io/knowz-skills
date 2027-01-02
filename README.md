@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/knowz-wordmark-dark-blue.svg">
+  <img src="./assets/brand/knowz-wordmark-light.svg" alt="Knowz" width="240">
+</picture>
+
 # Knowz Skills
 
 **Bring team decisions, conventions and operating rules into the tools where you work.**
