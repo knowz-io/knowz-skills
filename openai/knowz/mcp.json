@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "knowz": {
+      "type": "streamable-http",
+      "url": "https://mcp.knowz.io/mcp"
+    }
+  }
+}

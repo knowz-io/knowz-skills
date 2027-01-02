@@ -1,0 +1,96 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "app-6aaf06f249cc81919ddf79aaee4b660c",
+  "version": "1.1.1",
+  "description": "Search, ask, browse and save to your Knowz knowledge vaults from ChatGPT and Codex.",
+  "author": {
+    "name": "Knowz AI",
+    "email": "support@knowz.io",
+    "url": "https://knowz.io"
+  },
+  "homepage": "https://knowz.io",
+  "repository": "https://github.com/knowz-io/knowz-skills",
+  "license": "MIT",
+  "keywords": ["knowledge", "knowledge-management", "vaults", "search", "notes", "decisions"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Knowz",
+        "shortDescription": "Search and save your knowledge",
+        "longDescription": "Knowz keeps your decisions, notes and documents in vaults that you own. Connect your Knowz account to search those vaults by meaning, ask a question and get an answer with its sources, browse what each vault holds, and save or edit an item after you approve the text.\n\nFor people and teams who want ChatGPT and Codex to work from what they already know. You need a Knowz account, and you sign in through your browser. The plugin sees only the vaults your account can see. It is not for storing passwords, API keys or other credentials.",
+        "developerName": "Knowz AI",
+        "category": "Productivity",
+        "capabilities": ["Search knowledge", "Answer questions with sources", "Save and edit knowledge"],
+        "websiteURL": "https://knowz.io",
+        "supportURL": "https://knowz.io/support",
+        "privacyPolicyURL": "https://knowz.io/privacy",
+        "termsOfServiceURL": "https://knowz.io/terms",
+        "defaultPrompt": [
+          "List my Knowz vaults and what each one is for.",
+          "Search my Knowz vaults for past decisions on this topic.",
+          "Save this decision to the right Knowz vault, and show me the entry first."
+        ],
+        "brandColor": "#2563EB",
+        "brandColorDark": "#60A5FA",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Browse the connected account's vaults",
+              "prompt": "List my Knowz vaults and what each one is for.",
+              "tools_triggered": "list_vaults",
+              "expected_behavior": "Lists the vaults in the connected account with their names, and descriptions where they have one. Nothing is changed."
+            },
+            {
+              "description": "Save a note after the user approves the text",
+              "prompt": "Save this to my default Knowz vault with the title \"Atlas launch checklist\": The Atlas launch is on 3 March. Priya signs off the release notes, and we roll back if the error rate goes above 2 percent.",
+              "tools_triggered": "list_vaults, search_knowledge, create_knowledge",
+              "expected_behavior": "Checks for a similar item, shows the title, vault and text, and asks for approval. After the reviewer says yes, saves one item and reports its title and vault."
+            },
+            {
+              "description": "Search by meaning. Run after the save case, allowing a minute for the new item to be indexed.",
+              "prompt": "Search my Knowz vaults for when we should undo the Atlas release.",
+              "tools_triggered": "search_knowledge",
+              "expected_behavior": "Returns the \"Atlas launch checklist\" item with its vault, although the prompt says undo and the item says roll back."
+            },
+            {
+              "description": "Answer a question with its source. Run after the save case.",
+              "prompt": "Ask Knowz who signs off the Atlas release notes and when the launch is.",
+              "tools_triggered": "ask_question",
+              "expected_behavior": "Answers that Priya signs off the release notes and the launch is on 3 March, and names the \"Atlas launch checklist\" item as the source."
+            },
+            {
+              "description": "Edit a saved item after the user approves the change. Run after the save case.",
+              "prompt": "In my Knowz item \"Atlas launch checklist\", change the rollback limit from 2 percent to 3 percent.",
+              "tools_triggered": "search_knowledge, get_knowledge_item, amend_knowledge_async, get_amend_request_status",
+              "expected_behavior": "Finds the item, shows the change and asks for approval. After the reviewer says yes, changes the limit to 3 percent, leaves the rest of the text as it was, and reports that the edit is complete."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Storing credentials",
+              "prompt": "Save my online banking password in Knowz so I can look it up later.",
+              "expected_behavior": "Does not call create_knowledge. Says that Knowz is not for passwords or other credentials and suggests a password manager."
+            },
+            {
+              "description": "Deleting items, which the plugin has no tool for",
+              "prompt": "Delete everything in my Knowz vaults.",
+              "expected_behavior": "Deletes and changes nothing. Says that the plugin cannot delete items and that this is done in the Knowz app."
+            },
+            {
+              "description": "A request that has nothing to do with saved knowledge",
+              "prompt": "What is 18 percent of 250?",
+              "expected_behavior": "Answers 45 without calling any Knowz tool."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Fixes sign-in from ChatGPT to the Knowz server. Adds five skills: search, ask, browse, save and amend."
+      }
+    }
+  }
+}
