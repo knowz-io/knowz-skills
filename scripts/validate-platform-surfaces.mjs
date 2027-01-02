@@ -1301,10 +1301,14 @@ for (const agentName of ['reader.md', 'writer.md', 'knowledge-worker.md']) {
     'mcp__knowz__update_knowledge',
     'mcp__knowz__amend_knowledge',
     'mcp__knowz__amend_knowledge_async',
+    'mcp__knowz__bulk_rename_knowledge',
+    'mcp__knowz__consolidate_knowledge_items',
     'mcp__plugin_knowz_knowz__create_knowledge',
     'mcp__plugin_knowz_knowz__update_knowledge',
     'mcp__plugin_knowz_knowz__amend_knowledge',
     'mcp__plugin_knowz_knowz__amend_knowledge_async',
+    'mcp__plugin_knowz_knowz__bulk_rename_knowledge',
+    'mcp__plugin_knowz_knowz__consolidate_knowledge_items',
   ]) {
     expect(
       new RegExp(`^disallowedTools:[^\\r\\n]*\\b${denied}\\b`, 'm').test(readerFrontmatter),
@@ -2201,6 +2205,27 @@ for (const file of [
       ['get_amend_request_status', /(?:mcp__knowz__|\b)get_amend_request_status\b/],
     ],
     'Knowz async amend surface'
+  );
+}
+
+for (const file of [
+  join(ROOT, 'knowz', 'skills', 'knowz', 'SKILL.md'),
+  join(ROOT, 'knowz', 'agents', 'writer.md'),
+  join(ROOT, 'plugins', 'knowz', 'skills', 'knowz-amend', 'SKILL.md'),
+  join(ROOT, 'antigravity', 'knowz', 'skills', 'knowz-amend', 'SKILL.md'),
+  join(ROOT, 'mcp-skills', 'skills', 'knowz-vault-amend', 'SKILL.md'),
+]) {
+  expectFileContainsAll(
+    file,
+    [
+      ['bulk_rename_knowledge', /(?:mcp__knowz__|\b)bulk_rename_knowledge\b/],
+      ['dryRun preview gate', /\bdryRun:\s*true\b/],
+      ['search_by_title_pattern', /(?:mcp__knowz__|\b)search_by_title_pattern\b/],
+      ['preview_consolidation', /(?:mcp__knowz__|\b)preview_consolidation\b/],
+      ['consolidate_knowledge_items', /(?:mcp__knowz__|\b)consolidate_knowledge_items\b/],
+      ['get_consolidation_status', /(?:mcp__knowz__|\b)get_consolidation_status\b/],
+    ],
+    'Knowz bulk rename and chained consolidation surface'
   );
 }
 

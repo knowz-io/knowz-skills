@@ -29,7 +29,7 @@ Knowz can be connected in several ways, and the tool names differ by connection.
 
 Use the connection your dispatch prompt names, or the **Connection** recorded for the vault in `knowz-vaults.md` (`cli:<profile>` means adding `--profile <profile>` to every `knowz` command). If this connection fails, report the specific failure. Never silently switch identity or tenant. With no specified connection, choose the authorized client once:
 
-1. **The `knowz` CLI through Bash**, when it is installed and authenticated (`knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`, `knowz knowledge create ...`, `knowz knowledge amend <id> "<delta>" --wait`). Run `knowz --help` if a command shape is unclear.
+1. **The `knowz` CLI through Bash**, when it is installed and authenticated (`knowz search "<query>" --json`, `knowz ask "<question>" --json`, `knowz knowledge get <id> --json`, `knowz knowledge create ...`, `knowz knowledge amend <id> "<delta>" --wait`, `knowz knowledge:bulk-rename ...`). Run `knowz --help` if a command shape is unclear.
 2. **Knowz MCP tools under any server name.** This plugin's own server exposes `mcp__plugin_knowz_knowz__<tool>`; a server the user added exposes `mcp__<name>__<tool>`, usually `mcp__knowz__<tool>`; a claude.ai connector exposes `mcp__claude_ai_<connector name>__<tool>`. The operation names below (`search_knowledge`, `ask_question`, and so on) are the suffix after the server prefix. If the Knowz tools are listed as deferred, load their schemas with `ToolSearch` (for example a `knowz search_knowledge` query) before calling them.
 
 Two connections can be two different accounts. When neither the prompt nor `knowz-vaults.md` names one and more than one works, write only through a connection whose vault list contains the target vault's ID, and only when that ID came from the prompt or from `knowz-vaults.md`. An ID you discovered yourself does not say which account was meant. With no such ID, do not write: return the content with `AMBIGUOUS_CONNECTION` so that the caller can ask. Never send a write to a second connection unless it shows the same vault ID, and look for the first write before you repeat it, because a write that timed out may still have been applied.
@@ -78,6 +78,8 @@ Determine the **intended mode** from the explicit classified `Operation` or pers
 - Explicit `amend` requires an exact `knowledgeId` and a targeted delta. If the ID is absent, stop with `MISSING_AMEND_IDENTITY`; do not search, write, or queue it as create.
 - Explicit `update` requires an exact `knowledgeId` and a full replacement payload. If the ID is absent, stop with `MISSING_UPDATE_IDENTITY`; do not search, write, or queue it as create.
 - Explicit `create` requires no `knowledgeId` and must carry a stable new-item semantic identity plus complete payload.
+- Explicit `bulk-rename` (title-only renames across multiple items, up to 250/call) uses `bulk_rename_knowledge` (or `knowz knowledge:bulk-rename` CLI) rather than looping `update_knowledge`.
+- Explicit `consolidate` (merging 2–250 source items per call, or chained ≤250-item batches for 251–1,000+) uses `preview_consolidation` → `consolidate_knowledge_items` → `get_consolidation_status`.
 - A consolidated `flush` must supply or resolve an explicit operation for each mutation: a new-item identity may resolve to create, while any intended existing-item amend/update still requires its exact `knowledgeId`.
 - Only a legacy one-item request with no explicit operation may infer AMEND from an exact `knowledgeId` plus targeted delta, UPDATE from an exact `knowledgeId` plus full replacement, or CREATE from an unambiguous new-item identity plus complete payload. Ambiguity returns `MISSING_MUTATION_OPERATION`.
 
@@ -105,6 +107,21 @@ Call `amend_knowledge_async(id=knowledgeId, instruction=..., amendRequestId=...)
 
 **UPDATE mode** (knowledgeId verified to exist + dispatch prompt supplies a full replacement):
 Call `update_knowledge(id=knowledgeId, ...)` with the formatted payload. Include confirmation in your output: `UPDATED_KNOWLEDGE_ID: {knowledgeId} (source: {source_file_path})`
+
+**BULK RENAME mode** (title-only renames across multiple items, up to 250/call):
+Prefer `bulk_rename_knowledge` (or `knowz knowledge:bulk-rename` CLI) instead of calling `update_knowledge` in a loop — it updates titles atomically with full audit history and plain search index refresh, with zero AI content reprocessing or LLM diff overhead.
+1. Always run with `dryRun: true` first to preview matched items (`totalMatchingCount`, `hasMore`, `wouldRenameCount`, blocked/unchanged items) and verify scope, pattern, and mode (`FindReplace`, `Prefix`, `Suffix`, `Explicit`) against the dispatch prompt before calling with `dryRun: false`. If the dry-run scope exceeds or contradicts the approved prompt, stop and report the preview rather than applying.
+2. When `hasMore: true` (>250 matching items), for `FindReplace`, `Prefix`, or `Suffix` by `titlePattern`, applying a rename can alter which items still match. Collect all matching IDs up front before mutating — via `knowz knowledge:title-pattern` (CLI, `limit: 250`, `offset`, `--vault`), or over hosted MCP via paginated `bulk_rename_knowledge(dryRun: true, mode, titlePattern, vaultId, limit: 250, offset: 0, 250, ...)` (supplying the mode's transform field) — then apply in deterministic `knowledgeIds` slices of ≤250 with `dryRun: false`.
+3. Never target protected, encrypted, sealed, git-synced, or linked items (the server blocks them cleanly with reason codes). Report renamed, unchanged, and blocked counts (with reason codes) explicitly.
+
+**CONSOLIDATE mode** (2–250 source items per call; chained batches for 251–1,000+):
+1. Single consolidation (2–250 items): call `preview_consolidation`, verify scope/approval matches the dispatch prompt (stop and report the preview if irreversible/high-impact consolidation is not explicitly confirmed), execute `consolidate_knowledge_items` (`StructuredMerge` for instant deterministic verbatim merging with zero AI cost, or `AiSynthesized` for unified AI synthesis), and poll `get_consolidation_status` until terminal.
+2. Large pattern-matched consolidations (251–1,000+ items):
+   a. Enumerate matching IDs up front: via `knowz knowledge:title-pattern "<pattern>" --vault <id>` (CLI, `limit: 250`, `offset`), or over hosted MCP (where `search_by_title_pattern` caps at 100 without `offset`/`vaultId`) paginate `list_knowledge_items(titlePattern, page, pageSize: 100)` and filter returned items to the target vault client-side (or run on a vault-sandboxed MCP connection).
+   b. Run `preview_consolidation` on each ≤250-item slice (or summarize the total count and batch plan) and require explicit confirmation when irreversible or high-impact.
+   c. Consolidate in ≤250-item batches and poll `get_consolidation_status` to completion for each batch.
+   d. Run one final consolidation across the intermediate consolidated items to produce a single canonical item (redirect chains resolve transparently to the final canonical item).
+3. Do not queue failed bulk-rename or consolidation runs as `create`/`amend`/`update` blocks in `knowz-pending.md`; report exact batch progress, completed IDs, and remaining slices so the caller can resume cleanly.
 
 ## MCP Graceful Degradation
 

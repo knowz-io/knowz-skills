@@ -1,6 +1,6 @@
 ---
 name: knowz
-description: "Search, save, query, amend, and manage durable knowledge in Knowz vaults. Use when the user wants to find knowledge, save an insight or learning, ask a question, browse vaults, connect or set up Knowz, or interact with the Knowz knowledge base in any way."
+description: "Search, save, query, amend, bulk-rename, consolidate, and manage durable knowledge in Knowz vaults. Use when the user wants to find knowledge, save an insight or learning, ask a question, browse vaults, rename or consolidate entries, connect or set up Knowz, or interact with the Knowz knowledge base in any way."
 user-invocable: true
 argument-hint: "setup|hybrid|ask|save|search|amend|browse|status|memory|flush|help [query or content]"
 ---
@@ -45,7 +45,7 @@ Match the first word of `$ARGUMENTS`:
 | `ask` | `ask` |
 | `save`, `learn` | `save` |
 | `search`, `find` | `search` |
-| `amend`, `edit` | `amend` |
+| `amend`, `edit`, `rename`, `bulk-rename`, `consolidate` | `amend` |
 | `browse`, `list` | `browse` |
 | `setup`, `configure`, `config`, `connect` | `setup` |
 | `status`, `health`, `check` | `status` |
@@ -109,9 +109,12 @@ This skill names operations without a prefix. Use the column for the resolved co
 |---|---|---|
 | Ask | `knowz ask "<question>" [--vault <id>]` | `ask_question(question, vaultId, researchMode)` |
 | Search | `knowz search "<query>" [--vault <id>] [--limit N]` | `search_knowledge(query, vaultId, limit)` |
+| Title pattern lookup | `knowz knowledge:title-pattern "<pattern>" --vault <id>` (supports `limit <= 250`, `offset`) | `search_by_title_pattern(pattern, countOnly, limit <= 100)` (for >100 items or vault-scoped paging on hosted MCP, use `list_knowledge_items(titlePattern, page, pageSize)` and filter returned items by vault, or `bulk_rename_knowledge(dryRun: true, mode, titlePattern, vaultId, limit: 250, offset, ...)`) |
 | Read an item | `knowz knowledge get <id> --content` | `get_knowledge_item(id)` |
 | Create | `knowz knowledge create "<title>" --file <path> --vault <id> --tag <t>` | `create_knowledge(title, content, knowledgeType, vaultId, tags, source)` |
 | Amend | `knowz knowledge amend <id> "<change>" --wait --json` | `amend_knowledge_async(id, instruction, amendRequestId)`, then `get_amend_request_status` |
+| Bulk rename titles | `knowz knowledge:bulk-rename` | `bulk_rename_knowledge(dryRun, ...)` (up to 250/call) |
+| Consolidate items | `knowz consolidation:preview` / `consolidation:start` / `consolidation:status` | `preview_consolidation`, `consolidate_knowledge_items`, `get_consolidation_status` (2–250/call) |
 | Replace | `knowz knowledge update <id> --file <path>` (`--title`, `--tag` for those fields) | `update_knowledge(id, …)` |
 | List vaults | `knowz vault list --json` | `list_vaults(includeStats)` |
 | Vault contents | `knowz vault contents <id>` | `list_vault_contents(vaultId, limit)` |
@@ -273,6 +276,25 @@ Change part of an existing item without rewriting it.
 
    Use the older `amend_knowledge` tool only when a self-hosted server has no `amend_knowledge_async`.
 5. If Knowz is unreachable, queue it with `Operation: amend` and the item's `KnowledgeId`, as in `save` step 7. Without an ID the item cannot be identified later: say that the change was not saved, and repeat its text so the user can keep it.
+
+### Title-only bulk rename
+
+When renaming titles across multiple items (up to 250 items per call, paginated for 251–1,000+), prefer `bulk_rename_knowledge` (or `knowz knowledge:bulk-rename` CLI) instead of calling `update_knowledge` in a loop. It updates titles atomically with full audit history and plain search index refresh, with zero AI content reprocessing or LLM diff overhead.
+
+1. **Always preview first with `dryRun: true`:** inspect `totalMatchingCount`, `hasMore`, `wouldRenameCount`, and any blocked or unchanged items, then confirm scope, pattern, and mode (`FindReplace`, `Prefix`, `Suffix`, `Explicit`) with the user before calling with `dryRun: false`.
+2. **Paginate deterministically when `hasMore: true` (>250 matching items):** for `FindReplace`, `Prefix`, or `Suffix` matching by `titlePattern`, applying a rename can change which items still match the pattern. Collect all matching IDs up front before mutating — via `knowz knowledge:title-pattern` / direct `search_by_title_pattern` (`limit: 250`, `offset: 0, 250, 500, ...`, `vaultId`), or over hosted MCP via repeated `bulk_rename_knowledge(dryRun: true, mode, titlePattern, vaultId, limit: 250, offset: 0, 250, ...)` (supplying the mode's transform field) — then apply in deterministic `knowledgeIds` slices of at most 250 with `dryRun: false`.
+3. **Protected items:** never target protected, encrypted, sealed, git-synced, or linked items with `bulk_rename_knowledge` — the server blocks them cleanly with reason codes.
+
+### Consolidating multiple items
+
+A single consolidation supports 2–250 source items: run `preview_consolidation`, confirm the scope with the user, call `consolidate_knowledge_items`, and poll `get_consolidation_status` until it reaches a terminal state. Choose `StructuredMerge` for instant deterministic verbatim merging without AI cost, or `AiSynthesized` for unified AI synthesis.
+
+For 251–1,000+ items matching a title pattern (for example, consolidating all knowledge items named `xyz`), use chained batches:
+
+1. Enumerate matching IDs up front: use `knowz knowledge:title-pattern "<pattern>" --vault <id>` (supports `limit: 250` and `offset`) when the CLI is available; over hosted MCP (where `search_by_title_pattern` caps at 100 without `offset`/`vaultId`), paginate `list_knowledge_items(titlePattern, page, pageSize: 100)` and filter returned items to the target vault client-side (or run on a vault-sandboxed MCP connection).
+2. Run `preview_consolidation` on each ≤250-item slice (or summarize the total count and batch plan) and obtain explicit user confirmation if the merge is irreversible or high-impact.
+3. Consolidate in ≤250-item batches (`StructuredMerge` or `AiSynthesized`) and poll `get_consolidation_status` to completion for each batch.
+4. Run one final consolidation across the intermediate consolidated items to produce a single canonical item — redirect chains resolve transparently to the final canonical item.
 
 ## Action: `search`
 

@@ -65,7 +65,7 @@ test('the enterprise enforcer stays read-only', () => {
     assert.doesNotMatch(tool, /^(Write|Edit|NotebookEdit|Agent)$/, `enforcer must not be granted ${tool}`);
     assert.doesNotMatch(
       tool,
-      /(create|update|amend|delete|upload|attach|consolidate)/,
+      /(create|update|amend|delete|upload|attach|consolidate|bulk_rename)/,
       `enforcer must not be granted a Knowz write tool: ${tool}`
     );
   }

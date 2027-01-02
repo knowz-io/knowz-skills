@@ -23,15 +23,15 @@
       "uri": "skill://knowz-vault-amend/SKILL.md",
       "frontmatter": {
         "name": "knowz-vault-amend",
-        "description": "Apply targeted server-side edits to existing Knowz vault items using amend_knowledge_async and poll get_amend_request_status to completion. Use when updating, appending to, fixing, or refining an existing knowledge entry without rewriting its entire body."
+        "description": "Apply targeted server-side edits, title-only bulk renames, and multi-item consolidations on existing Knowz vault items using amend_knowledge_async, bulk_rename_knowledge, and consolidate_knowledge_items. Use when patching, bulk-renaming titles, or consolidating existing knowledge entries safely."
       },
       "resources": [
         {
           "uri": "skill://knowz-vault-amend/SKILL.md",
           "path": "knowz-vault-amend/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 4001,
-          "digest": "sha256:4fa526fddf5c563767004ccf5b322e07e8e8a1cc3537d75b396c7ee28a411649"
+          "size": 7770,
+          "digest": "sha256:82f4c5cd6a0b2ec6ed7fdb17bafe88697cbf4f31074eb1bdb2e7ed11cc3fe43a"
         },
         {
           "uri": "skill://knowz-vault-amend/references/async-amend.md",
