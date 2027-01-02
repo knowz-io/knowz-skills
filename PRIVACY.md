@@ -1,8 +1,14 @@
 # Privacy Policy
 
-Last updated 17 December 2026
+Last updated 2 January 2027
 
-This policy covers the Knowz Claude Code plugins in this repository and the Knowz services they can connect to. The hosted Knowz product privacy page is available at https://knowz.io/privacy.
+This policy covers the Knowz plugins, skills, and helpers in this repository (including Claude Code, Codex, Gemini, Antigravity, Cursor, and MCP-served skill packages) and the Knowz services they can connect to, operated by **Rapid Venture Group LLC** ("**RVG**", "**Knowz**", "**we**", or "**us**").
+
+The full hosted Knowz Platform legal suite is published at:
+
+- Privacy Policy: https://knowz.io/privacy
+- Terms of Service: https://knowz.io/terms
+- End-User License Agreement (EULA): https://knowz.io/eula
 
 ## Data Collection
 
@@ -29,6 +35,26 @@ When users configure or use the Knowz MCP server or CLI, Knowz may receive:
 
 KnowzCode stores workflow state in local project files by default. It only sends data to Knowz when the user has configured Knowz and chooses a workflow that writes or queries vault knowledge. Telemetry workflows only connect to user-configured providers such as Sentry or Azure Application Insights.
 
+## Hosted Knowz Cloud MCP, CLI & API Data Boundaries
+
+Individual strictly local operations—such as a `--cache-only` search, a local memory-watcher scan, or reading local KnowzCode workflow files—do not themselves transmit data to Rapid Venture Group LLC servers. Local SQLite storage and disabling cloud sync or remote MCP do not suppress independent configured network routes (such as explicit live lookups, vault refreshes, hosted AI or licensing checks, or user-configured telemetry providers). The hosted data provisions below apply **only** to traffic, API/MCP requests, and interactions transmitted to RVG-hosted Knowz services, in alignment with https://knowz.io/privacy, https://knowz.io/terms, and https://knowz.io/eula.
+
+### Hosted Service Data (Internal Operational Use Only)
+
+When you connect to RVG-hosted Knowz services via the MCP server, CLI, or API, RVG processes operational **Service Data**, including API/MCP/CLI request logs, diagnostic and error telemetry, latency and performance metrics, rate-limiting records, authentication and workspace routing logs, and entitlement/billing records. Hosted Service Data is used strictly **internally** by Rapid Venture Group LLC and its authorized service providers to operate, secure, debug, enforce quotas and entitlements, prevent abuse, and improve Knowz. RVG does **not** sell or commercialize raw Service Data.
+
+### RVG-Owned Aggregated and De-Identified Data
+
+From hosted Service Data, RVG may generate **Aggregated and De-Identified Data**—operational, reliability, and feature-usage metrics that satisfy both the exclusion list and statutory de-identification standard below. Every Aggregated and De-Identified Data output and derivative is **strictly stripped of** Customer Content, vault knowledge items, vault metadata and identifiers, all Secrets, credentials, and private keys (whether encrypted, managed, or unmanaged), source code snippets, prompts, transcripts, and personal, household, or organization identifiers, and **cannot reasonably be used to infer information about, or otherwise be linked to**, any particular consumer, household, team, or organization.
+
+- **Non-Reidentification Shield (Cal. Civ. Code § 1798.140(m) / CPRA):** Rapid Venture Group LLC takes reasonable measures to ensure Aggregated and De-Identified Data cannot be associated with a consumer or household, publicly commits to maintain and use it exclusively in de-identified form, enforces technical safeguards and business processes prohibiting re-identification and inadvertent release, makes no attempt to re-identify the information (except solely to determine whether our de-identification processes satisfy applicable statutory requirements), and contractually obligates every downstream recipient (including in any onward transfers) to comply with **all provisions of Cal. Civ. Code § 1798.140(m)** and equivalent statutory safeguards.
+- **Perpetual Ownership & Survival:** Subject to the exclusions and de-identification standard above, Rapid Venture Group LLC holds sole, exclusive, worldwide, perpetual, irrevocable ownership of Aggregated and De-Identified Data and non-personal analytics, benchmarks, heuristics, or derivative insights built therefrom. Both RVG's ownership and the non-reidentification, downstream-flow-down, and content-exclusion obligations above expressly survive account closure, plugin or CLI uninstallation, subscription termination, and deletion of personal data or Customer Content, for as long as RVG or any recipient retains the data.
+- **Zero Selling & No Cross-Context Behavioral Advertising:** RVG does not sell personal information or Customer Content and does not share personal information for cross-context behavioral advertising.
+
+### Feedback Firewall
+
+Voluntary product feedback, feature suggestions, or bug reports submitted to RVG may be used to improve Knowz and its plugins without restriction or obligation. Any Feedback license **strictly excludes** Customer Content, vault contents, Secrets and credentials, private keys, and proprietary source code. Do not paste secrets, credentials, or confidential vault content into issue reports or support emails.
+
 ## Usage And Storage
 
 Knowz uses submitted data to provide the requested service: account access, vault storage, semantic search, AI-assisted tagging and summaries, MCP tool responses, troubleshooting, and security monitoring.
@@ -37,13 +63,21 @@ Knowledge content is stored in the user's Knowz account or organization. Local w
 
 ## Third-Party Sharing
 
-Knowz does not sell user knowledge content. Knowz may share limited data with service providers that are necessary to operate the service, such as cloud hosting, storage, logging, monitoring, email delivery, support tooling, and AI processing providers. These providers process data only for the service functions they support.
+Knowz does not sell personal information or user knowledge content. Knowz may share limited data with service providers that are necessary to operate the service, such as cloud hosting, storage, logging, monitoring, email delivery, support tooling, and AI processing providers. These providers process data only for the service functions they support.
 
-Knowz may disclose data when required by law, to protect the service and users, or as part of a business transfer subject to appropriate safeguards.
+Knowz may disclose data when required by law, to protect the service and users, or as part of a qualifying merger, acquisition, spin-off, or asset transfer (`Cal. Civ. Code § 1798.140(ad)(2)(C)`) subject to binding successor confidentiality, purpose limitation, continued prohibition on independent commercialization of identifiable Service Data, and continued adherence to the non-reidentification and content firewalls above.
 
 ## AI Processing
 
 Knowz uses AI features for semantic search, summaries, tags, chat, and related knowledge operations. User knowledge content is processed to provide those features. Knowz does not use user knowledge content to train third-party AI models.
+
+## GDPR / UK GDPR Lawful Bases & Right to Object (Article 21)
+
+For users in the European Economic Area (EEA) and the United Kingdom interacting with RVG-hosted Knowz services (and extended voluntarily to users in Switzerland alongside applicable Swiss Federal Act on Data Protection rights), RVG processes personal data under: performance of a contract (**Article 6(1)(b)**) to deliver requested accounts, sync, CLI, and MCP services; compliance with legal obligations (**Article 6(1)(c)**); consent (**Article 6(1)(a)**) where explicitly requested; and legitimate interests (**Article 6(1)(f)**) to maintain security, reliability, crash diagnostics, abuse prevention, service improvement, and generation of irreversible Aggregated and De-Identified Data strictly stripped of Customer Content and personal identifiers.
+
+### Right to Object (GDPR / UK GDPR Article 21)
+
+If you are located in the EEA or the United Kingdom (or Switzerland, where we extend equivalent rights), you have the right to object at any time, on grounds relating to your particular situation, to RVG's processing of your personal data based on **Legitimate Interests (Article 6(1)(f))**, including any related profiling. Where you object to processing for direct marketing, including related profiling, we will cease processing your personal data for those purposes without exception. You may submit an objection (or exercise any other GDPR/UK GDPR, Swiss, or U.S. state privacy right) through any reasonable channel, including by emailing `support@rapidventure.io` (for example, with the optional subject line "GDPR Article 21 Objection — Knowz"). We will only request additional information to verify your identity where we have reasonable doubt concerning the requester's identity (GDPR Article 12(6)). For Article 21(1) legitimate-interest objections, RVG will cease processing the affected personal data for the objected purpose unless we demonstrate compelling legitimate grounds that override your interests, rights, and freedoms, or the processing is necessary for the establishment, exercise, or defense of legal claims. Irreversible Aggregated and De-Identified Data generated prior to an objection is no longer personal data and cannot be linked back to you. You also retain the right to lodge a complaint with your local data protection supervisory authority.
 
 ## Data Retention
 
@@ -55,8 +89,12 @@ Local files created by the plugins are retained only in the user's own project o
 
 Knowz uses HTTPS for service communication and supports OAuth or bearer-token authentication for MCP access. Users should prefer local or user-scoped credentials and avoid committing personal API keys to project repositories.
 
-Report security concerns to support@knowz.io.
+Report security concerns to support@knowz.io or support@rapidventure.io.
 
-## Contact
+## Operator & Contact
 
-Questions about privacy or data handling can be sent to support@knowz.io.
+- **Operator:** Rapid Venture Group LLC
+- **Address:** 333 S. Garland Ave, Floor 13, Orlando, FL 32801, United States
+- **Privacy, Legal & Support Email:** support@rapidventure.io (product/security support: support@knowz.io)
+- **Telephone:** +1 352-234-4522
+- **Hosted Legal Suite:** https://knowz.io/privacy · https://knowz.io/terms · https://knowz.io/eula
