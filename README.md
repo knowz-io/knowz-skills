@@ -111,9 +111,16 @@ Give agents the same vault and existing item, with a separate run per agent. Eac
 
 ## Project memory for coding clients
 
-From a trusted project root run `knowz repo agents` with Knowz CLI 0.5.17 or later. Select the exact vault and clients, review the affected files, then choose whether to apply. Guidance and optional reminders are separate from tool activity capture. Existing MCP users can skip this setup.
+Knowz plugins never ship default-on hooks. From a trusted project root with Knowz CLI 0.5.17 or later, run the interactive `knowz repo agents` wizard, or use the non-interactive `knowz repo setup --vault ID --agents CLIENTS --participation guide --dry-run` command (rules only; substitute `--participation verify` for opt-in hooks) after reviewing the preview. Compare `knowz repo status --json` against your effective profile (`--profile` > `KNOWZ_PROFILE` > starred default in `knowz profile list`, or `knowz status`) and pass that same selected profile consistently to `knowz vault list` and `knowz repo setup`. In Antigravity, check `agy plugin list --json` and remove or archive any legacy workspace `.agents/plugins/knowz` folder that shadows your global `knowz` plugin. Guidance and optional reminders are separate from tool activity capture. Existing MCP users can skip this setup.
 
-Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Window support reminders. Grok Build terminal can verify decisions with the same CLI commands. Review client permissions before starting a new session. Run `knowz repo agents doctor` to check the project. To undo the install, preview `knowz repo agents remove --agents all --dry-run` first.
+Claude Code, Codex, Gemini CLI, Antigravity and Cursor / Grok Build Agents Window support reminders. Grok Build terminal can verify decisions with the same CLI commands. Review client permissions before starting a new session. Run `knowz repo agents doctor` to check the project.
+
+To pause, trim, or undo hooks and customizations anytime:
+
+- **Instant pause:** Set `"enabled": false` on `"knowz-participation"` in Antigravity `.agents/hooks.json` (works immediately on any CLI version). On CLI `0.5.46+`, setting `KNOWZ_DISABLE_HOOKS=1` in the environment skips participation-hook stdin and project processing when inherited by the client (restart existing clients after setting).
+- **Keep rules, remove hooks:** On CLI `0.5.46+`, preview `knowz repo agents remove --agents CLIENTS --hooks-only --dry-run` and apply without `--dry-run`. On any CLI version (including `0.5.17–0.5.45`), switch back to rules-only with `knowz repo setup --vault ID --agents CLIENTS --participation guide --dry-run` (then apply without `--dry-run`).
+- **Remove managed participation rules and hooks:** Preview `knowz repo agents remove --agents all --dry-run`, then apply without `--dry-run`. This preserves the repository binding (`.knowz/repo.json`), separately installed parallel-reporting guidance, and the plugin itself.
+- **Antigravity plugin toggle:** Disable `knowz` anytime in Antigravity's Customizations / Plugins page or with `agy plugin disable knowz`.
 
 See the [fresh checkout walkthrough](knowz/README.md#try-it-in-a-fresh-checkout) for a read-only test and proof of an authorized save.
 
