@@ -106,6 +106,9 @@ test('provider serves skills/get, resources/read, and resources/directory/read w
   assert.equal(skillFile.contents[0].mimeType, 'text/markdown');
   assert.match(skillFile.contents[0].text, /amend_knowledge_async/);
   assert.match(skillFile.contents[0].text, /get_amend_request_status/);
+  assert.match(skillFile.contents[0].text, /bulk_rename_knowledge/);
+  assert.match(skillFile.contents[0].text, /consolidate_knowledge_items/);
+  assert.match(skillFile.contents[0].text, /search_by_title_pattern/);
 
   const refFile = provider.handleResourceRead({
     uri: 'skill://knowz-vault-amend/references/async-amend.md',
