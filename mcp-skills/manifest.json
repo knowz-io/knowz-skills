@@ -46,15 +46,15 @@
       "uri": "skill://knowz-vault-capture/SKILL.md",
       "frontmatter": {
         "name": "knowz-vault-capture",
-        "description": "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, adding comments, or attaching files via Knowz MCP tools."
+        "description": "Save durable decisions, conventions, patterns, workarounds, and technical learnings to Knowz vaults with pre-create deduplication, self-contained formatting, and explicit user confirmation. Use when creating new knowledge items, staging inbox drafts, managing personal follow-ups, adding comments, or attaching files via Knowz MCP tools."
       },
       "resources": [
         {
           "uri": "skill://knowz-vault-capture/SKILL.md",
           "path": "knowz-vault-capture/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 5117,
-          "digest": "sha256:23eb0802778d62bb1b0897f4aa52796720e1a4d74a03dafbaaab1c8b79c232a7"
+          "size": 5750,
+          "digest": "sha256:3bf35fab1fb1ef2f963c213d7a377cd3be5d7ede371828a154919fd505b189d8"
         },
         {
           "uri": "skill://knowz-vault-capture/references/content-templates.md",

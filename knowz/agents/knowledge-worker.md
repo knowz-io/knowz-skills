@@ -82,6 +82,10 @@ After gathering results, synthesize into a concise report:
 - {what was NOT found — areas with no vault knowledge}
 ```
 
+## Personal follow-ups
+
+Only when authorized, follow `knowz-followup` to schedule a dated check on an ordinary item with `knowz followup create` or `create_follow_up`. Record verified outcomes with `check_follow_up` and `by` set to your agent name. Report inaccessible sources to the caller. Keep `lookFor` and notes private and out of the capture queue. Share a sanitized item comment only with approval for the vault audience.
+
 ## Capture Operations
 
 For batch capture tasks:

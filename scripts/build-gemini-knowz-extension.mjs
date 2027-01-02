@@ -72,6 +72,7 @@ This Gemini CLI extension connects to the hosted Knowz MCP server (\`https://mcp
 - \`knowz-ask\` — Grounded Q&A with citations against your vaults (read-only)
 - \`knowz-browse\` — Explore vaults, topics, contents, and recent activity (read-only)
 - \`knowz-session\` — Owner briefs and opt-in progress reports on existing items
+- \`knowz-followup\` — Schedule personal check-backs, review due items and record outcomes
 - \`knowz-secrets\` — Private storage and authorized one-use handoffs outside Knowledge
 - \`knowz-save\` — Capture a decision, pattern, or learning after showing the exact entry for user approval
 - \`knowz-amend\` — Apply a targeted edit via \`amend_knowledge_async\` (deterministic GUID \`amendRequestId\`) + \`get_amend_request_status\` polling after user approval
@@ -111,6 +112,7 @@ On first use, Gemini CLI opens your browser to sign in to Knowz (OAuth 2.1 with 
   - \`knowz-ask\` — grounded Q&A with cited sources
   - \`knowz-browse\` — inspect vaults, contents, and topics
   - \`knowz-session\` — Owner briefs and opt-in progress reports on existing items
+  - \`knowz-followup\` — Schedule personal check-backs, review due items and record outcomes
   - \`knowz-secrets\` — private storage and authorized one-use handoffs outside Knowledge
   - \`knowz-save\` — user-confirmed knowledge capture with duplicate check
   - \`knowz-amend\` — user-confirmed targeted edit via \`amend_knowledge_async\`
