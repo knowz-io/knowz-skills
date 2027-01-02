@@ -53,8 +53,8 @@
           "uri": "skill://knowz-vault-capture/SKILL.md",
           "path": "knowz-vault-capture/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 4236,
-          "digest": "sha256:5f8be2b4aa0d73769bd092a9c450eeeca6441cef827d7524942d17ee91a283f8"
+          "size": 5117,
+          "digest": "sha256:23eb0802778d62bb1b0897f4aa52796720e1a4d74a03dafbaaab1c8b79c232a7"
         },
         {
           "uri": "skill://knowz-vault-capture/references/content-templates.md",

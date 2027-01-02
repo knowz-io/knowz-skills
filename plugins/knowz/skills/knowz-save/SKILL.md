@@ -27,6 +27,12 @@ Steps below name MCP tools as `mcp__knowz__<tool>`; the server may have another 
 - `amend_knowledge_async` and its status poll → `knowz knowledge amend <id> "<change>" --wait --json`. It exits `0` even on failure; it worked only when the JSON says `"status": "completed"`. If it reports "API route was not found", follow "Amending" in `$knowz-cli`
 - `update_knowledge` → `knowz knowledge update <id> --file <path> --json`
 
+### Related files
+
+For related files such as one project's logo variants, prefer one knowledge item with multiple attachments. Search the chosen vault for the collection before upload. Propose updating the matching item in place with a stable title, project and asset tags, and a short index of filenames and uses. Keep separate items for different access rules, vaults, or independent lifecycles.
+
+After confirmation, use the existing ID or create the collection once. Inspect current attachment metadata (name, type, size and ID) before downloading only the needed files. Upload only missing files with `upload_file`, then call `attach_files` with `targetType: "knowledge"`, the same `targetId` and batches of up to 100 `fileRecordIds`. Re-read the item to verify the links before retrying any partial failure. Report gaps without creating fallback notes or deleting originals. With the CLI, use `knowz knowledge attach <id> <files...>` for an ordinary item.
+
 ## Instructions
 
 1. Read `knowz-vaults.md` from the project root if it exists.
