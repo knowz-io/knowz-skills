@@ -30,8 +30,8 @@
           "Search my Knowz vaults for past decisions on this topic.",
           "Save this decision to the right Knowz vault, and show me the entry first."
         ],
-        "brandColor": "#0F766E",
-        "brandColorDark": "#5EE4D0",
+        "brandColor": "#2563EB",
+        "brandColorDark": "#60A5FA",
         "composerIcon": "./assets/logo.png",
         "logo": "./assets/logo.png"
       },
