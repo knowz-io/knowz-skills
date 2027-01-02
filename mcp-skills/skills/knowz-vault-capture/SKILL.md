@@ -32,6 +32,12 @@ Use this playbook whenever capturing new durable knowledge into Knowz so entries
 - **Full replacement or metadata move (title/tags/vault):** `update_knowledge` only when overwriting with a complete new payload or changing metadata fields.
 - **Binary/file attachment:** `upload_file` (`contentBase64`) followed by `attach_files`.
 
+### Related files
+
+For related files such as one project's logo variants, prefer one knowledge item with multiple attachments. Search the chosen vault for the collection before upload. Propose updating the matching item in place with a stable title, project and asset tags, and a short index of filenames and uses. Keep separate items for different access rules, vaults, or independent lifecycles.
+
+After confirmation, use the existing ID or create the collection once. Inspect current attachment metadata (name, type, size and ID) before downloading only the needed files. Upload only missing files with `upload_file`, then call `attach_files` with `targetType: "knowledge"`, the same `targetId` and batches of up to 100 `fileRecordIds`. Re-read the item to verify the links before retrying any partial failure. Report gaps without creating fallback notes or deleting originals.
+
 ### 2. Resolve the Target Vault
 
 1. Check project `knowz-vaults.md` if accessible, or call `list_vaults(includeStats: true)`.

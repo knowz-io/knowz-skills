@@ -12,6 +12,12 @@ actions. Default new private secrets to the intended user's managed vault. Prese
 custody. Never queue, search for, repeat or delegate a value, including on failure. Stop on
 sensitive pending items. Continue only with independently sanitized text and authorized references.
 
+### Related files
+
+For related files such as one project's logo variants, prefer one knowledge item with multiple attachments. Search the chosen vault for the collection before upload. Propose updating the matching item in place with a stable title, project and asset tags, and a short index of filenames and uses. Keep separate items for different access rules, vaults, or independent lifecycles.
+
+After confirmation, use the existing ID or create the collection once. Inspect current attachment metadata (name, type, size and ID) before downloading only the needed files. Upload only missing files with `upload_file`, then call `attach_files` with `targetType: "knowledge"`, the same `targetId` and batches of up to 100 `fileRecordIds`. Re-read the item to verify the links before retrying any partial failure. Report gaps without creating fallback notes or deleting originals. With the CLI, use `knowz knowledge attach <id> <files...>` for an ordinary item.
+
 Saving is always user-directed. Never save in the background, and never save conversation content the user did not ask to keep.
 
 1. Draft the entry from what the user wants kept. Make it self-contained, because it will be found later by semantic search:
@@ -23,6 +29,6 @@ Saving is always user-directed. Never save in the background, and never save con
 2. Pick the vault. Call `list_vaults`; if more than one is a plausible fit, ask the user to choose. Always pass the chosen `vaultId`.
 3. Check for duplicates: call `search_knowledge` with the title scoped to that vault. If a close match exists, offer: create anyway, skip, or amend the existing item (see `knowz-amend`). Prefer amending over creating a near-duplicate.
 4. Show the user the exact title, vault, and body, and wait for a clear yes before writing.
-5. Call `create_knowledge` with the title, body, `vaultId`, and tags. Report the new item ID.
+5. For a new item only, call `create_knowledge` with the title, body, `vaultId`, and tags. Report the new item ID.
 6. If the connected MCP server also exposes SEP-2640 playbooks (`knowz-vault-capture` via `io.modelcontextprotocol/skills`), execute the capture once — never duplicate writes across this skill and the server playbook.
 7. Never put passwords, API keys, tokens, or other secrets in an entry. If the content contains any, stop and tell the user.
