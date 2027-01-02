@@ -36,5 +36,5 @@ For 251–1,000+ items matching a title pattern (for example, consolidating all 
 
 1. Enumerate matching IDs up front: use `search_by_title_pattern` when `offset`/`vaultId` are exposed (e.g., `knowz knowledge:title-pattern` CLI, up to 250/page); on hosted MCP proxy connections (where `search_by_title_pattern` caps at 100 without `offset`/`vaultId`), paginate `list_knowledge_items(titlePattern, page, pageSize: 100)` and filter returned items to the target vault client-side (or run on a vault-sandboxed MCP connection).
 2. Run `preview_consolidation` on each ≤250-item slice (or summarize the total count and batch plan) and get confirmation if irreversible or high-impact.
-3. Consolidate in ≤250-item batches (`StructuredMerge` or `AiSynthesized`) and poll `get_consolidation_status` to completion for each batch.
-4. Run one final consolidation across the intermediate consolidated items to produce a single canonical item — redirect chains resolve transparently to the final canonical item.
+3. Consolidate in ≤250-item batches (`StructuredMerge` or `AiSynthesized`) and poll `get_consolidation_status` to completion for each batch (if a remainder slice has only 1 item, carry it directly into step 4 rather than consolidating a singleton).
+4. Run one final consolidation across the intermediate consolidated items (plus any carried-over single item) to produce a single canonical item — redirect chains resolve transparently to the final canonical item.

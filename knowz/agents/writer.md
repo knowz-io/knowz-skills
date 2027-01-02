@@ -119,8 +119,8 @@ Prefer `bulk_rename_knowledge` (or `knowz knowledge:bulk-rename` CLI) instead of
 2. Large pattern-matched consolidations (251–1,000+ items):
    a. Enumerate matching IDs up front: via `knowz knowledge:title-pattern "<pattern>" --vault <id>` (CLI, `limit: 250`, `offset`), or over hosted MCP (where `search_by_title_pattern` caps at 100 without `offset`/`vaultId`) paginate `list_knowledge_items(titlePattern, page, pageSize: 100)` and filter returned items to the target vault client-side (or run on a vault-sandboxed MCP connection).
    b. Run `preview_consolidation` on each ≤250-item slice (or summarize the total count and batch plan) and require explicit confirmation when irreversible or high-impact.
-   c. Consolidate in ≤250-item batches and poll `get_consolidation_status` to completion for each batch.
-   d. Run one final consolidation across the intermediate consolidated items to produce a single canonical item (redirect chains resolve transparently to the final canonical item).
+   c. Consolidate in ≤250-item batches and poll `get_consolidation_status` to completion for each batch (if a remainder slice has only 1 item, carry it directly into step d rather than consolidating a singleton).
+   d. Run one final consolidation across the intermediate consolidated items (plus any carried-over single item) to produce a single canonical item (redirect chains resolve transparently to the final canonical item).
 3. Do not queue failed bulk-rename or consolidation runs as `create`/`amend`/`update` blocks in `knowz-pending.md`; report exact batch progress, completed IDs, and remaining slices so the caller can resume cleanly.
 
 ## MCP Graceful Degradation

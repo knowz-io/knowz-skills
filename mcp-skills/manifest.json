@@ -30,8 +30,8 @@
           "uri": "skill://knowz-vault-amend/SKILL.md",
           "path": "knowz-vault-amend/SKILL.md",
           "mimeType": "text/markdown",
-          "size": 7770,
-          "digest": "sha256:82f4c5cd6a0b2ec6ed7fdb17bafe88697cbf4f31074eb1bdb2e7ed11cc3fe43a"
+          "size": 7982,
+          "digest": "sha256:15ef7dd5773299db10076f5db7552cd3352ca1ee86f78459e05908799edc84f8"
         },
         {
           "uri": "skill://knowz-vault-amend/references/async-amend.md",
