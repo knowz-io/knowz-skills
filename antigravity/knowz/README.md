@@ -33,9 +33,41 @@ Until the Marketplace listing is live you can install from source: clone `https:
 
 On first use, Antigravity opens your browser to sign in to Knowz. New to Knowz? Create a free account at https://app.knowz.io/register.
 
+If skills or MCP tools look stale in a repository, check `agy plugin list --json` for a legacy workspace plugin at `.agents/plugins/knowz` shadowing your global `knowz` plugin. Remove or archive the stale workspace copy and reopen the project so the global plugin is active.
+
+## Optional per-project guidance and hooks
+
+Knowz plugins never ship default-on hooks (required by Antigravity Marketplace policy). If you want per-project rules or opt-in verification reminders with Knowz CLI 0.5.17+, run the interactive `knowz repo agents` wizard from a trusted project root, or preview non-interactive `knowz repo setup` with `--dry-run` first:
+
+```bash
+# Check the repo binding against your effective CLI profile
+# (--profile > KNOWZ_PROFILE > starred default in knowz profile list, or knowz status)
+knowz repo status --json
+knowz status
+knowz profile list
+knowz vault list --json
+
+# Rules only (no hooks) — pass the same --profile if overriding the default
+knowz repo setup --vault ID --agents antigravity --participation guide --dry-run
+
+# Rules + opt-in verification hooks (.agents/hooks.json "knowz-participation")
+knowz repo setup --vault ID --agents antigravity --participation verify --dry-run
+```
+
+If `knowz repo status` points to a different profile than your effective profile (`--profile` > `KNOWZ_PROFILE` > starred default in `knowz profile list`, or `knowz status`), reconcile the intended profile and pass that same selected profile consistently to `knowz vault list` and `knowz repo setup` — never substitute another tenant.
+
+## Disabling hooks or the plugin
+
+If hooks or customizations slow things down or get in the way, you can pause or remove them immediately:
+
+- **Instant pause without deleting config:** Set `"enabled": false` on `"knowz-participation"` in `.agents/hooks.json` (works immediately on any CLI version). On CLI `0.5.46+`, setting `KNOWZ_DISABLE_HOOKS=1` in your environment skips participation-hook stdin and project processing when inherited by the client (restart existing clients after setting).
+- **Remove hooks while keeping project rules:** On CLI `0.5.46+`, preview `knowz repo agents remove --agents antigravity --hooks-only --dry-run` and apply without `--dry-run`. On any CLI version (including `0.5.17–0.5.45`), switch back to rules-only with `knowz repo setup --vault ID --agents antigravity --participation guide --dry-run` (then apply without `--dry-run`).
+- **Remove managed participation rules and hooks:** Preview `knowz repo agents remove --agents antigravity --dry-run` (or `--agents all --dry-run`), then apply without `--dry-run`. This preserves the repository binding (`.knowz/repo.json`), separately installed parallel-reporting guidance, and the plugin itself.
+- **Disable the Antigravity plugin anytime:** Toggle `knowz` off on Antigravity's **Customizations / Plugins** page or run `agy plugin disable knowz` (re-enable anytime with `agy plugin enable knowz`).
+
 ## Privacy and behavior
 
-- The plugin ships no hooks, no binaries, and no background behavior. It reads or writes your vaults only when you ask, and writes are shown to you for approval first.
+- The plugin never ships default-on hooks, binaries, or background behavior. It reads or writes your vaults only when you ask, and writes are shown to you for approval first.
 - Knowledge you save is stored in your Knowz account. See https://knowz.io/privacy.
 - It never overrides your local rules or customizations.
 
